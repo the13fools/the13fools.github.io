@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplex Lift Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab bench. Setup strip on top, two paired spheres side by side (planted vs random block), energy trace, then the batch tally. */
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --ink: #151a22; --ink2: #4a5465; --ink3: #7b8597; --line: #dde2ea; --line2: #eceff4;
+  --clique: #2a63d4; --rand: #b8620e; --bulk: #8f99a8; --good: #1c7a47; --good-bg: #e3f3ea; --bad: #b42c3a; --bad-bg: #fbe7e9;
+  --sphere: #c9d1dd; --focus: #2a63d4;
+  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif; --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131a; --panel: #171c25; --ink: #e8ecf2; --ink2: #aab3c2; --ink3: #7d8798; --line: #2a3140; --line2: #212734;
+  --clique: #6b9cff; --rand: #e39a4f; --bulk: #7c8696; --good: #5ccb8d; --good-bg: #173326; --bad: #ff7d8a; --bad-bg: #3a1c22;
+  --sphere: #3a4354; --focus: #6b9cff; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f131a; --panel: #171c25; --ink: #e8ecf2; --ink2: #aab3c2; --ink3: #7d8798; --line: #2a3140; --line2: #212734;
+  --clique: #6b9cff; --rand: #e39a4f; --bulk: #7c8696; --good: #5ccb8d; --good-bg: #173326; --bad: #ff7d8a; --bad-bg: #3a1c22;
+  --sphere: #3a4354; --focus: #6b9cff; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.15rem; } h3 { font-size: 0.95rem; }
+p { margin: 0; max-width: 72ch; color: var(--ink2); }
+.lede { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+legend { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); padding: 0 0 6px; }
+.f { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 8px; }
+.f:has(> select) { grid-template-columns: minmax(0, 1fr) minmax(0, 145px); }
+.f label { color: var(--ink2); font-size: 0.86rem; }
+input[type=number], select { box-sizing: border-box; font: 500 0.85rem var(--f-mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; width: 100%; min-width: 0; }
+input[type=checkbox] { accent-color: var(--clique); }
+.hint { font-family: var(--f-mono); font-size: 0.76rem; color: var(--ink3); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: 600 0.86rem var(--f-body); border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 12px; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+button:hover { border-color: var(--ink3); }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.status { font-family: var(--f-mono); font-size: 0.8rem; color: var(--ink3); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pane-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.cv { width: 100%; aspect-ratio: 1 / 1; max-width: 100%; display: block; border-radius: 8px; background: var(--bg); touch-action: none; cursor: grab; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font: 500 0.76rem var(--f-mono); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); }
+.pill.ok { background: var(--good-bg); color: var(--good); border-color: transparent; }
+.pill.no { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.84rem; }
+dt { color: var(--ink2); } dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+dl .sec { grid-column: 1 / -1; font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); padding-top: 6px; border-top: 1px solid var(--line2); }
+.chart { width: 100%; height: auto; display: block; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line2); text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); font-weight: 500; }
+td.num { font-family: var(--f-mono); }
+.f[hidden], .scroll[hidden], .replay-fields[hidden] { display: none; }
+.replay-fields { display: grid; gap: 8px; }
+.compare { border-bottom: 1px solid var(--line2); padding-bottom: 12px; }
+.compare label { color: var(--ink2); font-size: 0.86rem; }
+.compare select { width: auto; max-width: 100%; }
+caption { text-align: left; color: var(--ink2); padding: 0 10px 7px; font-size: 0.86rem; }
+details { color: var(--ink2); }
+summary { cursor: pointer; font-family: var(--f-display); font-weight: 600; color: var(--ink); }
+.defs { display: grid; gap: 8px; padding-top: 10px; max-width: 80ch; }
+code { font-family: var(--f-mono); font-size: 0.84em; background: var(--line2); padding: 1px 4px; border-radius: 4px; color: var(--ink); }
+@media (max-width: 900px) { .setup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .pair { grid-template-columns: 1fr; } .setup { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+</style>
+
+<div class="wrap">
+  <header class="lede">
+    <div class="eyebrow"><a href="../">← Geometry for finding planted cliques</a> · regular-simplex embeddings on S<sup>j</sup></div>
+    <h1>Simplex Lift Lab</h1>
+    <p>Lay out the bulk graph on a regular simplex, then add the inserted vertices at a fresh corner. Compare the corner energy of the lift and watch what happens after the points are released on the sphere.</p>
+  </header>
+
+  <section class="panel" aria-label="Setup">
+    <div class="bar compare">
+      <label for="comparison">Comparison</label>
+      <select id="comparison"><option value="live">Planted vs random block</option><option value="switch">Ordinary vs degree-preserving planting</option><option value="bulk">Original vs rewired bulk layout</option></select>
+      <span class="hint" id="caseInfo">Both insertions share the bulk and cross edges.</span>
+    </div>
+    <div class="setup">
+      <fieldset><legend>Graph</legend>
+        <div class="replay-fields" id="liveFields">
+        <div class="f"><label for="n">Bulk vertices n</label><input id="n" type="number" min="4" max="60" value="16"></div>
+        <div class="f"><label for="k">Inserted block k</label><input id="k" type="number" min="3" max="14" value="5"></div>
+        <div class="f"><label for="seed">Graph seed</label><input id="seed" type="number" min="1" value="54001"></div>
+        <div class="f"><label for="restarts">Bulk restarts</label><input id="restarts" type="number" min="1" max="200" value="16"></div>
+        </div>
+        <div class="replay-fields" id="savedFields" hidden>
+          <div class="f"><label for="replaySize">Saved panel</label><select id="replaySize"><option value="5">Clique size 5</option><option value="4">Clique size 4</option></select></div>
+          <div class="f"><label for="replaySeed">Graph seed</label><select id="replaySeed"></select></div>
+          <p class="hint">11 vertices · exact corner search</p>
+        </div>
+      </fieldset>
+      <fieldset><legend>Geometry</legend>
+        <div class="f"><label for="m">Bulk corners m</label><input id="m" type="number" min="2" max="12" value="4"></div>
+        <div class="f"><label for="mode">New corner</label><select id="mode"><option value="orthogonal">orthogonal</option><option value="regular">regular simplex</option></select></div>
+        <div class="f"><label for="extra">Extra free dims</label><input id="extra" type="number" min="0" max="12" value="0"></div>
+        <div class="hint" id="sphereLabel"></div>
+      </fieldset>
+      <fieldset><legend>Energy</legend>
+        <div class="f"><label for="score">Corner score</label><select id="score"><option value="pt">pairs + triangles</option><option value="pc">pair counts</option></select></div>
+        <div class="f"><label for="P">Nonedge penalty P</label><input id="P" type="number" step="0.5" min="0" value="8"></div>
+        <div class="f"><label for="R">Triangle reward R</label><input id="R" type="number" step="0.5" min="0" value="1"></div>
+        <div class="f"><label for="lambda">Pair-count λ, p</label><span class="bar" style="flex-wrap:nowrap;gap:4px"><input id="lambda" type="number" step="1" min="0" value="8"><input id="power" type="number" step="1" min="1" max="3" value="2"></span></div>
+        <div class="f"><label for="theta">Gate threshold θ</label><input id="theta" type="number" step="0.05" min="-0.95" max="0.9" value="0.15"></div>
+        <div class="f"><label for="area">Area² on triangles</label><input id="area" type="checkbox" checked></div>
+      </fieldset>
+      <fieldset><legend>Release on the sphere</legend>
+        <div class="f"><label for="kickMode">Kick type</label><select id="kickMode"><option value="angular">Fixed angle</option><option value="gaussian">Gaussian</option></select></div>
+        <div class="f" id="angleField"><label for="kickDegrees">Kick angle (°)</label><input id="kickDegrees" type="number" min="0" max="180" step="0.1" value="4"></div>
+        <div class="f" id="epsilonField" hidden><label for="eps">Noise per coordinate</label><input id="eps" type="number" step="0.01" min="0" value="0.03"></div>
+        <div class="f"><label for="pairedKick">Match kick directions</label><input id="pairedKick" type="checkbox" checked></div>
+        <div class="f"><label for="steps">Steps</label><input id="steps" type="number" min="10" max="5000" value="400"></div>
+        <div class="f"><label for="eta">Step size η</label><input id="eta" type="number" step="0.005" min="0.001" value="0.02"></div>
+        <div class="f"><label for="temp">Temperature</label><input id="temp" type="number" step="0.001" min="0" value="0"></div>
+        <div class="f"><label for="reach">Random starts</label><input id="reach" type="number" min="0" max="256" value="32"></div>
+      </fieldset>
+    </div>
+    <div class="bar">
+      <button class="primary" id="run">Run all three steps</button>
+      <button id="rerelease">Release again</button>
+      <label class="hint" style="display:flex;gap:6px;align-items:center"><span>View</span>
+        <select id="vmode" style="width:auto"><option value="sphere">sphere (3 axes)</option><option value="star">corner star</option><option value="gram">Gram matrix</option></select></label>
+      <label class="hint" style="display:flex;gap:6px;align-items:center"><span>Edges</span>
+        <select id="edges" style="width:auto"><option value="block">inserted block</option><option value="none">none</option><option value="all">all</option></select></label>
+      <span class="status" id="status"></span>
+    </div>
+    <p class="hint" id="viewHint"></p>
+  </section>
+
+  <section class="pair">
+    <article class="panel" id="pane-planted" aria-label="Planted clique">
+      <div class="pane-head"><h2><span class="swatch" style="background:var(--clique)"></span><span id="title-planted">Planted clique</span></h2><span class="hint" id="hint-planted">complete inside</span></div>
+      <div class="pills" id="pills-planted"></div>
+      <canvas class="cv" id="cv-planted" aria-label="Sphere view, planted clique"></canvas>
+      <dl id="dl-planted"></dl>
+    </article>
+    <article class="panel" id="pane-random" aria-label="Random block">
+      <div class="pane-head"><h2><span class="swatch" style="background:var(--rand)"></span><span id="title-random">Random block</span></h2><span class="hint" id="hint-random">same bulk, same cross edges</span></div>
+      <div class="pills" id="pills-random"></div>
+      <canvas class="cv" id="cv-random" aria-label="Sphere view, random block"></canvas>
+      <dl id="dl-random"></dl>
+    </article>
+  </section>
+
+  <section class="panel" aria-label="Energy during release">
+    <div class="pane-head"><h2>Energy during release</h2><span class="hint">E(t) − E(lift), continuous energy</span></div>
+    <svg class="chart" id="chart" viewBox="0 0 900 220" role="img" aria-label="Energy change during release for both insertions"></svg>
+  </section>
+
+  <section class="panel" aria-label="Paired batch">
+    <div class="pane-head"><h2>Paired batch</h2><span class="hint">same settings across graph pairs</span></div>
+    <div class="bar">
+      <div class="f" style="grid-template-columns:auto 80px"><label for="trials">Graph pairs</label><input id="trials" type="number" min="1" max="500" value="32"></div>
+      <button id="batch">Run batch</button><button id="sweep">Sweep kick angles</button><button id="stop" disabled>Stop</button><span class="status" id="bstatus" role="status"></span>
+    </div>
+    <div class="scroll"><table id="btable"><thead><tr><th>Measure</th><th>Planted clique</th><th>Random block</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll" id="sweepTable" hidden><table id="stable"><caption>Inserted blocks intact after release</caption><thead><tr><th>Kick angle</th><th>Planted clique</th><th>Random block</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">Counts are over graph pairs. Labels are used only to build the insertion and to score the outcome; every optimization step sees the adjacency matrix alone.</p>
+  </section>
+
+  <details class="panel">
+    <summary>How the energies and checks are defined</summary>
+    <div class="defs">
+      <p><b>Corners.</b> A regular simplex with m corners sits on S<sup>m−2</sup>. The bulk is split across its m corners and descended to a local minimum of the corner score (best single-vertex move or swap, several balanced random starts, lowest kept). Lifting adds corner m+1: <code>orthogonal</code> places it on a new axis and keeps every bulk chord, <code>regular simplex</code> re-spaces all m+1 corners. The inserted block sits alone on the new corner.</p>
+      <p><b>Continuous energy</b> (Tern, 2026-11-29). Gate g(t) = ((t − θ)<sub>+</sub>/(1 − θ))<sup>4</sup> on each pair dot product t. Edge: −g. Nonedge: P(2g − g²). Each complete triangle: w = g<sub>ij</sub>g<sub>jk</sub>g<sub>ki</sub> times (−R + Area²). With θ = 0.15 every cross-corner gate is exactly zero, so the hard corner embedding is a critical point and its energy equals minus the pairs + triangles corner score.</p>
+      <p><b>Pair-count reward.</b> Block reward [e − λh]<sub>+</sub><sup>p</sup>, with e edges and h missing edges in the block. It only drives the discrete steps; the release always uses the continuous energy.</p>
+      <p><b>Discrete checks.</b> “Local minimum”: no single move or swap lowers the lifted score. “Survives descent”: descending from the lift leaves the inserted set as an exact block. “Random starts”: balanced random starts over all m+1 corners that descend to the inserted set as an exact block.</p>
+      <p><b>Degree-preserving replays.</b> Each switch removes two clique-to-bulk edges and adds one edge inside the clique and one inside the bulk. The exact lift gap is the energy of the displayed corner assignment minus the minimum over all augmented corner partitions. For the original bulk comparison, ties in the original optimum are resolved in favor of the lowest energy on the rewired bulk.</p>
+      <p><b>Release.</b> A fixed-angle kick moves each point by the specified angle along a random tangent direction. Gaussian kicks add noise to every coordinate, so the angle typically increases with dimension. The angle sweep uses the same graph seeds and starting layouts at each angle. The release takes projected gradient steps (step η, at most 0.05 rad per point, optional Langevin temperature). Lower θ widens the interaction. “Intact” means the inserted vertices end in one connected component of the dot ≥ 0.98 proximity graph, with no bulk vertex in it.</p>
+      <p><b>Views.</b> <i>Sphere</i>: projection onto three axes, the new corner’s direction and two directions in the span of the bulk corners; drag to rotate. It loses whatever lies in the other S<sup>j</sup> directions. <i>Corner star</i>: each corner is an anchor on a circle (new corner on top), and each point is drawn at the softmax(10·⟨x, corner⟩)-weighted mean of the anchors. A point on a corner sits on its anchor; a point between corners, or off in the extra dimensions, falls toward the middle. It works in any dimension. <i>Gram matrix</i>: all pairwise dot products ⟨x<sub>i</sub>, x<sub>j</sub>⟩ (darker = closer to 1, ≤ 0 blank), rows and columns ordered by the lifted corner assignment, so each corner is a square on the diagonal and the inserted block is the last square. A square that fades or leaks off the diagonal is a block coming apart. Coincident points are drawn once with a count.</p>
+    </div>
+  </details>
+</div>
+
+<script src="core.js"></script>
+<script src="degree-cases.js"></script>
+<script>
+(function () {
+  'use strict';
+  const S = window.SLC, $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let view = { yaw: 0.6, pitch: 0.35 }, runToken = 0, batchStop = false;
+  const panes = { planted: null, random: null };
+  const kinds = ['planted', 'random'];
+  const basinAngles = [0.02, 0.05, 0.10, 0.20, 0.35, 0.50, 0.80];
+  const degrees = radians => radians * 180 / Math.PI;
+  const descriptions = {
+    live: [
+      { title: 'Planted clique', short: 'planted', hint: 'complete inside' },
+      { title: 'Random block', short: 'random', hint: 'same bulk and cross edges' },
+    ],
+    switch: [
+      { title: 'Ordinary planting', short: 'ordinary', hint: 'clique edges added' },
+      { title: 'Degree-preserving planting', short: 'matched', hint: 'clique formed by switches' },
+    ],
+    bulk: [
+      { title: 'Original bulk layout', short: 'original', hint: 'optimized before the switches' },
+      { title: 'Rewired bulk layout', short: 'rewired', hint: 'optimized after the switches' },
+    ],
+  };
+  const data = typeof simplexDegreeCases === 'undefined' ? [] : simplexDegreeCases;
+  const savedCases = size => data.filter(row => row[0] === size);
+  let liveWeights;
+
+  function params() {
+    const num = id => Number($(id).value);
+    const comparison = $('comparison').value, replay = comparison !== 'live';
+    const k = replay ? num('replaySize') : Math.max(3, Math.min(14, num('k') | 0));
+    return {
+      comparison, replay, saved: replay ? savedCases(k) : [], replayIndex: $('replaySeed').selectedIndex,
+      n: replay ? 11 - k : Math.max(4, Math.min(60, num('n') | 0)), k, seed: Math.max(1, num('seed') | 0),
+      restarts: Math.max(1, num('restarts') | 0), m: Math.max(2, Math.min(12, num('m') | 0)), mode: $('mode').value,
+      extra: Math.max(0, Math.min(12, num('extra') | 0)), reach: Math.max(0, num('reach') | 0),
+      e: { score: $('score').value, P: num('P'), R: num('R'), lambda: num('lambda'), power: Math.max(1, num('power')),
+           theta: Math.max(-0.95, Math.min(0.9, num('theta'))), area: $('area').checked,
+           eta: num('eta'), cap: 0.05, temp: Math.max(0, num('temp')) },
+      kickMode: $('kickMode').value, pairedKick: $('pairedKick').checked,
+      kickAngle: Math.max(0, Math.min(180, num('kickDegrees'))) * Math.PI / 180,
+      eps: Math.max(0, num('eps')), steps: Math.max(10, Math.min(5000, num('steps') | 0))
+    };
+  }
+  function sphereLabel() {
+    const p = params();
+    $('sphereLabel').textContent = `bulk on S^${p.m - 2} → lifted S^${p.m - 1}; release on S^${p.m + p.extra}`;
+  }
+  const viewHints = {
+    sphere: 'Sphere: three-axis projection (new corner up). Drag to rotate. Directions outside these three axes are not shown.',
+    star: 'Corner star: each point is pulled toward the corners it is close to (softmax of dot products). Exact in any dimension; points between corners fall inward.',
+    gram: 'Gram matrix: pairwise dot products, ordered by the lifted corners. Left and top strips: inserted vertices in the block colour, intruders in red.'
+  };
+  function showViewHint() { $('viewHint').textContent = viewHints[$('vmode').value]; }
+  function showKickFields() {
+    const fixed = $('kickMode').value === 'angular';
+    $('angleField').hidden = !fixed;
+    $('epsilonField').hidden = fixed;
+  }
+  function fillReplaySeeds() {
+    const picker = $('replaySeed');
+    const seed = picker.value;
+    picker.replaceChildren(...savedCases(Number($('replaySize').value)).map(row => new Option(row[1], row[1])));
+    if (Array.from(picker.options).some(option => option.value === seed)) picker.value = seed;
+  }
+  const weightFields = ['score', 'lambda', 'power', 'm'];
+  function setReplayWeights() {
+    $('score').value = 'pc';
+    $('lambda').value = '4';
+    $('power').value = $('replaySize').value === '4' ? '1' : '2';
+    $('m').value = '4';
+  }
+  function changeComparison() {
+    const live = $('comparison').value === 'live';
+    if (!live && !liveWeights) {
+      liveWeights = weightFields.map(id => $(id).value);
+      setReplayWeights();
+    } else if (live && liveWeights) {
+      weightFields.forEach((id, index) => { $(id).value = liveWeights[index]; });
+      liveWeights = null;
+    }
+    $('liveFields').hidden = !live;
+    $('savedFields').hidden = live;
+    $('trials').max = live ? '500' : '40';
+    run();
+  }
+  function graphSettings(p, offset) {
+    if (!p.replay) return { ...p, seed: p.seed + offset };
+    const savedCase = p.saved[(p.replayIndex + offset) % p.saved.length];
+    return { ...p, seed: savedCase[1], savedCase };
+  }
+  function preparePair(p) {
+    if (!p.replay) {
+      const { planted, random } = S.makePair(p.n, p.k, p.seed);
+      const bulk = S.bulkMinimum(planted, p.m, p.e, p.restarts, p.seed);
+      return { planted: { G: planted, bulk }, random: { G: random, bulk },
+        info: 'Both insertions share the bulk and cross edges.' };
+    }
+
+    const [, , baseBits, matchedBits] = p.savedCase;
+    const { base, ordinary, matched } = S.degreeCase(p.k, baseBits, matchedBits);
+    const compareBulk = p.comparison === 'bulk';
+    const originalBulk = S.exactMinimum(base, p.m, p.n, p.e, compareBulk ? matched : null);
+    const rewiredBulk = S.exactMinimum(matched, p.m, p.n, p.e);
+    const matchedOptimum = S.exactMinimum(matched, p.m + 1, matched.N, p.e);
+    const ordinaryChanges = S.graphChanges(ordinary, base), matchedChanges = S.graphChanges(matched, base);
+    return {
+      planted: {
+        G: compareBulk ? matched : ordinary,
+        bulk: originalBulk,
+        optimum: compareBulk ? matchedOptimum : S.exactMinimum(ordinary, p.m + 1, ordinary.N, p.e),
+        changes: compareBulk ? matchedChanges : ordinaryChanges,
+      },
+      random: { G: matched, bulk: rewiredBulk, optimum: matchedOptimum, changes: matchedChanges },
+      info: `Same base graph · ${ordinaryChanges.crossEdges} → ${matchedChanges.crossEdges} cross edges after the switches`,
+    };
+  }
+  function renderPairLabels(p) {
+    for (const [index, kind] of kinds.entries()) {
+      const { title, hint } = descriptions[p.comparison][index];
+      $('title-' + kind).textContent = title;
+      $('hint-' + kind).textContent = hint;
+      $('pane-' + kind).setAttribute('aria-label', title);
+      $('cv-' + kind).setAttribute('aria-label', 'Graph layout for ' + title);
+    }
+  }
+
+  /* ----- projection basis: axis 0 = new corner, axes 1-2 from the span of the bulk corners ----- */
+  function basis(cs, m, D) {
+    const unit = v => { let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1; return v.map(x => x / s); };
+    const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+    const a0 = unit(Array.from(cs.C[m]));
+    const mk = w => { const v = new Array(D).fill(0); for (let c = 0; c < m; c++) for (let d = 0; d < D; d++) v[d] += w[c] * cs.C[c][d]; return v; };
+    const w1 = [], w2 = []; for (let c = 0; c < m; c++) { w1.push(Math.cos(2 * Math.PI * c / m)); w2.push(Math.sin(2 * Math.PI * c / m)); }
+    let a1 = mk(w1); const p01 = dot(a1, a0); a1 = unit(a1.map((x, i) => x - p01 * a0[i]));
+    let a2 = mk(m > 2 ? w2 : [1, -1].concat(new Array(Math.max(0, m - 2)).fill(0)));
+    const p02 = dot(a2, a0), p12 = dot(a2, a1); a2 = a2.map((x, i) => x - p02 * a0[i] - p12 * a1[i]);
+    let s = 0; for (const x of a2) s += x * x;
+    if (s < 1e-9) { a2 = new Array(D).fill(0); for (let d = 0; d < D; d++) { const e = new Array(D).fill(0); e[d] = 1; const q = e.map((x, i) => x - dot(e, a0) * a0[i] - dot(e, a1) * a1[i]); if (dot(q, q) > 0.1) { a2 = q; break; } } }
+    return [a0, a1, unit(a2)];
+  }
+  function project(v, B) {
+    const p = B.map(ax => { let s = 0; for (let d = 0; d < ax.length; d++) s += ax[d] * v[d]; return s; });
+    const [x, y, z] = [p[1], p[0], p[2]];   /* new corner points up */
+    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    const x1 = cy * x + sy * z, z1 = -sy * x + cy * z, y1 = cp * y - sp * z1, z2 = sp * y + cp * z1;
+    return [x1, y1, z2];
+  }
+
+  function startRelease(sc, p, kickSeed) {
+    const { G, X0, D, N, act, bact, g } = sc;
+    sc.ec = Object.assign({}, p.e);
+    sc.steps = p.steps;
+    sc.Ebulk = S.contEnergy(G, X0, D, sc.ec, bact, null);
+    sc.Elift = S.contEnergy(G, X0, D, sc.ec, act, g);
+    sc.tan0 = S.tangentNorm(X0, g, N, D, act);
+    sc.X = X0.slice();
+    const r = S.rng(kickSeed + (p.pairedKick || sc.kind === 'planted' ? 1 : 2));
+    if (p.kickMode === 'angular') S.kickAtAngle(sc.X, N, D, p.kickAngle, r, act);
+    else S.perturb(sc.X, N, D, p.eps, r, act);
+    let angleSum = 0, angleMax = 0;
+    for (let i = 0; i < N; i++) {
+      const offset = i * D;
+      let dot = 0;
+      for (let d = 0; d < D; d++) dot += sc.X[offset + d] * X0[offset + d];
+      const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
+      angleSum += angle;
+      angleMax = Math.max(angle, angleMax);
+    }
+    sc.kickMean = degrees(angleSum / N);
+    sc.kickMax = degrees(angleMax);
+    const Ekick = S.contEnergy(G, sc.X, D, sc.ec, act, g);
+    sc.tanK = S.tangentNorm(sc.X, g, N, D, act);
+    sc.trace = [Ekick - sc.Elift];
+    sc.stepsDone = 0;
+    sc.rr = null;
+  }
+
+  /* ----- one scenario: graph + bulk minimum + lift + release ----- */
+  function setupScenario(kind, pair, p) {
+    const { G, bulk, optimum, changes } = pair[kind];
+    const m = p.m, cs = S.corners(m, p.mode, p.extra), D = cs.D, N = G.N;
+    const reachSeed = p.seed + (!p.replay && kind === 'random' ? 7 : 0);
+    const rep = S.discreteLiftReport(G, bulk.assign, m, p.e, p.reach, reachSeed);
+    const la = S.lift(G, bulk.assign, m), X0 = S.embed(la, cs, N, D);
+    const act = new Uint8Array(N).fill(1), bact = new Uint8Array(N); for (let i = 0; i < G.n; i++) bact[i] = 1;
+    const sc = { kind, G, m, cs, D, N, la, X0, act, bact, g: new Float64Array(N * D), rep, optimum, changes,
+                 chartLabel: descriptions[p.comparison][kinds.indexOf(kind)].short,
+                 liftGap: optimum ? Math.max(0, rep.liftE - optimum.E) : null,
+                 disconnected: S.blocksConnected(G, la, m + 1), B: basis(cs, m, D),
+                 r: S.rng(p.seed * 29 + (kind === 'random' ? 5 : 3)) };
+    startRelease(sc, p, p.seed * 13);
+    return sc;
+  }
+
+  function fmt(x, d = 2) { if (x === null || x === undefined || !isFinite(x)) return '–'; const s = Math.abs(x) < 1e-12 ? 0 : x; return (Math.round(s * 10 ** d) / 10 ** d).toFixed(d); }
+  function sci(x) { return x < 1e-10 ? '0' : x.toExponential(1); }
+  function occupancy(assign, m, n) { const c = new Array(m).fill(0); for (let i = 0; i < n; i++) if (assign[i] >= 0) c[assign[i]]++; return c.join('+'); }
+
+  function renderMetrics(sc) {
+    const r = sc.rep, rr = sc.rr, done = sc.stepsDone >= sc.steps;
+    const pills = [];
+    if (sc.optimum) pills.push(sc.liftGap < 1e-9
+      ? ['ok', '✓ lift is an exact corner minimum']
+      : ['no', `lift is +${fmt(sc.liftGap, 2)} above the exact minimum`]);
+    else pills.push(r.localMin ? ['ok', '✓ lift is a discrete local min'] : ['no', '✗ lift is not a discrete local min']);
+    pills.push(r.survives ? ['ok', '✓ survives discrete descent'] : ['no', '✗ broken by discrete descent']);
+    if (rr) pills.push(rr.intact ? ['ok', done ? '✓ intact after release' : '… intact so far'] : ['no', done ? '✗ broke on release' : '… broken so far']);
+    $('pills-' + sc.kind).innerHTML = pills.map(([c, t]) => `<span class="pill ${c}">${t}</span>`).join('');
+    const rows = [
+      ['sec', 'Corner score (discrete)'],
+      [sc.optimum ? 'Bulk layout energy in this graph' : 'Best bulk energy found', fmt(r.bulkE, 1)],
+      ['Lifted', fmt(r.liftE, 1)], ['Change from the lift', fmt(r.dE, 1)],
+      ...(sc.optimum ? [
+        ['Exact corner minimum', fmt(sc.optimum.E, 1)],
+        ['Lift gap above exact minimum', fmt(sc.liftGap, 2)],
+        ['Max absolute degree change', sc.changes.degreeChange],
+        ['Clique-to-bulk edges', `${sc.changes.crossEdges} / ${sc.changes.possibleCrossEdges}`],
+      ] : []),
+      ['Best single move or swap', r.localMin ? 'none improves' : fmt(r.bestDelta, 2)],
+      ['Random starts reaching the block', r.reachStarts ? `${r.reach} / ${r.reachStarts}` : '–'],
+      ['sec', 'Continuous energy'],
+      ['Bulk / lifted', `${fmt(sc.Ebulk, 2)} / ${fmt(sc.Elift, 2)}`], ['Change from the lift', fmt(sc.Elift - sc.Ebulk, 2)],
+      ['Tangent gradient at the lift', sci(sc.tan0)], ['Tangent gradient after the kick', fmt(sc.tanK, 3)],
+      ['Measured kick angle (mean / max)', `${fmt(sc.kickMean, 2)}° / ${fmt(sc.kickMax, 2)}°`],
+      ['Disconnected corner blocks', String(sc.disconnected)],
+      ['sec', `Release · step ${sc.stepsDone} of ${sc.steps}`],
+      ['E − E(lift)', fmt(sc.trace[sc.trace.length - 1], 3)],
+      ['Block spread (max angle)', rr ? fmt(rr.spread, 2) + '°' : '–'],
+      ['Escaped / intruding vertices', rr ? `${rr.escapees} / ${rr.intruders}` : '–'],
+      ['Largest move from the lift', rr ? fmt(rr.moved, 1) + '°' : '–'],
+      ['Bulk corners split or merged', rr ? String(rr.bulkSplit) : '–'],
+      ['Clusters', rr ? String(rr.clusters) : '–']
+    ];
+    $('dl-' + sc.kind).innerHTML = rows.map(([a, b]) => a === 'sec' ? `<div class="sec">${b}</div>` : `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  }
+
+  /* ----- drawing ----- */
+  function draw(sc) {
+    const cv = $('cv-' + sc.kind), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const R = Math.min(W, H) * 0.4, cx = W / 2, cy = H / 2, col = { sphere: css('--sphere'), bulk: css('--bulk'), ink3: css('--ink3'), bad: css('--bad'),
+      blk: css(sc.kind === 'planted' ? '--clique' : '--rand'), ink2: css('--ink2'), ink: css('--ink'), panel: css('--panel'), line: css('--line') };
+    ctx.font = `500 11px ${css('--f-mono') || 'monospace'}`; ctx.textAlign = 'center';
+    const vmode = $('vmode').value;
+    cv.style.cursor = vmode === 'sphere' ? 'grab' : 'default';
+    if (vmode === 'gram') return drawGram(sc, ctx, W, H, col);
+    const P = new Array(sc.N), D = sc.D;
+    let scr;
+    if (vmode === 'star') {
+      const M = sc.m + 1, anc = [];
+      for (let c = 0; c < M; c++) { const a = -Math.PI / 2 + (c === sc.m ? 0 : 2 * Math.PI * (c + 1) / M); anc.push([Math.cos(a), -Math.sin(a)]); }
+      ctx.strokeStyle = col.sphere; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); anc.forEach(([x, y], c) => { const X = cx + R * x, Y = cy - R * y; c ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < sc.N; i++) {
+        const v = sc.X.subarray(i * D, i * D + D), w = sc.cs.C.map(c => { let s = 0; for (let d = 0; d < D; d++) s += c[d] * v[d]; return 10 * s; });
+        const mx = Math.max(...w); let Z = 0, x = 0, y = 0;
+        w.forEach((t, c) => { const e = Math.exp(t - mx); Z += e; x += e * anc[c][0]; y += e * anc[c][1]; });
+        P[i] = [x / Z, y / Z, 1];
+      }
+      scr = q => [cx + R * q[0], cy - R * q[1]];
+      anc.forEach(([x0, y0], c) => { const x = cx + R * x0, y = cy - R * y0; ctx.strokeStyle = col.ink3; ctx.globalAlpha = 0.8;
+        ctx.beginPath(); ctx.arc(x, y, 13, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = col.ink3;
+        ctx.fillText(c === sc.m ? 'new' : 'c' + (c + 1), x + 30 * x0, y - 30 * y0 + 4); });
+    } else {
+      ctx.strokeStyle = col.sphere; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.ellipse(cx, cy, R, R * Math.abs(Math.sin(view.pitch)), 0, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < sc.N; i++) { const v = sc.X.subarray(i * D, i * D + D); P[i] = project(v, sc.B); }
+      scr = q => [cx + R * q[0], cy - R * q[1]];
+      sc.cs.C.forEach((c, i) => { const q = project(c, sc.B), [x, y] = scr(q); ctx.strokeStyle = col.ink3; ctx.globalAlpha = 0.5 + 0.4 * (q[2] > 0);
+        ctx.beginPath(); ctx.arc(x, y, 13, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = col.ink3; ctx.fillText(i === sc.m ? 'new' : 'c' + (i + 1), x, y + (q[1] >= 0 ? -18 : 26)); });
+    }
+    /* edges */
+    const mode = $('edges').value, A = sc.G.A, N = sc.N, ins = new Set(sc.G.inserted);
+    if (mode !== 'none') { ctx.lineWidth = 1;
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { if (!A[i * N + j]) continue;
+        const inB = ins.has(i) && ins.has(j); if (mode === 'block' && !inB) continue;
+        const [x1, y1] = scr(P[i]), [x2, y2] = scr(P[j]); ctx.strokeStyle = inB ? col.blk : col.bulk; ctx.globalAlpha = inB ? 0.35 : 0.08;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } ctx.globalAlpha = 1; }
+    /* points, coincident ones grouped */
+    const lab = sc.rr ? S.clusters(sc.X, N, D, 0.98, sc.act) : null, blockLab = lab ? lab[sc.G.inserted[0]] : -1;
+    const groups = new Map();
+    for (let i = 0; i < N; i++) { const [x, y] = scr(P[i]), key = Math.round(x / 3) + ',' + Math.round(y / 3) + (ins.has(i) ? 'b' : 'u');
+      if (!groups.has(key)) groups.set(key, { x, y, z: P[i][2], n: 0, b: ins.has(i), intr: false }); const g = groups.get(key); g.n++;
+      if (!ins.has(i) && lab && lab[i] === blockLab) g.intr = true; }
+    const gs = Array.from(groups.values()).sort((a, b) => a.z - b.z);
+    for (const g of gs) { const r = 3.5 + Math.min(7, 1.6 * Math.sqrt(g.n)); ctx.globalAlpha = 0.55 + 0.45 * (g.z + 1) / 2;
+      ctx.fillStyle = g.b ? col.blk : col.bulk; ctx.beginPath(); ctx.arc(g.x, g.y, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.strokeStyle = g.intr ? col.bad : col.panel; ctx.stroke();
+      if (g.n > 1) { ctx.fillStyle = col.ink2; ctx.textAlign = 'left'; ctx.fillText('×' + g.n, g.x + r + 3, g.y + 4); } }
+    ctx.globalAlpha = 1;
+  }
+
+  /* Gram matrix of the current embedding, ordered by the lifted corner assignment */
+  function drawGram(sc, ctx, W, H, col) {
+    const N = sc.N, D = sc.D, la = sc.la, ins = new Set(sc.G.inserted);
+    const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => (la[a] - la[b]) || (a - b));
+    const pad = 22, side = Math.min(W, H) - 2 * pad, s = side / N, x0 = (W - side) / 2 + 6, y0 = (H - side) / 2 + 6;
+    const lab = sc.rr ? S.clusters(sc.X, N, D, 0.98, sc.act) : null, blockLab = lab ? lab[sc.G.inserted[0]] : -1;
+    ctx.fillStyle = col.ink;
+    for (let a = 0; a < N; a++) { const i = order[a], oi = i * D;
+      for (let b = 0; b < N; b++) { const j = order[b], oj = j * D; let t = 0; for (let d = 0; d < D; d++) t += sc.X[oi + d] * sc.X[oj + d];
+        if (t <= 0) continue; ctx.globalAlpha = Math.min(1, t) ** 2 * 0.9; ctx.fillRect(x0 + b * s, y0 + a * s, Math.ceil(s), Math.ceil(s)); } }
+    ctx.globalAlpha = 1;
+    /* corner boundaries from the lift */
+    ctx.strokeStyle = col.ink3; ctx.lineWidth = 1; let start = 0;
+    for (let a = 1; a <= N; a++) if (a === N || la[order[a]] !== la[order[a - 1]]) {
+      ctx.strokeRect(x0 + start * s, y0 + start * s, (a - start) * s, (a - start) * s); start = a; }
+    /* identity strip: inserted vertices in the block colour, intruders (bulk vertices clustered with the block) in red */
+    for (let a = 0; a < N; a++) { const i = order[a], intr = !ins.has(i) && lab && lab[i] === blockLab;
+      ctx.fillStyle = intr ? col.bad : ins.has(i) ? col.blk : col.line;
+      ctx.fillRect(x0 - 8, y0 + a * s, 5, Math.max(1, s - 1)); ctx.fillRect(x0 + a * s, y0 - 8, Math.max(1, s - 1), 5); }
+    ctx.fillStyle = col.ink3; ctx.textAlign = 'right'; ctx.fillText('⟨xᵢ, xⱼ⟩, ordered by lifted corner', x0 + side, y0 + side + 16);
+  }
+
+  function drawChart() {
+    const svg = $('chart'), sc = [panes.planted, panes.random].filter(Boolean); if (!sc.length) return;
+    const W = 900, H = 220, L = 64, Rm = 120, T = 14, Bm = 34, all = sc.flatMap(s => s.trace);
+    let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < 1e-6) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const steps = sc[0].steps, X = t => L + (W - L - Rm) * Math.log1p(t) / Math.log1p(steps), Y = v => T + (H - T - Bm) * (hi - v) / (hi - lo);
+    const ink3 = 'var(--ink3)', grid = 'var(--line2)';
+    let out = `<line x1="${L}" x2="${W - Rm}" y1="${Y(0)}" y2="${Y(0)}" stroke="${grid}" stroke-width="1"/>`;
+    for (const v of [lo + pad, 0, hi - pad]) out += `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${ink3}" font-family="JetBrains Mono, monospace">${fmt(v, 2)}</text>`;
+    for (const t of [0, 1, 10, 100, 1000].filter(t => t < steps * 0.8).concat([steps])) out += `<text x="${X(t)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${ink3}" font-family="JetBrains Mono, monospace">${Math.round(t)}</text>`;
+    out += `<text x="${(L + W - Rm) / 2}" y="${H - 0}" text-anchor="middle" font-size="11" fill="${ink3}">release step (log scale)</text>`;
+    const lbl = []; for (const s of sc) { const c = s.kind === 'planted' ? 'var(--clique)' : 'var(--rand)';
+      const pts = s.trace.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+      out += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+      const last = s.trace.length - 1; out += `<circle cx="${X(last)}" cy="${Y(s.trace[last])}" r="4" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
+      lbl.push({ y: Y(s.trace[last]), c, t: s.chartLabel + ' ' + fmt(s.trace[last], 2), x: X(last) }); }
+    lbl.sort((a, b) => a.y - b.y); if (lbl.length === 2 && lbl[1].y - lbl[0].y < 14) { lbl[0].y -= 7; lbl[1].y += 7; }
+    for (const l of lbl) out += `<text x="${l.x + 9}" y="${l.y + 4}" font-size="12" fill="${l.c}" font-family="JetBrains Mono, monospace">${l.t}</text>`;
+    svg.innerHTML = out;
+  }
+
+  /* ----- run ----- */
+  function run() {
+    const p = graphSettings(params(), 0), tok = ++runToken;
+    sphereLabel();
+    $('status').textContent = 'Searching for a bulk layout…';
+    setTimeout(() => {
+      if (tok !== runToken) return;
+      const t0 = performance.now(), pair = preparePair(p);
+      for (const kind of kinds) panes[kind] = setupScenario(kind, pair, p);
+      renderPairLabels(p);
+      $('caseInfo').textContent = pair.info;
+      const ms = Math.round(performance.now() - t0), bulk = pair.planted.bulk;
+      $('status').textContent = p.replay
+        ? `${panes.planted.optimum.examined.toLocaleString()} partitions checked per pane in ${ms} ms. Releasing…`
+        : `Best bulk energy ${fmt(bulk.E, 1)} (occupancy ${occupancy(bulk.assign, p.m, p.n)}), found in ${ms} ms. Releasing…`;
+      release(tok, p);
+    }, 20);
+  }
+  function rerelease() {
+    if (!panes.planted) return run();
+    const p = params(), tok = ++runToken, kickSeed = Date.now() >>> 0;
+    for (const kind of kinds) startRelease(panes[kind], p, kickSeed);
+    $('status').textContent = 'Releasing with a fresh kick…';
+    release(tok, p);
+  }
+  function release(tok, p) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, per = reduce ? p.steps : Math.max(2, Math.ceil(p.steps / 90));
+    const frame = () => {
+      if (tok !== runToken) return;
+      for (const sc of [panes.planted, panes.random]) {
+        for (let s = 0; s < per && sc.stepsDone < p.steps; s++) { sc.stepsDone++; S.step(sc.G, sc.X, sc.D, sc.ec, sc.act, sc.g, sc.r);
+          sc.trace.push(S.contEnergy(sc.G, sc.X, sc.D, sc.ec, sc.act, null) - sc.Elift); }
+        sc.rr = S.releaseReport(sc.G, sc.X, sc.X0, sc.D, sc.la, sc.m); draw(sc); renderMetrics(sc);
+      }
+      drawChart();
+      if (panes.planted.stepsDone < p.steps) requestAnimationFrame(frame);
+      else $('status').textContent = $('status').textContent.replace('Releasing…', 'Done.').replace('Releasing with a fresh kick…', 'Done.');
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /* ----- batch ----- */
+  function makeTally() {
+    return Object.fromEntries(kinds.map(kind => [kind,
+      { globalMin: 0, localMin: 0, survives: 0, intact: 0, connected: 0, reach: 0, reachStarts: 0, dE: [], relE: [] }]));
+  }
+  function batch(sweep) {
+    const p = params();
+    const T = Math.max(1, Math.min(p.replay ? p.saved.length : 500, Number($('trials').value) | 0));
+    const series = (sweep ? basinAngles : [null]).map(angle => ({ angle, done: 0, tally: makeTally() }));
+    const total = T * series.length;
+    let t = 0, pair;
+    batchStop = false;
+    $('batch').disabled = $('sweep').disabled = true;
+    $('stop').disabled = false;
+    $('sweepTable').hidden = !sweep;
+    $('btable').parentElement.hidden = sweep;
+    for (const id of ['stable', 'btable']) {
+      const cells = $(id).tHead.rows[0].cells;
+      descriptions[p.comparison].forEach((entry, index) => { cells[index + 1].textContent = entry.title; });
+    }
+    if (sweep) renderSweep(series);
+    else renderBatch(series[0].tally, 0, p.replay);
+    const one = () => {
+      if (batchStop || t >= total) {
+        $('batch').disabled = $('sweep').disabled = false;
+        $('stop').disabled = true;
+        $('bstatus').textContent = `${t} of ${total} graph-pair runs ${batchStop ? 'before stopping' : 'complete'}.`;
+        return;
+      }
+      const index = t % series.length, row = series[index];
+      const q = graphSettings(p, Math.floor(t / series.length));
+      if (sweep) Object.assign(q, { kickMode: 'angular', kickAngle: row.angle, reach: 0 });
+      if (index === 0) pair = preparePair(q);
+      for (const kind of kinds) {
+        const sc = setupScenario(kind, pair, q), a = row.tally[kind];
+        for (let s = 0; s < q.steps; s++) S.step(sc.G, sc.X, sc.D, sc.ec, sc.act, sc.g, sc.r);
+        const rr = S.releaseReport(sc.G, sc.X, sc.X0, sc.D, sc.la, sc.m);
+        a.localMin += sc.rep.localMin; a.survives += sc.rep.survives; a.intact += rr.intact; a.connected += sc.disconnected === 0;
+        a.globalMin += Number(sc.optimum && sc.liftGap < 1e-9);
+        a.reach += sc.rep.reach; a.reachStarts += sc.rep.reachStarts; a.dE.push(sc.rep.dE);
+        a.relE.push(S.contEnergy(sc.G, sc.X, sc.D, sc.ec, sc.act, null) - sc.Elift);
+      }
+      row.done++;
+      t++;
+      if (sweep) renderSweep(series);
+      else renderBatch(row.tally, row.done, p.replay);
+      $('bstatus').textContent = `${t} of ${total} graph-pair runs…`;
+      setTimeout(one, 0);
+    };
+    one();
+  }
+  function med(a) { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }
+  const pct = (x, n) => n ? `${x} / ${n} <span style="color:var(--ink3)">(${Math.round(100 * x / n)}%)</span>` : '–';
+  function renderSweep(series) {
+    $('stable').tBodies[0].innerHTML = series.map(({ angle, done, tally }) => `
+      <tr><td>${fmt(degrees(angle), 1)}°</td>${kinds.map(kind => `<td class="num">${pct(tally[kind].intact, done)}</td>`).join('')}</tr>
+    `).join('');
+  }
+  function renderBatch(tl, t, exact = false) {
+    const rows = [
+      ...(exact ? [['Lift is an exact corner minimum', k => pct(tl[k].globalMin, t)]] : []),
+      ['Lift is a discrete local minimum', k => pct(tl[k].localMin, t)],
+      ['Block survives discrete descent', k => pct(tl[k].survives, t)],
+      ['Every corner block connected at the lift', k => pct(tl[k].connected, t)],
+      ['Block intact after continuous release', k => pct(tl[k].intact, t)],
+      ['Random starts reaching the block', k => pct(tl[k].reach, tl[k].reachStarts)],
+      ['Median change in corner score from the lift', k => fmt(med(tl[k].dE), 1)],
+      ['Median E − E(lift) after release', k => fmt(med(tl[k].relE), 3)]
+    ];
+    $('btable').tBodies[0].innerHTML = rows.map(([n, f]) => `<tr><td>${n}</td><td class="num">${f('planted')}</td><td class="num">${f('random')}</td></tr>`).join('');
+  }
+
+  /* ----- interaction ----- */
+  for (const id of ['cv-planted', 'cv-random']) {
+    const cv = $(id); let drag = null;
+    cv.addEventListener('pointerdown', e => { if ($('vmode').value !== 'sphere') return; drag = [e.clientX, e.clientY, view.yaw, view.pitch]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => { if (!drag) return; view.yaw = drag[2] + (e.clientX - drag[0]) * 0.01; view.pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.01));
+      if (panes.planted) { draw(panes.planted); draw(panes.random); } });
+    const end = () => { drag = null; cv.style.cursor = $('vmode').value === 'sphere' ? 'grab' : 'default'; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  }
+  $('run').addEventListener('click', run); $('rerelease').addEventListener('click', rerelease);
+  $('batch').addEventListener('click', () => batch(false));
+  $('sweep').addEventListener('click', () => batch(true));
+  $('kickMode').addEventListener('change', showKickFields);
+  $('comparison').addEventListener('change', changeComparison);
+  $('replaySize').addEventListener('change', () => { fillReplaySeeds(); setReplayWeights(); run(); });
+  $('replaySeed').addEventListener('change', run);
+  $('stop').addEventListener('click', () => { batchStop = true; });
+  $('edges').addEventListener('change', () => { if (panes.planted) { draw(panes.planted); draw(panes.random); } });
+  $('vmode').addEventListener('change', () => { showViewHint(); if (panes.planted) { draw(panes.planted); draw(panes.random); } });
+  for (const id of ['m', 'extra']) $(id).addEventListener('input', sphereLabel);
+  window.addEventListener('resize', () => { if (panes.planted) { draw(panes.planted); draw(panes.random); } });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (panes.planted) { draw(panes.planted); draw(panes.random); drawChart(); } });
+  sphereLabel();
+  showKickFields();
+  showViewHint();
+  if (data.length) fillReplaySeeds();
+  else for (const option of $('comparison').options) option.disabled = option.value !== 'live';
+  renderBatch(makeTally(), 0);
+  run();
+})();
+</script>

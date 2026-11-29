@@ -282,6 +282,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <h3>Does searching the clusters recover more whole cliques?</h3>
           <p>The matched comparison was a tie. Both searches used signed codegree to rank triangles and the same procedure to complete them. Searching within clusters recovered <strong>12 of 14</strong> cliques, as did searching the whole graph, with 1,024 triangles tried per graph in each arm. <a href="#corner-evidence">Matched recovery tests</a></p>
         </article>
+        <article id="simplex-lift">
+          <h3>Does a clique placed on its own corner stay there?</h3>
+          <p>A newer test asks about stability rather than discovery. The graph is split across the corners of a regular simplex on a sphere, and the inserted vertices get a fresh corner one dimension up. On small graphs (16 and 40 bulk vertices, ordinary planting), a planted clique stayed intact after release in all <strong>960</strong> runs and held through kicks of up to <strong>29°</strong>, while a random block with the same cross edges came apart at <strong>3–6°</strong>. Exhaustive search over corner assignments of 11-vertex graphs found the lifted layout globally optimal on <strong>37 of 40</strong> degree-matched graphs with a 5-clique, against <strong>5 of 40</strong> with ordinary planting; on graphs this small, the degree-preserving switches also thin the clique’s edges to the rest of the graph. Optimizers started from random layouts did not reach the planted corner on graphs of 250 or more vertices, so this is a stable target, not yet a way to find it. <a href="simplex-lift/">Simplex Lift Lab</a></p>
+        </article>
       </div>
     </section>
 
