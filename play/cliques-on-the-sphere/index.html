@@ -122,6 +122,7 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .el-slider { display: inline-flex; align-items: center; gap: 4px; color: var(--c) }
 .el-slider input { width: 90px; accent-color: var(--c) }
 .el-slider output { min-width: 2.6em; color: var(--muted) }
+.el-note { font-size: .8rem; color: var(--muted); margin-top: 4px }
 .el-stats { font-size: .82rem; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums }
 .overview-fig { margin: 4px 0 18px }
 .overview-fig img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 6px }
@@ -301,7 +302,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <div class="el-views"><canvas id="elGraph" aria-label="The example graph with the selected term highlighted"></canvas><canvas id="elSphere" aria-label="The graph's vertices on the sphere; drag to rotate"></canvas></div>
         <div id="elControls"></div>
         <p class="el-stats" id="elStats"></p>
-        <figcaption>The sphere energy, running live. Each coloured term of the equation is one kind of primitive; click a term to highlight an example in the graph (left) and on the sphere (right, drag to rotate). Orange vertices are the clique. Here the energy is minimized by plain gradient descent, without the transport step of the recorded runs, so it shows spread, partly contracted and collapsed phases rather than four corners.</figcaption>
+        <figcaption>The sphere energy, running live. Each coloured term of the equation is one kind of primitive; click a term to highlight an example in the graph (left) and on the sphere (right, drag to rotate). Orange vertices are the clique. The two weight settings are the recorded runs’ gather and quench energies; here they are minimized by plain gradient descent, without the transport step, so the quench spreads the cloud rather than forming four corners. Try gather, then switch to quench without restarting.</figcaption>
       </figure>
       <p>I place each vertex at a point on a sphere and move the points to lower an energy. Edges act as springs that pull their endpoints together; three vertices that form a closed triangle are pulled closer still; three vertices with no edges among them push apart. Because the clique is packed with triangles, its vertices should end up near one another, and triangles whose corners sit close together become good guesses. On the ordinary sphere S² the points settle into four clusters at the corners of a tetrahedron (panel b, and the replay at the top of the page). The same energy runs unchanged on higher-dimensional spheres S<sup><var>j</var></sup>.</p>
       <p>The four clusters have a reason: the energy rewards spreading the points evenly, and the smallest even arrangement is a regular simplex (a tetrahedron on S², <var>j</var>+2 corners on S<sup><var>j</var></sup>). This suggests a <strong>lifted energy</strong>: put the rest of the graph on the corners of a simplex and give the clique a corner of its own. Written in terms of the inner products between points, the layout is a rank-limited (Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>) version of a program over all such matrices of inner products; raising the dimension relaxes the rank limit, which is what Aim 1 exploits.</p>
@@ -827,7 +828,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
 <script src="transport-solver.js?v=2"></script>
 <script src="experiment.js?v=3"></script>
-<script src="energy-lab.js?v=1"></script>
+<script src="energy-lab.js?v=2"></script>
 <script>
 (() => {
   'use strict';
