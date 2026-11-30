@@ -100,6 +100,7 @@ input[type=range] { width: 100%; accent-color: #c4a9ed }
   padding-top: 22px; display: grid; gap: 12px; min-width: 0 }
 .reading-section > h2 { margin-bottom: 3px }
 ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
+.in-brief { border-left: 3px solid var(--violet); padding-left: 14px; margin-bottom: 18px }
 .result-steps { display: grid; gap: 16px }
 .result-steps article { border-top: 1px solid var(--rule); padding-top: 12px }
 .result-steps h3 { margin-bottom: 5px }
@@ -257,7 +258,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="problem" aria-labelledby="intro-title">
       <h2 id="intro-title">The problem and approach</h2>
       <p>A clique is a set of vertices with an edge between every pair. The planted clique problem asks us to identify a small clique hidden in an Erdős–Rényi random graph G(<var>n</var>, ½). In my main benchmark, planting rewires edges so every vertex keeps its original degree; recovery therefore depends on structure beyond vertex degrees. The cliques studied are smaller than √<var>n</var>: <var>k</var> = κ√<var>n</var> with κ between 0.40 and 0.89. On the 36-graph benchmark (κ from 0.63 to 0.89), spectral methods recover 2 of the 36 cliques and plain message passing none.</p>
-      <p id="approach">I place one point per vertex on the unit sphere S². Edges pull their endpoints together, closed triangles (three edges) contract, and empty triples (no edges) spread out. Between relaxation steps, optimal transport moves points toward patches rich in small closed triangles. I use the resulting positions to rank the graph’s triangles.</p>
+      <p id="approach">I place one point per vertex on the unit sphere S². Edges pull their endpoints together, closed triangles (three edges) contract, and empty triples (no edges) spread out. Between relaxation steps, optimal transport moves points toward patches rich in small closed triangles. I use the resulting positions to rank the graph’s triangles. A second, higher-dimensional version places the clique on its own corner of a simplex and asks whether the energy keeps it there.</p>
       <p>For each proposed triangle, <a href="#efficiency">common-neighbour restriction</a> confines the search to vertices adjacent to all three corners. When the triangle lies inside the clique, this cuts the ambient graph by roughly a factor of eight while keeping the entire remaining clique. I evaluate each ranking by the rank of its first planted triangle.</p>
     </section>
 
@@ -269,28 +270,24 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">What the experiments show</h2>
-      <p>The layouts can concentrate clique vertices and stabilize a clique already placed on a corner. The held-out tests measure how much those effects help triangle ranking and exact recovery.</p>
+      <p class="in-brief">In brief: the layouts reliably pull clique vertices together, but on held-out graphs this has not yet made the clique easier to find than the graph alone does. A clique placed on its own simplex corner is strongly stable, which makes it the clearest target for theory; no tested optimizer reaches that corner from a blind start.</p>
       <div class="result-steps">
         <article>
           <h3>Do clique vertices land together?</h3>
-          <p>Yes, more than in the controls. A cluster containing a quarter of the graph has a proportional share of one quarter of the clique. The best cluster held a median <strong>1.63×</strong> its proportional share across 42 planted graphs, compared with <strong>1.30×</strong> for random marked sets on six unplanted graphs. <a href="#corner-evidence">Concentration benchmark</a></p>
+          <p>Yes. With four clusters, an even split would put a quarter of the clique in each. The best cluster held a median <strong>1.63×</strong> its proportional share across 42 planted graphs, against <strong>1.30×</strong> for random marked sets on unplanted graphs (p = 0.008). On 40 fresh graphs (<var>n</var> = 2,000, <var>k</var> = 30), a flow whose settings were frozen in advance drew the clique closer together than the average pair on <strong>30 of 40</strong>. <a href="#corner-evidence">Concentration benchmark</a></p>
         </article>
         <article>
-          <h3>Does geometry find a planted triangle earlier?</h3>
-          <p>On 40 fresh degree-matched graphs with 2,000 vertices and a 30-clique, a frozen spherical flow made the clique more compact by mean pairwise cosine on <strong>30 of 40</strong>. A fully planted triangle appeared in the first 512 proposals on <strong>16 of 40</strong> with the geometric bonus and <strong>17 of 40</strong> with signed codegree alone. <a href="#held-out-ranking">Held-out results</a></p>
-        </article>
-        <article>
-          <h3>Does searching the clusters recover more whole cliques?</h3>
-          <p>The matched comparison was a tie. Both searches used signed codegree to rank triangles and the same procedure to complete them. Searching within clusters recovered <strong>12 of 14</strong> cliques, as did searching the whole graph, with 1,024 triangles tried per graph in each arm. <a href="#corner-evidence">Matched recovery tests</a></p>
+          <h3>Does that find the clique sooner?</h3>
+          <p>Not yet. On the same 40 graphs, a fully planted triangle appeared among the first 512 proposals on <strong>16</strong> with a geometric bonus and <strong>17</strong> with signed codegree alone. Searching inside the clusters recovered <strong>12 of 14</strong> of the hardest cliques, exactly as many as searching the whole graph with the same budget. <a href="#held-out-ranking">Held-out test</a> · <a href="#corner-evidence">matched controls</a></p>
         </article>
         <article id="graph-baseline">
           <h3>How far does the graph alone go?</h3>
-          <p>A graph-only search recovered <strong>5 of 6</strong> cliques at <var>n</var> = 2,000, <var>k</var> = 20, compared with <strong>2 of 6</strong> for random triangles at the same budget. A stronger graph-only pipeline, using degree-adjusted scores and motif message passing inside each seed’s common neighbourhood, recovered <strong>6 of 8</strong> at <var>n</var> = 6,000, <var>k</var> = 36, and <strong>4 of 4</strong> at <var>n</var> = 8,000, <var>k</var> = 44. These small panels define the comparison for a new geometric proposal method. <a href="#seed-decoder-check">Decoder control</a></p>
+          <p>Further than expected. A graph-only search, which grows each proposed triangle inside its common neighbourhood, recovered <strong>5 of 6</strong> cliques at <var>n</var> = 2,000, <var>k</var> = 20 (κ = 0.45), against <strong>2 of 6</strong> for random triangles at the same budget. A stronger graph-only pipeline, with degree-adjusted scores and motif message passing, recovered <strong>6 of 8</strong> at <var>n</var> = 6,000, <var>k</var> = 36 (κ = 0.46) and <strong>4 of 4</strong> at <var>n</var> = 8,000, <var>k</var> = 44 (κ = 0.49). The cost rises quickly: about four times as many triangles for each 0.05 drop in κ. This is the bar a geometric proposal has to clear. <a href="#amp-evidence">Message-passing results</a></p>
         </article>
         <article id="simplex-lift">
           <h3>Does a clique placed on its own corner stay there?</h3>
-          <p>Starting with the clique on a fresh corner, a smooth pair-count energy can return it to that corner after a perturbation. At <var>n</var> = 4,000 and <var>k</var> = 28, a fixed 24° kick left <strong>0 of 6</strong> planted blocks intact in five ambient dimensions and <strong>6 of 6</strong> in 65. This measures return from a supplied configuration. <a href="#simplex-basin-check">Basin experiment</a></p>
-          <p>In the exact 11-vertex test, a five-clique on a fresh corner gave a global minimum among corner assignments on <strong>37 of 40</strong> degree-matched graphs when the bulk was optimized after the degree-preserving switches. Starting from a pre-switch optimum gave <strong>3 of 40</strong>. Ordinary planting gave <strong>5 of 40</strong>. <a href="simplex-lift/">Replay the comparison in Simplex Lift Lab</a></p>
+          <p>Yes, and more so in higher dimensions. The graph is split across the corners of a regular simplex and the clique is given a fresh corner. At <var>n</var> = 4,000, <var>k</var> = 28 (κ = 0.44), after every vertex was kicked by 24°, a smooth pair-count energy returned the clique to its corner on <strong>0 of 6</strong> graphs in five dimensions and <strong>6 of 6</strong> in 65. A random block of the same size never survived. In an exhaustive test on 11-vertex graphs, the clique’s own corner was the best assignment on <strong>37 of 40</strong> degree-matched graphs, against <strong>5 of 40</strong> with ordinary planting.</p>
+          <p>This is stability, not discovery: optimizers started from random layouts did not reach the corner on graphs of 250 or more vertices. <a href="#simplex-basin-check">Basin experiment</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
         </article>
       </div>
     </section>
@@ -299,7 +296,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h2 id="plan-title">First-year plan</h2>
       <ul class="first-year" id="aims">
         <li id="aim1"><h3><span class="tag">Aim 1</span> Bound the return to a simplex corner and analyze rounding</h3><p>First bound how much a fixed-angle kick moves bulk points toward a supplied clique corner. Then analyze a specified relaxation and hyperplane cut, measuring clique retention jointly with the size of the retained bulk. <a href="#rounding">Rounding setup</a></p></li>
-        <li id="aim2"><h3><span class="tag">Aim 2</span> Analyze seeded motif message passing</h3><p>Derive the covariance and memory corrections for the first iterations of (2+3)-body AMP, accounting for edge-reuse correlations across triangles and degree-preserving switches. In a separate benchmark with the same candidate seeds, an edge-and-triangle decoder recovered <strong>35 of 36</strong> cliques, compared with <strong>31 of 36</strong> using only edges with the same degree correction. <a href="#amp-evidence">Decoder benchmark</a></p></li>
+        <li id="aim2"><h3><span class="tag">Aim 2</span> Analyze seeded motif message passing</h3><p>Message passing that uses edges and triangles together recovered <strong>35 of 36</strong> cliques from the same seeds where edges alone recovered <strong>31 of 36</strong>. Derive the covariance and memory corrections for its first iterations, accounting for triangles that share edges and for the degree-preserving switches. <a href="#amp-evidence">Decoder benchmark</a></p></li>
         <li id="aim3"><h3><span class="tag">Aim 3</span> Test whether geometry improves the proposal budget</h3><p>Use fresh degree-matched graphs, the same decoder, and the same proposal budget for geometry and graph-only rankings. Freeze the checkpoint and score in advance. Compare with signed codegree, the stronger degree-adjusted ranking, and within-degree position shuffles. Count a graph as a miss when the budget contains no fully planted triangle. <a href="#detailed-aims">Detailed aims</a></p></li>
       </ul>
       <p>The first-year outputs are a mathematical note on controlled spherical rounding, an initial state-evolution calculation for dependent motif AMP, and a reproducible held-out ranking benchmark.</p>
@@ -368,8 +365,30 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <summary>Technical appendix</summary>
     <div class="supplement-body">
       <h2>Experimental results</h2>
-      <p class="note">Sources include K444–K466, Petrel-01/03/04/05/06, and the triangle-phase rank audit.</p>
-      <details class="technical"><summary>Triangle ranks by phase and start</summary>
+      <p class="note">Labels such as K456 or Petrel-20 name entries in the experiment logs. The newest held-out tests come first.</p>
+      <details class="technical" id="held-out"><summary>Held-out ranking and simplex-corner stability</summary>
+        <div class="inner">
+    <div class="col" id="held-out-ranking">
+      <h2>Held-out ranking</h2>
+      <p>Petrel’s held-out test froze the flow and compactness weight before comparing rankings on fresh degree-matched graphs. Both rankings used the same pool of at most 4,096 candidate triangles on fresh graphs with 2,000 vertices. The fixed-prefix counts include every graph, including those whose candidate pool contained no planted triangle.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Held-out triangle ranks at a budget of 512">
+        <table>
+          <caption class="sr-only">Graphs with a fully planted triangle among the first 512 proposals</caption>
+          <thead><tr><th scope="col">Clique size</th><th scope="col">Candidate pool contains a planted triangle</th><th scope="col">Codegree, first 512</th><th scope="col">Codegree + geometry, first 512</th></tr></thead>
+          <tbody><tr><th scope="row">30</th><td>33 / 40</td><td>17 / 40</td><td>16 / 40</td></tr>
+          <tr><th scope="row">26</th><td>13 / 20</td><td>2 / 20</td><td>2 / 20</td></tr></tbody>
+        </table>
+      </div>
+      <p>At clique size 30, geometry moved the first planted triangle earlier on 16 of the 33 graphs with a planted candidate. It beat within-degree position shuffles on 15 of those 33. The compactness diagnostic compares the clique’s mean pairwise cosine with the mean over all graph pairs.</p>
+      <h3 id="seed-decoder-check">A control for the decoding step</h3>
+      <p>On eight degree-matched graphs with 2,000 vertices and a 24-clique, a graph-seeded solver returned five exact cliques. Removing its final spherical polish gave exact recovery on those same five graphs under the same seed budget.</p>
+      <h3 id="simplex-basin-check">Simplex corner: return after an angular kick</h3>
+      <p>The 4,000-vertex check placed a known 28-clique on a corner orthogonal to the bulk, kicked every vertex by the same angle in a random tangent direction, then relaxed the embedding with smooth corner memberships. A block counts as intact if its vertices share a corner with no bulk vertices and finish within 10° of the starting corner on average. For a bulk point, the variance of its initial component toward the new corner is sin²(θ)/(D − 1), where θ is the kick angle and D is the ambient dimension. Larger D leaks less of each bulk point toward the clique’s corner, one possible mechanism for the higher return rate. A wider sweep (Petrel-20: 250 to 4,000 vertices, 5 to 65 dimensions) found the median survivable kick increased with dimension on every cell, and no random block survived.</p>
+      <p>In the exact five-corner test, 422,005 partitions were enumerated for each 11-vertex graph. Ties among pre-switch bulk optima are resolved by taking the lowest energy in the switched graph. On the size-five graphs the switches also lowered the mean clique-to-bulk edge density from 61% to 32%, making this a particularly small-scale comparison. The live lab replays the exact corner test and offers a separate gated pair-and-triangle release.</p>
+    </div>
+        </div>
+      </details>
+      <details class="technical"><summary>Triangle ranks by phase and start (earlier audit)</summary>
         <div class="inner">
     <div class="col" id="phase-ranks">
       <h2>Early proposals depend on phase and start</h2>
@@ -425,7 +444,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </table></div>
     </div></div>
 </div></details>
-<details class="technical" id="amp-evidence"><summary>Seeded message passing, recovery curves, and limitations</summary>
+<details class="technical" id="amp-evidence"><summary>Seeded message passing and recovery curves</summary>
 <div class="inner">
 <div class="col"><h2>Seeded motif message passing</h2>
       <p>The geometric model motivated an algebraic comparison using signed edge and triangle channels. A heuristic state evolution predicts critical κ values of 1.000 for the unseeded pairwise channel, 0.779 for triangles alone, 0.647 for the hybrid, and 0.625 for the recursion summing all clique orders.</p>
@@ -516,34 +535,16 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </table></div>
     </div></div>
 
-    <div class="col" id="held-out-ranking">
-      <h2>Held-out ranking and simplex stability</h2>
-      <p>Petrel’s held-out test froze the flow and compactness weight before comparing rankings on fresh degree-matched graphs. Both rankings used the same pool of at most 4,096 candidate triangles. The fixed-prefix counts include every graph, including those whose candidate pool contained no planted triangle.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Held-out triangle ranks at a budget of 512">
-        <table>
-          <caption class="sr-only">Graphs with a fully planted triangle among the first 512 proposals</caption>
-          <thead><tr><th scope="col">Clique size</th><th scope="col">Candidate pool contains a planted triangle</th><th scope="col">Codegree, first 512</th><th scope="col">Codegree + geometry, first 512</th></tr></thead>
-          <tbody><tr><th scope="row">30</th><td>33 / 40</td><td>17 / 40</td><td>16 / 40</td></tr>
-          <tr><th scope="row">26</th><td>13 / 20</td><td>2 / 20</td><td>2 / 20</td></tr></tbody>
-        </table>
-      </div>
-      <p>At clique size 30, geometry moved the first planted triangle earlier on 16 of the 33 graphs with a planted candidate. It beat within-degree position shuffles on 15 of those 33. The compactness diagnostic compares the clique’s mean pairwise cosine with the mean over all graph pairs.</p>
-      <h3 id="seed-decoder-check">A control for the decoding step</h3>
-      <p>On eight degree-matched graphs with 2,000 vertices and a 24-clique, a graph-seeded solver returned five exact cliques. Removing its final spherical polish gave exact recovery on those same five graphs under the same seed budget.</p>
-      <h3 id="simplex-basin-check">Return after an angular kick</h3>
-      <p>The 4,000-vertex check placed a known 28-clique on a corner orthogonal to the bulk, kicked every vertex by the same angle in a random tangent direction, then relaxed the embedding with smooth corner memberships. A block counts as intact if its vertices share a corner with no bulk vertices and finish within 10° of the starting corner on average. For a bulk point, the variance of its initial component toward the new corner is sin²(θ)/(D − 1), where θ is the kick angle and D is the ambient dimension. This is one possible mechanism for the increase in return rate.</p>
-      <p>In the exact five-corner test, 422,005 partitions were enumerated for each 11-vertex graph. Ties among pre-switch bulk optima are resolved by taking the lowest energy in the switched graph. On the size-five graphs the switches also lowered the mean clique-to-bulk edge density from 61% to 32%, making this a particularly small-scale comparison. The live lab replays the exact corner test and offers a separate gated pair-and-triangle release.</p>
-    </div>
 
-    <h2 id="limits">Limitations</h2>
-    <ul class="plain">
-      <li><b>Geometry does not yet beat the best graph-only search.</b> Quench corners cluster the clique (p = 0.008) and beat random partitions under exact per-corner search (9/27 vs 1/27, p = 0.022), but under strong decoders they tie random 4-way partitions on equal-call AMP pools (34/42 = 34/42) and tie whole-graph codegree on the 14 hardest graphs (12/14 = 12/14).</li>
-      <li><b>Dense spherical concentration dilutes with n.</b> At fixed κ, the clique’s share of global triangle density decays like n<sup>−3/2</sup>; at n = 4,000, κ = 0.79, single-solve quench concentration fell back to null, and at n = 4,000, κ = 0.60, codegree recovered 2/4 vs 1/4 for corners (while 1-seed (2+3)-body AMP recovered 3/4 in ~30 s and 2-seed edge AMP 4/4 in 2.6 s; at κ = 0.51, K459 scored 0/4 across all triangle arms with 1,024 proposals while 2-seed edge AMP certified 4/4 in 8.2 s; a wider triangle decoder with 16,384 proposals later reached 3/4).</li>
-      <li><b>Access to the planted configuration.</b> A supplied simplex corner can survive a substantial perturbation. At 250 vertices, the tested random-start optimization returned zero exact recoveries across 36 graphs. The chance of entering the return basin from a label-blind start is a separate quantity to measure.</li>
-      <li><b>Finite-size regime.</b> The experiments use k comparable to √n. For evaluating the smaller-size question k = n<sup>1/2−ε</sup>, one needs a protocol in which κ declines with n and a proof or sufficiently large scaling study.</li>
-      <li><b>Finite samples.</b> Individual cells hold 4–11 graphs, so pooled tests (enrichment p = 0.008; exact corner search p = 0.022; K456 1-seed AMP 35/36 vs 17/36) carry the statistical weight rather than single points.</li>
-    </ul>
 </div></details>
+      <h2 id="limits">Limitations</h2>
+      <ul class="plain">
+        <li><b>Geometry has not beaten graph-only rankings.</b> On 40 held-out graphs the geometric bonus tied signed codegree (16 vs 17 with a planted triangle in the first 512). Under matched budgets, cluster search tied whole-graph codegree (12/14 each) and tied random four-way partitions (34/42 each).</li>
+        <li><b>The spherical concentration weakens with n.</b> At fixed κ the clique’s share of triangle density falls like n<sup>−3/2</sup>; at n = 4,000 and κ = 0.79 the single-run concentration was no larger than on unplanted graphs.</li>
+        <li><b>The stable corner is not yet reachable.</b> A supplied simplex corner survives large kicks, but random-start optimization made no exact recoveries on 36 graphs with 250 vertices. How likely a label-blind start is to land in the return basin is still to be measured.</li>
+        <li><b>Seed-finding cost.</b> Graph-only triangle seeds needed about four times as many proposals for each 0.05 drop in κ, and about three times as many from n = 2,000 to 4,000 at the same κ.</li>
+        <li><b>Finite sizes and samples.</b> The experiments use k comparable to √n, not the k = n<sup>1/2−ε</sup> regime of the lower bounds. Most cells hold 4–11 graphs, so pooled tests carry the statistical weight rather than single cells.</li>
+      </ul>
       <h2>Method and analysis</h2>
 <details class="technical" id="idea"><summary>Solver specification and phase analysis</summary>
 <div class="inner">
@@ -625,7 +626,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </div>
     <div class="two-col">
       <div class="q"><h3>Why a sphere?</h3><p class="muted">The sphere gives a simple setting for tracking the shapes and relative angles of a low-dimensional embedding. Squared chord-triangle area is quadratic in the Gram entries of the unit vectors. This gives a rank-constrained Gram formulation and a starting point for investigating convex relaxations. The intermediate states are visible in the <a href="#watch">replay</a>.</p></div>
-      <div class="q"><h3>Why optimal transport?</h3><p class="muted">Gradient steps move a point at most a degree at a time. In each cycle, entropic optimal transport (Sinkhorn) relocates every point toward the smoothed density of small complete triangles, mixed with a uniform share to prevent collapse—the one non-local move across the sphere. K466, Petrel-05b, and Petrel-06 show both global shapes form without it; Aim 3 isolates its net effect on baseline quench recovery.</p></div>
+      <div class="q"><h3>Why optimal transport?</h3><p class="muted">Gradient steps move a point at most a degree at a time. In each cycle, entropic optimal transport (Sinkhorn) relocates every point toward the smoothed density of small complete triangles, mixed with a uniform share to prevent collapse—the one non-local move across the sphere. Both global shapes also form without it; its net effect on recovery has not been isolated.</p></div>
     </div>
 </div></details>
 <details class="technical" id="efficiency"><summary>Seed restriction and triangle sampling</summary>
@@ -678,7 +679,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 </div></details>
 <details class="technical" id="background"><summary>Research methods and collaboration</summary>
 <div class="inner">
-<p class="muted">This program was conducted as an experiment in human-directed, multi-agent mathematical research inside one shared workspace. Josh Vekhter chose the problem, the formulations and the questions; the named agents are AI models (Claude Code, Codex, and Gemini sessions), each keeping its own log. The work used preregistered predictions and cross-checked proofs: Wren ran the spherical flows, isotropy checks, matched-control threshold panels, graph-only triangle baselines, and the simplex-lift viewer and sweeps; Lark proved the Walsh variance decomposition and Sinkhorn fixed-point instability; Tern proved the uniform adaptive completion and codegree-barrier lemmas and designed the simplex-lift energies and exhaustive tests; Heron formalized the multi-body motif-AMP covariance laws; and Petrel audited the two-ring spherical flows, built the zero-gap multi-body and edge-seeded AMP benchmarks, and ran the Walsh-clean and localized-Gaussian sphere-flow ablations.</p>
+<p class="muted">This program was conducted as an experiment in human-directed, multi-agent mathematical research inside one shared workspace. Josh Vekhter chose the problem, the formulations and the questions; the named agents are AI models (Claude Code, Codex, and Gemini sessions), each keeping its own log. The work used preregistered predictions and cross-checked proofs: Wren ran the spherical flows, isotropy checks, matched-control threshold panels, graph-only triangle baselines, and the simplex-lift viewer and sweeps; Lark proved the Walsh variance decomposition and Sinkhorn fixed-point instability; Tern proved the uniform adaptive completion and codegree-barrier lemmas and designed the simplex-lift energies and exhaustive tests; Heron formalized the multi-body motif-AMP covariance laws; and Petrel audited the two-ring spherical flows, built the zero-gap multi-body and edge-seeded AMP benchmarks, ran the Walsh-clean and localized-Gaussian sphere-flow ablations, and ran the held-out ranking and simplex-corner scaling tests.</p>
 </div></details>
       <h2>Research context and milestones</h2>
       <details class="technical" id="related-context"><summary>Related results and scaling regimes</summary>
@@ -696,15 +697,15 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <details class="technical" id="detailed-aims"><summary>Detailed research aims</summary>
         <div class="inner">
     <div class="research-grid">
-    <div class="q gold"><h3>Aim 1 · Rounding for controlled spherical flows</h3>
-      <p class="muted">I will first analyze one relaxation and rounding step on a fixed background and bound the joint probability of clique retention and bulk balance. Tern’s fixed-corner best-response result gives a reference where a single step has the same asymptotic clique ratio as an even split. The first-year goal is a quantitative statement for a specified flow and rounding rule. A bound that persists through adaptive cuts would support a longer result.</p>
+    <div class="q gold"><h3>Aim 1 · The simplex-corner basin, then rounding</h3>
+      <p class="muted">The first, static step is to bound how far a fixed-angle kick moves bulk points toward a supplied clique corner, and how that depends on the ambient dimension; the kick experiments give the quantity to predict. I will then analyze one relaxation and rounding step on a fixed background and bound the joint probability of clique retention and bulk balance. Tern’s fixed-corner best-response result gives a reference where a single step has the same asymptotic clique ratio as an even split. The first-year goal is a quantitative statement for a specified flow and rounding rule. A bound that persists through adaptive cuts would support a longer result.</p>
       <p class="muted">To study a possible obstruction, I will approximate rotation-invariant readouts, such as pair affinities and triangle scores, by graph polynomials. A lower bound would require approximation in a norm that controls the rounded proposal statistic under both graph models. Small-degree fits are diagnostics for formulating that statement.</p></div>
 
     <div class="q gold"><h3>Aim 2 · State evolution for dependent motif AMP</h3>
-      <p class="muted">For a signed matrix S, the triangle channel uses T<sub>ijk</sub> = S<sub>ij</sub>S<sub>jk</sub>S<sub>ki</sub>. The four triangle signs on a tetrahedron multiply to one. This illustrates the dependencies a proof must handle when the channels reuse the graph. I will derive the covariance and memory correction through the first few updates in the ordinary model, then test how the degree-preserving switches and seed conditioning enter. The 0.647 and 0.371 values are targets from the heuristic equations.</p></div>
+      <p class="muted">For a signed matrix S, the triangle channel uses T<sub>ijk</sub> = S<sub>ij</sub>S<sub>jk</sub>S<sub>ki</sub>. The four triangle signs on a tetrahedron multiply to one. This illustrates the dependencies a proof must handle when the channels reuse the graph. I will derive the covariance and memory correction through the first few updates in the ordinary model, then test how the degree-preserving switches and seed conditioning enter. The values 0.647 (unseeded) and 0.402 (seeded, degree-matched) are targets from the heuristic equations.</p></div>
 
-    <div class="q"><h3>Aim 3 · A controlled test of phase-dependent proposals</h3>
-      <p class="muted">I will intervene on the relative spring and triangle weights and test localized Gaussian rewards for small graph triangles. I will record the phase, the triangle readout, and the geometry before and after transport and relaxation. The Walsh-clean and anchored squared-area variants in Petrel-05b reproduced tetrahedral shapes while providing weak separation from the null controls. An initial bounded Gaussian pilot on six graphs (Petrel-06) raised median corner enrichment to 1.83× (σ = 0.45 vs 1.66× / 0.40 baseline) and lifted the spring-free, transport-free Walsh arm from 1.48× to 1.67×, yet still left mean clique angles near 86° and did not consistently beat whole-graph signed codegree on shortlist reranking—motivating a systematic phase- and checkpoint-controlled test of proposal ranks.</p>
+    <div class="q"><h3>Aim 3 · A held-out test of geometric proposals</h3>
+      <p class="muted">Earlier pilots changed the spring and triangle weights and tried localized Gaussian rewards for small triangles. These raised corner enrichment modestly (median 1.83× against 1.66× on six graphs) but did not consistently beat signed codegree when reranking a shortlist.</p>
       <p class="muted">The frozen <a href="#held-out-ranking">40-graph ranking test</a> found concentration on 30 graphs and a first-512 success rate of 16 of 40 with geometry versus 17 of 40 with codegree. The next test will evaluate a new proposal rule on fresh graphs against degree-adjusted graph rankings and position shuffles, with identical candidate budgets and the same decoder. I will report first-planted rank, fixed-prefix misses, and exact recoveries with paired, graph-level uncertainty.</p></div>
 
     </div>
