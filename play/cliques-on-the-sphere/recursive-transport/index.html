@@ -1,0 +1,204 @@
+<meta charset="utf-8">
+<title>Clique Flows on Spheres</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an instrument panel. The sphere canvas is the specimen; controls and the two read-out charts sit beside it, stacking on phones. */
+:root{
+  --bg:#f3f4f1; --panel:#ffffff; --ink:#1d2221; --muted:#5d6764; --rule:#d9ddd8; --ghost:#9aa39f;
+  --clique:#d9580f; --clique-soft:rgba(217,88,15,.18); --bulk:#4a5754; --edge:rgba(60,72,70,.16);
+  --a1:#b9d3e6; --a2:#7aa9cc; --a3:#3d78a8; --a4:#164a74; --sphere:#e9ecea;
+  --display:"Instrument Sans",system-ui,sans-serif; --body:"Instrument Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121615; --panel:#1a1f1e; --ink:#e6ebe9; --muted:#9aa5a1; --rule:#2c3432; --ghost:#5d6865;
+  --clique:#ff8a3d; --clique-soft:rgba(255,138,61,.22); --bulk:#aab6b2; --edge:rgba(200,215,210,.13);
+  --a1:#2b4a63; --a2:#3f74a0; --a3:#6ea6d4; --a4:#b5d7f2; --sphere:#1f2625; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615; --panel:#1a1f1e; --ink:#e6ebe9; --muted:#9aa5a1; --rule:#2c3432; --ghost:#5d6865;
+  --clique:#ff8a3d; --clique-soft:rgba(255,138,61,.22); --bulk:#aab6b2; --edge:rgba(200,215,210,.13);
+  --a1:#2b4a63; --a2:#3f74a0; --a3:#6ea6d4; --a4:#b5d7f2; --sphere:#1f2625; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+header h1{font:600 1.65rem/1.15 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:.35rem 0 0;color:var(--muted);max-width:72ch}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px;display:grid;gap:8px;min-width:0}
+canvas#view{width:100%;aspect-ratio:1;max-width:100%;display:block;touch-action:none;cursor:grab;border-radius:6px}
+.side{display:grid;gap:14px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:grid;gap:10px;min-width:0}
+label{font-size:.8rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+select,button,input[type=range]{font:inherit;color:var(--ink)}
+select{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%}
+button{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:5px 10px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--clique);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input[type=range]{flex:1;min-width:120px;accent-color:var(--clique)}
+.num{font:500 .85rem var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);min-width:5.5ch;text-align:right}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.readout div{display:grid;gap:1px}
+.readout b{font:500 1.1rem var(--mono);font-variant-numeric:tabular-nums}
+.readout span{font-size:.75rem;color:var(--muted)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--muted);font:11px var(--mono)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.note{font-size:.85rem;color:var(--muted);max-width:75ch}
+.note b{color:var(--ink);font-weight:600}
+.s3only[hidden]{display:none!important}
+.key{display:flex;gap:14px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+
+<div class="wrap">
+<p style="margin:12px 0 0;font-size:.9rem"><a href="../#recursive-transport">← Back to the proposal</a></p>
+<header>
+  <h1>Clique flows on spheres</h1>
+  <p>Recorded runs from experiments K476–K478 (n = 1,000). Each frame is one cycle of a flow on S² or S³. Orange points are the planted clique, or a random marked set on a graph with no clique. Draw the graph edges shorter than α to see which points cluster.</p>
+</header>
+
+<div class="main">
+  <div class="stage">
+    <canvas id="view" width="900" height="900" aria-label="Points on the sphere for the selected run and cycle"></canvas>
+    <div class="key"><span><i class="dot" style="background:var(--clique)"></i>marked (clique)</span><span><i class="dot" style="background:var(--bulk)"></i>other vertices</span><span>drag to rotate · faint = far side</span></div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <label for="run">Run</label>
+      <select id="run"></select>
+      <div class="row"><button id="play" aria-pressed="false">Play</button><input id="cyc" type="range" min="0" max="0" value="0" aria-label="Cycle"><span class="num" id="cycv">0</span></div>
+      <label for="alpha">Draw edges shorter than α</label>
+      <div class="row"><input id="alpha" type="range" min="0" max="30" step="0.5" value="6"><span class="num" id="alv">6°</span></div>
+      <div class="row" id="alphaPresets"></div>
+      <div class="s3only" id="s3box" hidden>
+        <label for="slice">S³ slice: keep points with 4th coordinate w near</label>
+        <div class="row"><input id="slice" type="range" min="-1" max="1" step="0.02" value="0"><span class="num" id="slv">0.00</span></div>
+        <label for="thick">slice half-width</label>
+        <div class="row"><input id="thick" type="range" min="0.05" max="2" step="0.05" value="2"><span class="num" id="thv">all</span></div>
+        <label for="tw">turn into the 4th dimension (x–w plane)</label>
+        <div class="row"><input id="tw" type="range" min="0" max="180" step="1" value="0"><span class="num" id="twv">0°</span></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="readout">
+        <div><b id="rz">–</b><span>pair z (clique vs random sets)</span></div>
+        <div><b id="ra">–</b><span>clique mean pair angle</span></div>
+        <div><b id="re">–</b><span>short-edge enrichment at α</span></div>
+      </div>
+      <div class="chart" id="zchart"></div>
+      <div class="chart" id="echart"></div>
+      <div class="legend" id="elegend"></div>
+    </div>
+  </div>
+</div>
+
+<p class="note" id="caption"></p>
+<p class="note"><b>Reading the numbers.</b> Pair z compares the marked set's mean pairwise angle with random sets of the same size; below about −3 the marked set is clustered. Enrichment at α is the share of clique edges among graph edges shorter than α, divided by their share among all edges: 1 means short edges are no more likely to be clique edges than any other. Click or drag on a chart to jump to a cycle. On S³ the ball shows the first three coordinates; the slice keeps points whose fourth coordinate lies in the window, and the turn slider rotates the fourth axis into view.</p>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id), cv=$('view'), ctx=cv.getContext('2d');
+let D=null, run=null, frames=null, edges=null, cyc=0, playing=false, R=[[1,0,0],[0,1,0],[0,0,1]];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const CAP={
+ 'K478':'Per-vertex shrink with Sinkhorn spread (K478): each vertex moves 30% of the way toward the centroid of the graph triangles it shares with nearby vertices (within 104°), weighted by how far each edge’s local common-neighbour count exceeds chance; then Sinkhorn moves the cloud halfway back toward a uniform layout so it cannot collapse. Planted clique of k on 1,000 vertices, start 1.',
+ 'K476':'Density transport only (K476): count small graph triangles around each point, smooth into a target density with a 20% uniform share, move every point halfway to its Sinkhorn target, repeat. No energy. The density cannot tell points apart, so the whole cloud contracts and the clique does not separate.'};
+function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+const graphCache={};
+function graphEdges(key,n){
+  if(graphCache[key])return graphCache[key];
+  const bits=b64(D.graphs[key]);const I=[],J=[];let t=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++,t++){if(bits[t>>3]&(128>>(t&7))){I.push(i);J.push(j)}}
+  return graphCache[key]={I:Int32Array.from(I),J:Int32Array.from(J)};
+}
+function load(idx){
+  run=D.runs[idx]; const raw=new Int8Array(b64(run.pos).buffer); const n=run.n,d=run.dim;
+  frames=[];for(let f=0;f<run.frames;f++){const a=new Float32Array(n*d);for(let i=0;i<n*d;i++)a[i]=raw[f*n*d+i]/127;for(let i=0;i<n;i++){let s=0;for(let c=0;c<d;c++)s+=a[i*d+c]**2;s=Math.sqrt(s)||1;for(let c=0;c<d;c++)a[i*d+c]/=s}frames.push(a)}
+  edges=graphEdges(run.graph,n); run.mark=new Uint8Array(n); run.members.forEach(v=>run.mark[v]=1);
+  run.cqE=0;for(let e=0;e<edges.I.length;e++)if(run.mark[edges.I[e]]&&run.mark[edges.J[e]])run.cqE++;
+  $('cyc').max=run.frames-1; cyc=Math.min(cyc,run.frames-1); $('cyc').value=cyc;
+  $('s3box').hidden=run.dim!==4; $('caption').textContent=CAP[run.exp]+(run.kind==='null'?' This graph has no planted clique; orange marks a random set of the same size.':'');
+  drawCharts(); render();
+}
+function rotate(dx,dy){const a=dx*0.01,b=dy*0.01;const ry=[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]],rx=[[1,0,0],[0,Math.cos(b),-Math.sin(b)],[0,Math.sin(b),Math.cos(b)]];R=mul(rx,mul(ry,R))}
+function mul(A,B){return A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]))}
+function project(){ // returns arrays sx, sy, depth, visible weight
+  const n=run.n,d=run.dim,X=frames[cyc],out={x:new Float32Array(n),y:new Float32Array(n),z:new Float32Array(n),w:new Float32Array(n)};
+  const tw=+$('tw').value*Math.PI/180, w0=+$('slice').value, th=+$('thick').value;
+  for(let i=0;i<n;i++){let p=[X[i*d],X[i*d+1],X[i*d+2]],vis=1;
+    if(d===4){const x=X[i*d],w=X[i*d+3];p[0]=Math.cos(tw)*x-Math.sin(tw)*w;const ww=Math.sin(tw)*x+Math.cos(tw)*w;if(th<2&&Math.abs(ww-w0)>th)vis=0}
+    const q=[R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2],R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2],R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2]];
+    out.x[i]=q[0];out.y[i]=q[1];out.z[i]=q[2];out.w[i]=vis}
+  return out;
+}
+function render(){
+  if(!run)return; const W=cv.width,c=W/2,s=W*0.44,P=project(),X=frames[cyc],d=run.dim,n=run.n;
+  ctx.clearRect(0,0,W,W); ctx.fillStyle=css('--sphere'); ctx.beginPath(); ctx.arc(c,c,s,0,7); ctx.fill();
+  ctx.strokeStyle=css('--rule'); ctx.lineWidth=1.5; ctx.stroke();
+  const al=+$('alpha').value, ca=Math.cos(al*Math.PI/180); let nS=0,nC=0;
+  if(al>0){const bulk=[],cq=[];
+    for(let e=0;e<edges.I.length;e++){const i=edges.I[e],j=edges.J[e];let dot=0;for(let k=0;k<d;k++)dot+=X[i*d+k]*X[j*d+k];
+      if(dot>ca){nS++;const isC=run.mark[i]&&run.mark[j];if(isC)nC++;if(P.w[i]&&P.w[j])(isC?cq:bulk).push(e)}}
+    ctx.lineWidth=1; ctx.strokeStyle=css('--edge'); ctx.beginPath(); const lim=Math.min(bulk.length,25000), step=bulk.length/lim||1;
+    for(let t=0;t<lim;t++){const e=bulk[Math.floor(t*step)],i=edges.I[e],j=edges.J[e];ctx.moveTo(c+s*P.x[i],c-s*P.y[i]);ctx.lineTo(c+s*P.x[j],c-s*P.y[j])} ctx.stroke();
+    ctx.strokeStyle=css('--clique'); ctx.lineWidth=1.6; ctx.beginPath();
+    for(const e of cq){const i=edges.I[e],j=edges.J[e];ctx.moveTo(c+s*P.x[i],c-s*P.y[i]);ctx.lineTo(c+s*P.x[j],c-s*P.y[j])} ctx.stroke();}
+  const ord=[...Array(n).keys()].sort((a,b)=>P.z[a]-P.z[b]); const bulkC=css('--bulk'),cqC=css('--clique'),pan=css('--panel');
+  for(const i of ord){if(!P.w[i])continue;const front=P.z[i]>=0||d===4;const m=run.mark[i];
+    ctx.globalAlpha=front?(m?1:.55):(m?.35:.12); ctx.fillStyle=m?cqC:bulkC; ctx.beginPath(); ctx.arc(c+s*P.x[i],c-s*P.y[i],m?6.5:3.2,0,7); ctx.fill();
+    if(m&&front){ctx.lineWidth=1.5;ctx.strokeStyle=pan;ctx.stroke()}}
+  ctx.globalAlpha=1;
+  $('cycv').textContent=cyc; $('alv').textContent=al+'°';
+  $('rz').textContent=run.z[cyc].toFixed(1); $('ra').textContent=run.clique_angle[cyc].toFixed(0)+'°';
+  $('re').textContent=nS>=5?((nC/nS)/(run.cqE/edges.I.length)).toFixed(2)+'×':'–';
+  $('slv').textContent=(+$('slice').value).toFixed(2); $('thv').textContent=+$('thick').value>=2?'all':(+$('thick').value).toFixed(2); $('twv').textContent=$('tw').value+'°';
+  moveCursor();
+}
+// charts
+const CW=420;
+function chart(el,series,yr,log,ylab){
+  const H=130,L=38,B=22,T=8,Wd=CW-L-6,Ht=H-B-T,N=run.frames-1;
+  const y=v=>log?T+Ht*(1-(Math.log(v)-Math.log(yr[0]))/(Math.log(yr[1])-Math.log(yr[0]))):T+Ht*(1-(v-yr[0])/(yr[1]-yr[0]));
+  const x=t=>L+Wd*t/N; let g=`<svg viewBox="0 0 ${CW} ${H}" role="img" aria-label="${ylab} by cycle">`;
+  const ticks=log?[0.5,1,2,5,10,20,50].filter(v=>v>=yr[0]&&v<=yr[1]):niceTicks(yr);
+  for(const v of ticks)g+=`<line x1="${L}" x2="${L+Wd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const t of [0,Math.round(N/2),N])g+=`<text x="${x(t)}" y="${H-5}" text-anchor="middle">${t}</text>`;
+  g+=`<text x="${L}" y="${T-0}" dy="-1" text-anchor="start">${ylab}</text>`;
+  for(const sr of series){let p='';sr.v.forEach((v,t)=>{if(v==null)return;const yy=y(Math.min(Math.max(v,yr[0]),yr[1]));p+=(p?'L':'M')+x(t).toFixed(1)+' '+yy.toFixed(1)});g+=`<path d="${p}" fill="none" stroke="${sr.c}" stroke-width="2" stroke-linejoin="round"/>`}
+  g+=`<line class="cur" x1="0" x2="0" y1="${T}" y2="${T+Ht}" stroke="var(--clique)" stroke-width="1.5"/><rect class="hit" x="${L}" y="0" width="${Wd}" height="${H}" fill="transparent" style="cursor:col-resize"/></svg>`;
+  el.innerHTML=g; el.dataset.L=L; el.dataset.W=Wd; el.dataset.N=N;
+  const hit=el.querySelector('.hit'); const go=ev=>{const r=el.querySelector('svg').getBoundingClientRect();const px=(ev.clientX-r.left)*CW/r.width;cyc=Math.round(Math.min(Math.max((px-L)/Wd,0),1)*N);$('cyc').value=cyc;render()};
+  hit.addEventListener('pointerdown',e=>{go(e);hit.setPointerCapture(e.pointerId)});hit.addEventListener('pointermove',e=>{if(e.buttons)go(e)});
+}
+function niceTicks([a,b]){const st=(b-a)>60?20:(b-a)>25?10:5;const o=[];for(let v=Math.ceil(a/st)*st;v<=b;v+=st)o.push(v);return o}
+function drawCharts(){
+  const zmin=Math.min(-5,...run.z),zmax=Math.max(3,...run.z);
+  chart($('zchart'),[{v:run.z,c:css('--clique')}],[Math.floor(zmin/5)*5,Math.ceil(zmax/5)*5],false,'pair z');
+  const cols=['--a1','--a2','--a3','--a4'].map(css); const all=D.alphas.flatMap(a=>run.enrich[a].filter(v=>v!=null));
+  chart($('echart'),D.alphas.map((a,i)=>({v:run.enrich[a],c:cols[i]})),[0.5,Math.max(5,Math.min(60,Math.max(...all)*1.2))],true,'short-edge enrichment (log)');
+  $('elegend').innerHTML=D.alphas.map((a,i)=>`<span><i style="background:${cols[i]}"></i>α ${a}°</span>`).join('');
+}
+function moveCursor(){for(const id of ['zchart','echart']){const el=$(id),l=el.querySelector('.cur');if(!l)continue;const X=+el.dataset.L+(+el.dataset.W)*cyc/(+el.dataset.N);l.setAttribute('x1',X);l.setAttribute('x2',X)}}
+// controls
+let drag=null; cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;rotate(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];render()});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
+$('cyc').addEventListener('input',e=>{cyc=+e.target.value;render()});
+for(const id of ['alpha','slice','thick','tw'])$(id).addEventListener('input',render);
+$('run').addEventListener('change',e=>{try{localStorage.setItem('k478run',e.target.value)}catch(_){};load(+e.target.value)});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Pause':'Play';if(playing&&cyc>=run.frames-1){cyc=0}tick()});
+let last=0;function tick(t){if(!playing)return;if(!t||t-last>110){last=t||0;cyc++;if(cyc>=run.frames){cyc=run.frames-1;playing=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='Play'}$('cyc').value=cyc;render()}requestAnimationFrame(tick)}
+for(const a of [3,6,12,24]){const b=document.createElement('button');b.textContent=a+'°';b.addEventListener('click',()=>{$('alpha').value=a;render()});$('alphaPresets').appendChild(b)}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(run){drawCharts();render()}});
+new MutationObserver(()=>{if(run){drawCharts();render()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('flows.json').then(r=>r.json()).then(j=>{D=j;$('run').innerHTML=D.runs.map((r,i)=>`<option value="${i}">${r.label}</option>`).join('');
+  let i0=0;try{const s=localStorage.getItem('k478run');if(s!=null&&D.runs[+s])i0=+s}catch(_){}; $('run').value=i0; cyc=D.runs[i0].frames-1; load(i0)})
+ .catch(()=>{$('caption').textContent='Could not load the recorded runs (flows.json).'});
+})();
+</script>

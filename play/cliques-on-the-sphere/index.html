@@ -809,6 +809,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <figcaption>The transport step on its own. Sinkhorn's algorithm computes the cheapest way, up to a blur ε, to move a uniform cloud of points onto the shaded density, and each point then moves to where its mass is sent. The default texture is the density of small graph triangles in the final frame of the recorded 1,000-vertex run, whose four patches are the corners of a regular tetrahedron (the map shows the whole sphere, so all four are visible). Press Run again to transport the moved points a second time; a larger ε gives a smoother, shorter move.</figcaption>
       </figure>
     </div>
+    <div class="q gold" id="recursive-transport"><h3>A fun variant: transport alone, applied recursively</h3>
+      <p class="muted">Drop the energy entirely and repeat two moves. <b>Shrink:</b> pull each vertex a little toward the centroid of its triangles, counting only the triangles beyond what a random graph would put there. <b>Spread:</b> one Sinkhorn step toward the uniform density, so the cloud cannot collapse. Nothing else.</p>
+      <p class="muted">On <var>n</var> = 1,000 vertices on <var>S</var><sup>2</sup>, after 80 rounds the clique's vertices sit about 27–55° apart at κ = 2 (random sets stay at 90°), 55° at κ = 1.4 and 73° at κ = 1, and nothing gathers at κ = 0.79 or on graphs with no clique. So it does something real, but weakens as κ shrinks and does not reach the hard regime. <a href="recursive-transport/">Replay the recorded flows</a> (experiments K476–K478).</p>
+    </div>
     <div class="q gold math" id="shapes"><h3>Why the gather forms two circles and the quench a tetrahedron</h3>
       <p class="muted">Both shapes follow from one identity. Let \(m = \tfrac1n\sum_v x_v\) be the cloud’s mean and \(M = \tfrac1n\sum_v x_v x_v^{\top}\) its second-moment matrix, so \(\operatorname{tr} M = 1\). For any \(n\) unit vectors,
       \[ \sum_{a&lt;b&lt;c} \mathrm{area}(x_a,x_b,x_c)^2 \;=\; \frac{n^3}{8}\Big[\,1-\operatorname{tr}(M^2)-2\,m^{\top}(I-M)\,m\,\Big]. \]
