@@ -257,7 +257,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <a class="skip-link" href="#problem">Skip to introduction</a>
   <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal</span></div>
   <nav aria-label="Proposal sections">
-    <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#tools">Tools</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
+    <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#tools">Tools</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#appendix">Appendix</a><a href="#references">References</a>
   </nav>
 </header>
 <main>
@@ -411,29 +411,14 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </figure>
       <p><a href="#simplex-clustering">Try the transport step</a></p>
       <p>The richest corner held a median <strong>1.63×</strong> its proportional clique share across 42 planted graphs, versus <strong>1.30×</strong> for random marks on six unplanted graphs. <a href="#corner-evidence">Matched controls</a></p>
-      <p><strong>Shrink and spread.</strong> Pull each vertex toward the centre of its excess triangles, then spread the cloud with Sinkhorn. In one <var>n</var> = 1,000 run at κ = 2, the mean clique angle fell from 90° to 27° in 80 rounds. The effect weakened at smaller κ and larger <var>n</var>. <a href="recursive-transport/">Replay the runs</a></p>
-      <figure class="overview-fig">
-        <a href="recursive-transport/"><img src="recursive-transport.png?v=2" width="533" height="432" alt="Three rows of four spheres at cycles 0, 10, 30 and 80 of shrink and spread on 1,000 vertices. Top, a 64-vertex clique (kappa 2): its orange vertices go from 90 degrees apart to a tight cluster at 27 degrees. Middle, a 45-vertex clique (kappa 1.4): from 88 to 39 degrees. Bottom, no clique: the 64 marked vertices stay about 90 degrees apart throughout."></a>
-        <figcaption>Shrink and spread on <var>S</var><sup>2</sup>, <var>n</var> = 1,000 (recorded runs, experiment K478, one start each). Orange: the clique, or 64 random vertices on a graph with no clique. Click to replay the flows.</figcaption>
-      </figure>
+      <p><strong>Shrink and spread.</strong> Pull each vertex toward the centre of its excess triangles, then spread the cloud with Sinkhorn. In one <var>n</var> = 1,000 run at κ = 2, the mean clique angle fell from 90° to 27° in 80 rounds. The effect weakened at smaller κ and larger <var>n</var>.</p>
+      
       <figure class="overview-fig" id="shrink-spread-live">
         <iframe id="rtFrame" src="recursive-transport/?embed=1" title="Interactive replay of shrink-and-spread flows on the sphere: drag to rotate; choose a run and play the cycles" loading="lazy" style="width:100%;height:1180px;border:1px solid var(--rule);border-radius:8px;background:#fff"></iframe>
         <figcaption>Spin it: recorded shrink-and-spread flows (<var>n</var> = 1,000). Drag to rotate, press Play, and switch runs: a large clique (κ = 2) gathers, smaller ones gather less, and with no clique nothing gathers. <a href="recursive-transport/">Open full screen</a>.</figcaption>
       </figure>
       <p>In higher-dimensional pilots, the clique gathered even when the rest of the cloud did not form a tight simplex.</p>
-      <h3>Try the transport step</h3>
-      <figure class="sinkhorn-demo" id="sinkhorn-demo">
-        <canvas id="skCanvas" aria-label="Map of the whole sphere (Mollweide projection) shaded by a target density, with points that move onto it when Sinkhorn is run"></canvas>
-        <div class="sk-controls">
-          <button class="btn" id="skRun" type="button">Run Sinkhorn</button>
-          <button class="btn" id="skReset" type="button">New uniform points</button>
-          <label>Texture <select id="skTex"><option value="corners">four simplex corners (recorded)</option><option value="recorded">early gather frame (recorded)</option><option value="random">random bumps</option><option value="paint">click to paint</option></select></label>
-          <label>Blur ε <input id="skEps" type="range" min="0.01" max="0.12" step="0.005" value="0.02"> <span id="skEpsVal">0.020</span></label>
-          <label><input id="skArrows" type="checkbox" checked> arrows</label>
-        </div>
-        <p class="sk-info" id="skInfo" role="status"></p>
-        <figcaption>The transport step on its own. Sinkhorn's algorithm computes the cheapest way, up to a blur ε, to move a uniform cloud of points onto the shaded density, and each point then moves to where its mass is sent. The default texture is the density of small graph triangles in the final frame of the recorded 1,000-vertex run, whose four patches are the corners of a regular tetrahedron (the map shows the whole sphere, so all four are visible). Press Run again to transport the moved points a second time; a larger ε gives a smoother, shorter move.</figcaption>
-      </figure>
+      
     </section>
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
@@ -453,29 +438,12 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><strong>Rank.</strong> Try the tightest graph triangles first.</li>
         <li><strong>Complete.</strong> Run the decoder in each seed’s common neighbourhood and check the returned clique.</li>
       </ol>
-      <p>On 40 fresh graphs at <var>n</var> = 2,000 and <var>k</var> = 30, the clique was more compact on 30 graphs. The first 512 proposals included a planted triangle on <strong>16 of 40</strong> with geometry and <strong>17 of 40</strong> with codegree. Earlier seeds are the goal. A runtime gain also depends on the embedding and the decoder. Because row 3 uses gradient descent alone, it serves as the energy-only baseline; whether adding global transport steps improves high-dimensional localization—and whether such flows escape low-degree barriers—is the focus of the theory section below. <a href="#held-out-ranking">Held-out ranking</a></p>
+      <p>On 40 fresh graphs at <var>n</var> = 2,000 and <var>k</var> = 30, the clique was more compact on 30 graphs. The first 512 proposals included a planted triangle on <strong>16 of 40</strong> with geometry and <strong>17 of 40</strong> with codegree. Earlier seeds are the goal. A runtime gain also depends on the embedding and the decoder. <a href="#held-out-ranking">Held-out ranking</a></p>
       <figure class="overview-fig">
         <img src="algorithm.svg?v=6" width="533" height="194" alt="Three panels. (a) A recorded run with a 24-vertex clique, below root n of about 32: 13 of the 24 clique vertices share one corner. (b) Completion: a tight triangle, its common neighbours, the clique. (c) Two 3D t-SNE views of quench clouds on the 12-sphere for a 4,000-vertex graph with a planted 63-clique: in both, the orange clique vertices form one tight ball in a diffuse grey cloud; the first clique triangle came at ranks 19 and 3, against about 33,578 for random order.">
         <figcaption>One recorded corner, the completion step, and two t-SNE views at <var>n</var> = 4,000 and κ = 1. The two S¹² starts found their first planted triangle at ranks 19 and 3.</figcaption>
       </figure>
-      <div class="result-steps">
-        <article>
-          <h3>Concentration</h3>
-          <p>At <var>n</var> = 1,000 and κ = 0.63, clique angles were 6.6–12.6 standard deviations below the random-set mean in the tested S⁴–S¹² layouts. <a href="#findings-detail">Dimension results</a></p>
-        </article>
-        <article>
-          <h3>Matched-budget recovery</h3>
-          <p>Corner-restricted search and whole-graph codegree each recovered <strong>12 of 14</strong> cliques. <a href="#corner-evidence">Matched controls</a></p>
-        </article>
-        <article id="graph-baseline">
-          <h3>Graph-only baseline</h3>
-          <p>At <var>n</var> = 4,000 and κ = 0.44, degree-debiased rankings recovered <strong>5 of 6</strong> held-out cliques versus <strong>3 of 6</strong> for codegree with the same decoder and budget. <a href="#amp-evidence">Decoder results</a></p>
-        </article>
-        <article id="simplex-lift">
-          <h3>Stability of a supplied corner</h3>
-          <p>A supplied 28-clique returned after a 24° kick on <strong>0 of 6</strong> graphs in dimension 5 and <strong>6 of 6</strong> in dimension 65. <a href="#simplex-basin-check">Basin test</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
-        </article>
-      </div>
+      <p><a href="#further-results">Concentration, matched budgets, graph-only baseline and corner stability</a></p>
     </section>
 
     <section class="reading-section" id="phase-theory" aria-labelledby="phase-theory-title">
@@ -519,12 +487,16 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <p>I also plan to continue collaborations outside the IAS on computational design and geometry processing, for instance with Mark Pauly (EPFL) and Edward Chien (Boston University); they are a steady source of continuous-geometry problems for the methods above.</p>
     </section>
 
-    <section class="reading-section" id="experiments" aria-labelledby="experiments-title">
-      <h2 id="experiments-title">Run an experiment</h2>
-      <p>This runs the alternating transport-and-quench solver on a fresh graph: relax its vertices on the sphere, see where the marked vertices land, and compare the first planted-triangle ranks with and without a geometric bonus. Use the same seeds to compare the flow with and without transport.</p>
-      <details class="technical">
-        <summary>Open the experiment controls</summary>
+  </div>
+
+  <details class="supplement" id="appendix">
+    <summary>Technical appendix</summary>
+    <div class="supplement-body">
+      <h2>Experimental results</h2>
+      <details class="technical" id="experiments">
+        <summary>Run an experiment in your browser</summary>
         <div class="inner">
+          <p>This runs the alternating transport-and-quench solver on a fresh graph: relax its vertices on the sphere, see where the marked vertices land, and compare the first planted-triangle ranks with and without a geometric bonus. Use the same seeds to compare the flow with and without transport.</p>
           <form id="experimentForm">
             <div class="experiment-fields">
               <label>Graph <select name="graph"><option value="planted">Degree-matched clique</option><option value="null">Unplanted control</option></select></label>
@@ -575,13 +547,28 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <p class="note">Every relaxation step evaluates the full force. The geometry bonus subtracts ½√<var>n</var> times a triangle’s longest chord from its graph score. All computation stays in this browser.</p>
         </div>
       </details>
-    </section>
-  </div>
-
-  <details class="supplement" id="appendix">
-    <summary>Technical appendix</summary>
-    <div class="supplement-body">
-      <h2>Experimental results</h2>
+      <details class="technical" id="further-results"><summary>Further results: concentration, matched budgets, baselines, corner stability</summary>
+        <div class="inner">
+      <div class="result-steps">
+        <article>
+          <h3>Concentration</h3>
+          <p>At <var>n</var> = 1,000 and κ = 0.63, clique angles were 6.6–12.6 standard deviations below the random-set mean in the tested S⁴–S¹² layouts. <a href="#findings-detail">Dimension results</a></p>
+        </article>
+        <article>
+          <h3>Matched-budget recovery</h3>
+          <p>Corner-restricted search and whole-graph codegree each recovered <strong>12 of 14</strong> cliques. <a href="#corner-evidence">Matched controls</a></p>
+        </article>
+        <article id="graph-baseline">
+          <h3>Graph-only baseline</h3>
+          <p>At <var>n</var> = 4,000 and κ = 0.44, degree-debiased rankings recovered <strong>5 of 6</strong> held-out cliques versus <strong>3 of 6</strong> for codegree with the same decoder and budget. <a href="#amp-evidence">Decoder results</a></p>
+        </article>
+        <article id="simplex-lift">
+          <h3>Stability of a supplied corner</h3>
+          <p>A supplied 28-clique returned after a 24° kick on <strong>0 of 6</strong> graphs in dimension 5 and <strong>6 of 6</strong> in dimension 65. <a href="#simplex-basin-check">Basin test</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
+        </article>
+      </div>
+        </div>
+      </details>
       <p class="note">Labels such as K456 or Petrel-20 name entries in the experiment logs. The newest held-out tests come first.</p>
       <details class="technical" id="findings-detail"><summary>Findings in detail, and the energy family</summary>
         <div class="inner">
@@ -870,7 +857,19 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><b>Transport.</b> Move the points onto that density by entropic optimal transport. Sinkhorn's algorithm alternately rescales the rows and columns of the kernel e<sup>−|<var>x</var>−<var>g</var>|²/ε</sup> until each point sends equal mass and each mesh cell receives its share of the target; each point then moves to the average of where its mass goes.</li>
         <li><b>Relax.</b> Take 200 gradient steps of the gather or the quench energy.</li>
       </ol>
-      <p class="muted">Repeated on <var>S</var><sup>2</sup>, the cycle takes a random graph to two rings and then to the four corners of a regular tetrahedron (on higher-dimensional spheres <var>S</var><sup><var>j</var></sup>, quench energy alone loosens the corners while gathering the clique more strongly). A planted clique tends to fall into one corner. The <a href="#sinkhorn-demo">interactive transport demo</a> in the main text isolates step 3.</p>
+      <p class="muted">Repeated on <var>S</var><sup>2</sup>, the cycle takes a random graph to two rings and then to the four corners of a regular tetrahedron (on higher-dimensional spheres <var>S</var><sup><var>j</var></sup>, quench energy alone loosens the corners while gathering the clique more strongly). A planted clique tends to fall into one corner. The demo below isolates step 3.</p>
+<figure class="sinkhorn-demo" id="sinkhorn-demo">
+        <canvas id="skCanvas" aria-label="Map of the whole sphere (Mollweide projection) shaded by a target density, with points that move onto it when Sinkhorn is run"></canvas>
+        <div class="sk-controls">
+          <button class="btn" id="skRun" type="button">Run Sinkhorn</button>
+          <button class="btn" id="skReset" type="button">New uniform points</button>
+          <label>Texture <select id="skTex"><option value="corners">four simplex corners (recorded)</option><option value="recorded">early gather frame (recorded)</option><option value="random">random bumps</option><option value="paint">click to paint</option></select></label>
+          <label>Blur ε <input id="skEps" type="range" min="0.01" max="0.12" step="0.005" value="0.02"> <span id="skEpsVal">0.020</span></label>
+          <label><input id="skArrows" type="checkbox" checked> arrows</label>
+        </div>
+        <p class="sk-info" id="skInfo" role="status"></p>
+        <figcaption>The transport step on its own. Sinkhorn's algorithm computes the cheapest way, up to a blur ε, to move a uniform cloud of points onto the shaded density, and each point then moves to where its mass is sent. The default texture is the density of small graph triangles in the final frame of the recorded 1,000-vertex run, whose four patches are the corners of a regular tetrahedron (the map shows the whole sphere, so all four are visible). Press Run again to transport the moved points a second time; a larger ε gives a smoother, shorter move.</figcaption>
+      </figure>
       
     </div>
     <div class="q gold" id="recursive-transport"><h3>A fun variant: shrink and spread</h3>
