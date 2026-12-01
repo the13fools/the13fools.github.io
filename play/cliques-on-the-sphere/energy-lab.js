@@ -242,7 +242,7 @@
       const opt = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.label}</option>`).join('');
       const sl = (id, lab, min, max, stp, val, t) => `<label class="el-slider" style="--c:${TERM_COL[t]}"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${stp}" value="${val}"><output>${val}</output></label>`;
       return `<div class="el-row"><label>Graph <select id="elEx">${opt(EXAMPLES, st.ex)}</select></label>
-        <label>Weights <select id="elPreset"><option value="">Custom</option>${opt({ gather: PRESETS.gather, quench: PRESETS.quench, collapse: PRESETS.collapse }, 'gather')}</select></label>
+        <label>Weights <select id="elPreset"><option value="" selected>Custom</option>${opt({ gather: PRESETS.gather, quench: PRESETS.quench, collapse: PRESETS.collapse }, '')}</select></label>
         <label>Sphere <select id="elDim"><option value="3">S²</option><option value="5">S⁴</option><option value="9">S⁸</option></select></label>
         <button type="button" class="btn" id="elRun">Run</button><button type="button" class="btn" id="elNew">New start</button></div>
         <div class="el-row">${sl('elKs', '<i>k</i><sub>s</sub>', 0, 10, 0.5, st.P.ks, 0)}${sl('elRc', '<i>c</i>', 0, 2, 0.1, st.P.rc, 1)}${sl('elF0', '<i>f</i><sub>0</sub>', -20, 0, 0.5, st.P.f[0], 2)}${sl('elW1', '<i>w</i><sub>1</sub>', 0, 3, 0.1, st.P.w1, 3)}${sl('elW2', '<i>w</i><sub>2</sub>', 0, 3, 0.1, st.P.w2, 4)}${sl('elF3', '<i>f</i><sub>3</sub>', 0, 16, 0.1, st.P.f[3], 5)}</div>
