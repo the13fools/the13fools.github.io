@@ -242,6 +242,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 .sk-controls { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: .85rem }
 .sk-controls label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); white-space: nowrap }
 .sk-info { font-size: .82rem; color: var(--muted); margin: 6px 0 0; font-variant-numeric: tabular-nums; min-height: 1.3em }
+.algo-table { font-size: .82rem; border-collapse: collapse; width: 100% } .algo-table th, .algo-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule) } .table-wrap { overflow-x: auto }
 </style>
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
@@ -401,6 +402,16 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">From concentration to recovery</h2>
+      <h3>Algorithms that work so far</h3>
+      <div class="table-wrap"><table class="algo-table">
+        <thead><tr><th scope="col">Algorithm</th><th scope="col">Steps</th><th scope="col">Where it works</th><th scope="col">Where it stops</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Gather energy on <var>S</var><sup>2</sup></th><td>Random start; gradient descent on edge springs and squared triangle areas, with closed-triangle pull and empty-triple push in a middle ratio.</td><td>The clique gathers: <var>n</var> = 600, κ = 1.4, clique 20° apart vs 87° random.</td><td>At <var>n</var> = 600 nothing separates below κ ≈ 1; the gathering window narrows as <var>n</var> grows.</td></tr>
+          <tr><th scope="row">2. Quench energy, with or without transport</th><td>Strong empty-triple push, weak triangle pull; optionally alternated with Sinkhorn transport to a triangle-density target. Read out the four corners.</td><td>Four tetrahedral corners; the richest corner holds 1.63× its share vs 1.30× on nulls (p = 0.008); corner search recovers 7 of 24 cliques at <var>n</var> = 1,000, κ = 0.63–0.76, vs 0 for random partitions.</td><td>Concentration is partial; recovery not yet beyond graph-only baselines.</td></tr>
+          <tr><th scope="row">3. Quench on <var>S</var><sup><var>j</var></sup> + tightest triangles + completion</th><td>Quench energy on <var>S</var><sup>4</sup>–<var>S</var><sup>12</sup>; rank graph triangles by tightness; complete each by common neighbours and message passing.</td><td>First clique triangle at rank 1–10 (<var>n</var> = 1,000, κ ≈ 1) and 19, 3 (<var>n</var> = 4,000, κ = 1) vs about 4,000 and 34,000 for random order.</td><td>Below κ ≈ 1 gains are uneven; at <var>n</var> = 4,000, κ = 0.44 graph-only debiased ranking is ahead.</td></tr>
+          <tr><th scope="row">4. Shrink and spread</th><td>Each round, move each vertex toward the centroid of its excess triangles, then one Sinkhorn step back toward uniform. No energy.</td><td>Clique 27° apart at κ = 2, <var>n</var> = 1,000; gathers down to κ ≈ 0.8 on <var>S</var><sup>3</sup>; weak but significant bias at <var>n</var> = 2,000, κ = 0.56 (p = 0.0005).</td><td>The bias dilutes at <var>n</var> = 4,000; no readout yet turns it into recovery; behaves like a local, low-degree-like method.</td></tr>
+        </tbody>
+      </table></div>
       <ol>
         <li><strong>Embed.</strong> Relax the graph on a sphere using the quench energy.</li>
         <li><strong>Rank.</strong> Try the tightest graph triangles first.</li>
