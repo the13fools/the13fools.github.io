@@ -327,9 +327,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <figcaption>Compare planted and random seeds on the same 90-vertex graph. Keep their common neighbours, peel to a clique, then try adding vertices back.</figcaption>
       </figure>
       <p><strong>Why this could work.</strong> The lower bounds are strong but specific: sum-of-squares, low-degree and statistical-query bounds rule out classes of algorithms, not every algorithm <span class="cite">[<a href="#ref-5">5</a>–<a href="#ref-7">7</a>]</span>. Optimal-transport steps are global and nonlinear, and it is open whether flows built from them fall inside those classes. If they do, we learn why geometry cannot help; if not, we have a new kind of candidate.</p>
-      <p><strong>How this started.</strong> Pravesh Kothari suggested the problem to me at the Simons Institute program on Geometric Methods in Optimization and Sampling. I returned to it after teaching at HCSSiM, as AI models became capable research assistants, and with a small flock of AI agents identified this direction as a promising one.</p>
+      <p><strong>How this started.</strong> Pravesh Kothari suggested the problem to me at the 2021 Simons Institute workshop on <a href="https://simons.berkeley.edu/workshops/optimization-under-symmetry"><em>Optimization under Symmetry</em></a>. I returned to it after teaching a summer course at HCSSiM in summer 2026, as AI models became capable research assistants, and with a small flock of AI agents identified this direction as a promising one.</p>
       <h3>Why the IAS</h3>
-      <p>The 2027–28 special year on <em>Expansion and Computation</em> asks how local structure determines global behaviour, which is exactly this question. I would like to work with Irit Dinur and Dor Minzer on hypergraphs and high-dimensional expanders, with Pravesh Kothari on what the lower bounds say about these flows, and with Amit Singer, one of the few others who work with moment-based energies; and to contribute visualizations and interactive tools, like the ones on this page, to other participants' problems. Flockbench, my harness for commons games among language-model agents, may interest Tim Roughgarden. <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-13">13</a>, <a href="#ref-20">20</a>, <a href="#ref-21">21</a>]</span></p>
+      <p>I am excited to take part in next year's 2027–28 special year on <em>Expansion and Computation</em>—this project is a natural fit for its focus on how local structure determines global behaviour. I am particularly excited to work with Amit Singer, one of the few others who work with moment-based energies; with Irit Dinur and Dor Minzer on hypergraphs and high-dimensional expanders; with Pravesh Kothari on what the lower bounds say about these flows; and to contribute visualizations and interactive tools, like the ones on this page, to other participants' problems. Flockbench, my harness for commons games among language-model agents, may interest Tim Roughgarden. <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-13">13</a>, <a href="#ref-20">20</a>, <a href="#ref-21">21</a>]</span></p>
     </section>
 
     <section class="reading-section" id="zoo" aria-labelledby="zoo-title">
@@ -341,9 +341,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><strong>Can it be leveraged for computation?</strong> In particular for hidden-structure discovery, where a planted clique, community or dense subgraph changes which phase forms or where it lands.</li>
       </ul>
       <figure class="overview-fig">
-        <img src="phase-zoo.png?v=3" width="533" height="310" alt="A zoo of eight panels with the planted clique in orange. Top row, energy alone on the sphere (n = 120): spread, clique gathers, collapse; and a dashed slot for the postdoc: scalable solvers that control which phase forms, for this problem and for problems tied to the program themes. Bottom row: shrink and spread (transport, kappa 2); one tight group on the 12-sphere (n = 4,000, kappa 1, 3D t-SNE); two rings and four tetrahedral corners from hybrids of energy and transport.">
-        <figcaption>The phases seen so far, each from a recorded run. Top: energy alone; the top-right slot is the postdoc. Bottom: transport, the high-dimensional phase, and two hybrids of energy and transport.</figcaption>
+        <img src="phase-zoo.png?v=4" width="533" height="310" alt="A zoo of eight panels with the planted clique in orange. Top row, energy alone on the sphere (n = 120): spread, clique gathers, collapse; and a dashed slot for the postdoc: scalable solvers that control which phase forms, for this problem and for problems tied to the program themes. Bottom row: shrink and spread (transport, kappa 2); one tight group on the 12-sphere (n = 4,000, kappa 1, 3D t-SNE); two rings and four tetrahedral corners from hybrids of energy and transport; the four-corner panel is highlighted as promising, for theory on higher spheres.">
+        <figcaption>The phases seen so far, each from a recorded run. Top: energy alone; the top-right slot is the postdoc. Bottom: transport, the high-dimensional phase, and two hybrids of energy and transport. Highlighted: simplex clustering.</figcaption>
       </figure>
+      <p><strong>Most promising so far: simplex clustering.</strong> The cloud settles on tetrahedral corners and the clique lands mostly in one (<a href="#transport-phases">transport</a>). On S⁴–S¹² the corners loosen while the clique still gathers. Which energies form simplex phases on hyperspheres, and when a planted structure claims a corner, merit careful theoretical study; this opens the <a href="#future">future work</a>.</p>
     </section>
 
     <section class="reading-section" id="tools" aria-labelledby="tools-title">
@@ -463,10 +464,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 
     <section class="reading-section" id="future" aria-labelledby="plan-title">
-      <h2 id="plan-title">Research thrusts</h2>
+      <h2 id="plan-title">Future work: research thrusts</h2>
       <ul class="first-year" id="aims">
         <li id="aim1"><h3><span class="tag">Thrust 1</span> Theory: transport flows meet combinatorial energies</h3>
-          <p>Study when transport and relaxation converge, which shapes they reach, and how the clique changes the limit.</p>
+          <p>Start with simplex clustering on hyperspheres: when minimizers on S<sup><var>j</var></sup> concentrate on simplex vertices, and when a planted clique owns one. Then study when transport and relaxation converge, which shapes they reach, and how the clique changes the limit.</p>
           <p id="aim3">Derive state evolution for the graph-only decoder when triangles share edges. <a href="#amp-evidence">Decoder benchmark</a></p>
           <p><b>First-year targets.</b> A corner theorem, a return bound, and an early-iteration decoder prediction.</p>
       
