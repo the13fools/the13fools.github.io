@@ -339,7 +339,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <img src="phases.svg?v=2" width="533" height="187" alt="Left: three spheres showing the same 120-vertex graph after relaxation at weight ratios 0, 1.75 and 4: points spread with the clique loosely grouped; the clique tightly grouped while other points stay spread; everything collapsed to one spot. Right: mean angle between vertices against the ratio. All vertices and a random set stay near 90 degrees up to ratio 1, fall through the range 1 to 2, and reach about 8 degrees above 2.2; the clique stays far below both between 1 and 2.">
         <figcaption>One energy, one graph. Left: the 120-vertex graph with a planted 12-clique after 320 gradient steps at three ratios. Right: mean angle between vertices against the ratio, for the clique, a random set of 12 other vertices and all vertices (three starts per ratio; lines are means). Between ratios of about 1 and 2 the clique is much tighter than the cloud and the random set; above about 2.2 everything collapses. This is ordinary planting at κ = 12/√120 ≈ 1.1, a small and easy instance; the harder experiments come below.</figcaption>
       </figure>
-      <p>The recorded runs in the replay above add an optimal-transport step and settle into two more ordered layouts, two rings and four tetrahedral corners. An exact identity explains why: spreading squared triangle area favours a centred cloud with an isotropic second moment, and both shapes satisfy it. <a href="#shapes">Area identity</a></p>
+      <p>The recorded runs in the replay above do something more complicated. Each cycle moves the points by optimal transport toward regions dense in small graph triangles, then relaxes the energy. This flow reaches two more ordered layouts, two rings and four tetrahedral corners, even on graphs with no clique. An exact identity explains why these shapes are natural: spreading squared triangle area favours a centred cloud with an isotropic second moment, and both shapes satisfy it. <a href="#shapes">Area identity</a></p>
+      <figure class="overview-fig">
+        <img src="transport.svg?v=1" width="533" height="198" alt="Left: three spheres from a recorded run with 1,000 vertices and a planted 24-clique: random points; two parallel rings after six gather cycles; four tetrahedral clusters after fifteen quench cycles. Right: one cycle as four boxes: count small graph triangles on a mesh of the sphere; smooth into a target density with a uniform share; move the points to it by entropic optimal transport (Sinkhorn); take 200 gradient steps of the energy.">
+        <figcaption>Two more phases, from a recorded run with an optimal-transport step (<var>n</var> = 1,000, planted 24-clique, κ = 0.76). Unlike the one-knob demo above, each cycle is not a gradient step of a single energy, so the figure shows recorded frames rather than a live run. The replay at the top of the page plays the whole run.</figcaption>
+      </figure>
     </section>
 
     <section class="reading-section" id="problem" aria-labelledby="intro-title">
@@ -365,8 +369,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </figure>
       <p class="fig-links">Try it: <a href="#watch">replay a recorded run</a> (panels a–b), or <a href="#experiments">generate a graph, relax it and rank its triangles</a> (panels b–c).</p>
       <figure class="overview-fig">
-        <img src="query.svg?v=1" width="533" height="194" alt="Scatter on a log scale: triangles tried before the first all-clique triangle, against kappa from 0.4 to 1.1. Dashed lines give the expected count for random order at n = 1,000, 2,000 and 4,000, between about 10 thousand and 1 million. Higher-dimensional sphere runs at n = 1,000 and 2,000 fall between 1 and a few thousand on some starts; at n = 4,000 they sit near random order, and the graph-only order (four graphs, kappa 0.44) is lower, 8 thousand to 110 thousand. Runs without a clique sit near random order.">
-        <figcaption>Query count against seed guessing. Each point is one run: the number of triangles a ranking tries before one lies inside the clique. Dashed lines show the expected count for uniform triangle order. Data: experiments K475 (<var>n</var> = 1,000–4,000, S² to S¹²) and K475b (<var>n</var> = 4,000, κ = 0.44); graph-only order from K473.</figcaption>
+        <img src="query.svg?v=2" width="533" height="216" alt="Dot plot of speed-up over random triangle order, on a log scale from 0.1 to 10,000 times, one row per setting. At n = 1,000 and 2,000, ordinary-sphere runs sit near 1 to 5 times; higher-dimensional sphere runs spread from below 1 to about 4,000 times, medians about 4 to 8 times. At n = 4,000, kappa 0.44, the ordinary sphere is slightly slower than random, the S8 sphere has median about 5 times, and the graph-only order median about 10 times. Runs without a clique sit near 1 times.">
+        <figcaption>How much sooner each ranking reaches a triangle inside the clique. Each dot is one run (one graph, one start), and a bar marks the median; the vertical line is random order, the cost of seed guessing. Rankings try the tightest triangles on the sphere first. Data: K475 (<var>n</var> = 1,000–2,000, S² to S¹²), K475b (<var>n</var> = 4,000, κ = 0.44) and, for the graph-only order, K473.</figcaption>
       </figure>
       <div class="result-steps">
         <article>
@@ -913,7 +917,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
 <script src="transport-solver.js?v=2"></script>
 <script src="experiment.js?v=3"></script>
-<script src="energy-lab.js?v=4"></script>
+<script src="energy-lab.js?v=5"></script>
 <script src="completion-demo.js?v=1"></script>
 <script>
 (() => {

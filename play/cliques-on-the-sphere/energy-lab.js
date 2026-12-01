@@ -210,6 +210,11 @@
         const x1 = cyw * c[0] + syw * c[2], z1 = -syw * c[0] + cyw * c[2], y2 = cp * c[1] - sp * z1, z2 = sp * c[1] + cp * z1; P3.push([x1, y2, z2]); }
       const P2 = P3.map(([x, y]) => [cx + R * x, cy - R * y]);
       ctx.clearRect(0, 0, w, h); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.strokeStyle = '#22242f'; ctx.lineWidth = 1; ctx.stroke();
+      // faint equator and two meridians, rotated with the view, so the sphere reads as 3D (back halves fainter)
+      for (const circ of [t => [Math.cos(t), 0, Math.sin(t)], t => [Math.cos(t), Math.sin(t), 0], t => [0, Math.cos(t), Math.sin(t)]]) {
+        let prev = null;
+        for (let s_ = 0; s_ <= 72; s_++) { const c = circ(2 * Math.PI * s_ / 72), x1 = cyw * c[0] + syw * c[2], z1 = -syw * c[0] + cyw * c[2], y2 = cp * c[1] - sp * z1, z2 = sp * c[1] + cp * z1, p = [cx + R * x1, cy - R * y2, z2];
+          if (prev) { ctx.strokeStyle = (prev[2] + p[2]) > 0 ? '#9aa0b455' : '#9aa0b422'; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } prev = p; } }
       const idx = [...Array(n).keys()].sort((a, b) => P3[a][2] - P3[b][2]);
       for (const i of idx) { const front = P3[i][2] > 0, cl = G.clique[i]; ctx.globalAlpha = front ? 1 : 0.3;
         ctx.beginPath(); ctx.arc(...P2[i], cl ? 5 : 3.2, 0, 2 * Math.PI); ctx.fillStyle = cl ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
