@@ -359,10 +359,6 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="small-results" aria-labelledby="small-title">
       <h2 id="small-title">Promising results on small examples</h2>
       <p>The gathering phase suggests a ranking: try the tightest triangles on the sphere first. On graphs with 1,000–2,000 vertices, including clique sizes below the message-passing threshold, rankings on higher-dimensional spheres reach a triangle inside the clique much sooner than random order. At κ ≈ 1 (<var>n</var> = 1,000) the first clique triangle comes within the <strong>first 1–10 tries</strong>, where random order expects about 4,000. At <var>n</var> = 2,000 the best runs found one at positions <strong>139</strong> (κ = 0.72) and <strong>220</strong> (κ = 0.56), where random order expects about 34,000 and 72,000, and many runs at κ = 0.56–0.79 are 10–40× faster. Without a planted clique, the same ranking stays near random order.</p>
-      <figure class="overview-fig">
-        <img src="query.svg?v=3" width="533" height="209" alt="Scatter on a log scale: speed-up over random triangle order against kappa from 0.4 to 1.05. Higher-dimensional sphere runs reach 400 to 4,000 times at kappa 1 (n = 1,000), 10 to 40 times on many runs and up to 330 times at kappa 0.56 to 0.79, and 1 to 23 times at kappa 0.44 (n = 4,000), where the graph-only order reaches 4 to 50 times. Ordinary-sphere runs and runs without a clique sit near 1 times.">
-        <figcaption>How much sooner the sphere reaches a triangle inside the clique: speed-up over random triangle order (the cost of seed guessing), against κ. Each point is one run (one graph, one start). The effect is strongest at κ ≈ 1 and fades at <var>n</var> = 4,000, κ = 0.44, where the graph-only order is ahead; without a clique the ranking stays near random order. Data: K475 (<var>n</var> = 1,000–2,000, S² to S¹²), K475b (<var>n</var> = 4,000, κ = 0.44) and, for the graph-only order, K473.</figcaption>
-      </figure>
       <p>These are small instances, and the gains are uneven across starting points. At <var>n</var> = 4,000, κ = 0.44, a ranking that uses only the graph (degree-debiased triangle counts) is still ahead. No known theorem predicts the geometric behaviour, and the constant-κ window is not covered by the lower bounds. Whether the effect persists, strengthens or vanishes as <var>n</var> grows is the question I want to answer, with larger experiments and with collaborators on the theory.</p>
       <p>In the degree-matched benchmark, planting rewires edges so that every vertex keeps its original degree. For example, across 36 graphs at κ between 0.63 and 0.89, the tested spectral method recovered 2 cliques and plain message passing recovered none. The geometric energy and the graph-only decoder both use information from closed triangles.</p>
     </section>
@@ -392,7 +388,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         </article>
         <article>
           <h3>2. Does the clustering find a clique triangle sooner?</h3>
-          <p>Sometimes. Ranking triangles by tightness beats random order by 20–300× on some starts at <var>n</var> ≤ 2,000, but not on every start, and at <var>n</var> = 4,000, κ = 0.44 it trails the graph-only order by 2–4× (speed-up figure). <a href="#findings-detail">Details</a></p>
+          <p>Sometimes. Ranking triangles by tightness beats random order by 20–300× on some starts at <var>n</var> ≤ 2,000, but not on every start, and at <var>n</var> = 4,000, κ = 0.44 it trails the graph-only order by 2–4×. <a href="#findings-detail">Details</a></p>
         </article>
         <article id="graph-baseline">
           <h3>3. How far does the graph alone go?</h3>
