@@ -254,7 +254,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <a class="skip-link" href="#problem">Skip to introduction</a>
   <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal · draft</span></div>
   <nav aria-label="Proposal sections">
-    <a href="#problem">Problem</a><a href="#approach">Energies</a><a href="#small-results">Results</a><a href="#transport-phases">Transport</a><a href="#results">Interplay</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
+    <a href="#problem">Problem</a><a href="#approach">Energies</a><a href="#small-results">Results</a><a href="#transport-phases">Transport</a><a href="#results">Interplay</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
   </nav>
 </header>
 <main>
@@ -424,6 +424,17 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <p>A supplied 28-clique returned after a 24° kick on <strong>0 of 6</strong> graphs at ambient dimension 5 and <strong>6 of 6</strong> at dimension 65. A separate random-start test on 36 graphs with 250 vertices produced no exact recoveries. <a href="#simplex-basin-check">Basin experiment</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
         </article>
       </div>
+    </section>
+
+    <section class="reading-section" id="phase-theory" aria-labelledby="phase-theory-title">
+      <h2 id="phase-theory-title">Toward a theory of phase-finding algorithms</h2>
+      <p>The planted clique is a test case for a broader pattern. Many hard combinatorial problems can be attacked in three moves: lift the discrete object to points in a continuous space; run a flow (gradient descent on an energy, optimal transport, or both) until the cloud settles into a phase; and read the answer off the phase with a discrete step. Burer–Monteiro factorizations, synchronization by eigenvectors and mean-field methods from statistical physics share this shape, and so does <i>Mint</i>, where frame fields are lifted to moment tensors. What is missing is a theory that says, for such an algorithm, which phases exist, which are reachable from a random start, and what a phase can reveal that spectral or low-degree methods cannot. I would like to build that theory with people at the IAS, starting from three questions the experiments here make concrete.</p>
+      <ul>
+        <li><strong>Is a phase-finding flow a low-degree algorithm?</strong> After <var>T</var> steps each position is approximately a polynomial in the adjacency matrix whose degree grows with <var>T</var>. If the readout is effectively low-degree, the low-degree and sum-of-squares bounds limit what any such flow can do, and they would predict which κ is reachable. If phase formation is instead a genuinely many-step, nonlinear effect, it falls outside the classes those bounds cover, which is interesting either way. This is the question I would most like to work on with Pravesh Kothari.</li>
+        <li><strong>Mean-field limits of hybrid flows.</strong> As <var>n</var> → ∞ the cloud becomes a measure on the sphere, the energy step a nonlocal interaction, and the transport step a Wasserstein-type map (Jordan, Kinderlehrer and Otto). Deriving the limiting dynamics, its fixed points (rings, simplices) and their stability under a planted perturbation would turn the phase diagrams on this page from maps into predictions.</li>
+        <li><strong>Readouts as synchronization and tensor problems.</strong> Once the clique gathers, extracting it means recovering a low-rank signal from noisy geometry, the setting of angular synchronization and tensor decomposition, where Amit Singer's methods apply.</li>
+      </ul>
+      <p>I think this is a good direction for computational science. Designing energies and flows, running them at scale and seeing what they do is now cheap, and AI models make it cheap to try many variants. What is scarce is theory that separates real phases from artefacts of small <var>n</var>. The planted clique, with its sharp known thresholds, is the right place to build it, because every claim can be checked against them.</p>
     </section>
 
     <section class="reading-section" id="future" aria-labelledby="plan-title">
