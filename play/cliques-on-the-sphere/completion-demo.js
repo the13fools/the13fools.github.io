@@ -108,11 +108,11 @@
     const msg = {
       0: `A random graph on ${N} vertices with a hidden clique of ${K} (ringed). Only ${Math.round(100 * K / N)}% of the vertices are in the clique. Pick a triangle to start.`,
       1: tri && tri.every(v => C[v]) ? 'A triangle inside the clique, moved to the centre.' : 'A triangle that is <b>not</b> inside the clique, moved to the centre.',
-      2: `Keep only the vertices joined to all three corners. Every other clique vertex survives (${cl} of ${rest}), but each other vertex survives with probability only ⅛, so the clique's share jumps.`,
+      2: `Keep the vertices joined to all three corners. ${cl} of the ${rest} remaining clique vertices survive. A fixed planted triangle keeps each bulk vertex with probability ⅛ in the ordinary model.`,
       3: `Peel: drop the kept vertex with the fewest neighbours among the kept set, until the rest is a clique. <b>${cand.length}</b> left, ${cl} of them in the clique.`,
       4: !result ? '' : result.exact ? `Done: the triangle plus the kept set, grown by any vertex joined to all of them, is the planted clique of ${K}, exactly.`
-        : result.hit >= K - 2 && tri.every(v => C[v]) ? `A clique of ${result.size} with ${result.hit} of the ${K} planted vertices. On a graph this small the greedy peel can drop a clique vertex; at scale the finish is spectral or message passing.`
-        : `Only a clique of ${result.size}, ${result.hit} of them planted: an accidental clique, as random triangles give. A method moves on to the next triangle in its ranking.`,
+        : result.hit >= K - 2 && tri.every(v => C[v]) ? `A clique of ${result.size} with ${result.hit} of the ${K} planted vertices. Greedy peeling can drop planted vertices. The recovery test checks the returned clique against the plant.`
+        : `This seed returned a clique of ${result.size} with ${result.hit} planted vertices. The search can try the next triangle in its ranking.`,
     }[stage];
     $('#cdText').innerHTML = msg;
     $('#cdNext').disabled = !tri || stage === 4;
