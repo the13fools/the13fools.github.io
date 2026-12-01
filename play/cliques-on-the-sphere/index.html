@@ -109,6 +109,17 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .references h2 { margin-bottom: 10px }
 .references ol { padding-left: 1.6em; font-size: .9rem; color: var(--muted); display: grid; gap: 4px }
 .references li:target { background: #fbe6d6 }
+.phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 6px; font-weight: 650; text-decoration: none }
+.el-phase { display: grid; gap: 9px; padding: 5px 0 12px; border-bottom: 1px solid var(--rule) }
+.el-phase h3 { margin: 0 }
+.el-phase-buttons, .el-ratio-run { display: flex; align-items: center; flex-wrap: wrap; gap: 6px }
+.el-phase-buttons [aria-pressed="true"] { background: var(--pane2); border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet) }
+.el-ratio-run input { flex: 1 1 120px; min-width: 100px; max-width: 240px; accent-color: var(--violet) }
+.el-views > div { min-width: 0 }
+.el-views h4 { font-size: .78rem; text-align: center; color: var(--muted); font-weight: 650 }
+.el-advanced { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 8px }
+.el-advanced > summary { font-size: .85rem; font-weight: 650 }
+.energy-lab figcaption { margin-top: 9px; font-size: .85rem; color: var(--muted) }
 .energy-lab { margin: 6px 0 20px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 12px }
 .el-eq { font-size: .92rem; line-height: 2.1; text-align: center }
 .el-eqlabel { white-space: nowrap }
@@ -234,21 +245,22 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <div class="wrap">
 
 <header class="mast">
-  <a class="skip-link" href="#problem">Skip to introduction</a>
+  <a class="skip-link" href="#approach">Skip to introduction</a>
   <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal · draft</span></div>
   <nav aria-label="Proposal sections">
-    <a href="#problem">Problem</a><a href="#approach">Idea</a><a href="#results">Evidence</a><a href="#future">Research plan</a><a href="#why-ias">Why the IAS</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
+    <a href="#approach">Phases</a><a href="#problem">Planted clique</a><a href="#results">Evidence</a><a href="#future">Research plan</a><a href="#why-ias">Why the IAS</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
   </nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">Simple energies on a sphere, built only from which vertices of a graph are joined, have phases: random graphs settle into distinct, reproducible shapes. Can one of those phases gather a hidden clique in one place, and help find it?</p>
-      <p class="hero-summary">One triangle inside the clique is enough to recover the rest, so the practical test is how soon a method points to such a triangle. The sphere shows one recorded graph; the highlighted dots are the clique.</p>
+      <p class="lede">Change the weights in a spherical graph energy and the same graph can form a cloud, two rings, or four corners. Can one of these patterns help us find a hidden clique?</p>
+      <p class="hero-summary">The replay shows one recorded run. Switch from the initial cloud to the rings and tetrahedral corners, then compare what happens when you change one weight in a live solve.</p>
+      <p><a class="phase-link" href="#energy-lab">Tune the energy</a></p>
     </div>
     <div class="instrument" id="watch" aria-label="Recorded 3D sphere flow">
-      <div class="instrument-head"><h2>One graph drawn on a sphere</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
+      <div class="instrument-head"><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
       <div class="stage" id="stage" tabindex="0" role="application" aria-label="Interactive sphere. Drag or use arrow keys to rotate. R resets the view. Space plays or pauses the replay.">
         <canvas id="sphere" aria-hidden="true"></canvas><span class="hint">Drag to rotate</span>
       </div>
@@ -257,7 +269,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <div class="seg" id="phaseSel" role="group" aria-label="Show a recorded phase">
             <button type="button" data-phase="start" aria-pressed="false" disabled>Initial cloud</button>
             <button type="button" data-phase="gather" aria-pressed="false" disabled>Two rings</button>
-            <button type="button" data-phase="quench" aria-pressed="true" disabled>Four clusters</button>
+            <button type="button" data-phase="quench" aria-pressed="true" disabled>Four corners</button>
           </div>
           <button class="reset-view" id="resetView" type="button" disabled>Reset view</button>
         </div>
@@ -291,56 +303,68 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   </section>
 
   <div class="narrative">
-    <section class="reading-section" id="problem" aria-labelledby="intro-title">
-      <h2 id="intro-title">The problem</h2>
-      <p>A clique is a set of vertices with an edge between every pair. In the planted clique problem, a clique of <var>k</var> vertices is hidden in a random graph on <var>n</var> vertices where each pair is joined with probability ½. Write κ = <var>k</var>/√<var>n</var>. Above √(<var>n</var> log <var>n</var>) the clique’s vertices simply have the largest degrees <span class="cite">[<a href="#ref-2">2</a>]</span>. For every constant κ, Alon, Krivelevich and Sudakov guess a few clique vertices, keep only their common neighbours, and finish spectrally, in time <var>n</var><sup>O(log 1/κ)</sup> <span class="cite">[<a href="#ref-1">1</a>]</span>; message passing <span class="cite">[<a href="#ref-3">3</a>]</span> and signed subgraph counts <span class="cite">[<a href="#ref-4">4</a>]</span> lower the thresholds. Below √<var>n</var> the best known algorithms are quasi-polynomial, and sum-of-squares, statistical-query and low-degree methods provably fail at <var>k</var> = <var>n</var><sup>1/2−ε</sup> <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>, <a href="#ref-7">7</a>]</span>. Inside the constant-κ window the open question is fine-grained: what exponent does a method need?</p>
-      <figure class="overview-fig">
-        <img src="regime.svg?v=3" width="533" height="212" alt="Left: the exponent of the best known running time against kappa, on a log scale from 0.06 to 4. It is 2 above kappa 0.61 (message passing), 2.37 between 0.33 and 0.61 (signed subgraph counts), then rises in steps of one for each guessed seed as kappa shrinks; the region between the staircase and 2 is marked open. This program's range, kappa 0.40 to 0.89, is shaded. Right: the proposal as four steps: the graph, minimize an energy on a sphere, rank triangles by proximity, complete discretely.">
-        <figcaption>Left: the exponent <var>e</var> of the best known running time <var>n</var><sup><var>e</var></sup> at <var>k</var> = κ√<var>n</var>, ignoring constants and log factors. Each guessed clique vertex halves the graph and multiplies κ by √2, at a cost of a factor <var>n</var> <span class="cite">[<a href="#ref-1">1</a>]</span>; on top of message passing (κ &gt; 1/√e, time <var>n</var>² <span class="cite">[<a href="#ref-3">3</a>]</span>) and signed subgraph counts (κ &gt; 0.33, time <var>n</var><sup>ω</sup> <span class="cite">[<a href="#ref-4">4</a>]</span>) this gives the staircase. Whether the true exponent is lower is open. The experiments here sit at κ = 0.40–0.89 on graphs up to <var>n</var> = 8,000. Right: the proposal.</figcaption>
+    <section class="reading-section" id="approach" aria-labelledby="idea-title">
+      <h2 id="idea-title">What makes a graph change shape?</h2>
+      <p>Think of each vertex as a unit vector, like a classical spin. The graph fixes which pairs and triples interact. Edges pull towards a short angle, closed triangles favour small area, and triples with no edges favour large area. There is no preferred direction on the sphere, yet the interactions can make the points align or organize into rings and corners.</p>
+      <p>The connection to statistical physics is the way collective order changes as interactions compete. Here we tune energy weights and watch a finite optimization run. We use <em>phase</em> for a recurring layout of the points, and ask how sharply the boundary between layouts changes with graph size. <span class="cite">[<a href="#ref-17">17</a>]</span></p>
+      <figure class="energy-lab" id="energy-lab">
+        <div class="el-phase">
+          <h3>Change one weight on a fixed graph</h3>
+          <p class="el-note">The lab opens on a 17-vertex example. Each comparison uses the same 60-vertex graph, 10-vertex clique, and starting positions. The ratio compares attraction on closed triangles with repulsion on empty triples.</p>
+          <div class="el-phase-buttons" role="group" aria-label="Example weight ratios">
+            <button type="button" class="btn" data-weight-ratio="0" aria-pressed="false">Spread</button>
+            <button type="button" class="btn" data-weight-ratio="1" aria-pressed="false">Clique gathers</button>
+            <button type="button" class="btn" data-weight-ratio="4" aria-pressed="false">Whole cloud collapses</button>
+          </div>
+          <label class="el-note" for="elRatio">Attraction / repulsion <output id="elRatioValue" for="elRatio">1</output></label>
+          <div class="el-ratio-run"><input id="elRatio" type="range" min="0" max="4" step="0.05" value="1"><button type="button" id="elRatioRun" class="btn">Run from same start</button></div>
+          <p class="el-note" id="elPhaseStatus" role="status">Choose a preset or try an intermediate ratio.</p>
+        </div>
+        <div class="el-views">
+          <div><h4>Fixed graph</h4><canvas id="elGraph" aria-label="Graph with the clique highlighted"></canvas></div>
+          <div><h4>Spherical layout</h4><canvas id="elSphere" aria-label="Spherical layout of the graph vertices; drag to rotate"></canvas></div>
+        </div>
+        <p class="el-stats" id="elStats"></p>
+        <details class="el-advanced">
+          <summary>Explore the energy terms and solver settings</summary>
+          <div class="el-eq" id="elEq"></div>
+          <div id="elControls"></div>
+          <p class="el-note">Select a term to highlight the corresponding vertices in the graph and on the sphere.</p>
+        </details>
+        <figcaption>Orange marks the clique. A mean vector length near zero indicates a centered cloud. A value near one indicates collapse. Compare the mean angles within the clique and across the cloud. These examples run 320 gradient steps on a small graph. The replay above shows recorded runs with transport.</figcaption>
       </figure>
-      <p>My benchmark removes the easiest clue: planting rewires other edges so that every vertex keeps its degree. On 36 such graphs with κ between 0.40 and 0.89, spectral methods find 2 cliques and plain message passing none. What remains is in the triangles.</p>
-      <p><strong>One triangle is enough.</strong> If a triangle lies inside the clique, every other clique vertex is joined to all three of its corners, but only about one other vertex in eight is. Keeping these common neighbours shrinks the graph eightfold and keeps the whole clique, so κ grows by √8 ≈ 2.8: a clique at κ = 0.4 becomes one at κ ≈ 1.1, where polynomial methods work. This is the conditioning step of Alon, Krivelevich and Sudakov <span class="cite">[<a href="#ref-1">1</a>]</span>, and every pipeline here ends with it. So the methods are compared on one number: how many triangles they try, in ranked order, before one lies inside the clique. Try it:</p>
+      <p>One part of the geometry can be explained exactly. Spreading squared triangle area favours a centered cloud with an isotropic second moment. Two evenly populated rings and four equally weighted tetrahedral corners both satisfy that condition. Which shape appears depends on the rest of the energy and on the solver trajectory. <a href="#shapes">Area identity and recorded phases</a></p>
+      <figure class="overview-fig">
+        <img src="phases.svg?v=1" width="533" height="184" alt="Left: four spheres, each showing the final layout of a random graph with no clique: spread evenly; two rings; four corners; collapsed to one spot. Right: median angle between vertices against the ratio of closed-triangle to empty-triple weight: about 90 degrees up to ratio 1, between 20 and 80 at 1.5, about 1 degree at 2 and in most runs beyond.">
+        <figcaption>Phases. Left: four shapes the family produces on random graphs with no clique. Spread and collapse come from gradient descent runs on a 150-vertex graph; two rings and four corners from a recorded run on 1,000 vertices whose solver also moves points by optimal transport. Right: with only the triple terms on, the cloud switches from spread to collapsed as the ratio of the closed-triangle and empty-triple weights moves from 1 to 2 (<var>n</var> = 340, six runs per ratio).</figcaption>
+      </figure>
+    </section>
+
+    <section class="reading-section" id="problem" aria-labelledby="intro-title">
+      <h2 id="intro-title">From a phase to a clique proposal</h2>
+      <p>The opportunity is to find a phase that brings clique vertices together while the rest of the graph stays spread out. A clique is a set of vertices with an edge between every pair. In the ordinary planted-clique model, we start with a random graph on <var>n</var> vertices, joining each pair with probability ½. We choose <var>k</var> vertices and fill in the missing edges between them. The task is to recover that hidden set using only the resulting graph.</p>
+      <p>The relevant scale is κ = <var>k</var>/√<var>n</var>. Above the scale √(<var>n</var> log <var>n</var>), the planted vertices can be identified by degree <span class="cite">[<a href="#ref-2">2</a>]</span>. For any fixed κ &gt; 0, Alon, Krivelevich and Sudakov give a polynomial-time method whose exponent grows as κ shrinks <span class="cite">[<a href="#ref-1">1</a>]</span>. Faster methods reach κ ≈ 0.61 by message passing and κ ≈ 0.33 by signed subgraph counts <span class="cite">[<a href="#ref-3">3</a>, <a href="#ref-4">4</a>]</span>. When <var>k</var> = <var>n</var><sup>1/2−ε</sup> for fixed ε &gt; 0, the ratio vanishes as the graph grows. Quasi-polynomial search is available well above the information-theoretic threshold, and lower bounds in this regime apply to specified classes of algorithms <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>, <a href="#ref-7">7</a>]</span>. The experiments here test the cost of recovery in the <a href="#related-context">constant-ratio window</a>.</p>
+      <p>In the degree-matched benchmark, planting rewires edges so that every vertex keeps its original degree. For example, across 36 graphs at κ between 0.63 and 0.89, the tested spectral method recovered 2 cliques and plain message passing recovered none. The geometric energy and the graph-only decoder both use information from closed triangles.</p>
+      <p><strong>What a planted triangle buys.</strong> In the ordinary model, the <a href="#efficiency">common neighbourhood</a> of a fixed planted triangle contains the other <var>k</var> − 3 clique vertices and each bulk vertex independently with probability ⅛. The restricted graph has a higher clique-to-noise ratio, and a decoder can recover the rest in a wider range of sizes <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</span>. Choosing a triangle from the data or planting by rewiring changes this conditional law. We therefore report the rank of the first all-clique triangle and exact decoder recovery separately. The main graph-only score, <strong>signed codegree</strong>, sums neighbourhood agreements minus disagreements over the three pairs of corners.</p>
+      <p>The geometric solver ranks the same candidate triangles using the distances between their embedded vertices. What matters is whether those distances put an all-clique triangle earlier in the order at the same proposal budget.</p>
       <figure class="completion-demo" id="completion-demo">
         <div class="cd-body"><canvas id="cdCanvas" aria-label="A random graph on 90 vertices drawn on a circle, with the steps of the completion highlighted"></canvas><p class="cd-text" id="cdText" role="status"></p></div>
         <div class="cd-controls"></div>
-        <figcaption>Completion from one triangle, on a 90-vertex graph with a 12-vertex clique. Keep the vertices joined to all three corners, peel the one with the fewest neighbours until a clique is left, then add back any vertex joined to all of it. A triangle inside the clique recovers it; a random triangle leaves a small accidental clique.</figcaption>
+        <figcaption>Completion from one triangle, on a 90-vertex graph with a 12-vertex clique. Keep the vertices joined to all three corners, peel the one with the fewest neighbours until a clique is left, then add back any vertex joined to all of it. Try a planted seed and a random seed to compare the resulting candidate sets and cliques.</figcaption>
       </figure>
-    </section>
-
-    <section class="reading-section" id="approach" aria-labelledby="idea-title">
-      <h2 id="idea-title">The idea: geometric energies with phases</h2>
-      <figure class="energy-lab" id="energy-lab">
-        <div class="el-eq" id="elEq"></div>
-        <div class="el-views"><canvas id="elGraph" aria-label="The example graph with the selected term highlighted"></canvas><canvas id="elSphere" aria-label="The graph's vertices on the sphere; drag to rotate"></canvas></div>
-        <div id="elControls"></div>
-        <p class="el-stats" id="elStats"></p>
-        <figcaption>The energy, running live on a 17-vertex graph whose orange vertices form a clique (edge density 0.3 here so the drawing stays readable). Each coloured term of the equation is one kind of pair or triple; click one to see an example in the graph (left) and on the sphere (right; drag to rotate). The weights start at the recorded runs’ <em>gather</em> energy, which pulls the clique together; switching to <em>quench</em> spreads the cloud. The lab uses plain gradient descent, without the recorded runs’ transport step.</figcaption>
-      </figure>
-      <p>Place each vertex of the graph at a point on a sphere and move the points downhill on an energy with one term for each edge, each non-edge and each triple of vertices (above). Edges pull their two ends toward a small angle and non-edges push apart. A triple contributes according to how many of its three pairs are edges: empty triples spread out and closed triangles contract. Every term depends only on the angles between points, so the family is a low-rank, Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span> form of an optimization over Gram matrices, and on a higher-dimensional sphere S<sup><var>j</var></sup> the rank is <var>j</var>+1.</p>
-      <figure class="overview-fig">
-        <img src="phases.svg?v=1" width="533" height="184" alt="Left: four spheres, each showing the final layout of a random graph with no clique: spread evenly; two rings; four corners; collapsed to one spot. Right: median angle between vertices against the ratio of closed-triangle to empty-triple weight: about 90 degrees up to ratio 1, between 20 and 80 at 1.5, about 1 degree at 2 and in most runs beyond.">
-        <figcaption>Phases. Left: four shapes the family produces on random graphs with no clique. Spread and collapse come from the live lab’s gradient descent on a 150-vertex graph; two rings and four corners from a recorded run on 1,000 vertices whose solver also moves points by optimal transport. Right: with only the triple terms on, the cloud switches from spread to collapsed as the ratio of the closed-triangle and empty-triple weights moves from 1 to 2 (<var>n</var> = 340, six runs per ratio).</figcaption>
-      </figure>
-      <p><strong>Phases.</strong> Energies this simple already have phases: different weights give different, reproducible shapes on large random graphs, with sharp transitions between them. That is the surprising part, and the useful one. The hope is a phase in which the clique, held together by its many triangles, lands in one place, so that the tightest triangles of the layout are clique triangles.</p>
-      <p><strong>Higher dimensions, and reading the cloud.</strong> Low-rank programs lose their spurious minima as the rank grows <span class="cite">[<a href="#ref-9">9</a>]</span>, while the full convex relaxation cannot see cliques below √<var>n</var> <span class="cite">[<a href="#ref-10">10</a>]</span>. Useful dimensions, if any, lie in between, and the data point there: the same energy clusters small cliques far more strongly on S⁴–S¹² than on S². To read clusters out of the cloud, besides ranking its tightest triangles, one can decompose the cloud’s third-moment tensor Σ<sub><var>v</var></sub> <var>x</var><sub><var>v</var></sub><sup>⊗3</sup>, roughly a sum of one rank-one term per cluster <span class="cite">[<a href="#ref-12">12</a>]</span>: the same kind of moment lifting my earlier work used for frame fields (<a href="#why-ias">below</a>).</p>
-      <p>Two questions follow, and each is one aim of the plan:</p>
-      <ol class="plain-ol">
-        <li><b>Is the clique a reachable minimum of the lifted energy?</b> A lifted energy puts the rest of the graph on the corners of a simplex and gives the clique a corner of its own, so every global minimum keeps the clique together. Does an optimizer starting from a random layout get there? (<a href="#aim1">Aim 1</a>)</li>
-        <li><b>Can the clustering be read out faster than the graph?</b> Starting from a random layout, does the clique cluster, and does the clustering put a clique triangle earlier in the list than the graph alone? (<a href="#aim2">Aim 2</a>)</li>
-      </ol>
     </section>
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
-      <h2 id="results-title">What the experiments show</h2>
-      <p class="in-brief">In brief: small cliques cluster, much more strongly on higher-dimensional spheres; turning that into an early clique triangle is the bottleneck, and at the largest size tested the graph alone is still ahead; a clique placed on its own corner of the lifted energy stays there, but no optimizer tested finds that corner from a random start.</p>
+      <h2 id="results-title">From visible concentration to measurable recovery</h2>
+      <p class="in-brief">The clearest evidence so far is a gap between concentration and recovery. On 30 of 40 fresh graphs, the clique became more compact than the cloud as a whole. On the same graphs, the geometric ranking gave 16 hits in the first 512 proposals and signed codegree gave 17.</p>
       <figure class="overview-fig">
         <img src="algorithm.svg" width="533" height="194" alt="Four panels. (a) Three recorded frames of a random graph with no clique: a uniform start, two rings, four corners. (b) A recorded run with a 24-vertex clique, below root n of about 32: 13 of the 24 clique vertices share one corner. (c) Completion: a tight triangle, its common neighbours, the clique. (d) Best-cluster share of the clique over chance against sphere dimension at n = 1,000: rising to about 6 at kappa 1, staying between 1 and 2.3 at kappa 0.63, near 1 without a clique.">
-        <figcaption>From phases to an algorithm. (a) Energies in the family push large random graphs into reproducible shapes. (b) On some small examples, a clique well below √<var>n</var> lands mostly in one corner. (c) That proximity ranks the triangles, and the top one seeds the completion step of Alon, Krivelevich and Sudakov <span class="cite">[<a href="#ref-1">1</a>]</span>, the step every pipeline tested here uses. (d) The open part is making this work reliably on larger graphs; higher-dimensional spheres are one starting point. Panels (a), (b) and (d) are recorded runs; (c) is schematic.</figcaption>
+        <figcaption>From phases to an algorithm. (a) Energies in the family push large random graphs into reproducible shapes. (b) On some small examples, a clique well below √<var>n</var> lands mostly in one corner. (c) Proximity supplies a triangle order for common-neighbour completion <span class="cite">[<a href="#ref-1">1</a>]</span>. (d) The open part is making this work reliably on larger graphs; higher-dimensional spheres are one starting point. Panels (a), (b) and (d) are recorded runs; (c) is schematic.</figcaption>
       </figure>
       <p class="fig-links">Try it: <a href="#watch">replay a recorded run</a> (panels a–b), or <a href="#experiments">generate a graph, relax it and rank its triangles</a> (panels b–c).</p>
       <figure class="overview-fig">
         <img src="query.svg?v=1" width="533" height="194" alt="Scatter on a log scale: triangles tried before the first all-clique triangle, against kappa from 0.4 to 1.1. Dashed lines give the expected count for random order at n = 1,000, 2,000 and 4,000, between about 10 thousand and 1 million. Higher-dimensional sphere runs at n = 1,000 and 2,000 fall between 1 and a few thousand on some starts; at n = 4,000 they sit near random order, and the graph-only order (four graphs, kappa 0.44) is lower, 8 thousand to 110 thousand. Runs without a clique sit near random order.">
-        <figcaption>Query count against seed guessing. Each point is one run: the number of triangles a ranking tries before one lies inside the clique. Seed guessing as in Alon, Krivelevich and Sudakov tries them in no useful order (dashed lines). Data: experiments K475 (<var>n</var> = 1,000–4,000, S² to S¹²) and K475b (<var>n</var> = 4,000, κ = 0.44); graph-only order from K473.</figcaption>
+        <figcaption>Query count against seed guessing. Each point is one run: the number of triangles a ranking tries before one lies inside the clique. Dashed lines show the expected count for uniform triangle order. Data: experiments K475 (<var>n</var> = 1,000–4,000, S² to S¹²) and K475b (<var>n</var> = 4,000, κ = 0.44); graph-only order from K473.</figcaption>
       </figure>
       <div class="result-steps">
         <article>
@@ -353,11 +377,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         </article>
         <article id="graph-baseline">
           <h3>3. How far does the graph alone go?</h3>
-          <p>Further than expected. Degree-debiased rankings and motif message passing recovered <strong>5 of 6</strong> cliques at κ = 0.44 (<var>n</var> = 4,000) and <strong>4 of 4</strong> at κ = 0.49 (<var>n</var> = 8,000). This is the bar a geometric ranking has to clear. <a href="#amp-evidence">Message-passing results</a></p>
+          <p>With a fixed decoder and a budget of 16,384 triangles at <var>n</var> = 4,000 and κ = 0.44, a degree-debiased graph ranking recovered <strong>5 of 6</strong> held-out cliques, versus <strong>3 of 6</strong> for raw codegree. A later pipeline combining graph scores and motif message passing recovered <strong>6 of 8</strong> at <var>n</var> = 6,000 and <var>k</var> = 36, and <strong>4 of 4</strong> at <var>n</var> = 8,000 and <var>k</var> = 44. These are the recoveries a geometric proposal needs to improve on under a matched budget. <a href="#amp-evidence">Message-passing results</a></p>
         </article>
         <article id="simplex-lift">
           <h3>4. Does a clique placed on its own corner stay there?</h3>
-          <p>Yes, more so in higher dimensions: after a 24° kick at <var>n</var> = 4,000, κ = 0.44, it returned on <strong>0 of 6</strong> graphs in five dimensions and <strong>6 of 6</strong> in 65, and no random block survived. This is stability, not discovery: from random starts no optimizer reached the corner on graphs of 250 or more vertices. <a href="#simplex-basin-check">Basin experiment</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
+          <p>A supplied 28-clique returned after a 24° kick on <strong>0 of 6</strong> graphs at ambient dimension 5 and <strong>6 of 6</strong> at dimension 65. A separate random-start test on 36 graphs with 250 vertices produced no exact recoveries. <a href="#simplex-basin-check">Basin experiment</a> · <a href="simplex-lift/">Simplex Lift Lab</a></p>
         </article>
       </div>
     </section>
@@ -365,15 +389,15 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="future" aria-labelledby="plan-title">
       <h2 id="plan-title">First-year plan</h2>
       <ul class="first-year" id="aims">
-        <li id="aim1"><h3><span class="tag">Aim 1</span> Is the clique a reachable minimum of the lifted energy?</h3><p>Prove that every global minimum keeps the clique on its own corner, with explicit constants; bound the largest kick the clique survives as a function of dimension; then measure how often a random start reaches the corner as the dimension grows. Low-rank formulations of semidefinite programs lose their spurious minima at high enough rank <span class="cite">[<a href="#ref-9">9</a>]</span>, while the full convex relaxation stops at k ≈ √n <span class="cite">[<a href="#ref-10">10</a>]</span>. <b>Success:</b> the first two as theorems, and either a dimension below the convex regime where blind starts reach the corner, or an obstruction. <a href="#simplex-basin-check">Basin experiment</a></p>
+        <li id="aim1"><h3><span class="tag">Aim 1</span> When does the lifted energy keep the clique?</h3><p>Prove when every global minimum keeps the clique intact in the ordinary model, with explicit constants. Bound return after a fixed-angle kick for the smooth energy, then measure how often random starts reach that corner as dimension grows. <b>First-year target.</b> A global-minimum result for a specified model and a return guarantee with a stated initialization and probability. <a href="#simplex-basin-check">Basin experiment</a></p>
       <figure class="aim-fig">
         <img src="aim1.svg" width="461" height="158" alt="Three schematic panels: the rest of the graph on three simplex corners and the clique on a fourth (global minimum); every vertex kicked and the clique relaxing back to its corner (basin); points scattered at random with a question mark (reachability).">
         <figcaption>Aim 1 in three questions: is the clique’s own corner the global minimum, how large a kick does it survive, and does a random start reach it? (Schematic; measurements in the <a href="#simplex-basin-check">appendix</a>.)</figcaption>
       </figure>
         </li>
-        <li id="aim2"><h3><span class="tag">Aim 2</span> Can the clustering be read out faster than the graph?</h3><p>On higher-dimensional spheres the layout clusters the clique, but a decoder needs one all-clique triangle, and at κ = 0.44 the clouds tested so far barely cluster. First map where the cloud stops localizing the clique as κ, <var>n</var> and the dimension change, with the energy’s weights rescaled to the dimension (they were tuned on the ordinary sphere). The reference is where unseeded message passing stops (κ ≈ 0.65). Then compare three readouts of the same cloud: tightest triangles, hyperplane rounding <span class="cite">[<a href="#ref-11">11</a>]</span> (<a href="#rounding">Lemma 4</a>), and decomposition of the cloud’s third-moment tensor <span class="cite">[<a href="#ref-12">12</a>]</span>. <b>Success:</b> a localization curve that crosses below that reference or stops at it, and, on held-out graphs with the same budget and decoder, a geometric or combined order that finds an all-clique triangle earlier than debiased graph-only rankings wherever the cloud localizes.</p>
+        <li id="aim2"><h3><span class="tag">Aim 2</span> Which phases give better proposals?</h3><p>Map the layouts and their clique concentration as the energy weights, clique size, graph size, and sphere dimension vary. Compare tightest triangles, <a href="#rounding">hyperplane rounding</a>, and third-moment decomposition <span class="cite">[<a href="#ref-11">11</a>, <a href="#ref-12">12</a>]</span>. Choose a phase and readout on development graphs. On fresh graphs, compare with degree-adjusted graph rankings and within-degree shuffles under the same decoder and proposal budget. <b>First-year target.</b> A held-out comparison of rank, exact recovery, and total time, plus a bound on one cut retaining the clique while keeping the bulk balanced.</p>
         </li>
-        <li id="aim3"><h3><span class="tag">Aim 3</span> State evolution for the graph-only decoder</h3><p>Message passing that uses edges and triangles together recovered <strong>35 of 36</strong> cliques from the same seeds where edges alone recovered <strong>31 of 36</strong>. Derive the covariance and memory corrections for its first iterations, accounting for triangles that share edges and for the degree-preserving switches. <b>Success:</b> predictions that match the measured recovery curves, which also explains the graph-only bar. <a href="#amp-evidence">Decoder benchmark</a></p>
+        <li id="aim3"><h3><span class="tag">Aim 3</span> State evolution for the graph-only decoder</h3><p>From the same seeds, message passing with edges and triangles recovered <strong>35 of 36</strong> cliques, compared with <strong>31 of 36</strong> with edges alone. Derive the covariance and memory corrections that account for shared edges and degree-preserving switches. <b>First-year target.</b> Predictions for the first iterations, checked against measured covariances and recovery curves. <a href="#amp-evidence">Decoder benchmark</a></p>
         </li>
       </ul>
       <p>The first-year outputs are a note on the lifted energy’s minima and basins, a held-out benchmark of geometric readouts against the graph-only bar, and an initial state-evolution calculation for dependent motif message passing.</p>
@@ -456,7 +480,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <p class="muted">I place each vertex at a point on a sphere S<sup><var>j</var></sup> and move the points to lower an energy with one term for each edge, each non-edge and each triple of vertices (try it above). Edges are springs toward a small angle and non-edges repel. Squared triangle areas spread empty triples and contract closed triangles; a triple with one edge pushes its lone vertex away from the edge’s midpoint, and a two-edge path pushes its open ends apart. The recorded runs minimize two members of this family in turn: a <em>gather</em> energy with every term on, then a <em>quench</em> with only the springs and the area terms. Every term depends on the points only through their matrix of inner products, so minimizing on S<sup><var>j</var></sup> is a rank-(<var>j</var>+1) Burer–Monteiro factorization <span class="cite">[<a href="#ref-8">8</a>]</span> of a program over such matrices. These are nonconvex geometric energies, the kind of problem I build solvers for, and a flow like this is not obviously one of the method classes the lower bounds cover.</p>
       <p class="muted"><strong>Phases.</strong> The non-obvious fact is that energies this simple have phases at all. The empty-triple term rewards spreading the points evenly, and the smallest even arrangement is a regular simplex: four tetrahedral corners on S², <var>j</var>+2 corners on S<sup><var>j</var></sup>. Different weights give different, reproducible shapes on large random graphs, from spread clouds through rings and simplex corners to collapse, with sharp transitions between them: in recorded sweeps the cloud switches from spread to collapsed as the ratio of the closed-triangle and empty-triple weights moves from 1.5 to 2. The algorithmic hope is a phase in which the clique, held together by its triangles, lands in one place.</p>
       <p class="muted"><strong>Why higher-dimensional spheres.</strong> Raising <var>j</var> raises the rank. Low-rank formulations of smooth semidefinite programs lose their spurious minima once the rank is large enough <span class="cite">[<a href="#ref-9">9</a>]</span>, while the full convex relaxation cannot see cliques below √<var>n</var> <span class="cite">[<a href="#ref-10">10</a>]</span>. The useful dimensions, if any, lie in between, and the data point there: the same energy clusters small cliques more strongly on S⁴–S¹² than on S², and the basin of the lifted clique corner widens with dimension. This is the route to a proof that Aim 1 follows.</p>
-      <p class="muted"><strong>A flow, and a lifted energy.</strong> On S² the gathered clique is not a global minimum; any clustering comes from the dynamics. A <strong>lifted energy</strong> fixes this on paper: put the rest of the graph on the corners of a simplex and give the clique a corner of its own, and every global minimum keeps the clique there. That is a statement about the landscape, not about computation.</p>
+      <p class="muted"><strong>A flow and a lifted energy.</strong> Relaxation tests with a gathered clique reached energies similar to ordinary restarts. A separate discrete model assigns vertices to simplex corners and penalizes nonedges inside each block. For ordinary planting, the hard-penalty result gives conditions under which a global optimum keeps the clique intact. A smooth version tests return after a perturbation. <a href="#detailed-aims">Landscape conditions</a></p>
       
       <div class="result-steps">
         <article>
@@ -765,7 +789,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       \[ \kappa \;>\; \frac{1+\varepsilon}{\sqrt{8e}} \;\approx\; 0.214\,(1+\varepsilon). \]
       For a fixed planted triangle, the restricted graph satisfies Lemma 1, and AMP recovers \(K\setminus S\) with high probability in this regime. I use the rank \(T\) of the first pure triangle to evaluate the proposal sequence. In a uniformly random ordering of the graph triangles,
       \[ \Pr[\text{a random triangle of } G \text{ is pure}] \;\approx\; \frac{\binom{k}{3}}{\binom{n}{3}/8} \;\approx\; 8\kappa^{3} n^{-3/2}, \qquad \mathbb{E}[T] \approx \frac{n^{3/2}}{8\kappa^{3}}. \]
-      At \(n = 2000\) and \(k = 30\), that is about 1 in 41,000 exact (37,000 by the leading asymptotic). With \(s\) seeds instead of 3, \(s = \lceil 2\log_2\!\big(1/(\kappa\sqrt e)\big)\rceil + 1\) suffices for any \(\kappa>0\), for fixed small \(\kappa\). This gives the familiar seed-enumeration bound in that regime.</p>
+      At \(n = 2000\) and \(k = 30\), that is about 1 in 41,000 using the binomial coefficients, or 1 in 37,000 to leading order. With \(s\) seeds instead of 3, \(s = \lceil 2\log_2\!\big(1/(\kappa\sqrt e)\big)\rceil + 1\) suffices for any \(\kappa>0\), for fixed small \(\kappa\). This gives the familiar seed-enumeration bound in that regime.</p>
       <p class="muted">The fixed-seed reduction explains why proposing a pure triangle can be valuable. A seed selected by inspecting the graph induces extra conditioning, and degree-preserving swaps correlate the edges. Completion on those inputs requires its own guarantee. The experiments report first-pure rank and check decoder outputs against the planted set.</p>
     </div>
 
@@ -809,6 +833,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <div class="inner">
     <div class="prose">
       <p>Write κ = k/√n for a clique of size k in a graph with n vertices. A smaller constant κ and a clique of size n<sup>1/2−ε</sup> are different regimes. The experiments here probe the constant-κ regime.</p>
+      <figure class="overview-fig">
+        <img src="regime.svg?v=3" width="533" height="212" alt="Left: the exponent of the best known running time against kappa, on a log scale from 0.06 to 4. It is 2 above kappa 0.61 (message passing), 2.37 between 0.33 and 0.61 (signed subgraph counts), then rises in steps of one for each guessed seed as kappa shrinks; the region between the staircase and 2 is marked open. This program's range, kappa 0.40 to 0.89, is shaded. Right: the proposal as four steps: the graph, minimize an energy on a sphere, rank triangles by proximity, complete discretely.">
+        <figcaption>Left: representative upper bounds on the exponent <var>e</var> of running time <var>n</var><sup><var>e</var></sup> at <var>k</var> = κ√<var>n</var>, ignoring constants and log factors. Each guessed clique vertex halves the graph and multiplies κ by √2, at a cost of a factor <var>n</var> <span class="cite">[<a href="#ref-1">1</a>]</span>; on top of message passing (κ &gt; 1/√e, time <var>n</var>² <span class="cite">[<a href="#ref-3">3</a>]</span>) and signed subgraph counts (κ &gt; 0.33, time <var>n</var><sup>ω</sup> <span class="cite">[<a href="#ref-4">4</a>]</span>) this gives the staircase. Whether the true exponent is lower is open. The experiments here sit at κ = 0.40–0.89 on graphs up to <var>n</var> = 8,000. Right: the proposal.</figcaption>
+      </figure>
       <ul class="plain">
         <li><strong>Recovery in the ordinary model.</strong> Alon, Krivelevich and Sudakov use spectra and common-neighbour conditioning <span class="cite">[<a href="#ref-1">1</a>]</span>. <a href="https://arxiv.org/abs/1304.7047">Deshpande and Montanari</a> give nearly linear-time message passing above κ = 1/√e. <a href="https://arxiv.org/abs/2609.24780">Kunisky and Mao</a> use signed subgraph counts to recover above κ = 0.3320 in n<sup>ω+o(1)</sup> time.</li>
         <li><strong>The graph-only comparison.</strong> Signed codegree measures agreement between two vertices’ adjacency rows, treating edges as +1 and absent edges as −1. Summing this score over the three pairs gives a strong way to rank triangles without an embedding.</li>
@@ -821,8 +849,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <div class="inner">
     <div class="research-grid">
     <div class="q gold"><h3>Aim 1 · The landscape of the lifted energy</h3>
-      <p class="muted">Three statements of increasing strength. (i) <b>Global minima:</b> with block reward [e(C) − λh(C)]₊², a union bound shows that for λ ≥ C(n+k, 2) and k ≫ n<sup>1/3</sup> log n every global minimum keeps the clique as its own block; I will make the constants explicit and extend it to the degree-matched model. Because this reward essentially encodes maximum clique, (i) alone says nothing about computation. (ii) <b>Basins:</b> bound the largest kick the clique survives as a function of dimension D, n/k and the reward. A formula with no fitted constants, built from the moment generating function of a uniform point on S<sup>D−2</sup>, matches the measured values on 88 settings to 1.5° RMS, about the resolution of the 5° kick grid; its form was chosen after the run, so it is a conjecture to prove. (iii) <b>Reachability:</b> measure and then bound how often a random start reaches the corner as D grows. For smooth semidefinite programs the low-rank landscape has no spurious local minima once the rank is large enough (Boumal, Voroninski and Bandeira), while the full convex relaxation, the Lovász ϑ function, sees cliques only from k ≈ √n (Feige and Krauthgamer).</p>
-      <p class="muted"><b>Success:</b> (i) and (ii) as theorems in the first year; for (iii), either a dimension below the convex regime at which blind starts reach the corner with non-vanishing probability, or an obstruction showing that low-dimensional lifts cannot.</p></div>
+      <p class="muted"><b>Global minima.</b> For ordinary planting and a spare corner, a union bound gives clique separation with high probability when the block reward is [e(C) − λh(C)]₊², λ ≥ C(n, 2), and k ≫ n<sup>1/3</sup> log n, with n the total vertex count. This uses a hard nonedge penalty. The proposed work makes the constants explicit and tests which estimates transfer to degree-preserving planting. <b>Return.</b> For the smooth energy, derive a bound in ambient dimension D, n/k, and the reward parameters. A conjectural formula based on a spherical coordinate’s moment generating function matched two sweeps to about 1.5–1.6° RMS. Its form was chosen after seeing those data. <b>Random starts.</b> Measure how often initialization without planted labels enters the return basin as D grows.</p>
+      <p class="muted"><b>First-year target.</b> Establish a global-minimum result for a specified planting model and a quantitative return bound. Use the random-start experiments to formulate a reachability conjecture.</p></div>
 
     <div class="q gold"><h3>Aim 2 · A geometric readout</h3>
       <p class="muted">The quench on S<sup>j</sup> clusters the clique, but a decoder needs one all-clique triangle. I will compare three readouts of the same cloud. <b>Tightest triangles:</b> order the graph’s triangles by their largest pairwise angle. <b>Hyperplane rounding:</b> <a href="#rounding">Lemma 4</a> shows that an average clique angle below 52.7° gives an expected gain in κ per cut; the theory target is a constant-probability bound on the joint event that one cut keeps a fixed share of the clique and stays balanced. <b>Moment-tensor decomposition:</b> when the clique occupies its own direction, the cloud is a mixture of nearly orthogonal components, the setting in which orthogonal decomposition of the third moment Σ<sub>v</sub> x<sub>v</sub><sup>⊗3</sup> (or a triangle-weighted version) recovers even a component with a small share of the mass (Anandkumar, Ge, Hsu, Kakade and Telgarsky). In dimension j the tensor has only (j+1)³ entries, so the question is signal strength, not cost.</p>
@@ -872,6 +900,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li id="ref-14">J. Vekhter, Z. Chen and E. Vouga. Mint: discretely integrable moments for symmetric frame field design. <i>Computer Graphics Forum</i> (SGP), 2025. <a href="https://github.com/the13fools/Mint3D">github.com/the13fools/Mint3D</a></li>
         <li id="ref-15">S. A. Mitchell. A characterization of the quadrilateral meshes of a surface which admit a compatible hexahedral mesh of the enclosed volume. <i>STACS</i>, 1996.</li>
         <li id="ref-16">H. Liu, P. Zhang, E. Chien, J. Solomon and D. Bommes. Singularity-constrained octahedral fields for hexahedral meshing. <i>ACM Transactions on Graphics</i> 37(4), 2018.</li>
+        <li id="ref-17">D. Tong. <i>Statistical Field Theory</i>, Chapter 1. <a href="https://davidtong.org/teaching/statistical-field-theory/sfthtml/S1">From Spins to Fields</a>.</li>
       </ol>
     </section>
 <footer>
@@ -882,7 +911,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
 <script src="transport-solver.js?v=2"></script>
 <script src="experiment.js?v=3"></script>
-<script src="energy-lab.js?v=3"></script>
+<script src="energy-lab.js?v=4"></script>
 <script src="completion-demo.js?v=1"></script>
 <script>
 (() => {
@@ -1028,7 +1057,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     $('frameNo').textContent = `${f} / ${d.frames.length - 1}`;
     $('tStage').textContent = fr.stage;
     const phase = f === 0 ? 'start' : fr.stage.startsWith('gather') ? 'gather' : 'quench';
-    const description = f === S.picks.quench ? 'Four clusters after relaxation.'
+    const description = f === S.picks.quench ? 'Four tetrahedral corners after relaxation.'
       : f === S.picks.gather && d.n === 1000 ? 'Two rings partway through the run.'
       : f === 0 ? 'Uniform starting cloud.' : fr.stage.replace(/^./, c => c.toUpperCase()) + '.';
     for (const button of phaseButtons) button.setAttribute('aria-pressed', String(button.dataset.phase === phase));

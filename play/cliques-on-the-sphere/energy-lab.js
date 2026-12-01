@@ -50,6 +50,11 @@
   };
   PRESETS.spread = PRESETS.quench;
 
+  const PHASE_STEPS = 320;
+  function phaseWeights(ratio) {
+    return { ...PRESETS.quench, ks: 1, f: [-4, 0, 0, 4 * ratio], dim: 3 };
+  }
+
   function gauss(rnd) { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); }
   function randomStart(n, seed, D) {
     D = D || 3; const rnd = mulberry32(seed), X = new Float64Array(D * n);
@@ -142,7 +147,11 @@
     const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#222';
     // terms: 0 edge spring, 1 non-edge repulsion, 2 empty triple, 3 one edge, 4 two edges, 5 closed triangle
     const TERM_COL = ['#22242f', '#3f8f86', '#7d8296', '#4f7bb5', '#7a5aa8', '#e05a1c'];
-    const st = { ex: 'ex17', P: Object.assign({ dim: 3 }, JSON.parse(JSON.stringify(PRESETS.gather))), seed: 1, run: true, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
+    const st = { ex: 'ex17', P: { ...PRESETS.gather, f: [...PRESETS.gather.f], dim: 3 }, seed: 1, run: false, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
+    const phaseButtons = [...rootEl.querySelectorAll('[data-weight-ratio]')];
+    const ratioInput = $('#elRatio'), ratioOutput = $('#elRatioValue'), phaseStatus = $('#elPhaseStatus');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeRatio = null;
     let G, X, prim, Gr;
     const gc = $('#elGraph'), sc = $('#elSphere');
 
@@ -154,6 +163,7 @@
     }
     function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
     function highlighted() {   // list of vertex index groups to draw for the selected term
+      if (st.hi === null) return [];
       if (st.hi === 0) return prim.edge ? [prim.edge] : [];
       if (st.hi === 1) return prim.nonedge ? [prim.nonedge] : [];
       const t = prim.t[st.hi - 2]; return t ? [t] : [];
@@ -201,7 +211,9 @@
     }
     function readout(o) {
       const sp = cliqueSpread(G, X, st.P.dim);
-      $('#elStats').textContent = `step ${st.steps} · E = ${o.E.toFixed(2)}` + (isNaN(sp.clique) ? ` · mean angle between vertices ${sp.all.toFixed(0)}°` : ` · mean angle within the clique ${sp.clique.toFixed(0)}°, between all vertices ${sp.all.toFixed(0)}°`);
+      const D = st.P.dim, mean = new Float64Array(D);
+      for (let i = 0; i < X.length; i++) mean[i % D] += X[i] / G.n;
+      $('#elStats').textContent = `Step ${st.steps} · mean vector length ${Math.hypot(...mean).toFixed(2)} · whole-cloud angle ${sp.all.toFixed(0)}°` + (Number.isNaN(sp.clique) ? '' : ` · clique angle ${sp.clique.toFixed(0)}°`);
       const pt = [o.parts[0], o.parts[5], o.parts[1], o.parts[2] + o.parts[6], o.parts[3] + o.parts[7], o.parts[4]];
       rootEl.querySelectorAll('[data-term]').forEach(el => { const t = +el.dataset.term, v = el.querySelector('.el-val'); if (v) v.textContent = pt[t].toFixed(2); });
     }
@@ -219,38 +231,112 @@
       const opt = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.label}</option>`).join('');
       const sl = (id, lab, min, max, stp, val, t) => `<label class="el-slider" style="--c:${TERM_COL[t]}"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${stp}" value="${val}"><output>${val}</output></label>`;
       return `<div class="el-row"><label>Graph <select id="elEx">${opt(EXAMPLES, st.ex)}</select></label>
-        <label>Weights <select id="elPreset">${opt({ gather: PRESETS.gather, quench: PRESETS.quench, collapse: PRESETS.collapse }, 'gather')}</select></label>
+        <label>Weights <select id="elPreset"><option value="">Custom</option>${opt({ gather: PRESETS.gather, quench: PRESETS.quench, collapse: PRESETS.collapse }, 'gather')}</select></label>
         <label>Sphere <select id="elDim"><option value="3">S²</option><option value="5">S⁴</option><option value="9">S⁸</option></select></label>
-        <button type="button" class="btn" id="elRun">Pause</button><button type="button" class="btn" id="elNew">New start</button></div>
-        <div class="el-row">${sl('elKs', '<i>k</i><sub>s</sub>', 0, 10, 0.5, st.P.ks, 0)}${sl('elRc', '<i>c</i>', 0, 2, 0.1, st.P.rc, 1)}${sl('elF0', '<i>f</i><sub>0</sub>', -20, 0, 0.5, st.P.f[0], 2)}${sl('elW1', '<i>w</i><sub>1</sub>', 0, 3, 0.1, st.P.w1, 3)}${sl('elW2', '<i>w</i><sub>2</sub>', 0, 3, 0.1, st.P.w2, 4)}${sl('elF3', '<i>f</i><sub>3</sub>', 0, 8, 0.1, st.P.f[3], 5)}</div>
-        <p class="el-note"><i>m</i> counts the edges among a triple; φ is the angle from the lone vertex to the midpoint of the edge. The area² weights <i>f</i><sub>1</sub>, <i>f</i><sub>2</sub> stay at their small recorded values.</p>`;
+        <button type="button" class="btn" id="elRun">Run</button><button type="button" class="btn" id="elNew">New start</button></div>
+        <div class="el-row">${sl('elKs', '<i>k</i><sub>s</sub>', 0, 10, 0.5, st.P.ks, 0)}${sl('elRc', '<i>c</i>', 0, 2, 0.1, st.P.rc, 1)}${sl('elF0', '<i>f</i><sub>0</sub>', -20, 0, 0.5, st.P.f[0], 2)}${sl('elW1', '<i>w</i><sub>1</sub>', 0, 3, 0.1, st.P.w1, 3)}${sl('elW2', '<i>w</i><sub>2</sub>', 0, 3, 0.1, st.P.w2, 4)}${sl('elF3', '<i>f</i><sub>3</sub>', 0, 16, 0.1, st.P.f[3], 5)}</div>
+        <p class="el-note"><i>m</i> counts the edges of a triple. Angle φ measures the distance from the lone vertex to the edge midpoint. Presets set the mixed-triple area weights <i>f</i><sub>1</sub> and <i>f</i><sub>2</sub>.</p>`;
     }
     $('#elEq').innerHTML = eqHTML(); $('#elControls').innerHTML = controlsHTML();
     function syncSliders() { $('#elKs').value = st.P.ks; $('#elRc').value = st.P.rc; $('#elF0').value = st.P.f[0]; $('#elW1').value = st.P.w1; $('#elW2').value = st.P.w2; $('#elF3').value = st.P.f[3];
       rootEl.querySelectorAll('.el-slider').forEach(l => { l.querySelector('output').textContent = l.querySelector('input').value; }); }
-    rootEl.querySelectorAll('.el-term').forEach(b => b.addEventListener('click', () => { st.hi = +b.dataset.term; rootEl.querySelectorAll('.el-term').forEach(x => x.setAttribute('aria-pressed', x === b)); drawGraph(); drawSphere(); }));
-    $('#elEx').addEventListener('change', e => { st.ex = e.target.value; reset(true); drawGraph(); });
-    $('#elPreset').addEventListener('change', e => { const p = PRESETS[e.target.value]; Object.assign(st.P, JSON.parse(JSON.stringify(p))); syncSliders(); });
-    $('#elDim').addEventListener('change', e => { st.P.dim = +e.target.value; reset(false); });
-    $('#elRun').addEventListener('click', e => { st.run = !st.run; e.target.textContent = st.run ? 'Pause' : 'Run'; });
-    $('#elNew').addEventListener('click', () => { st.seed++; reset(false); });
-    $('#elKs').addEventListener('input', e => { st.P.ks = +e.target.value; syncSliders(); });
-    $('#elRc').addEventListener('input', e => { st.P.rc = +e.target.value; syncSliders(); });
-    $('#elW1').addEventListener('input', e => { st.P.w1 = +e.target.value; syncSliders(); });
-    $('#elW2').addEventListener('input', e => { st.P.w2 = +e.target.value; syncSliders(); });
-    $('#elF0').addEventListener('input', e => { st.P.f[0] = +e.target.value; syncSliders(); });
-    $('#elF3').addEventListener('input', e => { st.P.f[3] = +e.target.value; syncSliders(); });
+    function setRunning(run) {
+      st.run = run;
+      $('#elRun').textContent = run ? 'Pause' : 'Run';
+    }
+    function setActiveRatio(ratio) {
+      activeRatio = ratio;
+      phaseButtons.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.weightRatio) === ratio));
+    }
+    function selectTerm(term) {
+      st.hi = term;
+      rootEl.querySelectorAll('.el-term').forEach(button => {
+        button.setAttribute('aria-pressed', Number(button.dataset.term) === term);
+      });
+    }
+    function showState() {
+      readout(energy(G, X, st.P));
+      drawGraph();
+      drawSphere();
+    }
+    function runPhase(ratio) {
+      setActiveRatio(ratio);
+      ratioInput.value = ratio;
+      ratioOutput.value = ratio;
+      st.P = phaseWeights(ratio);
+      st.ex = 'medium';
+      st.seed = 1;
+      selectTerm(null);
+      $('#elEx').value = st.ex;
+      $('#elDim').value = st.P.dim;
+      $('#elPreset').value = '';
+      reset(true);
+      syncSliders();
+      phaseStatus.textContent = `Relaxing at ratio ${ratio} from the shared starting layout.`;
+      showState();
+      setRunning(true);
+    }
+    function leaveComparison() {
+      setActiveRatio(null);
+      phaseStatus.textContent = 'Custom settings.';
+    }
+    phaseButtons.forEach(button => button.addEventListener('click', () => runPhase(Number(button.dataset.weightRatio))));
+    ratioInput.addEventListener('input', () => { ratioOutput.value = ratioInput.value; });
+    $('#elRatioRun').addEventListener('click', () => runPhase(Number(ratioInput.value)));
+    rootEl.querySelectorAll('.el-term').forEach(b => b.addEventListener('click', () => { selectTerm(st.hi === +b.dataset.term ? null : +b.dataset.term); drawGraph(); drawSphere(); }));
+    $('#elEx').addEventListener('change', e => { leaveComparison(); st.ex = e.target.value; reset(true); showState(); });
+    $('#elPreset').addEventListener('change', e => {
+      const preset = PRESETS[e.target.value];
+      if (!preset) return;
+      leaveComparison();
+      Object.assign(st.P, preset, {f: [...preset.f]});
+      syncSliders();
+      showState();
+    });
+    $('#elDim').addEventListener('change', e => { leaveComparison(); st.P.dim = +e.target.value; reset(false); showState(); });
+    $('#elRun').addEventListener('click', () => {
+      if (activeRatio !== null && st.steps >= PHASE_STEPS) runPhase(activeRatio);
+      else setRunning(!st.run);
+    });
+    $('#elNew').addEventListener('click', () => { leaveComparison(); st.seed++; reset(false); showState(); });
+    const settings = {
+      elKs: v => { st.P.ks = v; }, elRc: v => { st.P.rc = v; },
+      elW1: v => { st.P.w1 = v; }, elW2: v => { st.P.w2 = v; },
+      elF0: v => { st.P.f[0] = v; }, elF3: v => { st.P.f[3] = v; }
+    };
+    for (const [id, update] of Object.entries(settings)) {
+      $('#' + id).addEventListener('input', e => {
+        leaveComparison();
+        $('#elPreset').value = '';
+        update(Number(e.target.value));
+        syncSliders();
+        showState();
+      });
+    }
     let drag = null;
     sc.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; sc.setPointerCapture(e.pointerId); });
     sc.addEventListener('pointermove', e => { if (!drag) return; st.yaw += (e.clientX - drag[0]) * 0.01; st.pitch += (e.clientY - drag[1]) * 0.01; drag = [e.clientX, e.clientY]; if (!st.run) drawSphere(); });
     sc.addEventListener('pointerup', () => { drag = null; });
-    reset(true); drawGraph();
+    reset(true); showState();
     let visible = true; if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(rootEl);
     window.addEventListener('resize', () => { drawGraph(); drawSphere(); });
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) { st.run = false; $('#elRun').textContent = 'Run'; }
-    let o = energy(G, X, st.P); readout(o); drawSphere();
     (function loop() {
-      if (st.run && visible) { const k = G.n > 40 ? 2 : 6; for (let i = 0; i < k; i++) { o = step(G, X, st.P, 0.05, 2, Gr); st.steps++; } readout(o); drawSphere(); }
+      if (st.run && visible) {
+        const batch = activeRatio === null ? (G.n > 40 ? 2 : 6) : Math.min(8, PHASE_STEPS - st.steps);
+        for (let i = 0; i < batch; i++) {
+          step(G, X, st.P, 0.05, 2, Gr);
+          st.steps++;
+        }
+        const complete = activeRatio !== null && st.steps === PHASE_STEPS;
+        if (complete) {
+          setRunning(false);
+          phaseStatus.textContent = `Ratio ${activeRatio} after ${PHASE_STEPS} steps.`;
+        }
+        if (complete || !reduceMotion || activeRatio === null) {
+          readout(energy(G, X, st.P));
+          drawSphere();
+        }
+      }
       requestAnimationFrame(loop);
     })();
   }
