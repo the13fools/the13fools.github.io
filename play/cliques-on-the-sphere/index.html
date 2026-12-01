@@ -341,8 +341,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><strong>Can it be leveraged for computation?</strong> In particular for hidden-structure discovery, where a planted clique, community or dense subgraph changes which phase forms or where it lands.</li>
       </ul>
       <figure class="overview-fig">
-        <img src="phase-zoo.png?v=2" width="533" height="310" alt="A zoo of eight panels, each a recorded layout with the planted clique in orange: spread, clique gathers and collapse (energy alone on the sphere, n = 120); two rings (gather energy plus transport, n = 1,000); four corners of a tetrahedron with the clique mostly in one corner; a clique gathered by shrink and spread (a triangle shrink with Sinkhorn spreading, no energy) at kappa 2; one tight group in high dimension (quench energy on the 12-sphere, n = 4,000, kappa 1, shown by 3D t-SNE); and an open slot asking about spherical designs and codes, orbits of rotation groups as in cryo-EM, and expander-like configurations.">
-        <figcaption>Layouts from recorded runs.</figcaption>
+        <img src="phase-zoo.png?v=3" width="533" height="310" alt="A zoo of eight panels with the planted clique in orange. Top row, energy alone on the sphere (n = 120): spread, clique gathers, collapse; and a dashed slot for the postdoc: scalable solvers that control which phase forms, for this problem and for problems tied to the program themes. Bottom row: shrink and spread (transport, kappa 2); one tight group on the 12-sphere (n = 4,000, kappa 1, 3D t-SNE); two rings and four tetrahedral corners from hybrids of energy and transport.">
+        <figcaption>The phases seen so far, each from a recorded run. Top: energy alone; the top-right slot is the postdoc. Bottom: transport, the high-dimensional phase, and two hybrids of energy and transport.</figcaption>
       </figure>
     </section>
 
@@ -417,6 +417,19 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <figcaption>Shrink and spread on <var>S</var><sup>2</sup>, <var>n</var> = 1,000 (recorded runs, experiment K478, one start each). Orange: the clique, or 64 random vertices on a graph with no clique. Click to replay the flows.</figcaption>
       </figure>
       <p>In higher-dimensional pilots, the clique gathered even when the rest of the cloud did not form a tight simplex.</p>
+      <h3>Try the transport step</h3>
+      <figure class="sinkhorn-demo" id="sinkhorn-demo">
+        <canvas id="skCanvas" aria-label="Map of the whole sphere (Mollweide projection) shaded by a target density, with points that move onto it when Sinkhorn is run"></canvas>
+        <div class="sk-controls">
+          <button class="btn" id="skRun" type="button">Run Sinkhorn</button>
+          <button class="btn" id="skReset" type="button">New uniform points</button>
+          <label>Texture <select id="skTex"><option value="corners">four simplex corners (recorded)</option><option value="recorded">early gather frame (recorded)</option><option value="random">random bumps</option><option value="paint">click to paint</option></select></label>
+          <label>Blur ε <input id="skEps" type="range" min="0.01" max="0.12" step="0.005" value="0.02"> <span id="skEpsVal">0.020</span></label>
+          <label><input id="skArrows" type="checkbox" checked> arrows</label>
+        </div>
+        <p class="sk-info" id="skInfo" role="status"></p>
+        <figcaption>The transport step on its own. Sinkhorn's algorithm computes the cheapest way, up to a blur ε, to move a uniform cloud of points onto the shaded density, and each point then moves to where its mass is sent. The default texture is the density of small graph triangles in the final frame of the recorded 1,000-vertex run, whose four patches are the corners of a regular tetrahedron (the map shows the whole sphere, so all four are visible). Press Run again to transport the moved points a second time; a larger ε gives a smoother, shorter move.</figcaption>
+      </figure>
     </section>
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
@@ -853,19 +866,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><b>Transport.</b> Move the points onto that density by entropic optimal transport. Sinkhorn's algorithm alternately rescales the rows and columns of the kernel e<sup>−|<var>x</var>−<var>g</var>|²/ε</sup> until each point sends equal mass and each mesh cell receives its share of the target; each point then moves to the average of where its mass goes.</li>
         <li><b>Relax.</b> Take 200 gradient steps of the gather or the quench energy.</li>
       </ol>
-      <p class="muted">Repeated on <var>S</var><sup>2</sup>, the cycle takes a random graph to two rings and then to the four corners of a regular tetrahedron (on higher-dimensional spheres <var>S</var><sup><var>j</var></sup>, quench energy alone loosens the corners while gathering the clique more strongly). A planted clique tends to fall into one corner. The demo below isolates step 3.</p>
-      <figure class="sinkhorn-demo" id="sinkhorn-demo">
-        <canvas id="skCanvas" aria-label="Map of the whole sphere (Mollweide projection) shaded by a target density, with points that move onto it when Sinkhorn is run"></canvas>
-        <div class="sk-controls">
-          <button class="btn" id="skRun" type="button">Run Sinkhorn</button>
-          <button class="btn" id="skReset" type="button">New uniform points</button>
-          <label>Texture <select id="skTex"><option value="corners">four simplex corners (recorded)</option><option value="recorded">early gather frame (recorded)</option><option value="random">random bumps</option><option value="paint">click to paint</option></select></label>
-          <label>Blur ε <input id="skEps" type="range" min="0.01" max="0.12" step="0.005" value="0.02"> <span id="skEpsVal">0.020</span></label>
-          <label><input id="skArrows" type="checkbox" checked> arrows</label>
-        </div>
-        <p class="sk-info" id="skInfo" role="status"></p>
-        <figcaption>The transport step on its own. Sinkhorn's algorithm computes the cheapest way, up to a blur ε, to move a uniform cloud of points onto the shaded density, and each point then moves to where its mass is sent. The default texture is the density of small graph triangles in the final frame of the recorded 1,000-vertex run, whose four patches are the corners of a regular tetrahedron (the map shows the whole sphere, so all four are visible). Press Run again to transport the moved points a second time; a larger ε gives a smoother, shorter move.</figcaption>
-      </figure>
+      <p class="muted">Repeated on <var>S</var><sup>2</sup>, the cycle takes a random graph to two rings and then to the four corners of a regular tetrahedron (on higher-dimensional spheres <var>S</var><sup><var>j</var></sup>, quench energy alone loosens the corners while gathering the clique more strongly). A planted clique tends to fall into one corner. The <a href="#sinkhorn-demo">interactive transport demo</a> in the main text isolates step 3.</p>
+      
     </div>
     <div class="q gold" id="recursive-transport"><h3>A fun variant: shrink and spread</h3>
       <p class="muted">Drop the energy entirely and repeat two moves. <b>Shrink:</b> pull each vertex a little toward the centroid of its triangles, counting only the triangles beyond what a random graph would put there. <b>Spread:</b> one Sinkhorn step toward the uniform density, so the cloud cannot collapse. Nothing else.</p>
