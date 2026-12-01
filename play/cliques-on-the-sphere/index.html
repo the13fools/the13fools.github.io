@@ -261,7 +261,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">The same graph can spread across a sphere, form rings, or settle into four corners as the embedding energy changes. In some layouts the vertices of a hidden clique gather together. I want to know when that happens and whether it brings a useful triangle to the front of the search.</p>
+      <p class="lede">Experimental mathematics in four steps. Put an energy built from a graph's edges and triangles on points on a sphere, and it does something interesting: as one weight is tuned it passes through phases, one of which gathers a hidden clique. Add optimal transport, and that does something interesting too: the cloud settles onto the corners of a simplex. Both work clearly above the message-passing threshold, and where they meet, on higher-dimensional spheres, there is a new phase in which the clique gathers far more strongly. Next: explore it at larger scale and smaller cliques, and build a theory of how continuous transport flows combine with combinatorial graph energies.</p>
       <p class="hero-summary">The layouts come from two energies of the family described below, <a href="#energy-lab">gather and quench</a> (both are presets in the energy lab), each alternated with an optimal-transport step. In the recorded example, one corner holds 13 of the 24 planted vertices. Switch between the layouts to see how that concentration develops.</p>
       <p><a class="phase-link" href="#approach">See the phases</a></p>
     </div>
@@ -424,8 +424,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="future" aria-labelledby="plan-title">
       <h2 id="plan-title">Research thrusts</h2>
       <ul class="first-year" id="aims">
-        <li id="aim1"><h3><span class="tag">Thrust 1</span> Theory of the phases, basins, and decoder</h3>
-          <p>Explain how the geometry changes with the weights, <var>n</var>, and κ. For the lifted block energy, prove when the clique occupies its own corner and bound the perturbations from which it returns.</p>
+        <li id="aim1"><h3><span class="tag">Thrust 1</span> Theory: transport flows meet combinatorial energies</h3>
+          <p>The algorithms here alternate a continuous flow (Sinkhorn transport, a Wasserstein-style step on the point cloud) with gradient steps of a combinatorial energy built from edges and triangles. I want a theory of such hybrids: their mean-field limits as <var>n</var> → ∞, when they converge and to which configurations (simplex corners, rings), and how a planted clique biases the limit, so that the phase diagram can be predicted rather than mapped by hand. Explain how the geometry changes with the weights, <var>n</var>, and κ. For the lifted block energy, prove when the clique occupies its own corner and bound the perturbations from which it returns.</p>
           <p id="aim3">For the graph-only decoder, derive state evolution that accounts for triangles sharing edges and for the degree-preserving swaps. This decoder recovered 35 of 36 cliques from matched seeds, versus 31 of 36 with degree-debiased pairwise messages.</p>
           <p><b>First-year targets.</b> An explicit corner theorem in a specified planting model, a return bound with a stated initialization, and an early-iteration prediction checked against measured covariances. <a href="#simplex-basin-check">Basin experiment</a> · <a href="#amp-evidence">Decoder benchmark</a></p>
       <figure class="aim-fig">
