@@ -36,7 +36,8 @@
     return { n, A, clique, pos };
   }
   const EXAMPLES = {
-    tiny: { label: 'Ten vertices, a 4-clique', make: () => tinyGraph() },
+    ex17: { label: '17 vertices, a 5-clique', make: () => plantedGraph(17, 5, 0.3, 3) },   // edge density 0.3 so the drawing stays readable
+    tiny: { label: '10 vertices, a 4-clique', make: () => tinyGraph() },
     small: { label: '30 vertices, a 7-clique', make: () => plantedGraph(30, 7, 0.5, 11) },
     medium: { label: '60 vertices, a 10-clique', make: () => plantedGraph(60, 10, 0.5, 5) },
     none: { label: '60 vertices, no clique', make: () => plantedGraph(60, 0, 0.5, 5) },
@@ -141,7 +142,7 @@
     const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#222';
     // terms: 0 edge spring, 1 non-edge repulsion, 2 empty triple, 3 one edge, 4 two edges, 5 closed triangle
     const TERM_COL = ['#22242f', '#3f8f86', '#7d8296', '#4f7bb5', '#7a5aa8', '#e05a1c'];
-    const st = { ex: 'tiny', P: Object.assign({ dim: 3 }, JSON.parse(JSON.stringify(PRESETS.gather))), seed: 1, run: true, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
+    const st = { ex: 'ex17', P: Object.assign({ dim: 3 }, JSON.parse(JSON.stringify(PRESETS.gather))), seed: 1, run: true, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
     let G, X, prim, Gr;
     const gc = $('#elGraph'), sc = $('#elSphere');
 
