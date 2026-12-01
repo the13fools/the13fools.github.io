@@ -389,11 +389,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">From concentration to recovery</h2>
-      <p class="in-brief"><strong>The algorithm.</strong> Given a graph on <var>n</var> vertices, the clique size <var>k</var> and a sphere dimension <var>j</var>:</p>
+      <p class="in-brief"><strong>The algorithm</strong>, in three steps:</p>
       <ol>
-        <li><strong>Embed.</strong> Place each vertex at a random unit vector in ℝ<sup><var>j</var>+1</sup> and take 3,000 projected gradient steps of the quench energy: edge springs plus squared triangle areas, with empty triples pushed apart sixteen times harder than closed triangles are pulled together. Each step is a few <var>n</var>×<var>n</var> matrix products, whatever κ is.</li>
-        <li><strong>Rank.</strong> Order the graph's triangles by tightness, the largest angle between two of their corners, tightest first.</li>
-        <li><strong>Complete.</strong> For each triangle in turn, keep the common neighbours of its corners (this raises κ by about √8), run message passing there, and stop at the first <var>k</var>-clique.</li>
+        <li><strong>Embed.</strong> Put the vertices on a sphere <var>S</var><sup><var>j</var></sup> and minimize the quench energy, which pushes empty triples apart and pulls closed triangles together. Each gradient step costs a few matrix products.</li>
+        <li><strong>Rank.</strong> List the graph's triangles from tightest to loosest on the sphere.</li>
+        <li><strong>Complete.</strong> Go down the list; for each triangle, restrict to the common neighbours of its corners and run message passing, stopping at the first clique found.</li>
       </ol>
       <p>The cost is the embedding plus <var>R</var> completions, where <var>R</var> is the rank of the first triangle inside the clique. Random order gives <var>R</var> ≈ <var>n</var><sup>3/2</sup>/(8κ<sup>3</sup>). If the embedding kept <var>R</var> below a fixed power of <var>n</var> as κ shrinks, the whole algorithm would run in one fixed polynomial time. At <var>n</var> = 1,000 and κ ≈ 1, <var>R</var> was 1–10 on <var>S</var><sup>6</sup>–<var>S</var><sup>12</sup>, against about 4,000 for random order. Strong graph-only rankings still match the geometry at smaller κ, so how <var>R</var> grows with <var>n</var> there is the central open question.</p>
       <figure class="overview-fig">
