@@ -951,7 +951,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     const look = km.C[first].map((x, c) => x + .68 * km.C[second][c]);
     const norm = Math.hypot(...look);
     S.lab = km.lab;
-    S.homeYaw = Math.atan2(look[0], look[1]);
+    S.homeYaw = Math.atan2(-look[0], -look[1]);
     S.homePitch = Math.asin(look[2] / norm);
     S.cur = d;
     S.picks = {
@@ -1018,7 +1018,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
     const cx = r.width / 2, cy = r.height / 2, R = Math.min(r.width, r.height) * .455;
     const cy_ = Math.cos(camera.yaw), sy = Math.sin(camera.yaw), cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
-    const rot = (a, b, c) => { const x1 = a * cy_ - b * sy, y1 = a * sy + b * cy_; return [x1, y1 * sp * -1 + c * cp, y1 * cp + c * sp]; };
+    const rot = (a, b, c) => { const x1 = a * cy_ - b * sy, y1 = a * sy + b * cy_; return [x1, c * cp + y1 * sp, c * sp - y1 * cp]; };   // proper rotation: x right, y up, z toward the viewer
     const fill = ctx.createRadialGradient(cx - .34 * R, cy - .38 * R, .05 * R, cx, cy, R);
     fill.addColorStop(0, '#3a3650');
     fill.addColorStop(1, '#212237');
