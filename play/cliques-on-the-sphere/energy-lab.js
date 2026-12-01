@@ -40,6 +40,7 @@
     tiny: { label: '10 vertices, a 4-clique', make: () => tinyGraph() },
     small: { label: '30 vertices, a 7-clique', make: () => plantedGraph(30, 7, 0.5, 11) },
     medium: { label: '60 vertices, a 10-clique', make: () => plantedGraph(60, 10, 0.5, 5) },
+    n120: { label: '120 vertices, a 12-clique', make: () => plantedGraph(120, 12, 0.5, 5) },   // the phase figure's graph
     none: { label: '60 vertices, no clique', make: () => plantedGraph(60, 0, 0.5, 5) },
   };
   // presets for (k_s, theta_0 in degrees, mu, f_0, f_1, f_2, f_3)
@@ -51,6 +52,12 @@
   PRESETS.spread = PRESETS.quench;
 
   const PHASE_STEPS = 320;
+  // Mean pairwise angles (degrees) after 320 steps on the n120 graph, three starts per ratio (phase_sweep.json behind phases.svg):
+  // within the clique, within a random 12-set of non-clique vertices, and over all vertices.
+  const PHASE_CURVE = { r: [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4],
+    clique: [52.9, 45.2, 41.0, 38.2, 36.2, 28.1, 24.2, 17.3, 15.8, 7.4, 8.1, 8.1, 7.2, 8.2, 7.4, 8.9, 7.2],
+    all: [88.5, 88.2, 87.7, 85.2, 77.8, 65.0, 55.3, 45.2, 27.7, 8.6, 9.2, 9.2, 8.3, 9.0, 8.1, 9.7, 8.0],
+    control: [93.0, 90.8, 91.5, 90.5, 83.6, 78.6, 71.5, 61.6, 42.0, 8.0, 9.5, 9.4, 8.3, 8.8, 8.1, 9.7, 7.9] };
   function phaseWeights(ratio) {
     return { ...PRESETS.quench, ks: 1, f: [-4, 0, 0, 4 * ratio], dim: 3 };
   }
@@ -147,7 +154,7 @@
     const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#222';
     // terms: 0 edge spring, 1 non-edge repulsion, 2 empty triple, 3 one edge, 4 two edges, 5 closed triangle
     const TERM_COL = ['#22242f', '#3f8f86', '#7d8296', '#4f7bb5', '#7a5aa8', '#e05a1c'];
-    const st = { ex: 'ex17', P: { ...PRESETS.gather, f: [...PRESETS.gather.f], dim: 3 }, seed: 1, run: false, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
+    const st = { ex: 'n120', P: phaseWeights(1.75), seed: 1, run: false, hi: 5, yaw: 0.6, pitch: 0.35, steps: 0 };
     const phaseButtons = [...rootEl.querySelectorAll('[data-weight-ratio]')];
     const ratioInput = $('#elRatio'), ratioOutput = $('#elRatioValue'), phaseStatus = $('#elPhaseStatus');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -182,9 +189,9 @@
       const [ctx, w, h] = sizeCanvas(gc), n = G.n, R = Math.min(w, h) * 0.42, P2 = G.pos.map(([x, y]) => [w / 2 + R * x, h / 2 - R * y]);
       ctx.clearRect(0, 0, w, h);
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (G.A[i * n + j]) {
-        const cl = G.clique[i] && G.clique[j]; ctx.strokeStyle = cl ? '#e05a1c88' : '#9aa0b455'; ctx.lineWidth = cl ? 1.3 : 0.7;
+        const cl = G.clique[i] && G.clique[j]; ctx.strokeStyle = cl ? '#e05a1c88' : n > 60 ? '#9aa0b414' : '#9aa0b455'; ctx.lineWidth = cl ? 1.3 : 0.7;
         ctx.beginPath(); ctx.moveTo(...P2[i]); ctx.lineTo(...P2[j]); ctx.stroke(); }
-      for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(...P2[i], G.clique[i] ? 4.5 : 3.5, 0, 2 * Math.PI); ctx.fillStyle = G.clique[i] ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
+      for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(...P2[i], (G.clique[i] ? 4.5 : 3.5) * (n > 60 ? 0.75 : 1), 0, 2 * Math.PI); ctx.fillStyle = G.clique[i] ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
       for (const grp of highlighted()) drawPrim(ctx, P2, grp, st.hi);
     }
     function pca3() {   // top three principal directions of the cloud (power iteration with deflation)
@@ -211,9 +218,8 @@
     }
     function readout(o) {
       const sp = cliqueSpread(G, X, st.P.dim);
-      const D = st.P.dim, mean = new Float64Array(D);
-      for (let i = 0; i < X.length; i++) mean[i % D] += X[i] / G.n;
-      $('#elStats').textContent = `Step ${st.steps} · mean vector length ${Math.hypot(...mean).toFixed(2)} · whole-cloud angle ${sp.all.toFixed(0)}°` + (Number.isNaN(sp.clique) ? '' : ` · clique angle ${sp.clique.toFixed(0)}°`);
+      $('#elStats').innerHTML = (Number.isNaN(sp.clique) ? '' : `<b style="color:#e05a1c">Clique: ${sp.clique.toFixed(0)}°</b> apart on average · `) + `<b>all vertices: ${sp.all.toFixed(0)}°</b> · step ${st.steps}`;
+      drawChart(sp);
       const pt = [o.parts[0], o.parts[5], o.parts[1], o.parts[2] + o.parts[6], o.parts[3] + o.parts[7], o.parts[4]];
       rootEl.querySelectorAll('[data-term]').forEach(el => { const t = +el.dataset.term, v = el.querySelector('.el-val'); if (v) v.textContent = pt[t].toFixed(2); });
     }
@@ -254,6 +260,20 @@
         button.setAttribute('aria-pressed', Number(button.dataset.term) === term);
       });
     }
+    function drawChart(sp) {   // the sweep behind phases.svg, with this run's current angles marked at its ratio
+      const cv = $('#elChart'); if (!cv) return; const [ctx, w, h] = sizeCanvas(cv), L = 34, Rm = 8, T = 16, B = 26;
+      const xs = r => L + (w - L - Rm) * r / 4, ys = a => T + (h - T - B) * (1 - a / 100);
+      ctx.clearRect(0, 0, w, h); ctx.font = '11px system-ui'; ctx.textBaseline = 'middle';
+      [[0, 1.1, '#f1f0f5', 'spread', '#5c5d70'], [1.1, 2.1, '#fbe6d6', 'clique gathers', '#e05a1c'], [2.1, 4, '#eceaf2', 'all collapse', '#5c5d70']].forEach(([a, b, f, t, c]) => {
+        ctx.fillStyle = f; ctx.fillRect(xs(a), T, xs(b) - xs(a), h - T - B); ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.fillText(t, (xs(a) + xs(b)) / 2, T - 8); });
+      ctx.fillStyle = '#5c5d70'; ctx.textAlign = 'right'; [0, 45, 90].forEach(a => ctx.fillText(a + '°', L - 4, ys(a)));
+      ctx.textAlign = 'center'; [0, 1, 2, 3, 4].forEach(r => ctx.fillText(r, xs(r), h - B + 10)); ctx.fillText('closed-triangle pull ÷ empty-triple push', (L + w) / 2, h - 6);
+      [['all', '#22242f', []], ['control', '#9aa0b4', [4, 3]], ['clique', '#e05a1c', []]].forEach(([k, c, d]) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.setLineDash(d); ctx.beginPath(); PHASE_CURVE.r.forEach((r, i) => { const x = xs(r), y = ys(PHASE_CURVE[k][i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); });
+      ctx.setLineDash([]);
+      if (activeRatio !== null && st.ex === 'n120') { const x = xs(activeRatio); ctx.strokeStyle = '#22242f55'; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, h - B); ctx.stroke();
+        [[sp.all, '#22242f'], [sp.clique, '#e05a1c']].forEach(([a, c]) => { if (Number.isNaN(a)) return; ctx.beginPath(); ctx.arc(x, ys(a), 4.5, 0, 2 * Math.PI); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }); }
+    }
     function showState() {
       readout(energy(G, X, st.P));
       drawGraph();
@@ -264,7 +284,7 @@
       ratioInput.value = ratio;
       ratioOutput.value = ratio;
       st.P = phaseWeights(ratio);
-      st.ex = 'medium';
+      st.ex = 'n120';
       st.seed = 1;
       selectTerm(null);
       $('#elEx').value = st.ex;
@@ -318,7 +338,7 @@
     sc.addEventListener('pointermove', e => { if (!drag) return; st.yaw += (e.clientX - drag[0]) * 0.01; st.pitch += (e.clientY - drag[1]) * 0.01; drag = [e.clientX, e.clientY]; if (!st.run) drawSphere(); });
     sc.addEventListener('pointerup', () => { drag = null; });
     reset(true); showState();
-    let visible = true; if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(rootEl);
+    let visible = true, started = false; if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !started && !reduceMotion) { started = true; runPhase(1.75); } }).observe(rootEl);
     window.addEventListener('resize', () => { drawGraph(); drawSphere(); });
     (function loop() {
       if (st.run && visible) {

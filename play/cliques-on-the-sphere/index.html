@@ -134,6 +134,7 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .el-slider input { width: 90px; accent-color: var(--c) }
 .el-slider output { min-width: 2.6em; color: var(--muted) }
 .el-note { font-size: .8rem; color: var(--muted); margin-top: 4px }
+.el-chart { width: 100%; height: 170px; display: block; margin-top: 6px }
 .el-stats { font-size: .82rem; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums }
 .overview-fig { margin: 4px 0 18px }
 .overview-fig img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 6px }
@@ -255,9 +256,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">Change the weights in a spherical graph energy and the same graph can form a cloud, two rings, or four corners. Can one of these patterns help us find a hidden clique?</p>
-      <p class="hero-summary">The replay shows one recorded run. Switch from the initial cloud to the rings and tetrahedral corners, then compare what happens when you change one weight in a live solve.</p>
-      <p><a class="phase-link" href="#energy-lab">Tune the energy</a></p>
+      <p class="lede">I propose to study a class of nonlinear energies that embed random graphs with planted structure on spheres and hyperspheres. Initial experiments suggest that these energies undergo geometric phase transitions, which could be used to uncover structure hidden from state-of-the-art approaches based on spectral methods or sum-of-squares programming.</p>
+      <p class="hero-summary">For the planted clique problem, uncovering the hidden structure reduces to finding just one triangle of the clique in the bulk graph. The demo shows an example run in which minimizing a nonlinear embedding objective clusters clique vertices beyond chance. I hope to use this effect to develop new algorithms for structure that existing mathematical tools cannot sense.</p>
+      <p><a class="phase-link" href="#approach">See the phases</a></p>
     </div>
     <div class="instrument" id="watch" aria-label="Recorded 3D sphere flow">
       <div class="instrument-head"><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
@@ -304,40 +305,41 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
   <div class="narrative">
     <section class="reading-section" id="approach" aria-labelledby="idea-title">
-      <h2 id="idea-title">What makes a graph change shape?</h2>
-      <p>Think of each vertex as a unit vector, like a classical spin. The graph fixes which pairs and triples interact. Edges pull towards a short angle, closed triangles favour small area, and triples with no edges favour large area. There is no preferred direction on the sphere, yet the interactions can make the points align or organize into rings and corners.</p>
-      <p>The connection to statistical physics is the way collective order changes as interactions compete. Here we tune energy weights and watch a finite optimization run. We use <em>phase</em> for a recurring layout of the points, and ask how sharply the boundary between layouts changes with graph size. <span class="cite">[<a href="#ref-17">17</a>]</span></p>
+      <h2 id="idea-title">Geometric phases</h2>
+      <p>Each vertex becomes a point on a sphere, and the energy depends only on the graph: edges pull their endpoints together, closed triangles pull their corners together, and triples with no edges push apart. Nothing on the sphere prefers a direction, yet minimizing this energy produces ordered layouts, much as interacting spins order into phases in statistical physics <span class="cite">[<a href="#ref-17">17</a>]</span>.</p>
+      <p>One ratio controls the order: how strongly closed triangles pull compared with how strongly empty triples push. Below about 1 the points stay spread over the sphere; above about 2 everything collapses to one spot. In between, the clique pulls together while the rest of the graph stays spread. That middle regime is the one an algorithm could use.</p>
       <figure class="energy-lab" id="energy-lab">
         <div class="el-phase">
-          <h3>Change one weight on a fixed graph</h3>
-          <p class="el-note">The lab opens on a 17-vertex example. Each comparison uses the same 60-vertex graph, 10-vertex clique, and starting positions. The ratio compares attraction on closed triangles with repulsion on empty triples.</p>
+          <h3>Try it: one knob</h3>
+          <p class="el-note">A random graph on 120 vertices with a planted clique of 12 (orange). Pick a ratio and run; every run starts from the same random layout.</p>
           <div class="el-phase-buttons" role="group" aria-label="Example weight ratios">
-            <button type="button" class="btn" data-weight-ratio="0" aria-pressed="false">Spread</button>
-            <button type="button" class="btn" data-weight-ratio="1" aria-pressed="false">Clique gathers</button>
-            <button type="button" class="btn" data-weight-ratio="4" aria-pressed="false">Whole cloud collapses</button>
+            <button type="button" class="btn" data-weight-ratio="0" aria-pressed="false">Spread (0)</button>
+            <button type="button" class="btn" data-weight-ratio="1.75" aria-pressed="false">Clique gathers (1.75)</button>
+            <button type="button" class="btn" data-weight-ratio="4" aria-pressed="false">All collapse (4)</button>
           </div>
-          <label class="el-note" for="elRatio">Attraction / repulsion <output id="elRatioValue" for="elRatio">1</output></label>
-          <div class="el-ratio-run"><input id="elRatio" type="range" min="0" max="4" step="0.05" value="1"><button type="button" id="elRatioRun" class="btn">Run from same start</button></div>
-          <p class="el-note" id="elPhaseStatus" role="status">Choose a preset or try an intermediate ratio.</p>
+          <label class="el-note" for="elRatio">Closed-triangle pull ÷ empty-triple push: <output id="elRatioValue" for="elRatio">1.75</output></label>
+          <div class="el-ratio-run"><input id="elRatio" type="range" min="0" max="4" step="0.05" value="1.75"><button type="button" id="elRatioRun" class="btn">Run</button></div>
+          <p class="el-note" id="elPhaseStatus" role="status">The run starts when this panel scrolls into view.</p>
         </div>
         <div class="el-views">
-          <div><h4>Fixed graph</h4><canvas id="elGraph" aria-label="Graph with the clique highlighted"></canvas></div>
-          <div><h4>Spherical layout</h4><canvas id="elSphere" aria-label="Spherical layout of the graph vertices; drag to rotate"></canvas></div>
+          <div><h4>The graph</h4><canvas id="elGraph" aria-label="Graph with the clique highlighted"></canvas></div>
+          <div><h4>Its layout on the sphere (drag to rotate)</h4><canvas id="elSphere" aria-label="Spherical layout of the graph vertices; drag to rotate"></canvas></div>
         </div>
         <p class="el-stats" id="elStats"></p>
+        <canvas id="elChart" class="el-chart" aria-label="Mean angle within the clique, a random set and all vertices against the weight ratio, with the current run marked"></canvas>
         <details class="el-advanced">
           <summary>Explore the energy terms and solver settings</summary>
           <div class="el-eq" id="elEq"></div>
           <div id="elControls"></div>
           <p class="el-note">Select a term to highlight the corresponding vertices in the graph and on the sphere.</p>
         </details>
-        <figcaption>Orange marks the clique. A mean vector length near zero indicates a centered cloud. A value near one indicates collapse. Compare the mean angles within the clique and across the cloud. These examples run 320 gradient steps on a small graph. The replay above shows recorded runs with transport.</figcaption>
+        <figcaption>The chart shows the full sweep behind the figure below: the mean angle within the clique (orange), within a random set of 12 other vertices (dashed) and over all vertices (black), after 320 gradient steps; the dots mark the current run. Open the panel above to see each kind of pair and triple highlighted on the graph.</figcaption>
       </figure>
-      <p>One part of the geometry can be explained exactly. Spreading squared triangle area favours a centered cloud with an isotropic second moment. Two evenly populated rings and four equally weighted tetrahedral corners both satisfy that condition. Which shape appears depends on the rest of the energy and on the solver trajectory. <a href="#shapes">Area identity and recorded phases</a></p>
       <figure class="overview-fig">
-        <img src="phases.svg?v=1" width="533" height="184" alt="Left: four spheres, each showing the final layout of a random graph with no clique: spread evenly; two rings; four corners; collapsed to one spot. Right: median angle between vertices against the ratio of closed-triangle to empty-triple weight: about 90 degrees up to ratio 1, between 20 and 80 at 1.5, about 1 degree at 2 and in most runs beyond.">
-        <figcaption>Phases. Left: four shapes the family produces on random graphs with no clique. Spread and collapse come from gradient descent runs on a 150-vertex graph; two rings and four corners from a recorded run on 1,000 vertices whose solver also moves points by optimal transport. Right: with only the triple terms on, the cloud switches from spread to collapsed as the ratio of the closed-triangle and empty-triple weights moves from 1 to 2 (<var>n</var> = 340, six runs per ratio).</figcaption>
+        <img src="phases.svg?v=2" width="533" height="187" alt="Left: three spheres showing the same 120-vertex graph after relaxation at weight ratios 0, 1.75 and 4: points spread with the clique loosely grouped; the clique tightly grouped while other points stay spread; everything collapsed to one spot. Right: mean angle between vertices against the ratio. All vertices and a random set stay near 90 degrees up to ratio 1, fall through the range 1 to 2, and reach about 8 degrees above 2.2; the clique stays far below both between 1 and 2.">
+        <figcaption>One energy, one graph. Left: the 120-vertex graph with a planted 12-clique after 320 gradient steps at three ratios. Right: mean angle between vertices against the ratio, for the clique, a random set of 12 other vertices and all vertices (three starts per ratio; lines are means). Between ratios of about 1 and 2 the clique is much tighter than the cloud and the random set; above about 2.2 everything collapses. This is ordinary planting at κ = 12/√120 ≈ 1.1, a small and easy instance; the harder experiments come below.</figcaption>
       </figure>
+      <p>The recorded runs in the replay above add an optimal-transport step and settle into two more ordered layouts, two rings and four tetrahedral corners. An exact identity explains why: spreading squared triangle area favours a centred cloud with an isotropic second moment, and both shapes satisfy it. <a href="#shapes">Area identity</a></p>
     </section>
 
     <section class="reading-section" id="problem" aria-labelledby="intro-title">
