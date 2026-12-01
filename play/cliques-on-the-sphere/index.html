@@ -30,7 +30,7 @@ a { color: var(--violet); text-underline-offset: .22em }
 a:hover { color: var(--ink) }
 button, summary { font: inherit; cursor: pointer }
 button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible,
-.stage:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px }
+.stage:focus-visible, .table-wrap:focus-visible, .h2h-chart:focus-visible, .ruler-wrap:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px }
 [id] { scroll-margin-top: 20px }
 .eyebrow { color: var(--violet); font: 650 .72rem/1.45 var(--mono); letter-spacing: .09em; text-transform: uppercase }
 .muted, .note { color: var(--muted) }
@@ -187,6 +187,8 @@ tr.total-row td { background: var(--pane2); font-weight: 700 }
 .h2h-chart, .ruler-wrap { overflow-x: auto; background: #faf9fc; border-radius: 7px; padding: 5px }
 .h2h-chart svg { min-width: 620px }
 .ruler-wrap svg { min-width: 760px }
+.scroll-hint { display: none; font-size: .76rem; color: var(--muted) }
+@media (max-width: 780px) { .scroll-hint { display: block } }
 mjx-container[display="true"] { display: block !important; overflow-x: auto; overflow-y: hidden; max-width: 100%; margin: .6em 0 !important; padding-bottom: 2px }
 details.technical { border: 1px solid var(--rule); border-radius: 8px; background: var(--pane); min-width: 0 }
 .technical > summary { padding: 12px 15px; font-weight: 650 }
@@ -253,7 +255,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
 <header class="mast">
   <a class="skip-link" href="#problem">Skip to introduction</a>
-  <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal · draft</span></div>
+  <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal</span></div>
   <nav aria-label="Proposal sections">
     <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#tools">Tools</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#experiments">Experiments</a><a href="#appendix">Appendix</a><a href="#references">References</a>
   </nav>
@@ -262,7 +264,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">I want algorithms that recover hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares programming can do, by combining discrete graph energies with continuous flows. The planted clique is the test case.</p>
+      <p class="lede">I propose to study algorithms for recovering hidden structure in graphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The planted clique is the test case.</p>
       <p class="hero-summary">Here, alternating <a href="#energy-lab">gather and quench</a> energies with transport puts 13 of 24 clique vertices in one corner.</p>
       <p><a class="phase-link" href="#approach">See the phases</a></p>
     </div>
@@ -314,7 +316,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h2 id="intro-title">The problem, and the boundary I want to probe</h2>
       <p>Plant a clique by filling in all edges among <var>k</var> chosen vertices of a random <var>n</var>-vertex graph; the task is to recover them. Planted clique is a foundational problem in complexity theory and a compelling puzzle with ties to statistics, statistical physics and cryptography. Spectral methods and sum-of-squares programs have well-understood limits on it, which makes it a clean place to look for algorithms that go beyond them.</p>
       <p>I want to probe that boundary with algorithms that combine discrete and continuous tools to sidestep the failures of each, much as the material point method in graphics moves Lagrangian particles through an Eulerian grid. My background fits: close collaboration with MIT's Geometric Data Processing group, a center for discrete optimal transport on manifolds, and training in physical simulation and discrete differential geometry.</p>
-      <p><strong>Where the frontier is.</strong> Write κ = <var>k</var>/√<var>n</var>. Message passing works above κ ≈ 0.61 and signed subgraph counts above κ ≈ 0.33; below that, the best known running time grows without bound as κ → 0. One triangle inside the clique is enough: its common neighbours raise κ by about √8, after which message passing finishes the job. So any method can be scored by <var>R</var>, the rank of the first clique triangle it proposes. <a href="#related-context">Known algorithms and bounds</a></p>
+      <p><strong>Where the frontier is.</strong> Write κ = <var>k</var>/√<var>n</var>. Degree counting works above √(<var>n</var> log <var>n</var>) <span class="cite">[<a href="#ref-2">2</a>]</span>, message passing above κ ≈ 0.61 <span class="cite">[<a href="#ref-3">3</a>]</span>, and signed subgraph counts above κ ≈ 0.33 <span class="cite">[<a href="#ref-4">4</a>]</span>; below that, the best known running time grows without bound as κ → 0 <span class="cite">[<a href="#ref-1">1</a>]</span>. One triangle inside the clique is enough: its common neighbours raise κ by about √8, after which message passing finishes the job. So any method can be scored by <var>R</var>, the rank of the first clique triangle it proposes. <a href="#related-context">Known algorithms and bounds</a></p>
       <figure class="overview-fig">
         <img src="explore.png?v=5" width="533" height="300" alt="Best known running time against kappa on a linear axis: n squared above kappa 0.61, n to the 2.37 down to 0.33, then rising steeply as kappa approaches zero; a dashed goal line at a fixed polynomial; a shaded dashed ellipse at small kappa marks the regime this proposal studies.">
         <figcaption>The best known running time against κ, and the regime this proposal sets out to study: small κ at large <var>n</var> (ellipse).</figcaption>
