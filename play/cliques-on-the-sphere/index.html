@@ -149,7 +149,8 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .first-year { margin: 0; padding-left: 1.4em; display: grid; gap: 12px }
 .first-year li { padding-left: 3px }
 .first-year li::marker { color: var(--violet); font-weight: 650 }
-.first-year h3 { margin-bottom: 2px }
+.first-year h3 { margin-bottom: 4px }
+.first-year p + p { margin-top: 7px }
 .supplement { margin: 36px auto 0; max-width: 900px; border-top: 1px solid var(--rule) }
 .supplement:not([open]) { max-width: 720px }
 .supplement > summary { padding: 14px 0; color: var(--violet); font-weight: 650 }
@@ -257,14 +258,14 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <a class="skip-link" href="#problem">Skip to introduction</a>
   <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal</span></div>
   <nav aria-label="Proposal sections">
-    <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#tools">Tools</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#appendix">Appendix</a><a href="#references">References</a>
+    <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#appendix">Appendix</a><a href="#references">References</a>
   </nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">I propose to study algorithms for recovering hidden structure in graphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The planted clique is the test case.</p>
+      <p class="lede">I propose to build a mathematical theory of <em>phase-finding algorithms</em>—lifting a discrete graph into a continuous geometric space, running a nonlinear energy or optimal-transport flow until symmetry breaks into an ordered layout, and reading out hidden structure. The planted clique is the testbed.</p>
       <p class="hero-summary">Here, alternating <a href="#energy-lab">gather and quench</a> energies with transport puts 13 of 24 clique vertices in one corner.</p>
       <p><a class="phase-link" href="#approach">See the phases</a></p>
     </div>
@@ -314,8 +315,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <div class="narrative">
     <section class="reading-section" id="problem" aria-labelledby="intro-title">
       <h2 id="intro-title">The problem, and the boundary I want to probe</h2>
-      <p>Plant a clique by filling in all edges among <var>k</var> chosen vertices of a random <var>n</var>-vertex graph; the task is to recover them. Planted clique is a foundational problem in complexity theory and a compelling puzzle with ties to statistics, statistical physics and cryptography. Spectral methods and sum-of-squares programs have well-understood limits on it, which makes it a clean place to look for algorithms that go beyond them.</p>
-      <p>I want to probe that boundary with algorithms that combine discrete and continuous tools to sidestep the failures of each, much as the material point method in graphics moves Lagrangian particles through an Eulerian grid. My background fits: close collaboration with MIT's Geometric Data Processing group, a center for discrete optimal transport on manifolds, and training in physical simulation and discrete differential geometry.</p>
+      <p>Plant a clique by filling in all edges among <var>k</var> chosen vertices of a random <var>n</var>-vertex graph; the task is to recover them. Planted clique is a foundational problem in complexity theory with ties to statistics, statistical physics and cryptography, and the limits of spectral methods and sum-of-squares programs on it are sharply understood, making it the cleanest testbed for geometric algorithms.</p>
+      <p>My approach combines discrete and continuous tools to sidestep the failures of each, much as the material point method in graphics alternates Lagrangian particles with an Eulerian grid. My background fits: training in physical simulation and discrete differential geometry, close collaboration with MIT's Geometric Data Processing group (a center for discrete optimal transport on manifolds), and my Ph.D. work (<a href="#why-ias"><em>Mint</em></a>), where lifting 3D frame compatibility into coupled symmetric moment tensors turned a nonconvex topological bottleneck into an exact linear constraint.</p>
       <p><strong>Where the frontier is.</strong> Write κ = <var>k</var>/√<var>n</var>. Degree counting works above √(<var>n</var> log <var>n</var>) <span class="cite">[<a href="#ref-2">2</a>]</span>, message passing above κ ≈ 0.61 <span class="cite">[<a href="#ref-3">3</a>]</span>, and signed subgraph counts above κ ≈ 0.33 <span class="cite">[<a href="#ref-4">4</a>]</span>; below that, the best known running time grows without bound as κ → 0 <span class="cite">[<a href="#ref-1">1</a>]</span>. One triangle inside the clique is enough: its common neighbours raise κ by about √8, after which message passing finishes the job. So any method can be scored by <var>R</var>, the rank of the first clique triangle it proposes. <a href="#related-context">Known algorithms and bounds</a></p>
       <figure class="overview-fig">
         <img src="explore.png?v=6" width="533" height="300" alt="Best known running time against kappa on a linear axis: n squared above kappa 0.61, n to the 2.37 down to 0.33, then rising steeply as kappa approaches zero; a dashed goal line at a fixed polynomial; a shaded dashed ellipse at small kappa marks the regime this proposal studies.">
@@ -326,10 +327,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <div class="cd-controls"></div>
         <figcaption>Compare planted and random seeds on the same 90-vertex graph. Keep their common neighbours, peel to a clique, then try adding vertices back.</figcaption>
       </figure>
-      <p><strong>Why this could work.</strong> The lower bounds are strong but specific: sum-of-squares, low-degree and statistical-query bounds rule out classes of algorithms, not every algorithm <span class="cite">[<a href="#ref-5">5</a>–<a href="#ref-7">7</a>]</span>. Optimal-transport steps are global and nonlinear, and it is open whether flows built from them fall inside those classes. If they do, we learn why geometry cannot help; if not, we have a new kind of candidate.</p>
-      <p><strong>How this started.</strong> Pravesh Kothari suggested the problem to me at the 2021 Simons Institute workshop on <a href="https://simons.berkeley.edu/workshops/optimization-under-symmetry"><em>Optimization under Symmetry</em></a>. I returned to it after teaching a summer course at HCSSiM in summer 2026, as AI models became capable research assistants, and with a small flock of AI agents identified this direction as a promising one.</p>
+      <p><strong>Why this could work.</strong> The lower bounds are strong but specific: sum-of-squares, low-degree and statistical-query bounds rule out classes of algorithms, not every algorithm <span class="cite">[<a href="#ref-5">5</a>–<a href="#ref-7">7</a>]</span>. Optimal-transport steps are global and nonlinear, and it is open whether flows built from them fall inside those classes. If they do, we learn why geometry cannot help; if not, we have a new kind of candidate. At fixed κ there is also a target no lower bound covers: one fixed polynomial for all κ.</p>
+      <p><strong>How this started.</strong> Pravesh Kothari suggested the problem to me at the 2021 Simons Institute workshop on <a href="https://simons.berkeley.edu/workshops/optimization-under-symmetry"><em>Optimization under Symmetry</em></a>. I returned to it after teaching a summer course at HCSSiM in summer 2026, working with a small flock of AI agents to explore candidate energies and flows at scale. Designing and testing nonlinear flows is now cheap; what is scarce is mathematical theory separating genuine asymptotic phases from finite-<var>n</var> artefacts, and planted clique's sharp thresholds make it the right place to build that theory.</p>
       <h3>Why the IAS</h3>
-      <p>I am excited to take part in next year's 2027–28 special year on <em>Expansion and Computation</em>—this project is a natural fit for its focus on how local structure determines global behaviour. I am particularly excited to work with Amit Singer, one of the few others who work with moment-based energies; with Irit Dinur and Dor Minzer on hypergraphs and high-dimensional expanders; with Pravesh Kothari on what the lower bounds say about these flows; and to contribute visualizations and interactive tools, like the ones on this page, to other participants' problems. Flockbench, my harness for commons games among language-model agents, may interest Tim Roughgarden. <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-13">13</a>, <a href="#ref-20">20</a>, <a href="#ref-21">21</a>]</span></p>
+      <p>I am excited to take part in next year's 2027–28 special year on <em>Expansion and Computation</em>—this project fits its focus on how local structure determines global behaviour. I am especially excited to work with Amit Singer, one of the few others working with moment-based energies, whose method of moments for cryo-EM recovers structure from low-order moments <span class="cite">[<a href="#ref-21">21</a>]</span> much as <em>Mint</em> does for frame fields; with Irit Dinur and Dor Minzer on hypergraphs and high-dimensional expanders (<a href="#thrust3">Thrust 3</a>); with Pravesh Kothari on lower bounds <span class="cite">[<a href="#ref-5">5</a>]</span>; and to contribute visualizations and interactive tools, like the ones on this page, to other participants' problems. Separately, my multi-agent commons harness Flockbench <span class="cite">[<a href="#ref-20">20</a>]</span> may interest Tim Roughgarden.</p>
     </section>
 
     <section class="reading-section" id="zoo" aria-labelledby="zoo-title">
@@ -345,18 +346,12 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <figcaption>The phases seen so far, each from a recorded run. Top: energy alone; the top-right slot is the postdoc. Bottom: transport, the high-dimensional phase, and two hybrids of energy and transport. Highlighted: simplex clustering.</figcaption>
       </figure>
       <p><strong>Most promising so far: simplex clustering.</strong> The cloud settles on tetrahedral corners and the clique lands mostly in one (<a href="#transport-phases">transport</a>). On S⁴–S¹² the corners loosen while the clique still gathers. Which energies form simplex phases on hyperspheres, and when a planted structure claims a corner, merit careful theoretical study; this opens the <a href="#future">future work</a>.</p>
-    </section>
-
-    <section class="reading-section" id="tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Two tools that produce these phases, and how they combine</h2>
-      <p><strong>Tool 1: graph energies (Lagrangian).</strong> Each vertex is a particle on a sphere, moved by a nonlinear mass–spring energy: closed triangles pull together and empty triples push apart, so a triangle-rich planted clique tends to gather. Different weights give the different phases of the zoo.</p>
-      <p><strong>Tool 2: flows of scalar potentials (Eulerian).</strong> The particles define a potential on the sphere, the density of small graph triangles; transform it and resample the particles to match it by optimal transport (Sinkhorn). With each vertex first shrunk toward its own excess triangles, this alone clusters large graphs.</p>
-      <p><strong>Combining them.</strong> Alternating the two, as the material point method alternates particles and grid, produces phases on the corners of a tetrahedron. On higher-dimensional spheres the corners loosen but the clique gathers far more strongly, and triangles ranked by tightness find it early.</p>
+      <p id="tools"><strong>Two tools behind the zoo.</strong> All of these layouts arise from two complementary tools: <em>Lagrangian graph energies</em> that move vertices as interacting particles on <var>S</var><sup><var>j</var></sup> (<a href="#approach">Tool 1</a>), and <em>Eulerian optimal-transport flows</em> that resample particles against spherical triangle-density potentials via Sinkhorn's algorithm (<a href="#transport-phases">Tool 2</a>). Alternating them produces the two-ring and tetrahedral phases on <var>S</var><sup>2</sup>, while raising the sphere dimension concentrates the clique more strongly (<a href="#results">Search</a>); <a href="#phase-theory">Theory</a> and <a href="#future">Thrusts</a> turn these observations into mathematics and extensions to hypergraphs and simplicial complexes.</p>
     </section>
 
     <section class="reading-section" id="approach" aria-labelledby="idea-title">
-      <h2 id="idea-title">Tool 1 in detail: graph energies on the sphere</h2>
-      <p>Vertices act like interacting spins. Edge springs pull towards a short angle, closed triangles favour small area, and empty triples favour large area. The energy has no preferred direction, but the points can form ordered layouts. <span class="cite">[<a href="#ref-17">17</a>]</span></p>
+      <h2 id="idea-title">Tool 1: graph energies on the sphere</h2>
+      <p>Vertices act like interacting spins on <var>S</var><sup><var>j</var></sup>. Edge springs pull towards a short angle, non-edges repel, closed triangles favour small area, and empty triples favour large area. Every term depends only on the Gram matrix \(XX^\top\), making this a rank-\((j+1)\) low-rank parameterization in the spirit of Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>; the energy is rotation-invariant, yet the points break symmetry into ordered layouts <span class="cite">[<a href="#ref-17">17</a>]</span>.</p>
       <p>Changing one weight takes this example from spread to clique gathering to whole-cloud collapse.</p>
       <figure class="energy-lab" id="energy-lab">
         <div class="el-phase">
@@ -389,42 +384,34 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <img src="phases.svg?v=4" width="533" height="187" alt="Left: three spheres showing the same 120-vertex graph after relaxation at weight ratios 0, 1.75 and 4: points spread with the clique loosely grouped; the clique tightly grouped while other points stay spread; everything collapsed to one spot. Right: mean angle between vertices against the ratio. All vertices and a random set stay near 90 degrees up to ratio 1, fall through the range 1 to 2, and reach about 8 degrees above 2.2; the clique stays far below both between 1 and 2.">
         <figcaption>One graph at three weights. The clique is tightest relative to the bulk near ratios 1–2. Above about 2.2 the whole cloud collapses.</figcaption>
       </figure>
-      <p>In the tested <var>n</var> = 600 graphs, the clique barely separates below κ ≈ 1 and is tight above κ ≈ 1.4. This motivates trying higher dimensions.</p>
+      <p>In the tested <var>n</var> = 600 graphs, the clique barely separates below κ ≈ 1 and is tight above κ ≈ 1.4. On <var>S</var><sup>2</sup> this energy alone does not reach the hard regime, motivating <a href="#transport-phases">optimal transport</a> and <a href="#results">higher-dimensional spheres</a>.</p>
       <figure class="overview-fig">
         <img src="ksize.svg?v=3" width="533" height="198" alt="Left: four spheres at n = 300 with planted cliques of 8, 17, 35 and 50 vertices; the orange clique goes from scattered to a tight cluster. Right: average angle between clique vertices against kappa for n = 120, 300 and 600; all fall as kappa grows, and at n = 600 the fall is a sharp step between kappa 1 and 1.4; a grey band near 70 to 90 degrees marks random vertices.">
         <figcaption>Clique sizes on S². Left, layouts at <var>n</var> = 300. Right, clique mean angle for <var>n</var> = 120, 300 and 600. Grey marks matched random sets.</figcaption>
       </figure>
-      <h3 id="small-results">Early triangles</h3>
-      <p>In selected higher-dimensional runs, tightness found the first planted triangle at ranks <strong>1–10</strong> at <var>n</var> = 1,000 and κ ≈ 1, versus about 4,000 expected in uniform order. At <var>n</var> = 2,000 the best ranks were <strong>139</strong> at κ = 0.72 and <strong>220</strong> at κ = 0.56. Other starts ranked much later. <a href="#findings-detail">Results by dimension and start</a></p>
-      <p>At <var>n</var> = 4,000 and κ = 0.44, degree-debiased graph scores beat tightness on both tested graphs. The scaling question is whether geometry can close that gap.</p>
     </section>
 
-    
-
-    
-
     <section class="reading-section" id="transport-phases" aria-labelledby="transport-title">
-      <h2 id="transport-title">Tool 2 in detail: optimal transport</h2>
+      <h2 id="transport-title">Tool 2: optimal transport</h2>
       <p>Each cycle builds a density from nearby graph triangles, transports the vertices toward it with Sinkhorn, then relaxes the energy. The recorded runs form two rings during gather and four tetrahedral corners after quench. Quench alone can also form the corners. <a href="#shapes">Area identity and controls</a></p>
       <figure class="overview-fig">
         <img src="transport.svg?v=3" width="533" height="331" alt="Top: three spheres shaded by a density of small graph triangles with four patches at the corners of a tetrahedron, three in front and one faint behind: uniform points; arrows of the Sinkhorn map carrying points into the patches; the points after transport in four clusters. Bottom: three spheres from a recorded run with 1,000 vertices and a planted 24-clique: random points, two rings after six gather cycles, four tetrahedral corners after fifteen quench cycles; and one cycle as four boxes: count, target, transport, relax.">
         <figcaption>Sinkhorn sends a uniform cloud toward four density peaks. Alternating transport with relaxation gives the recorded rings and corners.</figcaption>
       </figure>
       <p><a href="#simplex-clustering">Try the transport step</a></p>
-      <p>The richest corner held a median <strong>1.63×</strong> its proportional clique share across 42 planted graphs, versus <strong>1.30×</strong> for random marks on six unplanted graphs. <a href="#corner-evidence">Matched controls</a></p>
-      <p><strong>Shrink and spread.</strong> Pull each vertex toward the centre of its excess triangles, then spread the cloud with Sinkhorn. In one <var>n</var> = 1,000 run at κ = 2, the mean clique angle fell from 90° to 27° in 80 rounds. The effect weakened at smaller κ and larger <var>n</var>.</p>
-      
+      <p>The richest corner held a median <strong>1.63×</strong> its proportional clique share across 42 planted graphs, versus <strong>1.30×</strong> for random marks on six unplanted graphs (Mann–Whitney <var>p</var> = 0.008). <a href="#corner-evidence">Matched controls</a></p>
+      <p><strong>Ablation: transport without the energy (shrink and spread).</strong> To isolate what transport can do alone, I removed the graph energy entirely. Pure Sinkhorn transport toward a shared triangle-density target never separated the clique. Moving each vertex first toward the centroid of its <em>excess</em> triangles (above random-graph expectation) and applying one Sinkhorn step toward uniform gathers cliques down to κ ≈ 0.8 on <var>S</var><sup>3</sup> at <var>n</var> = 1,000 (at κ = 2 on <var>S</var><sup>2</sup>, the mean clique angle fell from 90° to 27° in 80 rounds) and preserves a weak bias at <var>n</var> = 2,000, κ = 0.56 (8 of 9 starts tighter than every matched null, <var>p</var> = 0.0005; <a href="#recursive-transport">details</a>).</p>
       <figure class="overview-fig" id="shrink-spread-live">
         <iframe id="rtFrame" src="recursive-transport/?embed=1" title="Interactive replay of shrink-and-spread flows on the sphere: drag to rotate; choose a run and play the cycles" loading="lazy" style="width:100%;height:1180px;border:1px solid var(--rule);border-radius:8px;background:#fff"></iframe>
         <figcaption>Spin it: recorded shrink-and-spread flows (<var>n</var> = 1,000). Drag to rotate, press Play, and switch runs: a large clique (κ = 2) gathers, smaller ones gather less, and with no clique nothing gathers. <a href="recursive-transport/">Open full screen</a>.</figcaption>
       </figure>
-      <p>In higher-dimensional pilots, the clique gathered even when the rest of the cloud did not form a tight simplex.</p>
-      
+      <p>However, the bias dilutes at <var>n</var> = 4,000, tested readouts have yet to recover the clique from it, and the local step resembles power iteration on a debiased codegree matrix—confirming that the nonlinear graph energy is essential and that the global-transport question targets the alternating energy–transport solver.</p>
     </section>
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">The search for planted cliques below √<var>n</var> in large graphs</h2>
       <h3>What works so far</h3>
+      <p>Across four tested methods, only high-dimensional quench cleanly separates cliques at scale, and none yet beats debiased graph-only rankings below κ ≈ 1.</p>
       <div class="table-wrap"><table class="algo-table">
         <thead><tr><th scope="col">Method</th><th scope="col">Best result so far</th><th scope="col">Where it stops</th></tr></thead>
         <tbody>
@@ -434,31 +421,35 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <tr><th scope="row">4. Shrink and spread (no energy)</th><td>clique gathers down to κ ≈ 0.8 (<var>n</var> = 1,000)</td><td>weak at <var>n</var> = 2,000, fades at 4,000</td></tr>
         </tbody>
       </table></div>
+      <p><strong>The algorithm, in detail (row 3).</strong></p>
       <ol>
-        <li><strong>Embed.</strong> Relax the graph on a sphere using the quench energy.</li>
+        <li><strong>Embed.</strong> Relax the graph on a sphere <var>S</var><sup><var>j</var></sup> using the quench energy.</li>
         <li><strong>Rank.</strong> Try the tightest graph triangles first.</li>
         <li><strong>Complete.</strong> Run the decoder in each seed’s common neighbourhood and check the returned clique.</li>
       </ol>
-      <p>On 40 fresh graphs at <var>n</var> = 2,000 and <var>k</var> = 30, the clique was more compact on 30 graphs. The first 512 proposals included a planted triangle on <strong>16 of 40</strong> with geometry and <strong>17 of 40</strong> with codegree. Earlier seeds are the goal. A runtime gain also depends on the embedding and the decoder. <a href="#held-out-ranking">Held-out ranking</a></p>
+      <p>The cost is the embedding plus <var>R</var> completions. Random order gives \(R \approx n^{3/2}/(8\kappa^3)\); if the embedding kept <var>R</var> below a fixed power of <var>n</var> as κ shrinks, recovery would run in one fixed polynomial time. How <var>R</var> scales with <var>n</var> at smaller κ is the central experimental question.</p>
       <figure class="overview-fig">
         <img src="algorithm.svg?v=6" width="533" height="194" alt="Three panels. (a) A recorded run with a 24-vertex clique, below root n of about 32: 13 of the 24 clique vertices share one corner. (b) Completion: a tight triangle, its common neighbours, the clique. (c) Two 3D t-SNE views of quench clouds on the 12-sphere for a 4,000-vertex graph with a planted 63-clique: in both, the orange clique vertices form one tight ball in a diffuse grey cloud; the first clique triangle came at ranks 19 and 3, against about 33,578 for random order.">
         <figcaption>One recorded corner, the completion step, and two t-SNE views at <var>n</var> = 4,000 and κ = 1. The two S¹² starts found their first planted triangle at ranks 19 and 3.</figcaption>
       </figure>
+      <h3 id="small-results">What the high-dimensional runs show</h3>
+      <p>At κ ≈ 1, raising the dimension from <var>S</var><sup>2</sup> to <var>S</var><sup>12</sup> lifts the clique’s share of the best cluster from chance to six times chance at <var>n</var> = 1,000 (first planted triangle at ranks <strong>1–10</strong> vs. ≈ 4,000 in uniform order), and at <var>n</var> = 4,000 forms one tight group with ranks <strong>19</strong> and <strong>3</strong> across two starts against ≈ 34,000. Below √<var>n</var>, single <var>n</var> = 2,000 runs reached ranks <strong>139</strong> (κ = 0.72) and <strong>220</strong> (κ = 0.56) against ≈ 34,000 and 72,000, though gains vary sharply across starts and single ranks are heavy-tailed (random placements reach up to ≈ 40× by luck). <a href="#findings-detail">Results by dimension and start</a></p>
+      <p>On 40 held-out graphs at <var>n</var> = 2,000 and <var>k</var> = 30, the clique was more compact on 30 graphs, and the first 512 proposals included a planted triangle on <strong>16 of 40</strong> with geometry versus <strong>17 of 40</strong> with codegree (<a href="#held-out-ranking">held-out ranking</a>). At <var>n</var> = 4,000 and κ = 0.44, degree-debiased graph scores still lead on both tested graphs, and strong graph-only rankings match the pipeline at equal budget. Because row 3 uses gradient descent alone, it serves as the energy-only baseline; whether adding global transport steps improves high-dimensional localization—and whether such flows escape low-degree barriers—is the subject of the next two sections.</p>
       <p><a href="#further-results">Concentration, matched budgets, graph-only baseline and corner stability</a></p>
     </section>
 
     <section class="reading-section" id="phase-theory" aria-labelledby="phase-theory-title">
       <h2 id="phase-theory-title">Toward a theory of phase-finding algorithms</h2>
-      <p>The zoo is a test case for a broader pattern: lift a discrete object to points in a continuous space, run a flow until the cloud settles into a phase, and read the answer off with a discrete step. Burer–Monteiro, synchronization by eigenvectors, mean-field methods and <i>Mint</i> share this shape. What is missing is a theory of which phases exist, which are reachable, and what a phase reveals that spectral or low-degree methods cannot. Three questions to build it from:</p>
+      <p>The zoo is a test case for a broader pattern: lift a discrete object to points in a continuous space, run a flow (an energy, transport, or both) until the cloud settles into a phase, and read the answer off with a discrete step. Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>, synchronization by eigenvectors <span class="cite">[<a href="#ref-13">13</a>]</span>, mean-field methods and <i>Mint</i> share this shape. What is missing is a theory of which phases exist, which are reachable from random starts, and what a phase reveals that spectral or low-degree methods cannot. Three questions to build it from:</p>
 
       <figure class="overview-fig">
         <img src="phase-theory.png?v=3" width="533" height="216" alt="Schematic. Four boxes in a row: a discrete object (a graph with a hidden clique); 1, lift to points on a sphere; 2, flow into a phase with energy and transport steps until the cloud settles, for example on the four corners of a tetrahedron, with the clique in one corner; 3, read out the clique from the tightest triangle and its common neighbours. Under steps 1 and 2, Q1: is the flow low-degree, with P. Kothari, and Q2: what is the n to infinity limit, an evolution equation whose fixed points are rings and simplices. Under step 3, Q3: how to read out a phase, via synchronization and tensor decomposition, with A. Singer. At left, other methods with the same shape: Burer-Monteiro, synchronization, Mint, mean-field methods.">
         <figcaption>Lift, flow, and readout in a geometric recovery method.</figcaption>
       </figure>
       <ul>
-        <li><strong>Low degree.</strong> Can the updates and readout be approximated by low-degree polynomials in the adjacency matrix?</li>
-        <li><strong>Mean-field limits.</strong> Which rings or corners persist as the graph grows, and how does planting shift them?</li>
-        <li><strong>Readout.</strong> Which moments of the layout reveal the clique? <span class="cite">[<a href="#ref-13">13</a>, <a href="#ref-21">21</a>]</span></li>
+        <li><strong>Q1, is the flow low-degree?</strong> After \(T\) gradient steps, each coordinate is roughly a degree-\(T\) polynomial in the adjacency matrix. If the full energy–transport flow and its readout remain effectively low-degree, low-degree and sum-of-squares bounds <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-7">7</a>]</span> limit it; if Sinkhorn transport or sharp phase transitions break polynomial approximation, it lies outside them. Either answer is illuminating; this is the question I would most like to pursue with Pravesh Kothari.</li>
+        <li><strong>Q2, the \(n \to \infty\) limit.</strong> As \(n \to \infty\), the empirical measure \(\mu_n = \tfrac{1}{n}\sum_v \delta_{x_v}\) on \(S^j\) evolves under a nonlocal interaction functional \(\mathcal{E}[\mu]\) (whose area² bulk term is governed by the second moment \(M = \int x x^\top d\mu\)) alternating with an entropic Wasserstein map. Characterizing its stationary supports (rings, regular \((j+1)\)-simplices) and their linear stability under a rank-1 planted perturbation would predict the phase diagram directly.</li>
+        <li><strong>Q3, reading out a phase.</strong> Extracting a gathered clique from a phase-broken cloud is recovering a low-rank geometric signal from noisy directions, as in synchronization <span class="cite">[<a href="#ref-13">13</a>]</span>. Following <span class="cite">[<a href="#ref-21">21</a>]</span>, determining which low-order moments—such as the third-moment tensor \(T_3 = \tfrac{1}{n}\sum_v x_v^{\otimes 3}\) or a triangle-weighted analogue—identify a planted component is a natural collaboration with Amit Singer.</li>
       </ul>
       <details class="technical"><summary>Related work</summary><div class="inner"><p>Continuous methods for cliques go back to Motzkin and Straus, who wrote maximum clique as a quadratic program on the simplex, later solved by replicator dynamics (Pelillo). The low-rank Burer–Monteiro approach has guarantees for synchronization and community detection (<a href="https://arxiv.org/abs/1602.04426">Bandeira, Boumal and Voroninski</a>), and optimal transport has been used to partition graphs through Gromov–Wasserstein couplings (<a href="https://arxiv.org/abs/1905.07645">Xu, Luo and Carin</a>). The closest dynamical picture is the analysis of Transformer tokens as interacting particles on the sphere, which cluster toward points and polytope vertices under a Wasserstein-type flow (<a href="https://arxiv.org/abs/2312.10794">Geshkovski, Letrouit, Polyanskiy and Rigollet</a>): the same kind of phases as in the zoo, but without a planted graph. On the hardness side, the dense-subgraph landscape of planted clique has the overlap gap property below √<var>n</var>, which defeats a large family of MCMC methods (<a href="https://arxiv.org/abs/1904.07174">Gamarnik and Zadik</a>), and many iterative algorithms, including forms of gradient descent, can be analysed as low-degree polynomials (<a href="https://arxiv.org/abs/2404.07881">Jones and Pesenti</a>). Whether the energy-plus-transport flows here fall under either obstruction is exactly the first question above.</p></div></details>
     </section>
@@ -466,26 +457,27 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="future" aria-labelledby="plan-title">
       <h2 id="plan-title">Future work: research thrusts</h2>
       <ul class="first-year" id="aims">
-        <li id="aim1"><h3><span class="tag">Thrust 1</span> Theory: transport flows meet combinatorial energies</h3>
-          <p>Start with simplex clustering on hyperspheres: when minimizers on S<sup><var>j</var></sup> concentrate on simplex vertices, and when a planted clique owns one. Then study when transport and relaxation converge, which shapes they reach, and how the clique changes the limit.</p>
-          <p id="aim3">Derive state evolution for the graph-only decoder when triangles share edges. <a href="#amp-evidence">Decoder benchmark</a></p>
-          <p><b>First-year targets.</b> A corner theorem, a return bound, and an early-iteration decoder prediction.</p>
-      
+        <li id="aim1"><h3><span class="tag">Thrust 1</span> Theory: simplex clustering, transport flows, and state evolution</h3>
+          <p>Attack Q1–Q3 starting with simplex clustering on hyperspheres: classifying when minimizers on \(S^j\) concentrate on regular simplex vertices, how corner sharpness depends on \(j\), and when a planted clique claims a corner, before passing to the mean-field limit of alternating quench and Sinkhorn transport.</p>
+          <p>For a companion lifted energy assigning vertices to simplex corners with block reward \([e(C) - \lambda h(C)]_+^2\) (counting edges \(e(C)\) and penalizing non-edges \(h(C)\) in each corner \(C\)), a union bound already shows every global optimum isolates the clique for \(k \gg n^{1/3}\log n\); in smooth relaxations across ambient dimensions \(D = 5\)–\(65\), the return basin after an angular kick widens steadily with \(D\) while random blocks never survive. I will make the global-minimum constants explicit, prove a quantitative basin-return bound in \((D, n/k)\), and test degree-matched transfer.</p>
+          <p id="aim3">Alongside this, I will derive state evolution for the graph-only motif decoder that sets the empirical bar when triangles share edges. <a href="#amp-evidence">Decoder benchmark</a></p>
+          <p><b>First-year targets.</b> A simplex-corner theorem, a quantitative return bound from a stated initialization, and early-iteration decoder predictions checked against measured covariances.</p>
         </li>
-        <li id="aim2"><h3><span class="tag">Thrust 2</span> Higher-dimensional spheres</h3><p>Map concentration across dimension, graph size, and κ. Compare tight triangles, <a href="#rounding">hyperplane cuts</a>, and moment decomposition on held-out graphs. <span class="cite">[<a href="#ref-9">9</a>–<a href="#ref-12">12</a>]</span></p>
-          <p><b>First-year targets.</b> A matched-budget benchmark and a bound on retaining the clique in a balanced cut.</p>
+        <li id="aim2"><h3><span class="tag">Thrust 2</span> Higher-dimensional spheres and geometric readouts</h3>
+          <p>Raising \(j\) raises the Gram-matrix rank: for smooth semidefinite programs this removes spurious minima <span class="cite">[<a href="#ref-9">9</a>]</span>, while the full convex relaxation cannot see cliques below \(\sqrt{n}\) <span class="cite">[<a href="#ref-10">10</a>]</span>, so useful dimensions lie in between. I will map localization across \(j\), \(n\) and κ with frozen, held-out protocols and compare three readouts of the same \(S^j\) cloud: (i) <em>tightest triangles</em>; (ii) <a href="#rounding"><em>hyperplane rounding</em></a> <span class="cite">[<a href="#ref-11">11</a>]</span>, where mean intra-clique angle \(\bar\theta\) retains expected clique fraction \(\mathbb{E}[\max(\sigma_1,\sigma_2)] \ge \tfrac{1}{k} + (1 - \tfrac{1}{k})(1 - \bar\theta/\pi)\), giving a strict density gain whenever \(\bar\theta &lt; 52.7^\circ\) and the cut stays balanced; and (iii) <em>third-moment tensor decomposition</em> of \(T_3 = \sum_v x_v^{\otimes 3}\) <span class="cite">[<a href="#ref-12">12</a>]</span>, which has only \((j+1)^3\) entries and links directly to <em>Mint</em> and cryo-EM moments.</p>
+          <p><b>First-year targets.</b> A held-out matched-budget comparison of proposal rank, recovery and runtime, plus a joint retention-and-balance bound for one rounding cut.</p>
         </li>
         <li id="thrust3"><h3><span class="tag">Thrust 3</span> Higher-order structure and the special year</h3>
-          <p>Weight triples by hyperedges, then extend the energy to simplicial faces. Test planted structure, agreement on overlaps, and layouts of high-dimensional expanders. <em>HyperQuery</em> supplies data for later tests. <span class="cite">[<a href="#ref-18">18</a>, <a href="#ref-19">19</a>]</span></p>
-          <p><b>First-year target.</b> Phase sweeps on planted hypergraphs and small complexes against spectral and tensor baselines.</p>
+          <p>Weighting every \(r\)-set by the squared volume of its simplex and by which faces are present extends the sphere energy to hypergraphs and simplicial complexes. Three targets: planted dense subcomplexes and hypergraph cliques against tensor PCA <span class="cite">[<a href="#ref-19">19</a>]</span>; agreement testing, where a flow pulling together agreeing local views gives a geometric heuristic for decoding in direct-product tests and PCPs, to explore with Irit Dinur and Dor Minzer; and flows on high-dimensional expanders, testing whether link spectral gaps predict the emergent phase, connecting to Shayan Oveis Gharan’s random-walk analysis. <em>HyperQuery</em> supplies hypergraph benchmarks <span class="cite">[<a href="#ref-18">18</a>]</span>.</p>
+          <p><b>First-year target.</b> A phase sweep on planted 3-uniform hypergraphs and small explicit complexes against spectral and tensor baselines.</p>
         </li>
       </ul>
     </section>
 
     <section class="reading-section" id="why-ias" aria-labelledby="why-title">
       <h2 id="why-title">Background: <em>Mint</em></h2>
-      <p>In <em>Mint</em>, symmetric moments turned compatibility for volumetric frame fields into a linear constraint. That lift helped recover the singular curves of a hexahedral mesh. Here the lift makes clique concentration measurable. <span class="cite">[<a href="#ref-14">14</a>–<a href="#ref-16">16</a>]</span></p>
-          <p>I also plan to continue collaborations outside the IAS on computational design and geometry processing, for instance with Mark Pauly (EPFL) and Edward Chien (Boston University); they are a steady source of continuous-geometry problems for the methods above.</p>
+      <p>My Ph.D. work executed an analogous lift–optimize–readout strategy in 3D geometry processing: lifting unlabeled coordinate frames into coupled symmetric moment tensors \((M^{(2)}, M^{(4)}, M^{(6)})\) turned 3D discrete integrability into an exact linear subspace constraint, isolating all nonconvexity into a pointwise rank constraint and discovering the singular curves of a hexahedral mesh automatically <span class="cite">[<a href="#ref-14">14</a>–<a href="#ref-16">16</a>]</span>. Two questions from <em>Mint</em> carry directly into this proposal: when sum-of-squares relaxations of the pointwise moment variety are tight, and how to recover discrete structure from coupled symmetric moments.</p>
+      <p>I also plan to continue collaborations outside the IAS on computational design and geometry processing, for instance with Mark Pauly (EPFL) and Edward Chien (Boston University); they are a steady source of continuous-geometry problems for the methods above.</p>
     </section>
 
   </div>
@@ -992,9 +984,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <p class="muted"><b>Success:</b> a localization curve that crosses below the message-passing reference or stops at it, and, on held-out degree-matched graphs with the same proposal budget and decoder, a geometric or combined order that puts the first all-clique triangle earlier than debiased graph-only orders on a paired, graph-level test wherever the cloud localizes. Earlier S² pilots with localized Gaussian rewards raised corner enrichment modestly (1.83× against 1.66× on six graphs) without beating codegree.</p></div>
 
     <div class="q"><h3>Thrust 3 · Higher-order structure and the special year</h3>
-      <p class="muted">Weighting every <var>k</var>-set by the squared volume of its simplex and by which faces are present extends the sphere energy to hypergraphs and simplicial complexes. Three targets match the IAS special year on <em>Expansion and Computation</em>: planted dense subcomplexes and hypergraph cliques against tensor PCA baselines <span class="cite">[<a href="#ref-19">19</a>]</span>; agreement testing, where a flow that pulls together agreeing local views serves as a geometric heuristic for decoding; and flows run on high-dimensional expanders to test whether link spectral gaps predict the phase. <em>HyperQuery</em> supplies hypergraph benchmarks <span class="cite">[<a href="#ref-18">18</a>]</span>. <b>First-year target.</b> A phase sweep on planted 3-uniform instances and small explicit complexes.</p></div>
+      <p class="muted">Weighting every <var>r</var>-set by the squared volume of its simplex and by which faces are present extends the sphere energy to hypergraphs and simplicial complexes. Three targets match the IAS special year on <em>Expansion and Computation</em>: planted dense subcomplexes and hypergraph cliques against tensor PCA baselines <span class="cite">[<a href="#ref-19">19</a>]</span>; agreement testing, where a flow that pulls together agreeing local views serves as a geometric heuristic for decoding; and flows run on high-dimensional expanders to test whether link spectral gaps predict the phase. <em>HyperQuery</em> supplies hypergraph benchmarks <span class="cite">[<a href="#ref-18">18</a>]</span>. <b>First-year target.</b> A phase sweep on planted 3-uniform instances and small explicit complexes.</p></div>
 
     </div>
+        </div>
       </details>
 <details class="technical" id="timeline"><summary>Timeline and first-year deliverables</summary>
 <div class="inner">
