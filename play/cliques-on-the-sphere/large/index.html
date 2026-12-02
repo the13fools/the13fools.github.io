@@ -6,6 +6,8 @@
 <meta name="description" content="The sphere energy from the planted-clique proposal, run exactly in the browser on graphs of 120 to 2,000 vertices.">
 <title>Energy Lab on Larger Graphs</title>
 <link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/large/">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
 <style>
 /* Layout: the proposal page's look (light ground, serif headings). A setup strip, then the sphere beside its read-outs; stacks on phones. */
 :root {
@@ -72,6 +74,17 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
 .try:hover { border-color: var(--muted) }
 .notes { display: grid; gap: 10px; font-size: .92rem }
 .notes p { color: var(--ink) }
+.math { gap: 12px; font-size: .97rem }
+.math h3 { margin-top: 6px }
+.math p, .math li { color: var(--ink); max-width: 78ch }
+.math ol { margin: 0; padding-left: 1.3em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+.math li { min-width: 0 }
+.math table { border-collapse: collapse; font-size: .9rem; max-width: 100% }
+.math th, .math td { border-bottom: 1px solid var(--rule); padding: 5px 12px 5px 0; text-align: left; vertical-align: top }
+.math th { font-weight: 600; color: var(--muted) }
+.tablewrap { overflow-x: auto }
+.lede, .panel { grid-template-columns: minmax(0, 1fr) }
+mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; min-width: 0; padding: 2px 0 }
 .nowrap { white-space: nowrap }
 </style>
 </head>
@@ -82,10 +95,8 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
   <header class="lede">
     <h1>Energy Lab on larger graphs</h1>
     <p>The sphere energy from the proposal’s <a href="../#approach">Tool 1</a>, on random graphs with 120 to 2,000 vertices and a planted clique. The energy and its gradient are computed exactly (no sampling of triples), in a background thread. A step takes about 30 ms at 600 vertices, 0.1 s at 1,000 and 1 s at 2,000 on a recent laptop.</p>
-    <p class="eq" aria-label="The energy">
-      <span class="nowrap"><var>E</var>(<var>X</var>) = (<var>k</var><sub>s</sub>/2) Σ<sub>edges</sub> (θ<sub><var>ij</var></sub> − θ<sub>0</sub>)²</span> <span class="nowrap">+ <var>c</var> Σ<sub>non-edges</sub> e<sup>−θ²/2σ²</sup></span> <span class="nowrap">+ (μ/<var>n</var>) Σ<sub>triples</sub> <var>f</var>(<var>m</var>) area²</span>
-    </p>
-    <p class="muted">θ is the angle between two vertices on the sphere, and <var>m</var> is the number of edges among a triple (0 to 3). Negative <var>f</var>(0) spreads empty triples apart; positive <var>f</var>(3) pulls closed triangles together.</p>
+    \[\begin{aligned}E(X)={}&\frac{k_s}{2}\sum_{\{a,b\}\in E}(\theta_{ab}-\theta_0)^2\\&+c\sum_{\{a,b\}\notin E}e^{-\theta_{ab}^2/2\sigma^2}\\&+\frac{\mu}{n}\sum_{T\in\binom{[n]}{3}}f(m_T)\,\Delta_T^2\end{aligned}\]
+    <p class="muted">Here \(\theta_{ab}\) is the angle between \(x_a\) and \(x_b\) on \(S^j\), \(m_T\) the number of edges of the graph inside the triple \(T\), and \(\Delta_T\) the area of the chord triangle on \(T\). Negative \(f(0)\) spreads empty triples apart; positive \(f(3)\) pulls closed triangles together. <a href="#objective">Precise definition, structure and dynamics</a></p>
   </header>
 
   <section class="panel" aria-labelledby="try-title">
@@ -162,20 +173,72 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
       </section>
       <section class="panel rank" aria-labelledby="rank-title">
         <h3 id="rank-title">First clique triangle, tightest first</h3>
-        <p id="rankText" class="muted">Order the graph’s triangles by their largest pairwise angle. <var>R</var> is the position of the first triangle inside the clique; in random order it is about <var>T</var>/(<var>P</var> + 1).</p>
+        <p id="rankText" class="muted">Order the graph’s triangles by their largest pairwise angle. <var>R</var> is the position of the first triangle inside the clique. In random order its expected value is (<var>t</var> + 1)/(<var>P</var> + 1), with <var>t</var> triangles in the graph and <var>P</var> inside the clique (<a href="#objective">definition</a>).</p>
         <p><b id="rankR">–</b></p>
         <div class="actions"><button class="btn" id="rankBtn" type="button">Rank now</button><span class="status" id="rankNote">Updated at the end of each run.</span></div>
       </section>
     </div>
   </div>
 
-  <section class="panel notes" aria-labelledby="notes-title">
-    <h2 id="notes-title">What is computed</h2>
-    <p><strong>Exact energy.</strong> A direct sum over triples costs <var>n</var>³/6 operations per step (166 million at <var>n</var> = 1,000). Here the area term is rewritten with squared chords <var>d</var> = 2 − 2<var>x</var>·<var>y</var>: its gradient becomes sums of low-rank products plus one pass over the graph’s own triangles, about <var>n</var>³/48 at edge density ½. The result matches the Energy Lab’s triple loop to machine precision. The gather energy’s two Gaussian triple terms (<var>w</var><sub>1</sub>, <var>w</var><sub>2</sub>) still need a loop over triples, so they are left out here; they are in the <a href="../#energy-lab">Energy Lab</a> on small graphs.</p>
-    <p><strong>Graphs.</strong> Edges appear with probability ½. The degree-matched clique adds its missing edges by degree-preserving switches, so every vertex keeps its degree, as in the recorded runs. The plain clique is the Energy Lab’s generator; its vertices gain about <var>k</var>/2 edges each. With no clique, a random set of <var>k</var> vertices is marked as a control. κ = <var>k</var>/√<var>n</var>.</p>
-    <p><strong>Steps.</strong> Each step moves every vertex against its tangential gradient and projects it back to the sphere. Under the Energy Lab’s rule a vertex moves 0.05·|∇<var>E</var>| radians, at most 2°. Under the recorded runs’ rule the vertex with the largest gradient moves 1° and the others move in proportion. On S⁴ and above, the picture shows the cloud along its three widest directions.</p>
-    <p><strong>Read-outs.</strong> Pair <var>z</var> compares the clique’s mean pairwise cosine with 200 random sets of the same size, as in the proposal. The triangle rank <var>R</var> is the score used in the <a href="../#results">search below √<var>n</var></a>: with <var>T</var> graph triangles and <var>P</var> clique triangles, random order puts the first clique triangle near <var>T</var>/(<var>P</var> + 1).</p>
-    <p class="muted">The transport-and-quench solver also runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
+  <section class="panel math" id="objective" aria-labelledby="objective-title">
+    <h2 id="objective-title">The objective</h2>
+
+    <h3>Definition</h3>
+    <p>Let \(G=([n],E)\) be a graph with adjacency matrix \(A\in\{0,1\}^{n\times n}\), and let \(X=(x_1,\dots,x_n)\in(S^j)^n\), where \(S^j\subset\mathbb R^{j+1}\) is the unit sphere. Write \(g_{ab}=\langle x_a,x_b\rangle\), \(\theta_{ab}=\arccos g_{ab}\in[0,\pi]\) and \(d_{ab}=|x_a-x_b|^2=2-2g_{ab}\). For a triple \(T=\{a,b,c\}\) of distinct vertices let \(m_T=A_{ab}+A_{ac}+A_{bc}\in\{0,1,2,3\}\) be the number of edges of \(G\) it spans, and let \(\Delta_T\) be the Euclidean area of the chord triangle \(\operatorname{conv}\{x_a,x_b,x_c\}\subset\mathbb R^{j+1}\):</p>
+    \[\begin{aligned}16\,\Delta_T^2&=2\,(d_{ab}d_{ac}+d_{ab}d_{bc}+d_{ac}d_{bc})\\&\quad-d_{ab}^2-d_{ac}^2-d_{bc}^2\\&=4\bigl(|u|^2|v|^2-\langle u,v\rangle^2\bigr),\end{aligned}\]
+    <p>where \(u=x_b-x_a\) and \(v=x_c-x_a\).</p>
+    <p>The page minimizes</p>
+    \[\begin{aligned}E(X)={}&\frac{k_s}{2}\sum_{\{a,b\}\in E}(\theta_{ab}-\theta_0)^2\\&+c\sum_{\{a,b\}\notin E}e^{-\theta_{ab}^2/2\sigma^2}\\&+\frac{\mu}{n}\sum_{T\in\binom{[n]}{3}}f(m_T)\,\Delta_T^2 ,\end{aligned}\]
+    <p>with sums over unordered pairs and triples of distinct vertices, angles in radians, and parameters \(k_s,c,\mu\ge0\), \(\theta_0,\sigma>0\), \(f:\{0,1,2,3\}\to\mathbb R\). The presets are:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col"></th><th scope="col">\(k_s\)</th><th scope="col">\(\theta_0\)</th><th scope="col">\(c\)</th><th scope="col">\(\mu\)</th><th scope="col">\(f=\bigl(f(0),\dots,f(3)\bigr)\)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Phase family (Energy Lab)</th><td>1</td><td>10°</td><td>0</td><td>10</td><td>\((-4,\,0,\,0,\,4r)\), \(r\ge0\)</td></tr>
+        <tr><th scope="row">Quench (recorded runs)</th><td>5</td><td>10°</td><td>0</td><td>10</td><td>\((-16,\,0.1,\,0,\,1)\)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Structure</h3>
+    <ol>
+      <li><strong>Gram form.</strong> \(E\) depends on \(X\) only through \(g=XX^\top\). It is therefore \(O(j+1)\)-invariant, and it is the restriction of a function on the elliptope \(\{Y\succeq0,\ \operatorname{diag}Y=\mathbf 1\}\) to matrices of rank at most \(j+1\); raising \(j\) relaxes the rank constraint, as in the Burer–Monteiro method. The area term is a quadratic polynomial in the entries of \(g\), so a quartic in \(X\).</li>
+      <li><strong>Edge-count expansion.</strong> Newton’s forward-difference formula gives \(f(m)=\sum_{i=0}^{3}\binom{m}{i}\,\delta^i\!f(0)\), where \(\delta^i\!f(0)\) is the \(i\)-th forward difference. Hence
+        \[\begin{aligned}\sum_{T}f(m_T)\,\Delta_T^2&=\sum_{i=0}^{3}\delta^i\!f(0)\,N_i,\\ N_i&=\sum_{T}\binom{m_T}{i}\,\Delta_T^2 .\end{aligned}\]
+        \(N_0\) sums \(\Delta_T^2\) over all triples, \(N_1\) over pairs (edge, third vertex), \(N_2\) over paths of length two in \(G\), and \(N_3\) over the triangles of \(G\). The coefficients \(\bigl(\delta^i\!f(0)\bigr)_{i=0}^{3}\) are \((-4,\,4,\,-4,\,4+4r)\) for the phase family and \((-16,\,16.1,\,-16.2,\,17.3)\) for the quench. Only \(N_3\) is indexed by triangles of \(G\). A planted \(k\)-clique contributes \(\binom k3\approx\kappa^3n^{3/2}/6\) of them, against about \(n^3/48\) in \(G(n,\tfrac12)\), where \(\kappa=k/\sqrt n\).</li>
+      <li><strong>The empty-triple term and spherical 2-designs.</strong> Let \(M=\frac1n\sum_a x_ax_a^\top\) and \(\bar x=\frac1n\sum_a x_a\). Summing the Lagrange form over ordered triples gives the exact identity
+        \[\begin{aligned}N_0=\sum_{T}\Delta_T^2&=\frac{n^3}{8}\Bigl(1-\operatorname{tr}M^2\\&\quad\;-2\,\bar x^{\top}(I-M)\,\bar x\Bigr).\end{aligned}\]
+        Since \(\operatorname{tr}M=1\) and \(0\preceq M\preceq I\), it follows that \(N_0\le\frac{n^3}{8}\cdot\frac{j}{j+1}\), with equality if and only if \(\bar x=0\) and \(M=I/(j+1)\), that is, if and only if \(X\) is a spherical 2-design. A negative \(f(0)\) therefore pushes the cloud toward isotropy. The isotropic, centred configuration with the fewest distinct points is the regular simplex: \(j+2\) points at mutual angle \(\arccos\bigl(-1/(j+1)\bigr)\). On \(S^2\) the recorded quench ends near this tetrahedron, with four corners about 109.5° apart. On \(S^4\) and above it does not form a tight simplex.</li>
+      <li><strong>Scale.</strong> On \(G(n,\tfrac12)\) the two pair sums have \(\Theta(n^2)\) terms and the triple sum has \(\Theta(n^3)\); the factor \(\mu/n\) puts all three on the scale \(n^2\).</li>
+      <li><strong>Gradient and cost.</strong> Since \(\partial(16\Delta_T^2)/\partial d_{ab}=2(d_{ac}+d_{bc}-d_{ab})\),
+        \[\begin{aligned}\frac{\partial E_{\mathrm{area}}}{\partial d_{ab}}&=\frac{\mu}{8n}\sum_{c\neq a,b}f(m_{abc})\\&\qquad\times\bigl(d_{ac}+d_{bc}-d_{ab}\bigr),\\ E_{\mathrm{area}}&=\frac12\sum_{a\lt b}d_{ab}\,\frac{\partial E_{\mathrm{area}}}{\partial d_{ab}},\end{aligned}\]
+        the second identity because \(E_{\mathrm{area}}\) is homogeneous of degree 2 in \(d\). Split \(f(m_{abc})\) as in (2). Because \(d=2\,\mathbf 1\mathbf 1^\top-2XX^\top\) has rank at most \(j+2\), every part except the one weighted by \(\delta^3\!f(0)\) can be evaluated in \(O(n^2j)\) operations. That part needs \(\sum_{c:\,A_{ac}A_{bc}=1}(d_{ac}+d_{bc})\) on each edge \(ab\), which takes one pass over the triangles of \(G\). One evaluation of \(E\) and \(\nabla E\) therefore costs \(O(n^2j+t(G))\), where \(t(G)\approx n^3/48\), against \(n^3/6\) for the direct triple sum. The page’s implementation matches the direct sum to machine precision (energy, gradient and the rank \(R\) below). Identities (2), (3) and (5) were also checked numerically.</li>
+    </ol>
+
+    <h3>Dynamics</h3>
+    <p>Start from \(x_a\) independent and uniform on \(S^j\). Let \(P_a=I-x_ax_a^\top\) and \(h_a=P_a\nabla_{x_a}E\). Each step updates all vertices simultaneously:</p>
+    \[x_a\;\leftarrow\;\frac{x_a-\tau_a\,h_a/|h_a|}{\bigl|\,x_a-\tau_a\,h_a/|h_a|\,\bigr|},\]
+    <p>so \(x_a\) moves by the angle \(\arctan\tau_a\) along \(-h_a\). Under the Energy Lab rule, \(\tau_a=\min\bigl(0.05\,|h_a|,\ \pi/90\bigr)\), at most 2°. Under the recorded runs’ rule, \(\tau_a=\frac{\pi}{180}\,|h_a|/\max_b|h_b|\), so the vertex with the largest gradient moves 1°. There is no line search, so \(E\) need not decrease at every step. On \(S^4\) and above, the picture shows the cloud projected onto the top three principal axes of \(\sum_a x_ax_a^\top\).</p>
+
+    <h3>Graphs and read-outs</h3>
+    <p>\(A\) is drawn from \(G(n,\tfrac12)\), and \(S\subset[n]\) is a uniformly random \(k\)-set. There are three graph options:</p>
+    <ul>
+      <li><em>Plain</em> planting sets \(A_{ab}=1\) for all pairs in \(S\), as in the Energy Lab.</li>
+      <li><em>Degree-matched</em> planting adds each missing pair \(\{a,b\}\subset S\) by a double edge switch \(\{au,bv\}\mapsto\{ab,uv\}\), with \(u,v\notin S\), \(au,bv\in E\) and \(uv\notin E\), so every vertex keeps its degree, as in the recorded runs.</li>
+      <li><em>No clique</em> leaves \(A\) unchanged and only marks \(S\).</li>
+    </ul>
+    <p>The read-outs are:</p>
+    <ul>
+      <li>the mean pairwise angle within \(S\), within a fixed random \(k\)-set disjoint from \(S\), and over all pairs;</li>
+      <li>the pair score \(z=-(\rho(S)-\bar\rho)/s_\rho\), where \(\rho(I)=\binom{|I|}{2}^{-1}\sum_{\{a,b\}\subset I}g_{ab}\), and \(\bar\rho\) and \(s_\rho\) are the mean and standard deviation of \(\rho\) over 200 uniformly random \(k\)-sets;</li>
+      <li>the triangle rank \(R\), defined below.</li>
+    </ul>
+    <p>Let \(\operatorname{w}(T)=\max_{\{a,b\}\subset T}\theta_{ab}\) be the width of a triangle, and \(\operatorname{w}_S=\min\{\operatorname{w}(T'):T'\in\operatorname{Tri}(G),\ T'\subset S\}\). Then</p>
+    \[R=1+\#\bigl\{T\in\operatorname{Tri}(G):\ \operatorname{w}(T)\lt\operatorname{w}_S\bigr\}\]
+    <p>is the position of the first triangle inside \(S\) when the triangles of \(G\) are listed tightest (smallest width) first. Under a uniformly random order its expectation is \((t+1)/(P+1)\), where \(t=|\operatorname{Tri}(G)|\) and \(P\) is the number of triangles inside \(S\). Restricting to the common neighbours of a clique triangle multiplies \(\kappa\) by about \(\sqrt8\), as in Alon, Krivelevich and Sudakov. So for \(\kappa\) above about \(0.21\), one clique triangle leaves an instance above the message-passing threshold \(\kappa=1/\sqrt e\), and \(R\) counts the candidate triangles such a procedure would try.</p>
+
+    <h3>Not included here</h3>
+    <p>The Energy Lab’s gather energy adds two terms whose evaluation needs a pass over all triples:</p>
+    \[\begin{aligned}E_1&=w_1\sum_{\{a,b\}\in E}\ \sum_{c:\ ac,\,bc\notin E}e^{-\varphi_{abc}^2/2s_1^2},\\ \varphi_{abc}&=\angle\Bigl(x_c,\frac{x_a+x_b}{|x_a+x_b|}\Bigr),\\ E_2&=w_2\sum_{c}\ \sum_{\substack{\{a,b\}\notin E\\ ac,\,bc\in E}}e^{-(\theta_{ac}^2+\theta_{bc}^2+\theta_{ab}^2)/2s_2^2}.\end{aligned}\]
+    <p>The gather energy uses \(k_s=5\), \(\theta_0=10^\circ\), \(c=0.5\), \(\sigma=30^\circ\), \(\mu=10\), \(f=(-8,0.1,0.1,4)\), \(w_1=w_2=1\) and \(s_1=s_2=15^\circ\). It runs in the <a href="../#energy-lab">Energy Lab</a> on small graphs. The transport-and-quench solver runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
   </section>
 </div>
 
@@ -287,7 +350,7 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
     else if (m.type === 'error') { st.running = false; syncRun(); setStatus(m.message, true); }
   };
   function showRank(r) {
-    const chance = Math.round(r.T / (r.P + 1));
+    const chance = Math.round((r.T + 1) / (r.P + 1));
     if (r.R === null) $('rankR').textContent = 'No graph triangle inside the marked set.';
     else $('rankR').textContent = `R = ${fmt.format(r.R)} of ${fmt.format(r.T)} triangles; random order ≈ ${fmt.format(chance)}`;
     $('rankNote').textContent = `At step ${$('roStep').textContent}. ${fmt.format(r.P)} triangles inside the ${st.kind === 'null' ? 'marked set' : 'clique'}.`;
