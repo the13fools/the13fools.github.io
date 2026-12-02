@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="The sphere energy from the planted-clique proposal, run exactly in the browser on graphs of 120 to 2,000 vertices.">
+<title>Energy Lab on Larger Graphs</title>
+<link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/large/">
+<style>
+/* Layout: the proposal page's look (light ground, serif headings). A setup strip, then the sphere beside its read-outs; stacks on phones. */
+:root {
+  --ground: #f6f4ef; --pane: #fffefa; --pane2: #efedf5; --ink: #222431; --muted: #5c5d70; --rule: #dedbe4;
+  --violet: #5a4787; --clique: #e05a1c; --bulk: #9aa0b4; --ctrl: #7d8296;
+  --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body { margin: 0; padding: 18px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); background: var(--ground); color: var(--ink); font: 15px/1.6 var(--body) }
+.wrap { max-width: 1100px; margin-inline: auto; display: grid; gap: 18px }
+h1, h2, h3, p { margin: 0 }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.03em; text-wrap: balance }
+h1 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.05 }
+h2 { font-size: 1.45rem; line-height: 1.15 }
+h3 { font: 650 .95rem/1.35 var(--body) }
+a { color: var(--violet); text-underline-offset: .22em }
+a:hover { color: var(--ink) }
+p { max-width: 74ch }
+.muted { color: var(--muted) }
+.back { font-size: .9rem }
+.lede { display: grid; gap: 10px }
+.panel { background: var(--pane); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0 }
+.setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; align-items: end }
+.field { display: grid; gap: 3px; min-width: 0 }
+.field > span { font-size: .78rem; color: var(--muted) }
+select, input[type=number] { font: 500 .88rem var(--mono); color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 7px; width: 100%; min-width: 0 }
+input[type=range] { width: 100%; accent-color: var(--clique) }
+.btn { font: 600 .88rem var(--body); color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 13px; cursor: pointer }
+.btn.primary { background: var(--ink); color: var(--pane); border-color: var(--ink) }
+.btn:disabled { opacity: .5; cursor: default }
+.btn:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--clique); outline-offset: 2px }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.status { font-size: .88rem; color: var(--muted) }
+.status.error { color: #a1301b }
+.eq { font: .95rem/1.7 var(--display); overflow-x: auto; padding-bottom: 2px }
+.eq var { font-style: italic }
+.ratio { display: grid; grid-template-columns: minmax(0, 1fr) 4.5ch; gap: 10px; align-items: center }
+.ratio output { font: 500 .9rem var(--mono); text-align: right }
+details.weights summary { cursor: pointer; font-size: .88rem; color: var(--violet) }
+.wgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px 12px; margin-top: 10px }
+.main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start }
+@media (max-width: 820px) { .main { grid-template-columns: 1fr } }
+.stage { padding: 10px }
+#sphere { width: 100%; aspect-ratio: 1; display: block; touch-action: none; cursor: grab; border-radius: 6px }
+#sphere:active { cursor: grabbing }
+.key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted) }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px }
+.side { display: grid; gap: 14px; min-width: 0 }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.readout div { display: grid; gap: 1px; min-width: 0 }
+.readout b { font: 500 1.15rem var(--mono); font-variant-numeric: tabular-nums }
+.readout span { font-size: .76rem; color: var(--muted) }
+.readout .cl b { color: var(--clique) }
+#chart { width: 100%; height: 210px; display: block }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted) }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px }
+.rank b { font: 500 1.05rem var(--mono); font-variant-numeric: tabular-nums }
+.tries { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px }
+.try { text-align: left; display: grid; gap: 3px; font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 11px; cursor: pointer }
+.try b { font-weight: 650; font-size: .9rem }
+.try span { font-size: .82rem; color: var(--muted) }
+.try:hover { border-color: var(--muted) }
+.notes { display: grid; gap: 10px; font-size: .92rem }
+.notes p { color: var(--ink) }
+.nowrap { white-space: nowrap }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="../#energy-lab">← Back to the Energy Lab in the proposal</a></p>
+
+  <header class="lede">
+    <h1>Energy Lab on larger graphs</h1>
+    <p>The sphere energy from the proposal’s <a href="../#approach">Tool 1</a>, on random graphs with 120 to 2,000 vertices and a planted clique. The energy and its gradient are computed exactly (no sampling of triples), in a background thread. A step takes about 30 ms at 600 vertices, 0.1 s at 1,000 and 1 s at 2,000 on a recent laptop.</p>
+    <p class="eq" aria-label="The energy">
+      <span class="nowrap"><var>E</var>(<var>X</var>) = (<var>k</var><sub>s</sub>/2) Σ<sub>edges</sub> (θ<sub><var>ij</var></sub> − θ<sub>0</sub>)²</span> <span class="nowrap">+ <var>c</var> Σ<sub>non-edges</sub> e<sup>−θ²/2σ²</sup></span> <span class="nowrap">+ (μ/<var>n</var>) Σ<sub>triples</sub> <var>f</var>(<var>m</var>) area²</span>
+    </p>
+    <p class="muted">θ is the angle between two vertices on the sphere, and <var>m</var> is the number of edges among a triple (0 to 3). Negative <var>f</var>(0) spreads empty triples apart; positive <var>f</var>(3) pulls closed triangles together.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="try-title">
+    <h2 id="try-title">Try</h2>
+    <div class="tries" id="tries"></div>
+    <p class="muted" style="font-size:.88rem">Under the Energy Lab’s step rule, the ratio at which the clique gathers falls as the graph grows: <var>r</var> = 1.75 at 120 vertices, 0.75 at 300 and 0.5 at 600. One notch higher collapses every vertex together (<var>r</var> = 1 at 300, 0.75 at 600).</p>
+  </section>
+
+  <section class="panel" aria-labelledby="setup-title">
+    <h2 id="setup-title">Setup</h2>
+    <div class="setup">
+      <label class="field"><span>Vertices <var>n</var></span>
+        <select id="n"><option>120</option><option>300</option><option selected>600</option><option value="1000">1,000</option><option value="1500">1,500</option><option value="2000">2,000</option></select></label>
+      <label class="field"><span>Clique size <var>k</var> · <output id="kappa">κ = 1.43</output></span>
+        <input id="k" type="number" min="3" max="200" value="35"></label>
+      <label class="field"><span>Graph</span>
+        <select id="kind"><option value="matched">Degree-matched clique</option><option value="plain">Plain planted clique</option><option value="null">No clique (random set marked)</option></select></label>
+      <label class="field"><span>Sphere</span>
+        <select id="dim"><option value="3">S²</option><option value="5">S⁴</option><option value="9">S⁸</option><option value="13">S¹²</option></select></label>
+      <label class="field"><span>Graph seed</span><input id="gseed" type="number" min="1" max="99999" value="5"></label>
+      <label class="field"><span>Start seed</span><input id="sseed" type="number" min="1" max="99999" value="1"></label>
+    </div>
+    <div class="setup">
+      <label class="field"><span>Energy</span>
+        <select id="preset"><option value="ratio">Phase family (Energy Lab)</option><option value="quench">Quench (recorded runs)</option><option value="custom">Custom weights</option></select></label>
+      <div class="field" id="ratioField"><span>Closed-triangle pull ÷ empty-triple push, <var>r</var> = <var>f</var>(3)/|<var>f</var>(0)|</span>
+        <div class="ratio"><input id="ratio" type="range" min="0" max="4" step="0.05" value="0.5" aria-label="Weight ratio r"><output id="ratioOut">0.5</output></div></div>
+      <label class="field"><span>Step rule</span>
+        <select id="rule"><option value="lab">Energy Lab (≤ 2° per point)</option><option value="max">Recorded runs (largest move 1°)</option></select></label>
+      <label class="field"><span>Steps per run</span>
+        <select id="steps"><option>100</option><option selected>320</option><option value="1000">1,000</option><option value="3000">3,000</option></select></label>
+    </div>
+    <details class="weights">
+      <summary>Weights</summary>
+      <div class="wgrid">
+        <label class="field"><span><var>k</var><sub>s</sub></span><input id="w_ks" type="number" step="0.1" value="1"></label>
+        <label class="field"><span>θ<sub>0</sub> (degrees)</span><input id="w_th0" type="number" step="1" value="10"></label>
+        <label class="field"><span><var>c</var></span><input id="w_rc" type="number" step="0.1" value="0"></label>
+        <label class="field"><span>σ (degrees)</span><input id="w_rs" type="number" step="1" value="30"></label>
+        <label class="field"><span>μ</span><input id="w_mu" type="number" step="1" value="10"></label>
+        <label class="field"><span><var>f</var>(0)</span><input id="w_f0" type="number" step="0.5" value="-4"></label>
+        <label class="field"><span><var>f</var>(1)</span><input id="w_f1" type="number" step="0.1" value="0"></label>
+        <label class="field"><span><var>f</var>(2)</span><input id="w_f2" type="number" step="0.1" value="0"></label>
+        <label class="field"><span><var>f</var>(3)</span><input id="w_f3" type="number" step="0.1" value="2"></label>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:.85rem">The phase family sets <var>k</var><sub>s</sub> = 1, <var>f</var> = (−4, 0, 0, 4<var>r</var>). The quench is the recorded runs’ second stage: <var>k</var><sub>s</sub> = 5, θ<sub>0</sub> = 10°, μ = 10, <var>f</var> = (−16, 0.1, 0, 1). Editing a weight switches to custom.</p>
+    </details>
+    <div class="actions">
+      <button class="btn primary" id="run" type="button">Run</button>
+      <button class="btn" id="restart" type="button">Restart</button>
+      <button class="btn" id="newstart" type="button">New start</button>
+      <span class="status" id="status" role="status">Preparing the graph…</span>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="panel stage" aria-label="The layout">
+      <canvas id="sphere" width="800" height="800" aria-label="The vertices on the sphere; drag to rotate"></canvas>
+      <div class="key"><span><i class="dot" style="background:var(--clique)"></i><span id="markName">clique</span></span><span><i class="dot" style="background:var(--bulk)"></i>other vertices</span><span id="viewNote">drag to rotate · faint = far side</span></div>
+    </section>
+    <div class="side">
+      <section class="panel" aria-labelledby="ro-title">
+        <h3 id="ro-title">Mean angle between pairs</h3>
+        <div class="readout">
+          <div class="cl"><b id="roClique">–</b><span id="roCliqueLab">clique</span></div>
+          <div><b id="roCtrl">–</b><span>random set, same size</span></div>
+          <div><b id="roAll">–</b><span>all vertices</span></div>
+          <div><b id="roZ">–</b><span>pair <var>z</var> (negative = closer than random sets)</span></div>
+          <div><b id="roStep">0</b><span>steps</span></div>
+          <div><b id="roMs">–</b><span>per step</span></div>
+        </div>
+        <canvas id="chart" aria-label="Mean pair angle against steps for the clique, a random set and all vertices"></canvas>
+        <div class="legend"><span><i style="border-color:var(--clique)"></i><span id="lgClique">clique</span></span><span><i style="border-color:var(--ctrl);border-top-style:dashed"></i>random set</span><span><i style="border-color:var(--ink)"></i>all vertices</span></div>
+      </section>
+      <section class="panel rank" aria-labelledby="rank-title">
+        <h3 id="rank-title">First clique triangle, tightest first</h3>
+        <p id="rankText" class="muted">Order the graph’s triangles by their largest pairwise angle. <var>R</var> is the position of the first triangle inside the clique; in random order it is about <var>T</var>/(<var>P</var> + 1).</p>
+        <p><b id="rankR">–</b></p>
+        <div class="actions"><button class="btn" id="rankBtn" type="button">Rank now</button><span class="status" id="rankNote">Updated at the end of each run.</span></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">What is computed</h2>
+    <p><strong>Exact energy.</strong> A direct sum over triples costs <var>n</var>³/6 operations per step (166 million at <var>n</var> = 1,000). Here the area term is rewritten with squared chords <var>d</var> = 2 − 2<var>x</var>·<var>y</var>: its gradient becomes sums of low-rank products plus one pass over the graph’s own triangles, about <var>n</var>³/48 at edge density ½. The result matches the Energy Lab’s triple loop to machine precision. The gather energy’s two Gaussian triple terms (<var>w</var><sub>1</sub>, <var>w</var><sub>2</sub>) still need a loop over triples, so they are left out here; they are in the <a href="../#energy-lab">Energy Lab</a> on small graphs.</p>
+    <p><strong>Graphs.</strong> Edges appear with probability ½. The degree-matched clique adds its missing edges by degree-preserving switches, so every vertex keeps its degree, as in the recorded runs. The plain clique is the Energy Lab’s generator; its vertices gain about <var>k</var>/2 edges each. With no clique, a random set of <var>k</var> vertices is marked as a control. κ = <var>k</var>/√<var>n</var>.</p>
+    <p><strong>Steps.</strong> Each step moves every vertex against its tangential gradient and projects it back to the sphere. Under the Energy Lab’s rule a vertex moves 0.05·|∇<var>E</var>| radians, at most 2°. Under the recorded runs’ rule the vertex with the largest gradient moves 1° and the others move in proportion. On S⁴ and above, the picture shows the cloud along its three widest directions.</p>
+    <p><strong>Read-outs.</strong> Pair <var>z</var> compares the clique’s mean pairwise cosine with 200 random sets of the same size, as in the proposal. The triangle rank <var>R</var> is the score used in the <a href="../#results">search below √<var>n</var></a>: with <var>T</var> graph triangles and <var>P</var> clique triangles, random order puts the first clique triangle near <var>T</var>/(<var>P</var> + 1).</p>
+    <p class="muted">The transport-and-quench solver also runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const D2R = Math.PI / 180;
+  const fmt = new Intl.NumberFormat('en-US');
+  const PRESETS = {
+    ratio: r => ({ ks: 1, th0: 10, rc: 0, rs: 30, mu: 10, f: [-4, 0, 0, 4 * r] }),
+    quench: () => ({ ks: 5, th0: 10, rc: 0, rs: 30, mu: 10, f: [-16, 0.1, 0, 1] }),
+  };
+  const TRIES = [
+    { title: 'Clique gathers (n = 600)', text: 'κ ≈ 1.4 in the phase family at r = 0.5, on S². About 10 s.', set: { n: 600, k: 35, kind: 'matched', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'A smaller clique (n = 600)', text: 'The same energy with κ ≈ 0.7.', set: { n: 600, k: 17, kind: 'matched', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'No clique (n = 600)', text: 'The same energy with a random set marked: the control.', set: { n: 600, k: 35, kind: 'null', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'Recorded quench on S⁸ (n = 1,000)', text: 'κ = 1, with the recorded runs’ energy and step rule. 1,000 steps, about 3 minutes.', set: { n: 1000, k: 32, kind: 'matched', dim: 9, preset: 'quench', rule: 'max', steps: 1000 } },
+  ];
+
+  const worker = new Worker('lab-worker.js');
+  const st = { marks: null, T: 0, P: 0, X: null, dim: 3, n: 600, running: false, hist: [], yaw: 0.6, pitch: 0.35, basis: null, ready: false, kind: 'matched' };
+
+  // ---------------------------------------------------------------- controls
+  function readSetup() {
+    const n = +$('n').value, k = Math.max(3, Math.min(Math.floor(n / 3), Math.round(+$('k').value) || 3));
+    return { n, k, kind: $('kind').value, dim: +$('dim').value, gseed: Math.max(1, Math.round(+$('gseed').value) || 1), sseed: Math.max(1, Math.round(+$('sseed').value) || 1) };
+  }
+  function readWeights() {
+    const v = id => +$(id).value;
+    return { ks: v('w_ks'), th0: v('w_th0'), rc: v('w_rc'), rs: v('w_rs'), mu: v('w_mu'), f: [v('w_f0'), v('w_f1'), v('w_f2'), v('w_f3')] };
+  }
+  function writeWeights(P) {
+    $('w_ks').value = P.ks; $('w_th0').value = P.th0; $('w_rc').value = P.rc; $('w_rs').value = P.rs; $('w_mu').value = P.mu;
+    P.f.forEach((x, i) => { $('w_f' + i).value = +x.toFixed(3); });
+  }
+  function applyPreset() {
+    const p = $('preset').value;
+    $('ratioField').hidden = p !== 'ratio';
+    if (p === 'ratio') writeWeights(PRESETS.ratio(+$('ratio').value));
+    if (p === 'quench') writeWeights(PRESETS.quench());
+    sendParams();
+  }
+  function sendParams() {
+    const P = readWeights(), rule = $('rule').value;
+    worker.postMessage({ cmd: 'params', P, rule, cap: rule === 'max' ? 1 : 2 });
+  }
+  function updateKappa() { const s = readSetup(); $('kappa').textContent = `κ = ${(s.k / Math.sqrt(s.n)).toFixed(2)}`; }
+  function setup() {
+    const s = readSetup(); $('k').value = s.k; updateKappa();
+    st.ready = false; st.running = false; st.hist = []; st.basis = null; st.kind = s.kind; syncRun();
+    const name = s.kind === 'null' ? 'marked random set' : 'clique';
+    $('markName').textContent = name; $('roCliqueLab').textContent = name; $('lgClique').textContent = name;
+    setStatus(`Preparing a graph on ${fmt.format(s.n)} vertices…`);
+    $('rankR').textContent = '–';
+    worker.postMessage(Object.assign({ cmd: 'setup' }, s));
+    sendParams();
+  }
+  function syncRun() { $('run').textContent = st.running ? 'Pause' : 'Run'; $('run').disabled = !st.ready; $('rankBtn').disabled = !st.ready || st.running; }
+  function setStatus(t, err) { $('status').textContent = t; $('status').classList.toggle('error', !!err); }
+
+  $('n').addEventListener('change', () => { const kap = +$('k').value / Math.sqrt(st.n); st.n = +$('n').value; $('k').value = Math.max(3, Math.round(kap * Math.sqrt(st.n))); setup(); });
+  ['k', 'kind', 'dim', 'gseed', 'sseed'].forEach(id => $(id).addEventListener('change', setup));
+  $('k').addEventListener('input', updateKappa);
+  $('preset').addEventListener('change', applyPreset);
+  $('ratio').addEventListener('input', () => { $('ratioOut').textContent = $('ratio').value; if ($('preset').value === 'ratio') { writeWeights(PRESETS.ratio(+$('ratio').value)); sendParams(); } });
+  $('rule').addEventListener('change', sendParams);
+  document.querySelectorAll('.wgrid input').forEach(el => el.addEventListener('input', () => { $('preset').value = 'custom'; $('ratioField').hidden = true; sendParams(); }));
+  $('run').addEventListener('click', () => {
+    if (st.running) { worker.postMessage({ cmd: 'pause' }); return; }
+    sendParams(); st.running = true; syncRun();
+    worker.postMessage({ cmd: 'run', steps: +$('steps').value }); setStatus('Running…');
+  });
+  $('restart').addEventListener('click', setup);
+  $('newstart').addEventListener('click', () => { $('sseed').value = (+$('sseed').value || 1) + 1; setup(); });
+  $('rankBtn').addEventListener('click', () => { $('rankNote').textContent = 'Ranking…'; worker.postMessage({ cmd: 'rank' }); });
+
+  function applyTry(t) {
+    const s = t.set; $('n').value = s.n; st.n = s.n; $('k').value = s.k; $('kind').value = s.kind; $('dim').value = s.dim;
+    $('preset').value = s.preset; if (s.r !== undefined) { $('ratio').value = s.r; $('ratioOut').textContent = s.r; }
+    $('rule').value = s.rule; $('steps').value = s.steps; $('gseed').value = 5; $('sseed').value = 1;
+    applyPreset(); setup(); st.autorun = true;
+  }
+  TRIES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'try';
+    b.innerHTML = `<b>${t.title}</b><span>${t.text}</span>`; b.addEventListener('click', () => applyTry(t)); $('tries').appendChild(b); });
+
+  // ---------------------------------------------------------------- worker messages
+  worker.onmessage = ev => {
+    const m = ev.data;
+    if (m.type === 'ready') {
+      st.marks = m.marks; st.T = m.T; st.P = m.P; st.n = m.n; st.ready = true; syncRun();
+      setStatus(`Graph ready: ${fmt.format(m.n)} vertices, ${fmt.format(m.T)} triangles. Press Run.`);
+      if (st.autorun) { st.autorun = false; $('run').click(); }
+    } else if (m.type === 'frame') {
+      st.X = m.X; st.dim = m.dim; st.running = m.running; syncRun();
+      if (!st.hist.length || st.hist[st.hist.length - 1].step !== m.step) st.hist.push({ step: m.step, clique: m.clique, ctrl: m.ctrl, all: m.all });
+      $('roClique').textContent = isNaN(m.clique) ? '–' : m.clique.toFixed(1) + '°';
+      $('roCtrl').textContent = isNaN(m.ctrl) ? '–' : m.ctrl.toFixed(1) + '°';
+      $('roAll').textContent = m.all.toFixed(1) + '°';
+      $('roZ').textContent = isFinite(m.z) ? m.z.toFixed(1) : '–';
+      $('roStep').textContent = fmt.format(m.step);
+      $('roMs').textContent = m.ms === null ? '–' : m.ms < 1000 ? `${m.ms < 10 ? m.ms.toFixed(1) : Math.round(m.ms)} ms` : `${(m.ms / 1000).toFixed(1)} s`;
+      if (m.running) { const left = (m.target - m.step) * (m.ms || 0) / 1000; setStatus(`Running: step ${fmt.format(m.step)} of ${fmt.format(m.target)}` + (left > 3 ? `, about ${left < 90 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'} left.` : '.')); }
+      else if (m.finished) setStatus(`Done: ${fmt.format(m.step)} steps. Run again to continue from here.`);
+      else if (m.paused) setStatus(`Paused at step ${fmt.format(m.step)}.`);
+      if (m.rank) showRank(m.rank);
+      drawSphere(); drawChart();
+    } else if (m.type === 'rank') { showRank(m); }
+    else if (m.type === 'error') { st.running = false; syncRun(); setStatus(m.message, true); }
+  };
+  function showRank(r) {
+    const chance = Math.round(r.T / (r.P + 1));
+    if (r.R === null) $('rankR').textContent = 'No graph triangle inside the marked set.';
+    else $('rankR').textContent = `R = ${fmt.format(r.R)} of ${fmt.format(r.T)} triangles; random order ≈ ${fmt.format(chance)}`;
+    $('rankNote').textContent = `At step ${$('roStep').textContent}. ${fmt.format(r.P)} triangles inside the ${st.kind === 'null' ? 'marked set' : 'clique'}.`;
+  }
+
+  // ---------------------------------------------------------------- drawing
+  function pca3(X, n, D) {   // three widest directions of the cloud, warm-started and sign-aligned with the previous frame
+    if (D === 3) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const C = new Float64Array(D * D);
+    for (let i = 0; i < n; i++) for (let a = 0; a < D; a++) { const xa = X[D * i + a]; for (let b = 0; b < D; b++) C[a * D + b] += xa * X[D * i + b]; }
+    const prev = st.basis && st.basis[0].length === D ? st.basis : null, V = [];
+    for (let k = 0; k < 3; k++) {
+      let v = prev ? Float64Array.from(prev[k]) : new Float64Array(D).map((_, q) => q === k ? 1 : 0.1);
+      for (let it = 0; it < 40; it++) { const u = new Float64Array(D);
+        for (let a = 0; a < D; a++) for (let b = 0; b < D; b++) u[a] += C[a * D + b] * v[b];
+        for (const w of V) { let p = 0; for (let q = 0; q < D; q++) p += u[q] * w[q]; for (let q = 0; q < D; q++) u[q] -= p * w[q]; }
+        const r = Math.hypot(...u); if (r < 1e-12) break; v = u.map(x => x / r); }
+      if (prev) { let p = 0; for (let q = 0; q < D; q++) p += v[q] * prev[k][q]; if (p < 0) v = v.map(x => -x); }
+      V.push(v);
+    }
+    st.basis = V; return V;
+  }
+  function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
+  function drawSphere() {
+    const cv = $('sphere'), [ctx, w, h] = sizeCanvas(cv), cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
+    ctx.clearRect(0, 0, w, h);
+    const cyw = Math.cos(st.yaw), syw = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+    const rot = c => { const x1 = cyw * c[0] + syw * c[2], z1 = -syw * c[0] + cyw * c[2]; return [x1, cp * c[1] - sp * z1, sp * c[1] + cp * z1]; };
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fillStyle = '#fffefa'; ctx.fill(); ctx.strokeStyle = '#222431'; ctx.lineWidth = 1; ctx.stroke();
+    for (const circ of [t => [Math.cos(t), 0, Math.sin(t)], t => [Math.cos(t), Math.sin(t), 0], t => [0, Math.cos(t), Math.sin(t)]]) {
+      let prev = null;
+      for (let s = 0; s <= 72; s++) { const p = rot(circ(2 * Math.PI * s / 72)), q = [cx + R * p[0], cy - R * p[1], p[2]];
+        if (prev) { ctx.strokeStyle = prev[2] + q[2] > 0 ? '#9aa0b455' : '#9aa0b422'; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } prev = q; } }
+    if (!st.X || !st.marks) return;
+    const n = st.n, D = st.dim, X = st.X, V = pca3(X, n, D), P3 = new Array(n);
+    for (let i = 0; i < n; i++) { const c = V.map(v => { let s = 0; for (let q = 0; q < D; q++) s += v[q] * X[D * i + q]; return s; }); P3[i] = rot(c); }
+    const idx = [...Array(n).keys()].sort((a, b) => P3[a][2] - P3[b][2]), small = n > 1000 ? 0.8 : 1;
+    for (const pass of [0, 1]) for (const i of idx) { const cl = st.marks[i]; if (cl !== pass) continue;   // clique drawn last so it stays visible
+      const front = P3[i][2] > 0; ctx.globalAlpha = front ? 1 : 0.3;
+      ctx.beginPath(); ctx.arc(cx + R * P3[i][0], cy - R * P3[i][1], (cl ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
+      ctx.fillStyle = cl ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
+    ctx.globalAlpha = 1;
+    $('viewNote').textContent = D > 3 ? `${{ 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D]} shown along its three widest directions · drag to rotate` : 'drag to rotate · faint = far side';
+  }
+  function drawChart() {
+    const cv = $('chart'), [ctx, w, h] = sizeCanvas(cv), L = 36, Rm = 10, T = 10, B = 26, H = st.hist;
+    ctx.clearRect(0, 0, w, h); ctx.font = '11px ui-monospace, monospace'; ctx.textBaseline = 'middle';
+    const maxS = Math.max(10, H.length ? H[H.length - 1].step : 10);
+    let maxA = 100; for (const p of H) for (const k of ['clique', 'ctrl', 'all']) if (p[k] > maxA) maxA = Math.ceil(p[k] / 10) * 10;
+    const xs = s => L + (w - L - Rm) * s / maxS, ys = a => T + (h - T - B) * (1 - a / maxA);
+    ctx.strokeStyle = '#dedbe4'; ctx.fillStyle = '#5c5d70'; ctx.textAlign = 'right';
+    for (let a = 0; a <= maxA; a += 30) { ctx.beginPath(); ctx.moveTo(L, ys(a)); ctx.lineTo(w - Rm, ys(a)); ctx.stroke(); ctx.fillText(a + '°', L - 5, ys(a)); }
+    ctx.textAlign = 'center'; ctx.fillText('0', xs(0), h - B + 12); ctx.fillText(fmt.format(maxS), xs(maxS) - 12, h - B + 12); ctx.fillText('steps', (L + w) / 2, h - 7);
+    for (const [k, c, d] of [['all', '#222431', []], ['ctrl', '#7d8296', [4, 3]], ['clique', '#e05a1c', []]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(d); ctx.beginPath(); let started = false;
+      for (const p of H) { if (isNaN(p[k])) continue; const x = xs(p.step), y = ys(p[k]); if (started) ctx.lineTo(x, y); else { ctx.moveTo(x, y); started = true; } }
+      ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  let drag = null; const sc = $('sphere');
+  sc.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; sc.setPointerCapture(e.pointerId); });
+  sc.addEventListener('pointermove', e => { if (!drag) return; st.yaw += (e.clientX - drag[0]) * 0.01; st.pitch += (e.clientY - drag[1]) * 0.01; drag = [e.clientX, e.clientY]; drawSphere(); });
+  sc.addEventListener('pointerup', () => { drag = null; });
+  window.addEventListener('resize', () => { drawSphere(); drawChart(); });
+
+  // ---------------------------------------------------------------- start (query parameters, e.g. ?n=1000&k=32&dim=9&preset=quench)
+  const q = new URLSearchParams(location.search);
+  if (q.has('n') && [...$('n').options].some(o => o.value === q.get('n'))) { $('n').value = q.get('n'); }
+  st.n = +$('n').value;
+  if (q.has('k')) $('k').value = q.get('k'); else if (q.has('n')) $('k').value = Math.round(1.43 * Math.sqrt(st.n));
+  for (const id of ['kind', 'dim', 'preset', 'rule', 'steps']) if (q.has(id) && [...$(id).options].some(o => o.value === q.get(id))) $(id).value = q.get(id);
+  if (q.has('r')) { $('ratio').value = q.get('r'); $('ratioOut').textContent = $('ratio').value; }
+  applyPreset(); setup(); drawChart();
+})();
+</script>
+</body>
+</html>
