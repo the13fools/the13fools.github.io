@@ -407,14 +407,14 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">The search for planted cliques below √<var>n</var> in large graphs</h2>
       <h3>What works so far</h3>
-      <p>Across four tested methods, only high-dimensional quench separates the clique at <var>n</var> = 4,000 (κ ≈ 1), and none yet beats debiased graph-only rankings below κ ≈ 1.</p>
+      <p>The nonlinear energies do the work. On <var>S</var><sup>2</sup> they gather the clique from graph structure alone; their tetrahedral phase concentrates it in one corner; and on <var>S</var><sup>12</sup> at <var>n</var> = 4,000 they bring the first clique triangle from rank ≈ 34,000 under random order to ranks 19 and 3. Transport without the energy fades by <var>n</var> = 4,000. The open step is a reliable readout below κ ≈ 1, where graph-only rankings still match the pipeline (<a href="#phase-theory">Q3</a>).</p>
       <div class="table-wrap"><table class="algo-table">
-        <thead><tr><th scope="col">Method</th><th scope="col">Best result so far</th><th scope="col">Where it stops</th></tr></thead>
+        <thead><tr><th scope="col">Method</th><th scope="col">What it shows</th><th scope="col">Next step</th></tr></thead>
         <tbody>
-          <tr><th scope="row">1. Gather energy on <var>S</var><sup>2</sup></th><td>clique gathers at κ = 1.4, <var>n</var> = 600</td><td>nothing separates below κ ≈ 1</td></tr>
-          <tr><th scope="row">2. Quench energy, four corners</th><td>corner search finds 7 of 24 cliques (<var>n</var> = 1,000)</td><td>not yet beyond graph-only methods</td></tr>
-          <tr><th scope="row">3. Quench on <var>S</var><sup><var>j</var></sup> + tightest triangles</th><td>clique triangle at rank 3–19, random ≈ 34,000 (<var>n</var> = 4,000)</td><td>uneven below κ ≈ 1</td></tr>
-          <tr><th scope="row">4. Shrink and spread (no energy)</th><td>clique gathers down to κ ≈ 0.8 (<var>n</var> = 1,000)</td><td>weak at <var>n</var> = 2,000, fades at 4,000</td></tr>
+          <tr><th scope="row">1. Gather energy on <var>S</var><sup>2</sup></th><td>clique gathers from graph structure alone: 20° apart against 87° for random vertices (<var>n</var> = 600, κ = 1.4)</td><td>go below κ ≈ 1, where <var>S</var><sup>2</sup> stops separating</td></tr>
+          <tr><th scope="row">2. Quench energy, four corners</th><td>clique concentrates in one corner: 1.63× its share against 1.30× for random sets (42 graphs, <var>p</var> = 0.008)</td><td>make the clique’s corner reachable and readable</td></tr>
+          <tr><th scope="row">3. Quench on <var>S</var><sup><var>j</var></sup> + tightest triangles</th><td>first clique triangle at rank 3–19 against ≈ 34,000 (<var>n</var> = 4,000, κ = 1); 139 and 220 against ≈ 34,000 and 72,000 (<var>n</var> = 2,000, κ = 0.72, 0.56)</td><td>reliable readout below κ ≈ 1, larger <var>n</var></td></tr>
+          <tr><th scope="row">4. Shrink and spread (transport, no energy)</th><td>gathers down to κ ≈ 0.8 (<var>n</var> = 1,000)</td><td>fades by <var>n</var> = 4,000 without the energy</td></tr>
         </tbody>
       </table></div>
       <p><strong>The algorithm, in detail (row 3).</strong></p>
