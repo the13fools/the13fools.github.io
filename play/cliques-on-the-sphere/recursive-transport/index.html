@@ -74,7 +74,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <select id="run"></select>
       <div class="row"><button id="play" aria-pressed="false">Play</button><input id="cyc" type="range" min="0" max="0" value="0" aria-label="Cycle"><span class="num" id="cycv">0</span></div>
       <label for="alpha">Draw edges shorter than <span style="text-transform:none">α</span></label>
-      <div class="row"><input id="alpha" type="range" min="0" max="30" step="0.5" value="6"><span class="num" id="alv">6°</span></div>
+      <div class="row"><input id="alpha" type="range" min="0" max="30" step="0.5" value="17"><span class="num" id="alv">17°</span></div>
       <div class="row" id="alphaPresets"></div>
       <div class="s3only" id="s3box" hidden>
         <label for="slice">S³ slice: keep points with 4th coordinate w near</label>
@@ -196,7 +196,7 @@ for(const id of ['alpha','slice','thick','tw'])$(id).addEventListener('input',re
 $('run').addEventListener('change',e=>{try{localStorage.setItem('k478run',e.target.value)}catch(_){};load(+e.target.value)});
 $('play').addEventListener('click',()=>{playing=!playing;$('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Pause':'Play';if(playing&&cyc>=run.frames-1){cyc=0}tick()});
 let last=0;function tick(t){if(!playing)return;if(!t||t-last>110){last=t||0;cyc++;if(cyc>=run.frames){cyc=run.frames-1;playing=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='Play'}$('cyc').value=cyc;render()}requestAnimationFrame(tick)}
-for(const a of [3,6,12,24]){const b=document.createElement('button');b.textContent=a+'°';b.addEventListener('click',()=>{$('alpha').value=a;render()});$('alphaPresets').appendChild(b)}
+for(const a of [3,6,12,17,24]){const b=document.createElement('button');b.textContent=a+'°';b.addEventListener('click',()=>{$('alpha').value=a;render()});$('alphaPresets').appendChild(b)}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(run){drawCharts();render()}});
 new MutationObserver(()=>{if(run){drawCharts();render()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 fetch('flows.json').then(r=>r.json()).then(j=>{D=j;$('run').innerHTML=D.runs.map((r,i)=>`<option value="${i}">${r.label}</option>`).join('');
