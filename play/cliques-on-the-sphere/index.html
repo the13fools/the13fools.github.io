@@ -265,7 +265,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">I propose to study algorithms for recovering hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The aim is a theory of <em>phase-finding algorithms</em>, which lift a discrete object into a continuous space, run an energy or transport flow until symmetry breaks into an ordered layout, and read out the hidden structure. The planted clique is the test case.</p>
+      <p class="lede">I propose to study algorithms for recovering hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The idea: embed the graph on a sphere, let an energy or transport flow settle it into a <em>geometric phase</em> (an ordered layout such as rings or simplex corners), and read the hidden structure off that phase. The planted clique is the test case.</p>
       <p class="hero-summary">In the replay, alternating <a href="#energy-lab">gather and quench</a> energies with transport puts 13 of the 24 clique vertices in one corner.</p>
       <p><a class="phase-link" href="#approach">See the phases</a></p>
     </div>
@@ -439,7 +439,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 
     <section class="reading-section" id="phase-theory" aria-labelledby="phase-theory-title">
-      <h2 id="phase-theory-title">Toward a theory of phase-finding algorithms</h2>
+      <h2 id="phase-theory-title">Toward a theory of geometric phases in graph embeddings</h2>
       <p>The zoo is a test case for a broader pattern: lift a discrete object to points in a continuous space, run a flow (an energy, transport, or both) until the cloud settles into a phase, and read the answer off with a discrete step. Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>, synchronization by eigenvectors <span class="cite">[<a href="#ref-13">13</a>]</span>, mean-field methods and <i>Mint</i> share this shape. What is missing is a theory of which phases exist, which are reachable from random starts, and what a phase reveals that spectral or low-degree methods cannot. Three questions to build it from:</p>
 
       <figure class="overview-fig">
