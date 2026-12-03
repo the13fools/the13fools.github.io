@@ -176,7 +176,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       <div class="wgrid">
         <label class="field"><span><var>k</var><sub>s</sub></span><input id="w_ks" type="number" step="0.1" value="1"></label>
         <label class="field"><span>θ<sub>0</sub> (degrees)</span><input id="w_th0" type="number" step="1" value="10"></label>
-        <label class="field"><span><var>c</var></span><input id="w_rc" type="number" step="0.1" value="0"></label>
+        <label class="field"><span><var>k</var><sub>r</sub></span><input id="w_rc" type="number" step="0.1" value="0"></label>
         <label class="field"><span>σ (degrees)</span><input id="w_rs" type="number" step="1" value="30"></label>
         <label class="field"><span>μ</span><input id="w_mu" type="number" step="1" value="10"></label>
         <label class="field"><span><var>f</var>(0)</span><input id="w_f0" type="number" step="0.5" value="-4"></label>
@@ -190,64 +190,75 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
 
   <section class="panel math" id="objective" aria-labelledby="objective-title">
     <h2 id="objective-title">The objective</h2>
+    <p>In brief: \(E\) is a pair energy on the edges of \(G\) plus a triple energy that weights each triple’s squared chord-triangle area by the number of edges the triple spans. The part on edgeless triples depends on the points only through their covariance and is minimized exactly on spherical 2-designs (item 3 below). Only one part of the triple energy is indexed by the triangles of \(G\), and it is the only part whose evaluation costs more than \(O(n^2j)\) (item 5).</p>
 
     <h3>Definition</h3>
-    <p>Let \(G=([n],E)\) be a graph with adjacency matrix \(A\in\{0,1\}^{n\times n}\), and let \(X=(x_1,\dots,x_n)\in(S^j)^n\), where \(S^j\subset\mathbb R^{j+1}\) is the unit sphere. Write \(g_{ab}=\langle x_a,x_b\rangle\), \(\theta_{ab}=\arccos g_{ab}\in[0,\pi]\) and \(d_{ab}=|x_a-x_b|^2=2-2g_{ab}\). For a triple \(T=\{a,b,c\}\) of distinct vertices let \(m_T=A_{ab}+A_{ac}+A_{bc}\in\{0,1,2,3\}\) be the number of edges of \(G\) it spans, and let \(\Delta_T\) be the Euclidean area of the chord triangle \(\operatorname{conv}\{x_a,x_b,x_c\}\subset\mathbb R^{j+1}\):</p>
+    <p>Let \(G=([n],\mathcal E)\) be a graph with adjacency matrix \(A\in\{0,1\}^{n\times n}\), and let \(X=(x_1,\dots,x_n)\in(S^j)^n\), where \(S^j\subset\mathbb R^{j+1}\) is the unit sphere. Write \(g_{ab}=\langle x_a,x_b\rangle\), \(\theta_{ab}=\arccos g_{ab}\in[0,\pi]\) and \(d_{ab}=|x_a-x_b|^2=2-2g_{ab}\). For a triple \(T=\{a,b,c\}\) of distinct vertices let \(m_T=A_{ab}+A_{ac}+A_{bc}\in\{0,1,2,3\}\) be the number of edges of \(G\) it spans, and let \(\Delta_T\) be the area of the chord triangle \(\operatorname{conv}\{x_a,x_b,x_c\}\subset\mathbb R^{j+1}\):</p>
     \[\begin{aligned}16\,\Delta_T^2&=2\,(d_{ab}d_{ac}+d_{ab}d_{bc}+d_{ac}d_{bc})\\&\quad-d_{ab}^2-d_{ac}^2-d_{bc}^2\\&=4\bigl(|u|^2|v|^2-\langle u,v\rangle^2\bigr),\end{aligned}\]
-    <p>where \(u=x_b-x_a\) and \(v=x_c-x_a\).</p>
-    <p>The page minimizes</p>
-    \[\begin{aligned}E(X)={}&\frac{k_s}{2}\sum_{\{a,b\}\in E}(\theta_{ab}-\theta_0)^2\\&+c\sum_{\{a,b\}\notin E}e^{-\theta_{ab}^2/2\sigma^2}\\&+\frac{\mu}{n}\sum_{T\in\binom{[n]}{3}}f(m_T)\,\Delta_T^2 ,\end{aligned}\]
-    <p>with sums over unordered pairs and triples of distinct vertices, angles in radians, and parameters \(k_s,c,\mu\ge0\), \(\theta_0,\sigma>0\), \(f:\{0,1,2,3\}\to\mathbb R\). The presets are:</p>
+    <p>where \(u=x_b-x_a\) and \(v=x_c-x_a\). The page runs projected gradient descent (see Dynamics) on \(E:(S^j)^n\to\mathbb R\),</p>
+    \[\begin{aligned}E(X)={}&\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2\\&+k_r\sum_{\{a,b\}\notin\mathcal E}e^{-\theta_{ab}^2/2\sigma^2}\\&+\frac{\mu}{n}\sum_{T\in\binom{[n]}{3}}f(m_T)\,\Delta_T^2 ,\end{aligned}\]
+    <p>with sums over unordered pairs and triples of distinct vertices, angles in radians, and parameters \(k_s,k_r,\mu\ge0\), \(\theta_0,\sigma\gt0\) and \(f:\{0,1,2,3\}\to\mathbb R\). The presets are:</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Preset energy parameters"><table>
-      <thead><tr><th scope="col"></th><th scope="col">\(k_s\)</th><th scope="col">\(\theta_0\)</th><th scope="col">\(c\)</th><th scope="col">\(\mu\)</th><th scope="col">\(f=\bigl(f(0),\dots,f(3)\bigr)\)</th></tr></thead>
+      <thead><tr><th scope="col"></th><th scope="col">\(k_s\)</th><th scope="col">\(\theta_0\)</th><th scope="col">\(k_r\)</th><th scope="col">\(\mu\)</th><th scope="col">\(f=\bigl(f(0),\dots,f(3)\bigr)\)</th></tr></thead>
       <tbody>
         <tr><th scope="row">Phase family (Energy Lab)</th><td>1</td><td>10°</td><td>0</td><td>10</td><td>\((-4,\,0,\,0,\,4r)\), \(r\ge0\)</td></tr>
         <tr><th scope="row">Quench (recorded runs)</th><td>5</td><td>10°</td><td>0</td><td>10</td><td>\((-16,\,0.1,\,0,\,1)\)</td></tr>
       </tbody>
     </table></div>
     <p class="scroll-hint">Scroll horizontally to view all parameters.</p>
+    <p>In both presets \(k_r=0\), so \(\sigma\) plays no role. The weight \(f(0)\lt0\) rewards large chord triangles on edgeless triples, \(f(3)\ge0\) penalizes large ones on the triangles of \(G\), and \(f(1),f(2)\in\{0,0.1\}\).</p>
+    <p>The triple term is a polynomial in \(X\). The pair terms are real-analytic except where an edge has \(\theta_{ab}\in\{0,\pi\}\) or, when \(k_r\gt0\), a non-edge has \(\theta_{ab}=\pi\). At those points they have conical singularities, and the implementation evaluates \(d\theta/dg=-1/\sin\theta\) with \(\sin^2\theta\) floored at \(10^{-12}\).</p>
 
     <h3>Structure</h3>
     <ol>
-      <li><strong>Gram form.</strong> \(E\) depends on \(X\) only through \(g=XX^\top\). It is therefore \(O(j+1)\)-invariant, and it is the restriction of a function on the elliptope \(\{Y\succeq0,\ \operatorname{diag}Y=\mathbf 1\}\) to matrices of rank at most \(j+1\); raising \(j\) relaxes the rank constraint, as in the Burer–Monteiro method. The area term is a quadratic polynomial in the entries of \(g\), so a quartic in \(X\).</li>
-      <li><strong>Edge-count expansion.</strong> Newton’s forward-difference formula gives \(f(m)=\sum_{i=0}^{3}\binom{m}{i}\,\delta^i\!f(0)\), where \(\delta^i\!f(0)\) is the \(i\)-th forward difference. Hence
+      <li><strong>Gram form.</strong> \(E\) depends on \(X\) only through the Gram matrix \(Y=(g_{ab})\). It is therefore invariant under the diagonal action of \(O(j+1)\), and it is the restriction of a function on the elliptope \(\{Y\succeq0,\ \operatorname{diag}Y=\mathbf 1\}\) to its matrices of rank at most \(j+1\). Raising \(j\) relaxes the rank constraint, as in the Burer–Monteiro method; for \(j+1\ge n\) there is none. The triple term is a quadratic polynomial in \(Y\), so a quartic in \(X\).</li>
+      <li><strong>Edge-count expansion.</strong> Newton’s forward-difference formula \(f(m)=\sum_{i=0}^{3}\binom{m}{i}\,\delta^i\!f(0)\) gives
         \[\begin{aligned}\sum_{T}f(m_T)\,\Delta_T^2&=\sum_{i=0}^{3}\delta^i\!f(0)\,N_i,\\ N_i&=\sum_{T}\binom{m_T}{i}\,\Delta_T^2 .\end{aligned}\]
-        \(N_0\) sums \(\Delta_T^2\) over all triples, \(N_1\) over pairs (edge, third vertex), \(N_2\) over paths of length two in \(G\), and \(N_3\) over the triangles of \(G\). The coefficients \(\bigl(\delta^i\!f(0)\bigr)_{i=0}^{3}\) are \((-4,\,4,\,-4,\,4+4r)\) for the phase family and \((-16,\,16.1,\,-16.2,\,17.3)\) for the quench. Only \(N_3\) is indexed by triangles of \(G\). A planted \(k\)-clique contributes \(\binom k3\approx\kappa^3n^{3/2}/6\) of them, against about \(n^3/48\) in \(G(n,\tfrac12)\), where \(\kappa=k/\sqrt n\).</li>
-      <li><strong>The empty-triple term and spherical 2-designs.</strong> Let \(M=\frac1n\sum_a x_ax_a^\top\) and \(\bar x=\frac1n\sum_a x_a\). Summing the Lagrange form over ordered triples gives the exact identity
-        \[\begin{aligned}N_0=\sum_{T}\Delta_T^2&=\frac{n^3}{8}\Bigl(1-\operatorname{tr}M^2\\&\quad\;-2\,\bar x^{\top}(I-M)\,\bar x\Bigr).\end{aligned}\]
-        Since \(\operatorname{tr}M=1\) and \(0\preceq M\preceq I\), it follows that \(N_0\le\frac{n^3}{8}\cdot\frac{j}{j+1}\), with equality if and only if \(\bar x=0\) and \(M=I/(j+1)\), that is, if and only if \(X\) is a spherical 2-design. A negative \(f(0)\) therefore pushes the cloud toward isotropy. The isotropic, centred configuration with the fewest distinct points is the regular simplex: \(j+2\) points at mutual angle \(\arccos\bigl(-1/(j+1)\bigr)\). On \(S^2\) the recorded quench ends near this tetrahedron, with four corners about 109.5° apart. On \(S^4\) and above it does not form a tight simplex.</li>
-      <li><strong>Scale.</strong> On \(G(n,\tfrac12)\) the two pair sums have \(\Theta(n^2)\) terms and the triple sum has \(\Theta(n^3)\); the factor \(\mu/n\) puts all three on the scale \(n^2\).</li>
+        \(N_0\) sums \(\Delta_T^2\) over all triples, \(N_1\) over pairs (edge, third vertex), \(N_2\) over paths of length two in \(G\) (a triangle of \(G\) contains three) and \(N_3\) over the triangles of \(G\). The coefficients \(\bigl(\delta^i\!f(0)\bigr)_{i=0}^{3}\) are \((-4,\,4,\,-4,\,4+4r)\) for the phase family and \((-16,\,16.1,\,-16.2,\,17.3)\) for the quench. \(N_0\), \(N_1\) and \(N_2\) are second-moment expressions (item 3). Only \(N_3\) is indexed by the triangles of \(G\). A planted \(k\)-clique has \(\binom k3\approx\kappa^3n^{3/2}/6\) of them, where \(\kappa=k/\sqrt n\): a fraction of about \(8\kappa^3n^{-3/2}\) of the \(n^3/48\) triangles of \(G(n,\tfrac12)\).</li>
+      <li><strong>Second moments and spherical 2-designs.</strong> Let \(\bar x=\frac1n\sum_a x_a\) and \(K=\frac1n\sum_a(x_a-\bar x)(x_a-\bar x)^\top\) be the mean and covariance of the cloud. For a symmetric matrix \(Z\) let \(e_2(Z)=\frac12\bigl((\operatorname{tr}Z)^2-\operatorname{tr}Z^2\bigr)\), the second elementary symmetric function of its eigenvalues. Then
+        \[\begin{aligned}\sum_{a\lt b}d_{ab}&=n^2\operatorname{tr}K,\\ N_0&=\tfrac{n^3}{4}\,e_2(K).\end{aligned}\]
+        <em>Proof.</em> \(\Delta_T\) is translation invariant, so put \(y_a=x_a-\bar x\); then \(2\Delta_{abc}=|y_a\wedge y_b+y_b\wedge y_c+y_c\wedge y_a|\). Sum the square over all \(n^3\) ordered triples, degenerate ones contributing zero. The cross terms vanish because \(\sum_a y_a=0\), and each of the three squares contributes \(n\sum_{a,b}|y_a\wedge y_b|^2=2n^3e_2(K)\). Hence \(24N_0=6n^3e_2(K)\). ∎
+        <br>The same computation about a vertex gives the next two sums. For a pair \(a,b\) with \(u=x_b-x_a\), and for a vertex \(c\),
+        \[\begin{aligned}\sum_{c}\Delta_{abc}^2&=\tfrac n4\bigl(|u|^2\operatorname{tr}C_a\\&\qquad-u^\top C_a\,u\bigr),\\ \sum_{\substack{a\lt b\\ A_{ac}=A_{bc}=1}}\Delta_{abc}^2&=\tfrac14\,e_2(B_c),\end{aligned}\]
+        where \(C_a=\frac1n\sum_{c}(x_c-x_a)(x_c-x_a)^\top\) and \(B_c=\sum_{a:\,A_{ac}=1}(x_a-x_c)(x_a-x_c)^\top\). Summing the first over the edges of \(G\) gives \(N_1\), and summing the second over the vertices gives \(N_2\).
+        <br>Since \(\operatorname{tr}K=1-|\bar x|^2\le1\) and \(e_2(K)\le\frac{j}{2(j+1)}(\operatorname{tr}K)^2\),
+        \[N_0\le\frac{n^3}{8}\cdot\frac{j}{j+1},\]
+        with equality if and only if \(\bar x=0\) and \(K=I/(j+1)\), that is, if and only if \(X\) is a spherical 2-design. Since \(f(0)\lt0\) in every preset, the \(N_0\) part of \(E\), \(\tfrac{\mu}{4}f(0)\,n^2e_2(K)\), is minimized exactly on 2-designs. The smallest 2-designs on \(S^j\) have \(j+2\) points and are the regular simplices (Delsarte, Goethals and Seidel, 1977). In two quench runs on \(S^2\) (\(n=600\), \(k=35\), start seeds 1 and 2, 1,000 steps of the recorded rule), the cloud ended in four clusters of 147–157 points, each of angular radius about 15°, with centres 108–111° apart; the regular tetrahedron has 109.47°. The same runs on \(S^4\) also end at a 2-design, but not near a simplex: a best fit by six clusters leaves radii of 30–38°. In all four end states \(|\bar x|\le0.023\) and \(\|K-I/(j+1)\|_F\le0.006\).</li>
+      <li><strong>Scale.</strong> Each vertex lies in \(n-1\) pairs and \(\binom{n-1}{2}\) triples. With the factor \(\mu/n\), both sums therefore exert forces of order \(n\) on each vertex, and \(E\) is of order \(n^2\).</li>
       <li><strong>Gradient and cost.</strong> Since \(\partial(16\Delta_T^2)/\partial d_{ab}=2(d_{ac}+d_{bc}-d_{ab})\),
         \[\begin{aligned}\frac{\partial E_{\mathrm{area}}}{\partial d_{ab}}&=\frac{\mu}{8n}\sum_{c\neq a,b}f(m_{abc})\\&\qquad\times\bigl(d_{ac}+d_{bc}-d_{ab}\bigr),\\ E_{\mathrm{area}}&=\frac12\sum_{a\lt b}d_{ab}\,\frac{\partial E_{\mathrm{area}}}{\partial d_{ab}},\end{aligned}\]
-        the second identity because \(E_{\mathrm{area}}\) is homogeneous of degree 2 in \(d\). Split \(f(m_{abc})\) as in item 2 above. Because \(d=2\,\mathbf 1\mathbf 1^\top-2XX^\top\) has rank at most \(j+2\), every part except the one weighted by \(\delta^3\!f(0)\) can be evaluated in \(O(n^2j)\) operations. That part needs \(\sum_{c:\,A_{ac}A_{bc}=1}(d_{ac}+d_{bc})\) on each edge \(ab\), which takes one pass over the triangles of \(G\). One evaluation of \(E\) and \(\nabla E\) therefore costs \(O(n^2j+t(G))\), where \(t(G)\approx n^3/48\), against \(n^3/6\) for the direct triple sum. The page’s implementation matches the direct sum to machine precision (energy, gradient and the rank \(R\) below). The identities in items 2, 3 and 5 were also checked numerically.</li>
+        the second identity because \(E_{\mathrm{area}}\) is homogeneous of degree 2 in \(d\). For a fixed pair, write \(e=A_{ab}\) and expand in \(A_{ac}+A_{bc}\):
+        \[\begin{aligned}f(m_{abc})={}&f(e)+(A_{ac}+A_{bc})\,\delta f(e)\\&+A_{ac}A_{bc}\,\delta^2\!f(e),\end{aligned}\]
+        with \(\delta^2\!f(e)=\delta^2\!f(0)+e\,\delta^3\!f(0)\). Because \(d=2\,\mathbf 1\mathbf 1^\top-2Y\) has rank at most \(j+2\), every resulting term except the one weighted by \(e\,\delta^3\!f(0)\) is evaluated in \(O(n^2j)\) operations from products of \(A\) and \(A\circ d\) with \(n\times(j+1)\) matrices, together with the common-neighbour counts \((A^2)_{ab}\), which are computed once per graph with bitsets. The remaining term needs \(\sum_{c:\,A_{ac}A_{bc}=1}(d_{ac}+d_{bc})\) on each edge \(ab\). That is one pass over the triangles of \(G\), \(O(t(G)+|\mathcal E|\,n/w)\) operations with word size \(w=32\). On \(G(n,\tfrac12)\), with \(t(G)\approx n^3/48\), an evaluation of \(E\) and \(\nabla E\) therefore remains cubic, but with a far smaller constant than the \(\binom n3\) area evaluations of the direct sum. On a laptop it takes about 30 ms at \(n=600\) and 1 s at \(n=2{,}000\). On instances with \(n\le41\), \(j+1\le13\) and all three graph types, it agrees with the direct triple sum to relative error about \(10^{-15}\) in \(E\) and in the tangential gradient, and gives the same \(R\). The identities in items 2 and 3 were checked numerically to the same precision.</li>
     </ol>
 
     <h3>Dynamics</h3>
-    <p>Start from \(x_a\) independent and uniform on \(S^j\). Let \(P_a=I-x_ax_a^\top\) and \(h_a=P_a\nabla_{x_a}E\). Each step updates all vertices simultaneously:</p>
-    \[x_a\;\leftarrow\;\frac{x_a-\tau_a\,h_a/|h_a|}{\bigl|\,x_a-\tau_a\,h_a/|h_a|\,\bigr|},\]
-    <p>so \(x_a\) moves by the angle \(\arctan\tau_a\) along \(-h_a\). Under the Energy Lab rule, \(\tau_a=\min\bigl(0.05\,|h_a|,\ \pi/90\bigr)\), at most 2°. Under the recorded runs’ rule, \(\tau_a=\frac{\pi}{180}\,|h_a|/\max_b|h_b|\), so the vertex with the largest gradient moves 1°. There is no line search, so \(E\) need not decrease at every step. On \(S^4\) and above, the picture shows the cloud projected onto the top three principal axes of \(\sum_a x_ax_a^\top\).</p>
+    <p>Start from \(x_a\) independent and uniform on \(S^j\). Let \(h_a=(I-x_ax_a^\top)\nabla_{x_a}E\) be the Riemannian gradient. Each step moves all vertices at once by</p>
+    \[x_a\;\leftarrow\;\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|},\]
+    <p>which turns \(x_a\) by the angle \(\arctan(\eta_a|h_a|)\) along \(-h_a\). The Energy Lab rule takes \(\eta_a=\min\bigl(0.05,\ \tfrac{\pi}{90}/|h_a|\bigr)\): a fixed step, with each vertex’s turn capped just below 2°. The recorded runs’ rule takes \(\eta_a=\tfrac{\pi}{180}/\max_b|h_b|\) for every \(a\), so the vertex with the largest gradient turns by just under 1° and the others turn in proportion. Under the recorded rule the trajectory does not change when \(E\) is multiplied by a positive constant, so only the ratios of the weights \(k_s\), \(k_r\) and \(\mu f\) matter. Neither rule uses a line search, so \(E\) need not decrease at every step.</p>
+    <p>On \(S^2\) the picture is the sphere itself. On \(S^4\) and above it is a polar map about \(\hat s\), the mean direction of the marked set \(S\). Each vertex is drawn at a distance from the centre proportional to its angle from \(\hat s\), which is exact. Its direction from the centre is that of its tangent component at \(\hat s\), projected onto a plane that is carried smoothly from frame to frame. A marked vertex is measured instead from the mean direction of the other marked vertices. This removes the pull toward its own mean that any \(k\)-set shows: about \(1/\sqrt k\) in cosine, or about 9° at \(k=35\).</p>
 
     <h3>Graphs and read-outs</h3>
-    <p>\(A\) is drawn from \(G(n,\tfrac12)\), and \(S\subset[n]\) is a uniformly random \(k\)-set. There are three graph options:</p>
+    <p>\(S\subset[n]\) is the planted (or marked) \(k\)-set. There are three graph options:</p>
     <ul>
-      <li><em>Plain</em> planting sets \(A_{ab}=1\) for all pairs in \(S\), as in the Energy Lab.</li>
-      <li><em>Degree-matched</em> planting adds each missing pair \(\{a,b\}\subset S\) by a double edge switch \(\{au,bv\}\mapsto\{ab,uv\}\), with \(u,v\notin S\), \(au,bv\in E\) and \(uv\notin E\), so every vertex keeps its degree, as in the recorded runs.</li>
-      <li><em>No clique</em> leaves \(A\) unchanged and only marks \(S\).</li>
+      <li><em>Plain:</em> \(A_{ab}=1\) for all pairs in \(S\), and every other pair is an edge independently with probability \(\tfrac12\). This is the Energy Lab’s generator.</li>
+      <li><em>Degree-matched:</em> draw \(A\) from \(G(n,\tfrac12)\) and \(S\) uniformly and independently. Then add each missing pair \(\{a,b\}\subset S\) by a double edge switch \(\{au,bv\}\mapsto\{ab,uv\}\), with \(u\ne v\) outside \(S\), \(au,bv\in\mathcal E\) and \(uv\notin\mathcal E\). Every degree is preserved, so the degree sequence is that of the \(G(n,\tfrac12)\) sample and is independent of \(S\). The proposal’s in-browser experiments use this generator. The recorded runs use the same switch and also choose \(S\) with mean degree within 0.1 standard errors of the rest.</li>
+      <li><em>No clique:</em> \(A\) from \(G(n,\tfrac12)\), with \(S\) uniform and only marked.</li>
     </ul>
     <p>The read-outs are:</p>
     <ul>
       <li>the mean pairwise angle within \(S\), within a fixed random \(k\)-set disjoint from \(S\), and over all pairs;</li>
-      <li>the pair score \(z=-(\rho(S)-\bar\rho)/s_\rho\), where \(\rho(I)=\binom{|I|}{2}^{-1}\sum_{\{a,b\}\subset I}g_{ab}\), and \(\bar\rho\) and \(s_\rho\) are the mean and standard deviation of \(\rho\) over 200 uniformly random \(k\)-sets;</li>
+      <li>the pair score \(z=-(\rho(S)-\bar\rho)/s_\rho\), where \(\rho(I)=\binom{|I|}{2}^{-1}\sum_{\{a,b\}\subset I}g_{ab}\), and \(\bar\rho\) and \(s_\rho\) are the mean and sample standard deviation of \(\rho\) over 200 random \(k\)-sets, fixed for each graph;</li>
       <li>the triangle rank \(R\), defined below.</li>
     </ul>
     <p>Let \(\operatorname{w}(T)=\max_{\{a,b\}\subset T}\theta_{ab}\) be the width of a triangle, and \(\operatorname{w}_S=\min\{\operatorname{w}(T'):T'\in\operatorname{Tri}(G),\ T'\subset S\}\). Then</p>
     \[R=1+\#\bigl\{T\in\operatorname{Tri}(G):\ \operatorname{w}(T)\lt\operatorname{w}_S\bigr\}\]
-    <p>is the position of the first triangle inside \(S\) when the triangles of \(G\) are listed tightest (smallest width) first. Under a uniformly random order its expectation is \((t+1)/(P+1)\), where \(t=|\operatorname{Tri}(G)|\) and \(P\) is the number of triangles inside \(S\). Restricting to the common neighbours of a clique triangle multiplies \(\kappa\) by about \(\sqrt8\), as in Alon, Krivelevich and Sudakov. So for \(\kappa\) above about \(0.21\), one clique triangle leaves an instance above the message-passing threshold \(\kappa=1/\sqrt e\), and \(R\) counts the candidate triangles such a procedure would try.</p>
+    <p>is the position of the first triangle inside \(S\) when the triangles of \(G\) are listed by increasing width, with ties resolved in favour of \(S\). Under a uniformly random order its expectation is \((t(G)+1)/(P+1)\), where \(P\) is the number of triangles inside \(S\). Restricting to the common neighbourhood of a clique triangle leaves a planted instance on about \(n/8\) vertices with a clique of size \(k-3\), so \(\kappa\) grows by a factor of about \(\sqrt8\). This is the device of Alon, Krivelevich and Sudakov (1998). For \(\kappa\gt1/\sqrt{8e}\approx0.214\), the restricted instance lies above the threshold \(\kappa=1/\sqrt e\) of approximate message passing (Deshpande and Montanari, 2015). \(R\) is then the number of seed triangles, tried in order of width, that such a procedure uses up to and including its first clique triangle.</p>
 
     <h3>Not included here</h3>
     <p>The Energy Lab’s gather energy adds two terms whose evaluation needs a pass over all triples:</p>
-    \[\begin{aligned}E_1&=w_1\sum_{\{a,b\}\in E}\ \sum_{c:\ ac,\,bc\notin E}e^{-\varphi_{abc}^2/2s_1^2},\\ \varphi_{abc}&=\angle\Bigl(x_c,\frac{x_a+x_b}{|x_a+x_b|}\Bigr),\\ E_2&=w_2\sum_{c}\ \sum_{\substack{\{a,b\}\notin E\\ ac,\,bc\in E}}e^{-(\theta_{ac}^2+\theta_{bc}^2+\theta_{ab}^2)/2s_2^2}.\end{aligned}\]
-    <p>The gather energy uses \(k_s=5\), \(\theta_0=10^\circ\), \(c=0.5\), \(\sigma=30^\circ\), \(\mu=10\), \(f=(-8,0.1,0.1,4)\), \(w_1=w_2=1\) and \(s_1=s_2=15^\circ\). It runs in the <a href="../#energy-lab">Energy Lab</a> on small graphs. The transport-and-quench solver runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
+    \[\begin{aligned}E_1&=w_1\sum_{\{a,b\}\in\mathcal E}\ \sum_{c:\ ac,\,bc\notin\mathcal E}e^{-\varphi_{abc}^2/2s_1^2},\\ \varphi_{abc}&=\angle\Bigl(x_c,\frac{x_a+x_b}{|x_a+x_b|}\Bigr),\\ E_2&=w_2\sum_{c}\ \sum_{\substack{\{a,b\}\notin\mathcal E\\ ac,\,bc\in\mathcal E}}e^{-(\theta_{ac}^2+\theta_{bc}^2+\theta_{ab}^2)/2s_2^2}.\end{aligned}\]
+    <p>The gather energy uses \(k_s=5\), \(\theta_0=10^\circ\), \(k_r=0.5\), \(\sigma=30^\circ\), \(\mu=10\), \(f=(-8,0.1,0.1,4)\), \(w_1=w_2=1\) and \(s_1=s_2=15^\circ\). It runs on small graphs in the <a href="../#energy-lab">Energy Lab</a>, which calls \(k_r\) “\(c\)”. The transport-and-quench solver runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
   </section>
 </div>
 
@@ -268,8 +279,8 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     { title: 'Recorded quench on S⁸ (n = 1,000)', text: 'κ = 1, with the recorded runs’ energy and step rule. 1,000 steps, about 3 minutes.', set: { n: 1000, k: 32, kind: 'matched', dim: 9, preset: 'quench', rule: 'max', steps: 1000 } },
   ];
 
-  const worker = new Worker('lab-worker.js');
-  const st = { marks: null, T: 0, P: 0, X: null, dim: 3, n: 600, running: false, hist: [], yaw: 0.6, pitch: 0.35, basis: null, ready: false, kind: 'matched' };
+  const worker = new Worker('lab-worker.js?v=2');
+  const st = { marks: null, T: 0, P: 0, X: null, dim: 3, n: 600, running: false, hist: [], yaw: 0.6, pitch: 0.35, polar: null, gen: 0, ready: false, kind: 'matched' };
 
   // ---------------------------------------------------------------- controls
   function readSetup() {
@@ -298,12 +309,13 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   function updateKappa() { const s = readSetup(); $('kappa').textContent = `κ = ${(s.k / Math.sqrt(s.n)).toFixed(2)}`; }
   function setup() {
     const s = readSetup(); $('k').value = s.k; updateKappa();
-    st.ready = false; st.running = false; st.hist = []; st.basis = null; st.kind = s.kind; syncRun();
+    st.gen = (st.gen || 0) + 1; st.ready = false; st.running = false; st.hist = []; st.X = null; st.polar = null; st.dim = s.dim; st.kind = s.kind; syncRun();
     const name = s.kind === 'null' ? 'marked random set' : 'clique';
     $('markName').textContent = name; $('roCliqueLab').textContent = name; $('lgClique').textContent = name;
     setStatus(`Preparing a graph on ${fmt.format(s.n)} vertices…`);
     $('rankR').textContent = '–';
-    worker.postMessage(Object.assign({ cmd: 'setup' }, s));
+    worker.postMessage(Object.assign({ cmd: 'setup', gen: st.gen }, s));
+    drawSphere();
     sendParams();
   }
   function syncRun() { $('run').textContent = st.running ? 'Pause' : 'Run'; $('run').disabled = !st.ready; $('rankBtn').disabled = !st.ready || st.running; }
@@ -340,6 +352,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   // ---------------------------------------------------------------- worker messages
   worker.onmessage = ev => {
     const m = ev.data;
+    if (m.gen !== st.gen) return;   // from a setup that has since been replaced
     if (m.type === 'ready') {
       st.marks = m.marks; st.T = m.T; st.P = m.P; st.n = m.n; st.ready = true; syncRun();
       setStatus(`Graph ready: ${fmt.format(m.n)} vertices, ${fmt.format(m.T)} triangles. Press Run.`);
@@ -369,26 +382,55 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   }
 
   // ---------------------------------------------------------------- drawing
-  function pca3(X, n, D) {   // three widest directions of the cloud, warm-started and sign-aligned with the previous frame
-    if (D === 3) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-    const C = new Float64Array(D * D);
-    for (let i = 0; i < n; i++) for (let a = 0; a < D; a++) { const xa = X[D * i + a]; for (let b = 0; b < D; b++) C[a * D + b] += xa * X[D * i + b]; }
-    const prev = st.basis && st.basis[0].length === D ? st.basis : null, V = [];
-    for (let k = 0; k < 3; k++) {
-      let v = prev ? Float64Array.from(prev[k]) : new Float64Array(D).map((_, q) => q === k ? 1 : 0.1);
-      for (let it = 0; it < 40; it++) { const u = new Float64Array(D);
-        for (let a = 0; a < D; a++) for (let b = 0; b < D; b++) u[a] += C[a * D + b] * v[b];
-        for (const w of V) { let p = 0; for (let q = 0; q < D; q++) p += u[q] * w[q]; for (let q = 0; q < D; q++) u[q] -= p * w[q]; }
-        const r = Math.hypot(...u); if (r < 1e-12) break; v = u.map(x => x / r); }
-      if (prev) { let p = 0; for (let q = 0; q < D; q++) p += v[q] * prev[k][q]; if (p < 0) v = v.map(x => -x); }
-      V.push(v);
-    }
-    st.basis = V; return V;
+  // S^4 and above: a polar map about the marked set's mean direction s. The radius is the exact angle from s (for a marked
+  // vertex, from the mean direction of the other marked vertices, so a random set shows no pull toward its own mean). The
+  // direction around the centre is the tangent component at s projected onto a plane carried from frame to frame.
+  // Computed once per frame of X, so redraws (drag, resize) never move the points.
+  function polarLayout() {
+    if (st.polar && st.polar.X === st.X) return st.polar;
+    const n = st.n, D = st.dim, X = st.X, mk = st.marks, s = new Float64Array(D);
+    for (let i = 0; i < n; i++) if (mk[i]) for (let q = 0; q < D; q++) s[q] += X[D * i + q];
+    const sn = Math.hypot(...s), c = sn > 1e-9 ? s.map(v => v / sn) : s.map((_, q) => +(q === 0));
+    const prev = st.polar && st.polar.E[0].length === D ? st.polar.E : [], E = [];
+    for (let k = 0; k < 2; k++) {
+      const cands = (prev[k] ? [prev[k]] : []).concat(Array.from({ length: D }, (_, a) => Array.from({ length: D }, (_, q) => +(q === a))));
+      for (const v0 of cands) { const v = Float64Array.from(v0);
+        for (const w of [c, ...E]) { let p = 0; for (let q = 0; q < D; q++) p += v[q] * w[q]; for (let q = 0; q < D; q++) v[q] -= p * w[q]; }
+        const m = Math.hypot(...v); if (m > 0.3) { E.push(v.map(x => x / m)); break; } } }
+    const th = new Float64Array(n), ph = new Float64Array(n);
+    for (let i = 0; i < n; i++) { const o = D * i; let cs = 0, u = 0, v = 0;
+      for (let q = 0; q < D; q++) { const x = X[o + q]; u += x * E[0][q]; v += x * E[1][q]; }
+      if (mk[i]) { let dt = 0, nn = 0; for (let q = 0; q < D; q++) { const w = s[q] - X[o + q]; dt += X[o + q] * w; nn += w * w; } cs = nn > 1e-18 ? dt / Math.sqrt(nn) : 1; }
+      else for (let q = 0; q < D; q++) cs += X[o + q] * c[q];
+      th[i] = Math.acos(Math.max(-1, Math.min(1, cs))); ph[i] = Math.atan2(v, u); }
+    st.polar = { X, E, th, ph }; return st.polar;
+  }
+  function drawPolar(ctx, cx, cy, R) {
+    const rings = [30, 60, 90, 120, 150];
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fillStyle = '#fffefa'; ctx.fill(); ctx.strokeStyle = '#222431'; ctx.lineWidth = 1; ctx.stroke();
+    for (const a of rings) { ctx.beginPath(); ctx.arc(cx, cy, R * a / 180, 0, 2 * Math.PI); ctx.strokeStyle = a === 90 ? '#9aa0b4' : '#dedbe4'; ctx.setLineDash(a === 90 ? [4, 3] : []); ctx.stroke(); }
+    ctx.setLineDash([]);
+    if (st.X && st.marks) { const { th, ph } = polarLayout(), n = st.n, mk = st.marks, small = n > 1000 ? 0.8 : 1;
+    for (const pass of [0, 1]) for (let i = 0; i < n; i++) { if (mk[i] !== pass) continue;   // marked set drawn last so it stays visible
+      const r = R * th[i] / Math.PI, a = ph[i] + st.yaw;
+      ctx.globalAlpha = pass ? 1 : 0.6; ctx.beginPath(); ctx.arc(cx + r * Math.cos(a), cy - r * Math.sin(a), (pass ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
+      ctx.fillStyle = pass ? '#e05a1c' : '#9aa0b4'; ctx.fill(); } }
+    ctx.globalAlpha = 1; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = '#fffefa'; ctx.fillStyle = '#5c5d70';
+    for (const a of [...rings, 180]) { const y = cy - R * a / 180 - 1; ctx.strokeText(a + '°', cx + 4, y); ctx.fillText(a + '°', cx + 4, y); }
+    ctx.lineWidth = 1;
   }
   function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
   function drawSphere() {
     const cv = $('sphere'), [ctx, w, h] = sizeCanvas(cv), cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
     ctx.clearRect(0, 0, w, h);
+    const D = st.dim, name = $('markName').textContent;
+    if (D > 3) {
+      drawPolar(ctx, cx, cy, R);
+      $('viewNote').textContent = `${{ 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D]}: each vertex at its angle from the ${name}’s mean direction (exact) · drag to turn`;
+      cv.setAttribute('aria-label', `Polar map: each vertex drawn at its angle from the mean direction of the ${name}`);
+      return;
+    }
+    cv.setAttribute('aria-label', 'The vertices on the sphere; drag or use arrow keys to rotate, R to reset view');
     const cyw = Math.cos(st.yaw), syw = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
     const rot = c => { const x1 = cyw * c[0] + syw * c[2], z1 = -syw * c[0] + cyw * c[2]; return [x1, cp * c[1] - sp * z1, sp * c[1] + cp * z1]; };
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fillStyle = '#fffefa'; ctx.fill(); ctx.strokeStyle = '#222431'; ctx.lineWidth = 1; ctx.stroke();
@@ -397,15 +439,15 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       for (let s = 0; s <= 72; s++) { const p = rot(circ(2 * Math.PI * s / 72)), q = [cx + R * p[0], cy - R * p[1], p[2]];
         if (prev) { ctx.strokeStyle = prev[2] + q[2] > 0 ? '#9aa0b455' : '#9aa0b422'; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } prev = q; } }
     if (!st.X || !st.marks) return;
-    const n = st.n, D = st.dim, X = st.X, V = pca3(X, n, D), P3 = new Array(n);
-    for (let i = 0; i < n; i++) { const c = V.map(v => { let s = 0; for (let q = 0; q < D; q++) s += v[q] * X[D * i + q]; return s; }); P3[i] = rot(c); }
+    const n = st.n, X = st.X, P3 = new Array(n);
+    for (let i = 0; i < n; i++) P3[i] = rot([X[3 * i], X[3 * i + 1], X[3 * i + 2]]);
     const idx = [...Array(n).keys()].sort((a, b) => P3[a][2] - P3[b][2]), small = n > 1000 ? 0.8 : 1;
     for (const pass of [0, 1]) for (const i of idx) { const cl = st.marks[i]; if (cl !== pass) continue;   // clique drawn last so it stays visible
       const front = P3[i][2] > 0; ctx.globalAlpha = front ? 1 : 0.3;
       ctx.beginPath(); ctx.arc(cx + R * P3[i][0], cy - R * P3[i][1], (cl ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
       ctx.fillStyle = cl ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
     ctx.globalAlpha = 1;
-    $('viewNote').textContent = D > 3 ? `${{ 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D]} shown along its three widest directions · drag to rotate` : 'drag to rotate · faint = far side';
+    $('viewNote').textContent = 'drag to rotate · faint = far side';
   }
   function drawChart() {
     const cv = $('chart'), [ctx, w, h] = sizeCanvas(cv), L = 36, Rm = 10, T = 10, B = 26, H = st.hist;
