@@ -233,7 +233,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <p>From i.i.d.\ uniform points on \(S^j\), each step retracts along the Riemannian gradient \(h_a=(I-x_ax_a^\top)\nabla_{x_a}E\):
     \[x_a\;\leftarrow\;\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|},\]
     turning \(x_a\) by \(\arctan(\eta_a|h_a|)\). The <em>Energy Lab</em> rule caps each vertex at 2° (\(\eta_a=\min(0.05,\ \tfrac{\pi}{90}/|h_a|)\)); the <em>recorded</em> rule rescales globally so the largest turn is 1° (\(\eta_a=\tfrac{\pi}{180}/\max_b|h_b|\)), making trajectories invariant to positive rescaling of \(E\). Neither uses a line search, so \(E\) need not decrease monotonically.</p>
-    <p>On \(S^2\) we draw the sphere directly. On \(S^4\) and above we show a polar projection around the clique’s mean direction \(\hat s\) (using leave-one-out means for clique vertices to remove the \(O(1/\sqrt k)\) self-alignment bias), with radial distance equal to the exact geodesic angle from \(\hat s\).</p>
+    <p>On \(S^2\) we draw the sphere directly. On \(S^4\) and above we show the orthogonal projection onto the top three principal directions of \(X^\top X\) (unsupervised, sign-aligned across frames): isotropic bulk points sit inside the unit ball at radius \(\approx\sqrt{3/(j+1)}\), while a gathered clique aligns with a leading principal direction and emerges near the boundary.</p>
 
     <h3>Graphs and read-outs</h3>
     <p>Let \(S\subset[n]\) be a uniformly random \(k\)-set. Three graph models are available:</p>
@@ -379,54 +379,32 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   }
 
   // ---------------------------------------------------------------- drawing
-  // S^4 and above: a polar map about the marked set's mean direction s. The radius is the exact angle from s (for a marked
-  // vertex, from the mean direction of the other marked vertices, so a random set shows no pull toward its own mean). The
-  // direction around the centre is the tangent component at s projected onto a plane carried from frame to frame.
-  // Computed once per frame of X, so redraws (drag, resize) never move the points.
-  function polarLayout() {
-    if (st.polar && st.polar.X === st.X) return st.polar;
-    const n = st.n, D = st.dim, X = st.X, mk = st.marks, s = new Float64Array(D);
-    for (let i = 0; i < n; i++) if (mk[i]) for (let q = 0; q < D; q++) s[q] += X[D * i + q];
-    const sn = Math.hypot(...s), c = sn > 1e-9 ? s.map(v => v / sn) : s.map((_, q) => +(q === 0));
-    const prev = st.polar && st.polar.E[0].length === D ? st.polar.E : [], E = [];
-    for (let k = 0; k < 2; k++) {
-      const cands = (prev[k] ? [prev[k]] : []).concat(Array.from({ length: D }, (_, a) => Array.from({ length: D }, (_, q) => +(q === a))));
-      for (const v0 of cands) { const v = Float64Array.from(v0);
-        for (const w of [c, ...E]) { let p = 0; for (let q = 0; q < D; q++) p += v[q] * w[q]; for (let q = 0; q < D; q++) v[q] -= p * w[q]; }
-        const m = Math.hypot(...v); if (m > 0.3) { E.push(v.map(x => x / m)); break; } } }
-    const th = new Float64Array(n), ph = new Float64Array(n);
-    for (let i = 0; i < n; i++) { const o = D * i; let cs = 0, u = 0, v = 0;
-      for (let q = 0; q < D; q++) { const x = X[o + q]; u += x * E[0][q]; v += x * E[1][q]; }
-      if (mk[i]) { let dt = 0, nn = 0; for (let q = 0; q < D; q++) { const w = s[q] - X[o + q]; dt += X[o + q] * w; nn += w * w; } cs = nn > 1e-18 ? dt / Math.sqrt(nn) : 1; }
-      else for (let q = 0; q < D; q++) cs += X[o + q] * c[q];
-      th[i] = Math.acos(Math.max(-1, Math.min(1, cs))); ph[i] = Math.atan2(v, u); }
-    st.polar = { X, E, th, ph }; return st.polar;
-  }
-  function drawPolar(ctx, cx, cy, R) {
-    const rings = [30, 60, 90, 120, 150];
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fillStyle = '#fffefa'; ctx.fill(); ctx.strokeStyle = '#222431'; ctx.lineWidth = 1; ctx.stroke();
-    for (const a of rings) { ctx.beginPath(); ctx.arc(cx, cy, R * a / 180, 0, 2 * Math.PI); ctx.strokeStyle = a === 90 ? '#9aa0b4' : '#dedbe4'; ctx.setLineDash(a === 90 ? [4, 3] : []); ctx.stroke(); }
-    ctx.setLineDash([]);
-    if (st.X && st.marks) { const { th, ph } = polarLayout(), n = st.n, mk = st.marks, small = n > 1000 ? 0.8 : 1;
-    for (const pass of [0, 1]) for (let i = 0; i < n; i++) { if (mk[i] !== pass) continue;   // marked set drawn last so it stays visible
-      const r = R * th[i] / Math.PI, a = ph[i] + st.yaw;
-      ctx.globalAlpha = pass ? 1 : 0.6; ctx.beginPath(); ctx.arc(cx + r * Math.cos(a), cy - r * Math.sin(a), (pass ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
-      ctx.fillStyle = pass ? '#e05a1c' : '#9aa0b4'; ctx.fill(); } }
-    ctx.globalAlpha = 1; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 3; ctx.strokeStyle = '#fffefa'; ctx.fillStyle = '#5c5d70';
-    for (const a of [...rings, 180]) { const y = cy - R * a / 180 - 1; ctx.strokeText(a + '°', cx + 4, y); ctx.fillText(a + '°', cx + 4, y); }
-    ctx.lineWidth = 1;
+  // S^4 and above: unsupervised 3D projection onto the top three principal directions of X^T X,
+  // warm-started and sign-aligned across frames so the cloud never flips during a run.
+  function pca3(X, n, D) {
+    if (D === 3) return [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    if (st.pca && st.pca.X === X) return st.pca.V;
+    const C = new Float64Array(D * D);
+    for (let i = 0; i < n; i++) for (let a = 0; a < D; a++) { const xa = X[D * i + a]; for (let b = 0; b < D; b++) C[a * D + b] += xa * X[D * i + b]; }
+    const prev = st.pca && st.pca.V[0].length === D ? st.pca.V : null, V = [];
+    for (let k = 0; k < 3; k++) {
+      let v = prev ? Float64Array.from(prev[k]) : new Float64Array(D).map((_, q) => q === k ? 1 : 0.1);
+      for (let it = 0; it < 40; it++) {
+        const u = new Float64Array(D);
+        for (let a = 0; a < D; a++) for (let b = 0; b < D; b++) u[a] += C[a * D + b] * v[b];
+        for (const w of V) { let p = 0; for (let q = 0; q < D; q++) p += u[q] * w[q]; for (let q = 0; q < D; q++) u[q] -= p * w[q]; }
+        const r = Math.hypot(...u); if (r < 1e-12) break; v = u.map(x => x / r);
+      }
+      if (prev) { let p = 0; for (let q = 0; q < D; q++) p += v[q] * prev[k][q]; if (p < 0) v = v.map(x => -x); }
+      V.push(v);
+    }
+    st.pca = { X, V }; return V;
   }
   function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
   function drawSphere() {
     const cv = $('sphere'), [ctx, w, h] = sizeCanvas(cv), cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
     ctx.clearRect(0, 0, w, h);
-    const D = st.dim, name = $('markName').textContent;
-    if (D > 3) {
-      drawPolar(ctx, cx, cy, R);
-      $('viewNote').textContent = `${{ 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D]}: each vertex at its angle from the ${name}’s mean direction (exact) · drag to turn`;
-      cv.setAttribute('aria-label', `Polar map: each vertex drawn at its angle from the mean direction of the ${name}`);
-      return;
-    }
+    const D = st.dim;
     cv.setAttribute('aria-label', 'The vertices on the sphere; drag or use arrow keys to rotate, R to reset view');
     const cyw = Math.cos(st.yaw), syw = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
     const rot = c => { const x1 = cyw * c[0] + syw * c[2], z1 = -syw * c[0] + cyw * c[2]; return [x1, cp * c[1] - sp * z1, sp * c[1] + cp * z1]; };
@@ -436,15 +414,18 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       for (let s = 0; s <= 72; s++) { const p = rot(circ(2 * Math.PI * s / 72)), q = [cx + R * p[0], cy - R * p[1], p[2]];
         if (prev) { ctx.strokeStyle = prev[2] + q[2] > 0 ? '#9aa0b455' : '#9aa0b422'; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } prev = q; } }
     if (!st.X || !st.marks) return;
-    const n = st.n, X = st.X, P3 = new Array(n);
-    for (let i = 0; i < n; i++) P3[i] = rot([X[3 * i], X[3 * i + 1], X[3 * i + 2]]);
+    const n = st.n, X = st.X, V = pca3(X, n, D), P3 = new Array(n);
+    for (let i = 0; i < n; i++) {
+      if (D === 3) P3[i] = rot([X[3 * i], X[3 * i + 1], X[3 * i + 2]]);
+      else { const c = [0, 0, 0]; for (let k = 0; k < 3; k++) { let s = 0; for (let q = 0; q < D; q++) s += V[k][q] * X[D * i + q]; c[k] = s; } P3[i] = rot(c); }
+    }
     const idx = [...Array(n).keys()].sort((a, b) => P3[a][2] - P3[b][2]), small = n > 1000 ? 0.8 : 1;
     for (const pass of [0, 1]) for (const i of idx) { const cl = st.marks[i]; if (cl !== pass) continue;   // clique drawn last so it stays visible
       const front = P3[i][2] > 0; ctx.globalAlpha = front ? 1 : 0.3;
       ctx.beginPath(); ctx.arc(cx + R * P3[i][0], cy - R * P3[i][1], (cl ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
       ctx.fillStyle = cl ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
     ctx.globalAlpha = 1;
-    $('viewNote').textContent = 'drag to rotate · faint = far side';
+    $('viewNote').textContent = D > 3 ? `${{ 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D]} projected onto top 3 principal axes · drag to rotate` : 'drag to rotate · faint = far side';
   }
   function drawChart() {
     const cv = $('chart'), [ctx, w, h] = sizeCanvas(cv), L = 36, Rm = 10, T = 10, B = 26, H = st.hist;
