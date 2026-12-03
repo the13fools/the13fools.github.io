@@ -76,6 +76,14 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
 .try span { font-size: .78rem; color: var(--muted); line-height: 1.35 }
 .try:hover { border-color: var(--muted) }
 .try[aria-pressed="true"] { border-color: var(--clique); background: #fdf5ef }
+.sphere-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: .86rem }
+.sphere-pick > b { font-weight: 650 }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden }
+.seg button { font: 600 .86rem var(--body); color: var(--ink); background: var(--ground); border: 0; border-left: 1px solid var(--rule); padding: 6px 15px; cursor: pointer }
+.seg button:first-child { border-left: 0 }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--pane) }
+.seg button:focus-visible { outline: 2px solid var(--clique); outline-offset: -2px }
+.sphere-pick .note { color: var(--muted); font-size: .8rem }
 .scroll-hint { display: none; font-size: .76rem; color: var(--muted) }
 @media (max-width: 640px) { .scroll-hint { display: block } }
 .notes { display: grid; gap: 10px; font-size: .92rem }
@@ -112,6 +120,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
         <button class="btn" id="newstart" type="button">New start</button>
       </div>
     </div>
+    <div class="sphere-pick"><b id="sphereLab">Sphere</b><div class="seg" id="spherePick" role="group" aria-labelledby="sphereLab"><button type="button" data-dim="3" aria-pressed="true">S²</button><button type="button" data-dim="5" aria-pressed="false">S⁴</button><button type="button" data-dim="9" aria-pressed="false">S⁸</button></div><span class="note">Each preset runs on the sphere chosen here, computed live in your browser.</span></div>
     <div class="tries" id="tries"></div>
     <div class="actions"><span class="status" id="status" role="status">Preparing the graph…</span></div>
   </section>
@@ -163,11 +172,11 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     </div>
     <div class="setup">
       <label class="field"><span>Energy</span>
-        <select id="preset"><option value="ratio">Phase family (Lab)</option><option value="quench">Quench (recorded)</option><option value="custom">Custom weights</option></select></label>
+        <select id="preset"><option value="ratio">Phase family (Lab)</option><option value="quench">Quench (proposal’s runs)</option><option value="custom">Custom weights</option></select></label>
       <div class="field" id="ratioField"><span>Ratio <var>r</var> = <var>f</var>(3)/|<var>f</var>(0)|</span>
         <div class="ratio"><input id="ratio" type="range" min="0" max="4" step="0.05" value="0.5" aria-label="Weight ratio r"><output id="ratioOut">0.5</output></div></div>
       <label class="field"><span>Step rule</span>
-        <select id="rule"><option value="lab">Energy Lab (≤2°/pt)</option><option value="max">Recorded (1° max)</option></select></label>
+        <select id="rule"><option value="lab">Energy Lab (≤2°/pt)</option><option value="max">Proposal’s runs (1° max)</option></select></label>
       <label class="field"><span>Steps per run</span>
         <select id="steps"><option>100</option><option selected>320</option><option value="1000">1,000</option><option value="3000">3,000</option></select></label>
     </div>
@@ -233,8 +242,8 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <p>From i.i.d. uniform points on \(S^j\), each step retracts along the Riemannian gradient \(h_a=(I-x_ax_a^\top)\nabla_{x_a}E\):
     \[x_a\;\leftarrow\;\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|},\]
     turning \(x_a\) by \(\arctan(\eta_a|h_a|)\). The <em>Energy Lab</em> rule caps each vertex at 2° (\(\eta_a=\min(0.05,\ \tfrac{\pi}{90}/|h_a|)\)); the <em>recorded</em> rule rescales globally so the largest turn is 1° (\(\eta_a=\tfrac{\pi}{180}/\max_b|h_b|\)), making trajectories invariant to positive rescaling of \(E\). Neither uses a line search, so \(E\) need not decrease monotonically.</p>
-    <p>On \(S^2\) the picture is the sphere itself. On \(S^4\) and above it is a globe whose pole (marked +) is \(\hat s\), the mean direction of the marked set \(S\). Each vertex is drawn at its exact angle from \(\hat s\); a marked vertex is measured from the mean direction of the other marked vertices, which removes the pull of about \(1/\sqrt k\) in cosine that any \(k\)-set has toward its own mean. Its longitude is the direction of its component orthogonal to \(\hat s\), projected onto a plane carried from frame to frame, and has no metric meaning. On \(S^8\), most of a uniform cloud lies within about 20° of the equator of any pole, so the bulk forms a band and a gathered clique forms a cap. At the end of the \(S^8\) preset, the middle 80% of the clique lies 27–54° from \(\hat s\) and the middle 80% of the other vertices 67–114°.</p>
-    <p>Principal axes do not help here. The \(N_0\) term drives \(K\) to \(I/(j+1)\) (item 3), and in the \(S^8\) preset every eigenvalue of \(K\) is within 2% of \(1/9\) from step 25 on. The top three principal directions are then arbitrary: between snapshots 25 to 300 steps apart their span turns by 33–89°, and at step 300 \(\hat s\) is 81° from it.</p>
+    <p>On \(S^2\) the picture is the sphere itself. On \(S^4\) and above it is a globe whose pole (marked +) is \(\hat s\), the mean direction of the marked set \(S\). Each vertex is drawn at its exact angle from \(\hat s\); a marked vertex is measured from the mean direction of the other marked vertices, which removes the pull of about \(1/\sqrt k\) in cosine that any \(k\)-set has toward its own mean. Its longitude is the direction of its component orthogonal to \(\hat s\), projected onto a plane carried from frame to frame, and has no metric meaning. On \(S^8\), most of a uniform cloud lies within about 20° of the equator of any pole, so the bulk forms a band and a gathered clique forms a cap. At the end of the \(n=1{,}000\) quench preset on \(S^8\), the middle 80% of the clique lies 21–54° from \(\hat s\) and the middle 80% of the other vertices 66–113°.</p>
+    <p>Principal axes do not help here. The \(N_0\) term drives \(K\) to \(I/(j+1)\) (item 3); in that run every eigenvalue of \(K\) is within 3% of \(1/9\) from step 100 on. The top three principal directions are then arbitrary: between snapshots 25 to 300 steps apart their span turns by 14–76°, so a projection onto them rotates for reasons unrelated to the clique.</p>
 
     <h3>Graphs and read-outs</h3>
     <p>Let \(S\subset[n]\) be a uniformly random \(k\)-set. Three graph models are available:</p>
@@ -270,11 +279,13 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     ratio: r => ({ ks: 1, th0: 10, rc: 0, rs: 30, mu: 10, f: [-4, 0, 0, 4 * r] }),
     quench: () => ({ ks: 5, th0: 10, rc: 0, rs: 30, mu: 10, f: [-16, 0.1, 0, 1] }),
   };
+  // Preset results quoted below: graph seed 5, start seed 1, mean pair angle of the clique at the end (one graph, one start).
   const TRIES = [
-    { title: 'Clique gathers (n = 600)', text: 'κ ≈ 1.4 in the phase family at r = 0.5, on S². About 10 s.', set: { n: 600, k: 35, kind: 'matched', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'A smaller clique (n = 600)', text: 'The same energy with κ ≈ 0.7.', set: { n: 600, k: 17, kind: 'matched', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'No clique (n = 600)', text: 'The same energy with a random set marked: the control.', set: { n: 600, k: 35, kind: 'null', dim: 3, preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'Recorded quench on S⁸ (n = 1,000)', text: 'κ = 1, with the recorded runs’ energy and step rule. 1,000 steps, about 3 minutes.', set: { n: 1000, k: 32, kind: 'matched', dim: 9, preset: 'quench', rule: 'max', steps: 1000 } },
+    { title: 'Clique gathers (n = 600, κ ≈ 1.4)', text: 'Phase family at r = 0.5. The clique ends at 21° on S², 23° on S⁴ and 29° on S⁸; random sets stay near 90°. About 10 s.', set: { n: 600, k: 35, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'κ ≈ 1 (n = 600)', text: 'The same energy. S² leaves the clique at 71°; S⁴ and S⁸ gather it to 35° and 49°.', set: { n: 600, k: 24, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'A smaller clique (n = 600, κ ≈ 0.7)', text: 'On this graph S² does best: 60°, against 76° on S⁴ and 80° on S⁸.', set: { n: 600, k: 17, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'No clique (n = 600)', text: 'The same energy with a random set marked, the control. It stays at 86–91° on every sphere.', set: { n: 600, k: 35, kind: 'null', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'Quench at n = 1,000 (κ = 1)', text: 'The proposal’s runs’ energy and step rule, 1,000 steps, about 2–3 minutes. The clique ends at 75° on S², 39° on S⁴ and 53° on S⁸.', set: { n: 1000, k: 32, kind: 'matched', preset: 'quench', rule: 'max', steps: 1000 } },
   ];
 
   const worker = new Worker('lab-worker.js?v=2');
@@ -338,7 +349,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   $('rankBtn').addEventListener('click', () => { $('rankNote').textContent = 'Ranking…'; worker.postMessage({ cmd: 'rank' }); });
 
   function applyTry(t, idx) {
-    const s = t.set; $('n').value = s.n; st.n = s.n; $('k').value = s.k; $('kind').value = s.kind; $('dim').value = s.dim;
+    const s = t.set; $('n').value = s.n; st.n = s.n; $('k').value = s.k; $('kind').value = s.kind; st.tryIdx = idx;   // the sphere stays as chosen
     $('preset').value = s.preset; if (s.r !== undefined) { $('ratio').value = s.r; $('ratioOut').textContent = s.r; }
     $('rule').value = s.rule; $('steps').value = s.steps; $('gseed').value = 5; $('sseed').value = 1;
     [...$('tries').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === idx)));
@@ -348,6 +359,15 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   TRIES.forEach((t, idx) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'try';
     b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `<b>${t.title}</b><span>${t.text}</span>`; b.addEventListener('click', () => applyTry(t, idx)); $('tries').appendChild(b); });
+  // The sphere switch: with a preset chosen, rerun that preset on the new sphere; otherwise start afresh on it.
+  function syncPick() { const d = $('dim').value; [...$('spherePick').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dim === d))); }
+  $('spherePick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.dim === $('dim').value) return;
+    $('dim').value = b.dataset.dim; syncPick();
+    if (st.tryIdx != null) applyTry(TRIES[st.tryIdx], st.tryIdx); else setup(); });
+  $('dim').addEventListener('change', syncPick);
+  // Editing the setup by hand leaves the preset.
+  ['n', 'k', 'kind', 'gseed', 'sseed', 'preset', 'ratio', 'rule', 'steps'].forEach(id => $(id).addEventListener('change', () => { st.tryIdx = null;
+    [...$('tries').children].forEach(b => b.setAttribute('aria-pressed', 'false')); }));
 
   // ---------------------------------------------------------------- worker messages
   worker.onmessage = ev => {
@@ -386,7 +406,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   // is its exact angle from s (for a marked vertex, from the mean direction of the other marked vertices, so a random set
   // shows no pull toward its own mean). Its longitude is the direction of its component orthogonal to s, projected onto a
   // plane carried from frame to frame; it has no metric meaning. Not principal axes: the energy drives X^T X to (n/(j+1)) I,
-  // so the top three principal directions are arbitrary and wander (S^8 preset: eigenvalues within 2% from step 25 on).
+  // so the top three principal directions are arbitrary and wander (S^8 quench preset: eigenvalues within 3% of 1/9 from step 100 on).
   // Computed once per frame of X, so rotating the view never moves the points.
   function globeLayout() {
     if (st.globe && st.globe.X === st.X) return st.globe;
@@ -488,7 +508,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   if (q.has('k')) $('k').value = q.get('k'); else if (q.has('n')) $('k').value = Math.round(1.43 * Math.sqrt(st.n));
   for (const id of ['kind', 'dim', 'preset', 'rule', 'steps']) if (q.has(id) && [...$(id).options].some(o => o.value === q.get(id))) $(id).value = q.get(id);
   if (q.has('r')) { $('ratio').value = q.get('r'); $('ratioOut').textContent = $('ratio').value; }
-  applyPreset(); setup(); drawChart();
+  applyPreset(); syncPick(); setup(); drawChart();
 })();
 </script>
 </body>
