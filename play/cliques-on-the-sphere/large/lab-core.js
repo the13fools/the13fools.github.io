@@ -224,25 +224,41 @@
     return { R: above + 1, T: G.T, P: G.P, angle: Math.acos(best) / D2R };
   }
 
-  // The tightest triangle of G: the one whose largest pairwise angle is smallest, first in triangleRank's order. Uses no labels.
-  // Warm start: prev (a triangle of G) keeps its place unless another is tighter by more than marginDeg, so the choice does not
-  // flicker between near-ties, and only edges tighter than the threshold are scanned.
-  function tightestTriangle(G, S, prev, marginDeg) {
-    const n = G.n, W = G.W, up = G.up, g = S.g;
-    let best = -2, tri = null;
-    if (prev) { const [a, b, c] = prev, s0 = Math.min(g[a * n + b], g[a * n + c], g[b * n + c]);
-      best = Math.cos(Math.max(0, Math.acos(s0) - (marginDeg || 0) * D2R)); tri = prev; }
+  // The K tightest triangles of G, tightest first, as [{ tri, s }] with s the cosine of the largest pairwise angle. Uses no labels.
+  // Warm start: the K triangles of the previous call (prev, any order) bound the K-th best from below, so only edges tighter than
+  // that bound are scanned.
+  function tightestTriangles(G, S, K, prev) {
+    const n = G.n, W = G.W, up = G.up, g = S.g, val = new Float64Array(K), tri = new Int32Array(3 * K);
+    let thr = -2, cnt = 0, wi = 0;
+    if (prev && prev.length >= K) { const v = prev.map(([a, b, c]) => Math.min(g[a * n + b], g[a * n + c], g[b * n + c])).sort((x, y) => y - x); thr = v[K - 1] - 1e-12; }
+    let bound = thr;
     for (let a = 0; a < n; a++) { const ua = a * W, ra = a * n;
       for (let wb = 0; wb < W; wb++) { let mb = up[ua + wb];
-        while (mb) { const tb = mb & -mb, b = (wb << 5) + 31 - Math.clz32(tb); mb ^= tb; const gab = g[ra + b]; if (gab <= best) continue;
+        while (mb) { const tb = mb & -mb, b = (wb << 5) + 31 - Math.clz32(tb); mb ^= tb; const gab = g[ra + b]; if (gab <= bound) continue;
           const ub = b * W, rb = b * n;
           for (let wc = b >>> 5; wc < W; wc++) { let mc = up[ua + wc] & up[ub + wc];
             while (mc) { const tc = mc & -mc, c = (wc << 5) + 31 - Math.clz32(tc); mc ^= tc;
-              const s = Math.min(gab, g[ra + c], g[rb + c]); if (s > best) { best = s; tri = [a, b, c]; } } } } } }
-    return tri;
+              const s = Math.min(gab, g[ra + c], g[rb + c]); if (s <= bound) continue;
+              const i = cnt < K ? cnt++ : wi; val[i] = s; tri[3 * i] = a; tri[3 * i + 1] = b; tri[3 * i + 2] = c;
+              if (cnt === K) { wi = 0; for (let j = 1; j < K; j++) if (val[j] < val[wi]) wi = j; bound = Math.max(thr, val[wi]); } } } } } }
+    const out = []; for (let i = 0; i < cnt; i++) out.push({ tri: [tri[3 * i], tri[3 * i + 1], tri[3 * i + 2]], s: val[i] });
+    return out.sort((x, y) => y.s - x.s);
   }
 
-  const core = { D2R, mulberry32, plainGraph, matchedGraph, makeGraph, prepare, randomStart, workspace, energyGrad, step, gram, meanAngle, meanAngleAll, pairZ, randomSets, triangleRank, tightestTriangle };
+  // Of the candidate triangles, the one whose centre (mean direction of its three points) is nearest the mean direction of the
+  // vertex set 'set'. Returns { tri, rank (1 = tightest), angle (degrees) }. The previous pick is kept unless another is nearer by
+  // more than marginDeg.
+  function nearestTriangle(X, D, cands, set, prev, marginDeg) {
+    const m = new Float64Array(D); for (const v of set) for (let q = 0; q < D; q++) m[q] += X[D * v + q];
+    const mn = Math.hypot(...m) || 1; let best = null, keep = null;
+    cands.forEach((cd, i) => { const c = new Float64Array(D); for (const v of cd.tri) for (let q = 0; q < D; q++) c[q] += X[D * v + q];
+      let dot = 0; for (let q = 0; q < D; q++) dot += c[q] * m[q]; const ang = Math.acos(Math.max(-1, Math.min(1, dot / ((Math.hypot(...c) || 1) * mn)))) / D2R;
+      const r = { tri: cd.tri, rank: i + 1, angle: ang }; if (!best || ang < best.angle) best = r;
+      if (prev && cd.tri.join() === prev.tri.join()) keep = r; });
+    return keep && best && keep.angle <= best.angle + (marginDeg || 0) ? keep : best;
+  }
+
+  const core = { D2R, mulberry32, plainGraph, matchedGraph, makeGraph, prepare, randomStart, workspace, energyGrad, step, gram, meanAngle, meanAngleAll, pairZ, randomSets, triangleRank, tightestTriangles, nearestTriangle };
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   root.LabCore = core;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
