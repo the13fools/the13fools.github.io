@@ -1,12 +1,13 @@
 // Energy Lab on larger graphs: the relaxation runs here, off the page's thread (Wren, 2026-12-02).
-importScripts('lab-core.js?v=2');
+importScripts('lab-core.js?v=3');
 const L = self.LabCore;
 let G = null, graphKey = '', X = null, S = null, dim = 3, P = null, rule = 'lab', cap = 2;
+let tight = null;   // the graph's tightest triangle, for the label-blind globe
 let gen = 0, running = false, steps = 0, target = 0, last = null, msPerStep = null, sets = null, ctrl = null, token = 0;
 
 function stats() {
-  L.gram(G, X, dim, S);
-  return { step: steps, clique: L.meanAngle(G, S, G.marked), ctrl: L.meanAngle(G, S, ctrl), all: L.meanAngleAll(G, S),
+  L.gram(G, X, dim, S); tight = L.tightestTriangle(G, S, tight, 1);
+  return { tight, step: steps, clique: L.meanAngle(G, S, G.marked), ctrl: L.meanAngle(G, S, ctrl), all: L.meanAngleAll(G, S),
     z: L.pairZ(X, dim, G.marked, sets), E: last ? last.E : null, ms: msPerStep };
 }
 function frame(extra) {
@@ -36,7 +37,7 @@ self.onmessage = ev => {
         sets = L.randomSets(m.n, m.k, 200, 0x9e37);
         const r = L.mulberry32(m.gseed * 31 + 7); ctrl = [];   // a fixed random set of unmarked vertices, the same size as the clique
         while (ctrl.length < Math.min(m.k, m.n - m.k)) { const v = Math.floor(r() * m.n); if (!G.marks[v] && !ctrl.includes(v)) ctrl.push(v); } }
-      dim = m.dim; X = L.randomStart(m.n, m.sseed, dim); S = L.workspace(m.n, dim); steps = 0; last = null; msPerStep = null;
+      dim = m.dim; X = L.randomStart(m.n, m.sseed, dim); S = L.workspace(m.n, dim); steps = 0; last = null; msPerStep = null; tight = null;
       self.postMessage({ type: 'ready', gen, n: G.n, marks: G.marks, deg: Array.from(G.deg), T: G.T, P: G.P, prepMs: performance.now() - t0 });
       frame({ rank: rank() });
     } else if (m.cmd === 'params') {

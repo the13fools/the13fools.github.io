@@ -224,7 +224,25 @@
     return { R: above + 1, T: G.T, P: G.P, angle: Math.acos(best) / D2R };
   }
 
-  const core = { D2R, mulberry32, plainGraph, matchedGraph, makeGraph, prepare, randomStart, workspace, energyGrad, step, gram, meanAngle, meanAngleAll, pairZ, randomSets, triangleRank };
+  // The tightest triangle of G: the one whose largest pairwise angle is smallest, first in triangleRank's order. Uses no labels.
+  // Warm start: prev (a triangle of G) keeps its place unless another is tighter by more than marginDeg, so the choice does not
+  // flicker between near-ties, and only edges tighter than the threshold are scanned.
+  function tightestTriangle(G, S, prev, marginDeg) {
+    const n = G.n, W = G.W, up = G.up, g = S.g;
+    let best = -2, tri = null;
+    if (prev) { const [a, b, c] = prev, s0 = Math.min(g[a * n + b], g[a * n + c], g[b * n + c]);
+      best = Math.cos(Math.max(0, Math.acos(s0) - (marginDeg || 0) * D2R)); tri = prev; }
+    for (let a = 0; a < n; a++) { const ua = a * W, ra = a * n;
+      for (let wb = 0; wb < W; wb++) { let mb = up[ua + wb];
+        while (mb) { const tb = mb & -mb, b = (wb << 5) + 31 - Math.clz32(tb); mb ^= tb; const gab = g[ra + b]; if (gab <= best) continue;
+          const ub = b * W, rb = b * n;
+          for (let wc = b >>> 5; wc < W; wc++) { let mc = up[ua + wc] & up[ub + wc];
+            while (mc) { const tc = mc & -mc, c = (wc << 5) + 31 - Math.clz32(tc); mc ^= tc;
+              const s = Math.min(gab, g[ra + c], g[rb + c]); if (s > best) { best = s; tri = [a, b, c]; } } } } } }
+    return tri;
+  }
+
+  const core = { D2R, mulberry32, plainGraph, matchedGraph, makeGraph, prepare, randomStart, workspace, energyGrad, step, gram, meanAngle, meanAngleAll, pairZ, randomSets, triangleRank, tightestTriangle };
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
   root.LabCore = core;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

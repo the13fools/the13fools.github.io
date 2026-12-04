@@ -133,7 +133,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       <canvas id="sphere" width="800" height="800" tabindex="0" role="application" aria-label="The vertices on the sphere; drag or use arrow keys to rotate, R to reset view"></canvas>
       <div class="key">
         <div class="key-items"><span><i class="dot" style="background:var(--clique)"></i><span id="markName">clique</span></span><span><i class="dot" style="background:var(--bulk)"></i>other vertices</span><span id="viewNote">drag to rotate · faint = far side</span></div>
-        <div class="key-tools"><div class="seg small" id="viewPick" role="group" aria-label="How a sphere above S² is drawn" hidden><button type="button" data-view="slice" aria-pressed="true">Slice</button><button type="button" data-view="centred" aria-pressed="false">Centred</button></div>
+        <div class="key-tools"><div class="seg small" id="viewPick" role="group" aria-label="How a sphere above S² is drawn" hidden><button type="button" data-view="clique" aria-pressed="true">Clique globe</button><button type="button" data-view="blind" aria-pressed="false">Blind globe</button><button type="button" data-view="slice" aria-pressed="false">Slice</button></div>
         <button type="button" class="link-btn" id="resetView">Reset view</button></div>
       </div>
     </section>
@@ -165,12 +165,12 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <div class="setup">
       <label class="field"><span>Vertices <var>n</var></span>
         <select id="n"><option>120</option><option>300</option><option selected>600</option><option value="1000">1,000</option><option value="1500">1,500</option><option value="2000">2,000</option></select></label>
-      <label class="field"><span>Clique size <var>k</var> · <output id="kappa">κ = 1.43</output></span>
-        <input id="k" type="number" min="3" max="200" value="35"></label>
+      <label class="field"><span>Clique size <var>k</var> · <output id="kappa">κ = 0.90</output></span>
+        <input id="k" type="number" min="3" max="200" value="22"></label>
       <label class="field"><span>Graph</span>
         <select id="kind"><option value="matched">Degree-matched</option><option value="plain">Plain planted</option><option value="null">No clique (control)</option></select></label>
       <label class="field"><span>Sphere</span>
-        <select id="dim"><option value="3">S²</option><option value="5">S⁴</option><option value="9">S⁸</option><option value="13">S¹²</option></select></label>
+        <select id="dim"><option value="3">S²</option><option value="5">S⁴</option><option value="9" selected>S⁸</option><option value="13">S¹²</option></select></label>
       <label class="field"><span>Graph seed</span><input id="gseed" type="number" min="1" max="99999" value="5"></label>
       <label class="field"><span>Start seed</span><input id="sseed" type="number" min="1" max="99999" value="1"></label>
     </div>
@@ -246,8 +246,9 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <p>From i.i.d. uniform points on \(S^j\), each step retracts along the Riemannian gradient \(h_a=(I-x_ax_a^\top)\nabla_{x_a}E\):
     \[x_a\;\leftarrow\;\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|},\]
     turning \(x_a\) by \(\arctan(\eta_a|h_a|)\). The <em>Energy Lab</em> rule caps each vertex at 2° (\(\eta_a=\min(0.05,\ \tfrac{\pi}{90}/|h_a|)\)); the <em>recorded</em> rule rescales globally so the largest turn is 1° (\(\eta_a=\tfrac{\pi}{180}/\max_b|h_b|\)), making trajectories invariant to positive rescaling of \(E\). Neither uses a line search, so \(E\) need not decrease monotonically.</p>
-    <p>On \(S^2\) the picture is the sphere itself. On \(S^4\) and above there are two views. The default, <em>slice</em>, draws each vertex at \((x_1,x_2,x_3)/|(x_1,x_2,x_3)|\), the direction of its first three coordinates (on \(S^2\) this is the identity). It uses nothing about \(S\): the start is uniform and \(E\) is invariant under rotations, so the first three coordinates are a uniformly random slice relative to wherever the clique gathers, and a uniform cloud on \(S^j\) is drawn as a uniform cloud on \(S^2\). Angles are distorted by an amount that depends on the slice. At the end of the \(n=1{,}000\) quench preset on \(S^8\) the clique’s mean pairwise angle is 53°. It is 42° in this slice, and between 37° and 68° in 80% of 300 random slices (median 51°); random sets stay at 90° in every slice.</p>
-    <p>The other view, <em>centred</em>, is a globe whose pole (marked +) is \(\hat s\), the mean direction of the marked set \(S\). It uses \(S\), so the clique always sits around the pole; what it adds is exact angles. Each vertex is drawn at its exact angle from \(\hat s\); a marked vertex is measured from the mean direction of the other marked vertices, which removes the pull of about \(1/\sqrt k\) in cosine that any \(k\)-set has toward its own mean. Its longitude is the direction of its component orthogonal to \(\hat s\), projected onto a plane carried from frame to frame, and has no metric meaning. On \(S^8\), most of a uniform cloud lies within about 20° of the equator of any pole, so the bulk forms a band and a gathered clique forms a cap. At the end of the \(n=1{,}000\) quench preset on \(S^8\), the middle 80% of the clique lies 21–54° from \(\hat s\) and the middle 80% of the other vertices 66–113°.</p>
+    <p>On \(S^2\) the picture is the sphere itself. On \(S^4\) and above there are three views, two of them globes. A globe has its pole (marked +) at \(\hat s\), the mean direction of a centre set, and draws each vertex at its exact angle from \(\hat s\). A member of the centre set is measured from the mean direction of the other members, which removes the pull of about \(1/\sqrt m\) in cosine that any \(m\)-set has toward its own mean. A vertex’s longitude is the direction of its component orthogonal to \(\hat s\), projected onto a plane carried from frame to frame, and has no metric meaning. On \(S^8\), most of a uniform cloud lies within about 20° of the equator of any pole, so the bulk forms a band. The <em>clique globe</em> (the default) centres on the marked set \(S\). It uses the labels, so the clique always sits around the pole. At the end of the \(n=1{,}000\) quench preset on \(S^8\), the middle 80% of the clique lies 21–54° from \(\hat s\) and the middle 80% of the other vertices 66–113°.</p>
+    <p>The <em>blind globe</em> centres on the tightest triangle of \(G\), the triangle whose largest pairwise angle is smallest (ringed in the picture). It uses the graph and the layout but not the labels. It is the first triangle in the read-out’s tightest-first order, so its centre lies inside the clique exactly when \(R=1\). The current triangle is kept until another is tighter by more than 1°, so the centre does not flicker between near-ties. In the opening configuration (κ ≈ 0.9 on \(S^8\)) the run ends with \(R=1\). Centring on the densest spot instead does not work. In 11 of 12 test runs at \(n=600\), the vertex with the closest 7th neighbour was outside the clique: the other vertices form small clumps tighter than the clique.</p>
+    <p>The <em>slice</em> draws each vertex at \((x_1,x_2,x_3)/|(x_1,x_2,x_3)|\), the direction of its first three coordinates (on \(S^2\) this is the identity). It uses nothing about \(S\) or \(G\): the start is uniform and \(E\) is invariant under rotations, so the first three coordinates are a uniformly random slice relative to wherever the clique gathers, and a uniform cloud on \(S^j\) is drawn as a uniform cloud on \(S^2\). Angles are distorted by an amount that depends on the slice. At the end of the \(n=1{,}000\) quench preset on \(S^8\) the clique’s mean pairwise angle is 53°. It is 42° in this slice, and between 37° and 68° in 80% of 300 random slices (median 51°); random sets stay at 90° in every slice.</p>
     <p>Principal axes do not help here. The \(N_0\) term drives \(K\) to \(I/(j+1)\) (item 3); in that run every eigenvalue of \(K\) is within 3% of \(1/9\) from step 100 on. The top three principal directions are then arbitrary: between snapshots 25 to 300 steps apart their span turns by 14–76°, so a projection onto them rotates for reasons unrelated to the clique.</p>
 
     <h3>Graphs and read-outs</h3>
@@ -286,15 +287,15 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   };
   // Preset results quoted below: graph seed 5, start seed 1, mean pair angle of the clique at the end (one graph, one start).
   const TRIES = [
+    { title: 'κ ≈ 0.9 (n = 600)', text: 'The page opens here, on S⁸, with the phase family at r = 0.5. R, the rank of the first clique triangle in tightest-first order, ends at 1 on S⁸ (chance ≈ 2,900), 105 on S⁴ and 736 on S². On six graphs, S⁸ gave R = 1–53.', set: { n: 600, k: 22, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
     { title: 'Clique gathers (n = 600, κ ≈ 1.4)', text: 'Phase family at r = 0.5. The clique ends at 21° on S², 23° on S⁴ and 29° on S⁸; random sets stay near 90°. About 10 s.', set: { n: 600, k: 35, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'κ ≈ 1 (n = 600)', text: 'The same energy. S² leaves the clique at 71°; S⁴ and S⁸ gather it to 35° and 49°.', set: { n: 600, k: 24, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
     { title: 'A smaller clique (n = 600, κ ≈ 0.7)', text: 'On this graph S² does best: 60°, against 76° on S⁴ and 80° on S⁸.', set: { n: 600, k: 17, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
     { title: 'No clique (n = 600)', text: 'The same energy with a random set marked, the control. It stays at 86–91° on every sphere.', set: { n: 600, k: 35, kind: 'null', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
     { title: 'Quench at n = 1,000 (κ = 1)', text: 'The proposal’s runs’ energy and step rule, 1,000 steps, about 2–3 minutes. The clique ends at 75° on S², 39° on S⁴ and 53° on S⁸.', set: { n: 1000, k: 32, kind: 'matched', preset: 'quench', rule: 'max', steps: 1000 } },
   ];
 
-  const worker = new Worker('lab-worker.js?v=2');
-  const st = { marks: null, T: 0, P: 0, X: null, dim: 3, n: 600, running: false, hist: [], yaw: 0.6, pitch: 0.35, globe: null, slice: null, view: 'slice', gen: 0, ready: false, kind: 'matched' };
+  const worker = new Worker('lab-worker.js?v=3');
+  const st = { marks: null, T: 0, P: 0, X: null, dim: 3, n: 600, running: false, hist: [], yaw: 0.6, pitch: 0.35, globe: null, slice: null, view: 'clique', tight: null, gen: 0, ready: false, kind: 'matched' };
 
   // ---------------------------------------------------------------- controls
   function readSetup() {
@@ -323,8 +324,8 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   function updateKappa() { const s = readSetup(); $('kappa').textContent = `κ = ${(s.k / Math.sqrt(s.n)).toFixed(2)}`; }
   function setup() {
     const s = readSetup(); $('k').value = s.k; updateKappa();
-    st.gen = (st.gen || 0) + 1; st.ready = false; st.running = false; st.hist = []; st.X = null; st.globe = null; st.slice = null;
-    if (centred(s.dim) !== centred(st.dim)) { st.yaw = 0.6; st.pitch = centred(s.dim) ? 1.0 : 0.35; }   // the globe opens tilted toward its pole
+    st.gen = (st.gen || 0) + 1; st.ready = false; st.running = false; st.hist = []; st.X = null; st.tight = null; st.globe = null; st.slice = null;
+    if (globeMode(s.dim) !== globeMode(st.dim)) { st.yaw = 0.6; st.pitch = globeMode(s.dim) ? 1.0 : 0.35; }   // the globe opens tilted toward its pole
     st.dim = s.dim; $('viewPick').hidden = s.dim <= 3; st.kind = s.kind; syncRun();
     const name = s.kind === 'null' ? 'marked random set' : 'clique';
     $('markName').textContent = name; $('roCliqueLab').textContent = name; $('lgClique').textContent = name;
@@ -383,7 +384,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       setStatus(`Graph ready: ${fmt.format(m.n)} vertices, ${fmt.format(m.T)} triangles. Press Run.`);
       if (st.autorun) { st.autorun = false; $('run').click(); }
     } else if (m.type === 'frame') {
-      st.X = m.X; st.dim = m.dim; st.running = m.running; syncRun();
+      st.X = m.X; st.tight = m.tight || null; st.dim = m.dim; st.running = m.running; syncRun();
       if (!st.hist.length || st.hist[st.hist.length - 1].step !== m.step) st.hist.push({ step: m.step, clique: m.clique, ctrl: m.ctrl, all: m.all });
       $('roClique').textContent = isNaN(m.clique) ? '–' : m.clique.toFixed(1) + '°';
       $('roCtrl').textContent = isNaN(m.ctrl) ? '–' : m.ctrl.toFixed(1) + '°';
@@ -407,7 +408,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   }
 
   // ---------------------------------------------------------------- drawing
-  // S^4 and above, 'slice' (the default): each vertex at the direction of its first three coordinates. It uses nothing about
+  // S^4 and above, 'slice': each vertex at the direction of its first three coordinates. It uses nothing about
   // the marked set; the start is uniform and E is rotation-invariant, so the slice is uniformly random relative to wherever
   // the clique gathers, and a uniform cloud on S^j is drawn as a uniform cloud on S^2. Angles are distorted (S^8 quench
   // preset end state: clique mean pair angle 53°, 42° in this slice, 37-68° in 80% of random slices).
@@ -417,16 +418,19 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     for (let i = 0; i < n; i++) { const o = D * i, r = Math.hypot(X[o], X[o + 1], X[o + 2]) || 1; P[3 * i] = X[o] / r; P[3 * i + 1] = X[o + 1] / r; P[3 * i + 2] = X[o + 2] / r; }
     st.slice = { X, P }; return P;
   }
-  function centred(D) { return D > 3 && st.view === 'centred'; }
-  // S^4 and above, 'centred': a globe whose north pole (drawn up) is s, the marked set's mean direction. A vertex's angle from the pole
-  // is its exact angle from s (for a marked vertex, from the mean direction of the other marked vertices, so a random set
-  // shows no pull toward its own mean). Its longitude is the direction of its component orthogonal to s, projected onto a
+  function globeMode(D) { return D > 3 && st.view !== 'slice'; }
+  // S^4 and above, 'clique' and 'blind': a globe whose north pole (drawn up) is s, the mean direction of a centre set: the marked
+  // set (clique globe), or the graph's tightest triangle, which the worker finds without labels (blind globe). A vertex's angle
+  // from the pole is its exact angle from s (for a member of the centre set, from the mean direction of the other members, so a
+  // set shows no pull toward its own mean). Its longitude is the direction of its component orthogonal to s, projected onto a
   // plane carried from frame to frame; it has no metric meaning. Not principal axes: the energy drives X^T X to (n/(j+1)) I,
   // so the top three principal directions are arbitrary and wander (S^8 quench preset: eigenvalues within 3% of 1/9 from step 100 on).
   // Computed once per frame of X, so rotating the view never moves the points.
   function globeLayout() {
-    if (st.globe && st.globe.X === st.X) return st.globe;
-    const n = st.n, D = st.dim, X = st.X, mk = st.marks, s = new Float64Array(D);
+    const blind = st.view === 'blind', key = blind ? 'blind:' + (st.tight || []).join() : 'clique';
+    if (st.globe && st.globe.X === st.X && st.globe.key === key) return st.globe;
+    const n = st.n, D = st.dim, X = st.X, mk = blind ? new Uint8Array(n) : st.marks, s = new Float64Array(D);
+    if (blind) for (const i of st.tight || []) mk[i] = 1;
     for (let i = 0; i < n; i++) if (mk[i]) for (let q = 0; q < D; q++) s[q] += X[D * i + q];
     const sn = Math.hypot(...s), c = sn > 1e-9 ? s.map(v => v / sn) : s.map((_, q) => +(q === 0));
     const prev = st.globe && st.globe.E[0].length === D ? st.globe.E : [], E = [];
@@ -442,14 +446,15 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       else for (let q = 0; q < D; q++) cs += X[o + q] * c[q];
       cs = Math.max(-1, Math.min(1, cs)); const sz = Math.sqrt(1 - cs * cs), r = Math.hypot(u, v);
       P[3 * i] = r > 1e-12 ? sz * u / r : sz; P[3 * i + 1] = cs; P[3 * i + 2] = r > 1e-12 ? sz * v / r : 0; }
-    st.globe = { X, E, P }; return st.globe;
+    st.globe = { X, E, P, key }; return st.globe;
   }
   function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height]; }
   function drawSphere() {
     const cv = $('sphere'), [ctx, w, h] = sizeCanvas(cv), cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
     ctx.clearRect(0, 0, w, h);
-    const D = st.dim, globe = centred(D), name = $('markName').textContent, sph = { 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D];
-    cv.setAttribute('aria-label', globe ? `Globe about the ${name}’s mean direction (top): each vertex at its exact angle from it; drag or use arrow keys to rotate, R to reset view`
+    const D = st.dim, globe = globeMode(D), blind = globe && st.view === 'blind', name = $('markName').textContent, sph = { 5: 'S⁴', 9: 'S⁸', 13: 'S¹²' }[D];
+    cv.setAttribute('aria-label', blind ? 'Globe about the centre of the graph’s tightest triangle (top), found without the labels: each vertex at its exact angle from it; drag or use arrow keys to rotate, R to reset view'
+      : globe ? `Globe about the ${name}’s mean direction (top): each vertex at its exact angle from it; drag or use arrow keys to rotate, R to reset view`
       : D > 3 ? 'Each vertex drawn at the direction of its first three coordinates; drag or use arrow keys to rotate, R to reset view'
       : 'The vertices on the sphere; drag or use arrow keys to rotate, R to reset view');
     const cyw = Math.cos(st.yaw), syw = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
@@ -477,8 +482,12 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       ctx.beginPath(); ctx.arc(cx + R * P3[i][0], cy - R * P3[i][1], (cl ? 4.2 : 2.4) * small, 0, 2 * Math.PI);
       ctx.fillStyle = cl ? '#e05a1c' : '#9aa0b4'; ctx.fill(); }
     ctx.globalAlpha = 1;
+    if (blind && st.tight) for (const i of st.tight) { const p = P3[i]; ctx.globalAlpha = p[2] > 0 ? 1 : 0.4;   // ring the tightest triangle
+      ctx.beginPath(); ctx.arc(cx + R * p[0], cy - R * p[1], 7.5 * small, 0, 2 * Math.PI); ctx.strokeStyle = '#222431'; ctx.lineWidth = 1.6; ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
     pole(); drawLabels(ctx, labels);
-    $('viewNote').textContent = globe ? `${sph} as a globe: + is the ${name}’s mean direction; angle from + is exact, longitude is a projection · faint = far side`
+    $('viewNote').textContent = blind ? `${sph} as a globe: + is the centre of the graph’s tightest triangle (ringed), found without the labels; angle from + is exact, longitude is a projection · faint = far side`
+      : globe ? `${sph} as a globe: + is the ${name}’s mean direction; angle from + is exact, longitude is a projection · faint = far side`
       : D > 3 ? `${sph}: each vertex at the direction of its first three coordinates, a fixed slice that uses nothing about the ${name}; angles are distorted · faint = far side`
       : 'drag to rotate · faint = far side';
   }
@@ -503,7 +512,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     ctx.setLineDash([]);
   }
   let drag = null; const sc = $('sphere');
-  function resetView() { st.yaw = 0.6; st.pitch = centred(st.dim) ? 1.0 : 0.35; drawSphere(); }
+  function resetView() { st.yaw = 0.6; st.pitch = globeMode(st.dim) ? 1.0 : 0.35; drawSphere(); }
   $('resetView').addEventListener('click', resetView);
   $('viewPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.view === st.view) return;
     st.view = b.dataset.view; [...$('viewPick').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); resetView(); });
@@ -528,6 +537,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   if (q.has('k')) $('k').value = q.get('k'); else if (q.has('n')) $('k').value = Math.round(1.43 * Math.sqrt(st.n));
   for (const id of ['kind', 'dim', 'preset', 'rule', 'steps']) if (q.has(id) && [...$(id).options].some(o => o.value === q.get(id))) $(id).value = q.get(id);
   if (q.has('r')) { $('ratio').value = q.get('r'); $('ratioOut').textContent = $('ratio').value; }
+  if (![...q.keys()].length) { st.tryIdx = 0; $('tries').children[0].setAttribute('aria-pressed', 'true'); }   // the opening configuration is the first preset
   applyPreset(); syncPick(); setup(); drawChart();
 })();
 </script>
