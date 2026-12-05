@@ -18,7 +18,10 @@ function renderSeason() {
   count.textContent = `${botisattvas} of ${AGENT_COUNT}`;
   mix.setAttribute("aria-valuetext", `${botisattvas} of ${AGENT_COUNT} agents are botisattvas`);
   const present = remaining(orchard);
-  result.textContent = `Day ${DAYS}. ${present} of ${AGENT_COUNT} agents remain. ${Math.round(orchard.stock)} fruit left.`;
+  result.textContent = [
+    `Day ${DAYS}. ${present} of ${AGENT_COUNT} agents remain. ${Math.round(orchard.stock)} fruit left.`,
+    `Rations shared ${orchard.shared} · Tending actions ${orchard.tended}.`,
+  ].join(" ");
   drawOrchardScene(context, orchard.day, orchard.stock);
 }
 
