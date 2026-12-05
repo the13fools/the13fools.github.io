@@ -120,9 +120,9 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <div class="actions" style="justify-content:space-between">
       <h2 id="try-title" style="font-size:1.1rem">Presets</h2>
       <div class="actions">
-        <button class="btn primary" id="run" type="button">Run</button>
-        <button class="btn" id="restart" type="button">Restart</button>
-        <button class="btn" id="newstart" type="button">New start</button>
+        <button class="btn primary" id="run" data-run type="button">Run</button>
+        <button class="btn" id="restart" data-restart type="button">Restart</button>
+        <button class="btn" id="newstart" data-newstart type="button">New start</button>
       </div>
     </div>
     <div class="sphere-pick"><b id="sphereLab">Sphere</b><div class="seg" id="spherePick" role="group" aria-labelledby="sphereLab"><button type="button" data-dim="3" aria-pressed="true">S²</button><button type="button" data-dim="5" aria-pressed="false">S⁴</button><button type="button" data-dim="9" aria-pressed="false">S⁸</button></div><span class="note">Each preset runs on the sphere chosen here, computed live in your browser.</span></div>
@@ -163,7 +163,14 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   </div>
 
   <section class="panel" aria-labelledby="setup-title">
-    <h2 id="setup-title">Setup</h2>
+    <div class="actions" style="justify-content:space-between">
+      <h2 id="setup-title">Setup</h2>
+      <div class="actions">
+        <button class="btn primary" id="run2" data-run type="button">Run</button>
+        <button class="btn" id="restart2" data-restart type="button">Restart</button>
+        <button class="btn" id="newstart2" data-newstart type="button">New start</button>
+      </div>
+    </div>
     <div class="setup">
       <label class="field"><span>Vertices <var>n</var></span>
         <select id="n"><option>120</option><option>300</option><option>600</option><option value="1000" selected>1,000</option><option value="1500">1,500</option><option value="2000">2,000</option></select></label>
@@ -201,6 +208,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       </div>
       <p class="muted" style="margin-top:8px;font-size:.85rem">The phase family sets <var>k</var><sub>s</sub> = 1, <var>f</var> = (−4, 0, 0, 4<var>r</var>). The quench is the second stage of the proposal’s runs: <var>k</var><sub>s</sub> = 5, θ<sub>0</sub> = 10°, μ = 10, <var>f</var> = (−16, 0.1, 0, 1). Under the Energy Lab’s step rule, the gathering ratio falls with <var>n</var>: <var>r</var> = 1.75 at 120, 0.75 at 300, 0.5 at 600 (one notch higher collapses the cloud). Editing a weight switches to custom.</p>
     </details>
+    <div class="actions"><span class="status" id="status2">Preparing the graph…</span></div>
   </section>
 
   <section class="panel math" id="objective" aria-labelledby="objective-title">
@@ -278,7 +286,42 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       </li>
     </ol>
 
-    <h3>3. Dynamics</h3>
+    <h3>3. Higher-dimensional spheres: simplex melting, SDP limit, and clique minima</h3>
+    <ol>
+      <li><strong>Why the regular \((j+1)\)-simplex forms on \(S^2\) and melts for \(j\ge5\).</strong> Write \(d=j+1\) for the ambient dimension and \(\alpha=\frac\pi2-\theta_0\). On \(G(n,\tfrac12)\), the mean-field energy of a probability density \(\rho\) on \(S^j\subset\mathbb R^d\) is
+        \[\frac{\mathcal E_{\mathrm{MF}}[\rho]}{n^2}=\frac{k_s}{8}\iint_{S^j\times S^j}\bigl(\theta(x,y)-\theta_0\bigr)^2\,d\rho(x)\,d\rho(y)+\frac{\mu\,\bar f}{4}\,e_2\bigl(K[\rho]\bigr),\]
+        where \(\bar f=\frac18\bigl(f(0)+3f(1)+3f(2)+f(3)\bigr)\) (\(-1.8375\) for the quench, \(-0.25\) for the phase family at \(r=0.5\)). Both the uniform sphere \(\sigma_j\) and the regular \((j+1)\)-simplex \(\Sigma_{j+2}\) (\(M=j+2\) corners at mutual angle \(\theta_M=\arccos(-1/d)\)) are spherical 2-designs, so their mean-field area energies match identically; lower-dimensional simplices (\(M\lt j+2\)) have strictly higher energy in both terms.
+        <p>Expanding \(\rho=\sigma_j+\delta\rho\) in spherical harmonics \(\mathcal H_\ell(S^j)\) separates the modes cleanly: \(\ell=1,2\) are pinned by \(e_2(K)\) (and the spring eigenvalue \(\lambda_2=2/d^2\gt0\)), while all higher degrees feel only the spring kernel \(W(\theta)=(\theta-\theta_0)^2=(\alpha-\arcsin g)^2\). Its even part \(\alpha^2+(\arcsin g)^2\) has strictly positive Taylor coefficients, so every even harmonic (\(\ell=2,4,6,\dots\)) is stable (\(\lambda_\ell\gt0\)), disfavoring centrally symmetric 2-designs such as cross-polytopes. Its odd part \(-2\alpha\arcsin g\) has strictly negative Taylor coefficients, so once \(\ell=1\) is blocked, \(\ell=3\) is the dominant instability, with Funk–Hecke eigenvalue \(\lambda_3(d;\theta_0)\sim-2\alpha/d^3\). This drives the cloud toward \(\Sigma_{j+2}\), the extremal 2-design maximizing \(\mathbb E[g^3]=(d-1)/d^2\).</p>
+        <p>As \(d\) grows, two effects dissolve the simplex. First, the linear instability rate \(|\lambda_3|\) falls as \(O(1/d^3)\), so the simplex drive relative to \(G(n,\tfrac12)\) noise scales as \(\sqrt n/d^3\). Second, along an edge geodesic of \(\Sigma_{j+2}\) between two corners, the two endpoints pull toward their midpoint while the other \(d-1\) corners push away, giving
+        \[V(\text{midpoint})-V(\text{corner})\sim\frac{2(\sqrt2-1)\alpha-\frac{\pi^2}{8}}{d}.\]
+        This flips sign at the critical rest angle \(\theta_{0,\mathrm{crit}}=\frac\pi2-\frac{\pi^2}{16(\sqrt2-1)}\approx4.67^\circ\). Because the presets use \(\theta_0=10^\circ\gt\theta_{0,\mathrm{crit}}\), the edge midpoint drops below the corner starting at \(j=5\). Consequently, the cloud snaps into a sharp tetrahedron on \(S^2\), forms a weaker 6-corner simplex on \(S^4\) that sharpens with \(\sqrt n\), and melts for \(j\ge6\) into a diffuse spherical 2-design whose fourth moment \(\mathbb E[g^4]\) matches the uniform sphere.</p>
+      </li>
+
+      <li><strong>High-dimensional SDP limit and natural rank \(\Theta(n^{7/10})\).</strong> Once the bulk simplex melts (\(Y_{ab}=O(1/\sqrt d)\)), substituting \(D_{ab}=2-2Y_{ab}\) into Heron’s formula yields the exact Gram identity
+        \[\Delta_{abc}^2=\frac34-\frac12(Y_{ab}+Y_{ac}+Y_{bc})+\frac12(Y_{ab}Y_{ac}+Y_{ab}Y_{bc}+Y_{ac}Y_{bc})-\frac14(Y_{ab}^2+Y_{ac}^2+Y_{bc}^2).\]
+        Combining this with the small-\(Y\) spring expansion gives a Frobenius-regularized SDP on the elliptope,
+        \[E(Y)\approx\text{const}-\frac{J_{\mathrm{eff}}}{2}\,\langle\tilde A,Y\rangle+\frac{\gamma}{2}\,\|Y-I\|_F^2+\dots,\]
+        where \(\tilde A=A-\frac12(\mathbf 1\mathbf 1^\top-I)\), \(\Delta\bar f=\frac14\bigl(f(3)+f(2)-f(1)-f(0)\bigr)\),
+        \[J_{\mathrm{eff}}=k_s\alpha+\frac{\mu}{2}\Delta\bar f,\qquad \gamma=\frac{k_s+\mu|\bar f|}{4},\qquad c=\frac{J_{\mathrm{eff}}}{2\gamma}.\]
+        Here the ridge term \(\frac{\mu|\bar f|}{8}\|Y-I\|_F^2\) is the 2-design term \(e_2(K)\), and the area term supplies 67%–84% of the effective edge attraction \(J_{\mathrm{eff}}\) (\(c\approx5.08\) for phase \(r=0.5\), \(c\approx2.40\) for quench). Relaxing \(\operatorname{diag}(Y)=\mathbf 1\) to \(\operatorname{tr}(Y)=n\) yields the closed-form spectral projection \(Y^*_{\mathrm{SDP}}=(c\,\tilde A-\tau I)_+\). Integrating the Wigner semicircle near its upper edge \(\sqrt n\) gives its natural rank:
+        \[\operatorname{rank}\!\bigl(Y^*_{\mathrm{SDP}}\bigr)\sim\frac{4\sqrt2}{3\pi}\!\left(\frac{15\pi}{8\sqrt2}\right)^{3/5}c^{-3/5}\,n^{7/10}\approx1.413\,c^{-3/5}\,n^{7/10}\]
+        (about 46 at \(n=600\) and 66 at \(n=1{,}000\) for phase \(r=0.5\)). Raising \(j\) improves clique ranking as \(d=j+1\) approaches this natural rank and stops compressing the top eigenspace.
+      </li>
+
+      <li><strong>Sub-BBP resolvent amplification and the nonlinear boost.</strong> For both plain and degree-matched planted cliques, \(\tilde A\) has BBP outlier threshold \(\kappa=1\). Below \(\kappa=1\), however, Sherman–Morrison on the Wigner resolvent tilts the clique vector’s spectral density along the normalized semicircle \(y=\lambda/\sqrt n\in[-1,1]\) to
+        \[d\mu_S(y)=\frac{2}{\pi}\,\frac{\sqrt{1-y^2}}{1-2\kappa y+\kappa^2}\,dy,\]
+        amplifying clique weight at the upper edge \(y\to1\) by \((1-\kappa)^{-2}\) (100× at \(\kappa=0.90\)). Simultaneously, high-dimensional measure concentration suppresses random background triangles with \(3\times3\) Gram matrix \(Y_T\) as \((\det Y_T)^{(d-4)/2}\), so on high spheres even a moderately wide clique triangle (around 60° on \(S^{64}\)) outranks tens of millions of background triangles.
+        <p>The full energy \(E(X)\) improves further on linear spectral projection through two nonlinear effects: the common-neighbor matrix \(H_{ab}(G)=\frac1n\sum_{c\neq a,b}f(m_{abc})\) boosts clique edges (even on degree-matched graphs), and in the quadratic term \(-\frac\mu4 H_{ab}(G)\,Y_{ab}^2+\frac{k_s}{2}A_{ab}Y_{ab}^2\) of phase \(r=0.5\), non-edges incur a strong positive ridge penalty (\(+2.50\,Y_{ab}^2\)) while edges receive a concave self-reinforcement (\(-0.75\,Y_{ab}^2\)).</p>
+      </li>
+
+      <li><strong>Sharp simplex-corner minima vs. smooth basins.</strong> If an energy instead pins all \(n\) vertices sharply onto the \(M=j+2\) corners of \(\Sigma_M\) (balanced corner size \(s=n/M\)), putting the planted \(k\)-clique on one corner adds \(k^2/4\) excess within-corner edges, whereas the densest bulk corner of size \(s\) in \(G(n,\tfrac12)\) has edge excess at most \(\frac12 s^{3/2}\sqrt{\ln(en/s)}\). The planted-clique corner therefore beats the bulk noise whenever
+        \[k\gtrsim\left(\frac{n}{j+2}\right)^{3/4}\bigl(\ln(j+2)\bigr)^{1/4}.\]
+        On \(S^2\) (\(M=4\)) this demands \(k\gtrsim n^{3/4}\), so \(k=\Theta(\sqrt n)\) cliques are overwhelmed by bulk tetrahedral minima. Once \(M=n/k\) (\(s=k\)), the planted-clique corner is both locally stable and lower in energy than the bulk optimum all the way down to \(k=\Theta(\log n)\).
+        <p>Yet sharpening the corners introduces a spin-glass trade-off: from a uniform random start, the \(k\)-clique splits across \(M=n/k\) corners with only \(k/M=k^2/n=\kappa^2\) clique vertices per corner on average, trapping local descent in spurious bulk \(M\)-partitions whenever \(\kappa\lt1\). Melting the bulk simplex on higher spheres removes those corner barriers so descent reaches a reproducible smooth basin, leaving the clique half-gathered rather than locked onto a discrete corner.</p>
+      </li>
+    </ol>
+
+    <h3>4. Dynamics</h3>
     <p>Starting from \(n\) points sampled independently and uniformly on \(S^j\), each step projects the Euclidean gradient \(\nabla_{x_a}E=(\Psi X)_a\) onto the tangent space at \(x_a\) to form the Riemannian gradient \(h_a=(I-x_ax_a^\top)\nabla_{x_a}E\), steps along \(-h_a\), and retracts back onto the unit sphere:
     \[x_a\;\leftarrow\;\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|}.\]
     Because \(h_a\perp x_a\), this moves \(x_a\) along a great circle by angle \(\arctan(\eta_a|h_a|)\). Two step-size rules are available:</p>
@@ -288,7 +331,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     </ul>
     <p>Neither rule uses a line search, so \(E\) need not decrease monotonically. Because descent amplifies floating-point rounding over hundreds of steps, read-outs can differ slightly across engines, with the triangle rank \(R\) more sensitive than mean angles when \(R\) is large: on \(S^2\) the opening preset ends at \(R=552\) in Chromium versus \(R=736\) in Node, with the same clique angle to within 0.1°.</p>
 
-    <h3>4. Viewing spheres above \(S^2\)</h3>
+    <h3>5. Viewing spheres above \(S^2\)</h3>
     <p>On \(S^2\) the canvas draws the sphere directly. On \(S^4\), \(S^8\), and \(S^{12}\), three 3D views are available:</p>
     <ul>
       <li><em>Clique globe (default):</em> fixes a north pole \(\hat s\) (marked +) at the mean direction of the marked set \(S\) and draws each vertex at its <em>exact</em> geodesic angle (latitude) from \(\hat s\). Its longitude is the projection of its component orthogonal to \(\hat s\) onto a 2D plane carried smoothly from frame to frame, and has no metric meaning. On \(S^8\), most of a uniform cloud lies within about 20° of the equator of any pole, so background vertices form an equatorial band. To avoid self-bias (any \(k\)-set has a cosine pull of about \(1/\sqrt k\) toward its own mean), each member of \(S\) is measured from the mean direction of the <em>other</em> \(k-1\) members. At the end of the \(n=1{,}000\) quench preset on \(S^8\), the middle 80% of the clique sits 21–54° from \(\hat s\), while the middle 80% of the remaining vertices sit 66–113° away.</li>
@@ -297,7 +340,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     </ul>
     <p><em>Why not PCA (principal axes)?</em> Because the bulk \(N_0\) term drives the covariance matrix \(K\) toward the isotropic matrix \(\frac{1}{j+1}I\) (Section 2, item 3). In the \(S^8\) quench run, every eigenvalue of \(K\) stays within 3% of \(1/9\) from step 100 onward. The top three eigenvectors are then nearly degenerate and arbitrary: between snapshots 25 to 300 steps apart, their 3D span rotates by 14–76° for reasons unrelated to the clique.</p>
 
-    <h3>5. Graph models and recovery read-outs</h3>
+    <h3>6. Graph models and recovery read-outs</h3>
     <p>Let \(S\subset[n]\) be a uniformly random \(k\)-set. Three graph models are available:</p>
     <ul>
       <li><em>Degree-matched:</em> sample \(G(n,\tfrac12)\) and add missing edges inside \(S\) via degree-preserving double edge switches \(\{ap,bq\}\mapsto\{ab,pq\}\) with \(p,q\notin S\). This eliminates the trivial degree-counting signal (every vertex keeps its original degree), at the cost of a slightly thinner cut between \(S\) and the rest of the graph: each clique vertex loses about \((k-1)/2\) outside neighbors.</li>
@@ -314,7 +357,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     </ul>
     <p><em>Why triangle rank \(R\) matters for recovery.</em> Once an algorithm finds a single triangle inside the clique and restricts \(G\) to its common neighborhood, the graph shrinks to roughly \(n/8\) vertices while the clique keeps \(k-3\) vertices, multiplying the normalized clique size \(\kappa=k/\sqrt n\) by about \(\sqrt8\) (Alon, Krivelevich, and Sudakov, 1998). Whenever \(\kappa\gt1/\sqrt{8e}\approx0.214\), this restricted graph crosses the approximate message passing recovery threshold \(\kappa=1/\sqrt e\) (Deshpande and Montanari, 2015). Thus \(R\) counts how many candidate seed triangles, tested from tightest to widest, such a recovery procedure needs before hitting the clique.</p>
 
-    <h3>6. Terms omitted on larger graphs</h3>
+    <h3>7. Terms omitted on larger graphs</h3>
     <p>The full <em>gather</em> energy in the proposal adds two nonlinear three-body Gaussian terms: \(E_1\) pushes non-neighbor vertices away from the midpoint of an edge, and \(E_2\) penalizes tight open wedges (2-edge paths whose third pair is a non-edge):</p>
     \[\begin{aligned}E_1&=w_1\sum_{\{a,b\}\in\mathcal E}\ \sum_{c:\ ac,\,bc\notin\mathcal E}e^{-\varphi_{abc}^2/2s_1^2},\\ \varphi_{abc}&=\angle\Bigl(x_c,\frac{x_a+x_b}{|x_a+x_b|}\Bigr),\\ E_2&=w_2\sum_{c}\ \sum_{\substack{\{a,b\}\notin\mathcal E\\ ac,\,bc\in\mathcal E}}e^{-(\theta_{ac}^2+\theta_{bc}^2+\theta_{ab}^2)/2s_2^2}.\end{aligned}\]
     <p>Because these exponentials do not factor into low-rank matrix products, evaluating them requires an \(O(n^3)\) pass over all triples, so they are omitted on this larger-graph page. The gather energy uses \(k_s=5\), \(\theta_0=10^\circ\), \(k_r=0.5\), \(\sigma=30^\circ\), \(\mu=10\), \(f=(-8,0.1,0.1,4)\), \(w_1=w_2=1\), and \(s_1=s_2=15^\circ\). It runs on smaller graphs in the <a href="../#energy-lab">Energy Lab</a> (which calls \(k_r\) “\(c\)”). The full transport-and-quench solver runs in the browser up to 1,024 vertices: <a href="../#experiments">run an experiment</a>.</p>
@@ -382,8 +425,13 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     drawSphere();
     sendParams();
   }
-  function syncRun() { $('run').textContent = st.running ? 'Pause' : 'Run'; $('run').disabled = !st.ready; $('rankBtn').disabled = !st.ready || st.running; }
-  function setStatus(t, err) { $('status').textContent = t; $('status').classList.toggle('error', !!err); }
+  function syncRun() {
+    document.querySelectorAll('[data-run]').forEach(b => { b.textContent = st.running ? 'Pause' : 'Run'; b.disabled = !st.ready; });
+    $('rankBtn').disabled = !st.ready || st.running;
+  }
+  function setStatus(t, err) {
+    [$('status'), $('status2')].forEach(el => { if (!el) return; el.textContent = t; el.classList.toggle('error', !!err); });
+  }
 
   $('n').addEventListener('change', () => { const kap = +$('k').value / Math.sqrt(st.n); st.n = +$('n').value; $('k').value = Math.max(3, Math.round(kap * Math.sqrt(st.n))); setup(); });
   ['k', 'kind', 'dim', 'gseed', 'sseed'].forEach(id => $(id).addEventListener('change', setup));
@@ -392,13 +440,14 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   $('ratio').addEventListener('input', () => { $('ratioOut').textContent = $('ratio').value; if ($('preset').value === 'ratio') { writeWeights(PRESETS.ratio(+$('ratio').value)); sendParams(); } });
   $('rule').addEventListener('change', sendParams);
   document.querySelectorAll('.wgrid input').forEach(el => el.addEventListener('input', () => { $('preset').value = 'custom'; $('ratioField').hidden = true; sendParams(); }));
-  $('run').addEventListener('click', () => {
+  document.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => {
     if (st.running) { worker.postMessage({ cmd: 'pause' }); return; }
     sendParams(); st.running = true; syncRun();
     worker.postMessage({ cmd: 'run', steps: +$('steps').value }); setStatus('Running…');
-  });
-  $('restart').addEventListener('click', setup);
-  $('newstart').addEventListener('click', () => { $('sseed').value = (+$('sseed').value || 1) + 1; setup(); });
+    if (b.id === 'run2') $('workspace').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+  document.querySelectorAll('[data-restart]').forEach(b => b.addEventListener('click', setup));
+  document.querySelectorAll('[data-newstart]').forEach(b => b.addEventListener('click', () => { $('sseed').value = (+$('sseed').value || 1) + 1; setup(); }));
   $('rankBtn').addEventListener('click', () => { $('rankNote').textContent = 'Ranking…'; worker.postMessage({ cmd: 'rank' }); });
 
   function applyTry(t, idx) {
