@@ -50,7 +50,9 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
     <ol class="take">
       <li><b>Plain local search beats the energy.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
         temperature, solves 182 of 240 graph–κ instances at <i>n</i> = 1,000 against the energy's 66, including every instance the energy
-        solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours.</li>
+        solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours. At <i>n</i> = 4,000, with its temperature
+        retuned (β = 1.2; β = 1.5 solves 1 of 6), it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60, where the energy so
+        far solves 6 of 6, 2 of 6 and 1 of 6.</li>
       <li><b>The energy recovers cliques that AMP, spectral and triangle baselines miss.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
         it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
         all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
@@ -118,7 +120,7 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
         <i>n</i> = 4,000 can refute it.</td></tr>
     </table>
     <p class="small">Open: is there any planting, size or regime where the energy solves graphs that a tuned local search does not? Six
-      instances at κ ≤ 0.60 were solved by the energy and not by local search. Not yet compared: local search at <i>n</i> = 2,000 and 4,000.</p>
+      instances at κ ≤ 0.60 were solved by the energy and not by local search. Not yet compared: local search at <i>n</i> = 2,000.</p>
   </section>
 
   <p class="small">Experiments, figures and the note were made with Claude (Anthropic) as a research assistant; every number comes from a
