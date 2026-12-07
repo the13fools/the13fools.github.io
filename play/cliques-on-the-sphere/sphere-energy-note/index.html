@@ -51,8 +51,9 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
       <li><b>Plain local search beats the energy.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
         temperature, solves 182 of 240 graph–κ instances at <i>n</i> = 1,000 against the energy's 66, including every instance the energy
         solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours. At <i>n</i> = 4,000, with its temperature
-        retuned (β = 1.2; β = 1.5 solves 1 of 6), it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60, where the energy so
-        far solves 6 of 6, 2 of 6 and 1 of 6.</li>
+        retuned (β = 1.2; β = 1.5 solves 1 of 6), it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60, where the energy
+        solves 6 of 6, and so far 4 of 8 and 2 of 7 (run in progress, 6 starts a graph); every graph the energy solves there, local
+        search solves too.</li>
       <li><b>The energy recovers cliques that AMP, spectral and triangle baselines miss.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
         it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
         all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
@@ -71,6 +72,27 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
       <li><b>The planted clique is not visibly the energy's minimum.</b> A clique started collapsed spreads out, and the final energy does not
         separate successful from failed starts. Success comes from the dynamics.</li>
     </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Is the energy just under-tuned?</h2>
+    <p>Possibly, and the comparison favours local search in tuning. Local search had its one parameter tuned at each size by a fixed rule
+      (the best β of a grid, on graphs 3–8 at κ 0.70: six values at <i>n</i> = 1,000, nine at 4,000). The energy's settings
+      (<i>f</i> = (−4, 0, 0, 2), μ = 10, dimension <i>D</i> = 65, step rule, read-out every 160 steps) came out of earlier development on
+      other graphs and were not retuned on these graphs by the same rule.</p>
+    <p>Two things make it unlikely that tuning closes the gap. The gap is large where it matters (34 against 6 of 48 graphs at
+      <i>n</i> = 1,000, κ 0.60), and the energy is the more expensive per start: about 7 s against 1.2 s at <i>n</i> = 1,000, and 295 s
+      (GPU) against 8 s (CPU) at <i>n</i> = 4,000. At equal compute local search gets 6 to 36 times as many starts. Longer descent does not
+      help the energy (takeaway 6), so the room is in μ, <i>D</i> and <i>f</i>.</p>
+    <table>
+      <tr><th><i>n</i> = 4,000, graphs solved</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
+      <tr><td>Local search, β = 1.2, 8 starts</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
+      <tr><td>Local search, β = 1.5 (the <i>n</i> = 1,000 value)</td><td class="n">–</td><td class="n">–</td><td class="n">1 / 6</td></tr>
+      <tr><td>Sphere energy, 6 starts (κ 0.70: up to 32)</td><td class="n">2 / 7 so far</td><td class="n">4 / 8 so far</td><td class="n">6 / 6</td></tr>
+      <tr><td>AMP (three initialisations), spectral</td><td class="n">–</td><td class="n">–</td><td class="n">0 / 6</td></tr>
+    </table>
+    <p class="small">Next: tune the energy by the same rule on the cell where it trails most (<i>n</i> = 1,000, κ 0.60, graphs 3–8; μ, <i>D</i>
+      and the edge weight of <i>f</i>), then test whether the energy's output is a useful start for local search.</p>
   </section>
 
   <section class="panel">
