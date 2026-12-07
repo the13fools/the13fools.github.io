@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sphere energy on degree-matched planted cliques · working note</title>
+<meta name="description" content="Takeaways, with evidence, from experiments up to n = 4000: a triangle-area energy on the sphere recovers degree-matched planted cliques that AMP, spectral and triangle statistics miss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg: #f4f6f9; --panel: #fff; --ink: #151a22; --ink2: #3f4858; --ink3: #7b8597; --line: #dde2ea; --accent: #2a63d4;
+  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif; --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 64px; display: grid; gap: 22px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.8rem; } h2 { font-size: 1.15rem; }
+p, li { color: var(--ink2); max-width: 72ch; } p { margin: 0; }
+a { color: var(--accent); }
+.eyebrow { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; }
+ol.take { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+ol.take b { color: var(--ink); }
+figure { margin: 0; display: grid; gap: 6px; }
+figure img { width: 100%; height: auto; border-radius: 6px; background: #fff; }
+figcaption { font-size: 0.86rem; color: var(--ink3); }
+table { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-weight: 600; color: var(--ink); }
+td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
+.tag { font-family: var(--f-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink3); white-space: nowrap; }
+.small { font-size: 0.86rem; color: var(--ink3); }
+</style>
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow"><a href="../">← Geometry for finding planted cliques</a> · working note · 7 December 2026</div>
+    <h1>A triangle-area energy on the sphere, on degree-matched planted cliques</h1>
+    <p>We place the vertices of a graph on a sphere and descend an energy that shrinks the triangles of the graph and spreads the
+      triangles of its complement. The clique is planted so that every vertex keeps its degree, which removes the signal AMP starts from.
+      Gradient descent from random starts, restarted until the read-out returns a clique of the told size <i>k</i>, recovers cliques that
+      AMP, spectral methods and triangle statistics do not. Graphs have up to 4,000 vertices; nothing here is an asymptotic claim.
+      <a href="sphere-energy-note.pdf">The full note (PDF, 6 pages)</a> has the proofs, tables and conjectures.</p>
+  </header>
+
+  <section class="panel">
+    <h2>Takeaways</h2>
+    <p class="small">"Solved" means some start returned exactly the planted set. Every method is told <i>k</i> and uses no labels.
+      κ = <i>k</i>/√<i>n</i>.</p>
+    <ol class="take">
+      <li><b>The energy recovers cliques that every baseline misses.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
+        it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
+        all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
+      <li><b>It does not use the degree signal.</b> On ordinary planting of the same cliques it does no better (9 vs 15 of 24 starts), while
+        AMP goes from 0 to 6 of 12 graphs at κ ≈ 0.70.</li>
+      <li><b>At <i>n</i> = 1,000, half the graphs are solved at κ ≈ 0.685</b>, and almost none below 0.60 (48 graphs). Whether that point
+        moves with <i>n</i> is open.</li>
+      <li><b>Success depends on the graph, not the start.</b> Per graph, the fraction of 8 starts that succeed is nearly always 0 or 1 (203 of
+        240 cells), and none of five graph statistics predicts which graphs are hard.</li>
+      <li><b>More starts help; longer descent does not.</b> At <i>n</i> = 4,000 the number of starts holding the clique is flat from 320 to
+        1,280 steps (5, 4, 5, 5 of 24); 32 starts solve a graph that 8 did not.</li>
+      <li><b>A returned <i>k</i>-clique is the planted one</b>, so "restart until a <i>k</i>-clique" needs no labels: 785 of 791. The other 6
+        are one second 19-clique of one graph, sharing 18 vertices with the planted one.</li>
+      <li><b>The gain is nonlinear.</b> The energy's linear part is a spectral method that localises nothing on these graphs; dropping the
+        adjacency term from the energy loses every recovery.</li>
+      <li><b>The planted clique is not visibly the energy's minimum.</b> A clique started collapsed spreads out, and the final energy does not
+        separate successful from failed starts. Success comes from the dynamics.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Against the baselines</h2>
+    <figure><img src="baselines.png" alt="Graphs solved of 16 per kappa at n = 1000 and n = 2000: the sphere energy rises from 1 to 2 graphs at kappa 0.57 to 13 at 0.70; the best of six triangle and codegree baselines stays at 0 to 2.">
+      <figcaption>Graphs solved of 16 per κ: the sphere energy with 8 restarts against the best of six baselines (degree, triangle count,
+        triangle excess given degree, codegree spectral, spectral on the energy's own linear term, triangle-tensor power iteration).</figcaption></figure>
+    <figure><img src="n4000.png" alt="At n = 4000 and kappa 0.70 the fraction of random starts that find the clique is 2/32, 1/8, 5/6, 4/6, 16/32 and 13/32 on six graphs; AMP finds none.">
+      <figcaption><i>n</i> = 4,000, <i>k</i> = 44: fraction of random starts that recover the clique, per graph. Every AMP variant and the
+        spectral method fail on all six.</figcaption></figure>
+    <table>
+      <tr><th>12 graphs per κ, <i>n</i> 1,000–4,000</th><th class="n">κ 0.60</th><th class="n">0.70</th><th class="n">0.80</th><th class="n">0.89</th></tr>
+      <tr><td>AMP, textbook / from 20 random starts</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+      <tr><td>AMP from the top 10 eigenvectors</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">9</td></tr>
+      <tr><td>Top 10 eigenvectors + cleanup</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">7</td></tr>
+      <tr><td><i>Same AMP on ordinary planting</i></td><td class="n">0</td><td class="n">6</td><td class="n">11</td><td class="n">12</td></tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Where it switches on</h2>
+    <figure><img src="threshold.png" alt="Left: fraction of graphs solved against kappa; the 48-graph n = 1000 curve crosses one half near 0.685, the first 16 graphs alone and n = 2000 near 0.64. Right: per graph, the fraction of 8 starts that succeed clusters at 0 and 1.">
+      <figcaption>(a) Fraction of graphs solved (band: ±1 standard error, 48 graphs). The five κ values at one <i>n</i> share their base
+        graphs, so a curve is one sample of graphs; the first 16 graphs at <i>n</i> = 1,000 were an easy draw. (b) Per graph, the fraction
+        of 8 starts that succeed.</figcaption></figure>
+  </section>
+
+  <section class="panel">
+    <h2>What is proved, what is observed, what is conjectured</h2>
+    <table>
+      <tr><td class="tag">Proved</td><td>The energy is a quadratic in the Gram matrix with a closed matrix form (two <i>n</i>×<i>n</i> products per
+        evaluation); every triangle weight splits into four Fourier levels (constant, edge, two edges, signed triangle); each single-vertex
+        update is a trust-region problem, and a collapsed clique exerts no force on its own members.</td></tr>
+      <tr><td class="tag">First order</td><td>The embedding collapses when the constant level turns positive; this predicts the measured
+        collapse point.</td></tr>
+      <tr><td class="tag">Observed</td><td>The linear stage localises nothing; the edge level is needed and the two-edge level is not; the
+        planted clique settles at a weak correlation (72°–81°), not a collapsed cluster.</td></tr>
+      <tr><td class="tag">Conjectured</td><td>(1) Each graph's success probability tends to 0 or 1 as <i>n</i> grows. (2) There is a fixed
+        κ* between 0.6 and 0.8 where the fraction of graphs solved switches from 0 to 1. Runs at <i>n</i> = 2,000 (48 graphs) and
+        <i>n</i> = 4,000 can refute it.</td></tr>
+    </table>
+    <p class="small">Not yet compared: local search over <i>k</i>-sets, and AMP and spectral methods given the same number of restarts.
+      Local search is the strongest practical competitor below κ = 1.</p>
+  </section>
+
+  <p class="small">Experiments, figures and the note were made with Claude (Anthropic) as a research assistant; every number comes from a
+    recorded run. <a href="sphere-energy-note.pdf">Note (PDF)</a> · <a href="../">Back to the proposal</a></p>
+</div>
+</html>
