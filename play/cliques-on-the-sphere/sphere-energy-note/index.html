@@ -77,23 +77,23 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
 
   <section class="panel">
     <h2>Is the energy just under-tuned?</h2>
-    <p>Possibly, and the comparison favours local search in tuning. Local search had its one parameter tuned at each size by a fixed rule
-      (the best β of a grid, on graphs 3–8 at κ 0.70: six values at <i>n</i> = 1,000, nine at 4,000). The energy's settings
-      (<i>f</i> = (−4, 0, 0, 2), μ = 10, dimension <i>D</i> = 65, step rule, read-out every 160 steps) came out of earlier development on
-      other graphs and were not retuned on these graphs by the same rule.</p>
-    <p>Two things make it unlikely that tuning closes the gap. The gap is large where it matters (34 against 6 of 48 graphs at
-      <i>n</i> = 1,000, κ 0.60), and the energy is the more expensive per start: about 7 s against 1.2 s at <i>n</i> = 1,000, and 295 s
-      (GPU) against 8 s (CPU) at <i>n</i> = 4,000. At equal compute local search gets 6 to 36 times as many starts. Longer descent does not
-      help the energy (takeaway 6), so the room is in μ, <i>D</i> and <i>f</i>.</p>
+    <p>Partly. Both methods were tuned on the same cell: <i>n</i> = 1,000, κ 0.70, graphs 3–8. Local search's one parameter, β, was the
+      best of a grid there (six values), and was retuned the same way at <i>n</i> = 4,000 (nine values). The energy's dimension <i>D</i>
+      and the ratio in <i>f</i> were swept on that cell during its development; its step size and step cap were never swept, and
+      nothing was retuned for it at <i>n</i> = 4,000.</p>
+    <p>The counts compare equal numbers of samples: every method gets the same number of random starts per graph and stops at the first
+      <i>k</i>-clique. At <i>n</i> = 1,000 that is 8 starts each (34 against 6 of 48 graphs at κ 0.60). At <i>n</i> = 4,000 the energy
+      has 6 starts and local search solves the same graphs with its first 6 as with 8. Local search also needs few of them: at κ 0.65 it
+      used 36 starts for 12 graphs, and at κ 0.70 one start per graph.</p>
     <table>
       <tr><th><i>n</i> = 4,000, graphs solved</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
-      <tr><td>Local search, β = 1.2, 8 starts</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
+      <tr><td>Local search, β = 1.2, 6 starts</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
       <tr><td>Local search, β = 1.5 (the <i>n</i> = 1,000 value)</td><td class="n">–</td><td class="n">–</td><td class="n">1 / 6</td></tr>
       <tr><td>Sphere energy, 6 starts (κ 0.70: up to 32)</td><td class="n">2 / 7 so far</td><td class="n">4 / 8 so far</td><td class="n">6 / 6</td></tr>
       <tr><td>AMP (three initialisations), spectral</td><td class="n">–</td><td class="n">–</td><td class="n">0 / 6</td></tr>
     </table>
-    <p class="small">Next: tune the energy by the same rule on the cell where it trails most (<i>n</i> = 1,000, κ 0.60, graphs 3–8; μ, <i>D</i>
-      and the edge weight of <i>f</i>), then test whether the energy's output is a useful start for local search.</p>
+    <p class="small">Running next (K512): tune the energy's step size, cap and ratio on the cell where it trails most (<i>n</i> = 1,000, κ 0.60,
+      graphs 3–8, 8 starts; local search solves 5 of these 6 graphs, the energy none), then test whether the energy's output is a useful start for local search.</p>
   </section>
 
   <section class="panel">
