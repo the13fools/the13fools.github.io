@@ -37,8 +37,10 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
     <p>We place the vertices of a graph on a sphere and descend an energy that shrinks the triangles of the graph and spreads the
       triangles of its complement. The clique is planted so that every vertex keeps its degree, which removes the signal AMP starts from.
       Gradient descent from random starts, restarted until the read-out returns a clique of the told size <i>k</i>, recovers cliques that
-      AMP, spectral methods and triangle statistics do not. Graphs have up to 4,000 vertices; nothing here is an asymptotic claim.
-      <a href="sphere-energy-note.pdf">The full note (PDF, 6 pages)</a> has the proofs, tables and conjectures.</p>
+      AMP, spectral methods and triangle statistics do not. <b>But a plain local search over <i>k</i>-sets, at one fixed temperature, solves
+      far more of the same graphs, far faster</b> (added 7 December, after the first version of this page). Graphs have up to 4,000 vertices;
+      nothing here is an asymptotic claim.
+      <a href="sphere-energy-note.pdf">The full note (PDF, 7 pages)</a> has the proofs, tables and conjectures.</p>
   </header>
 
   <section class="panel">
@@ -46,7 +48,10 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
     <p class="small">"Solved" means some start returned exactly the planted set. Every method is told <i>k</i> and uses no labels.
       κ = <i>k</i>/√<i>n</i>.</p>
     <ol class="take">
-      <li><b>The energy recovers cliques that every baseline misses.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
+      <li><b>Plain local search beats the energy.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
+        temperature, solves 182 of 240 graph–κ instances at <i>n</i> = 1,000 against the energy's 66, including every instance the energy
+        solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours.</li>
+      <li><b>The energy recovers cliques that AMP, spectral and triangle baselines miss.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
         it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
         all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
       <li><b>It does not use the degree signal.</b> On ordinary planting of the same cliques it does no better (9 vs 15 of 24 starts), while
@@ -67,7 +72,14 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
   </section>
 
   <section class="panel">
-    <h2>Against the baselines</h2>
+    <h2>Against local search</h2>
+    <figure><img src="local-search.png" alt="Graphs solved of 48 at n = 1000: local search 6, 34, 46, 48, 48 at kappa 0.57 to 0.70; the sphere energy 4, 6, 10, 19, 27.">
+      <figcaption>Graphs solved of 48, the same graphs and cliques for both methods, 8 starts a graph. Local search: swap one vertex in and
+        one out, Metropolis rule at β = 1.5 (the best of six values on six graphs at κ 0.70), up to 2·10⁷ steps a start.</figcaption></figure>
+  </section>
+
+  <section class="panel">
+    <h2>Against the other baselines</h2>
     <figure><img src="baselines.png" alt="Graphs solved of 16 per kappa at n = 1000 and n = 2000: the sphere energy rises from 1 to 2 graphs at kappa 0.57 to 13 at 0.70; the best of six triangle and codegree baselines stays at 0 to 2.">
       <figcaption>Graphs solved of 16 per κ: the sphere energy with 8 restarts against the best of six baselines (degree, triangle count,
         triangle excess given degree, codegree spectral, spectral on the energy's own linear term, triangle-tensor power iteration).</figcaption></figure>
@@ -105,8 +117,8 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
         κ* between 0.6 and 0.8 where the fraction of graphs solved switches from 0 to 1. Runs at <i>n</i> = 2,000 (48 graphs) and
         <i>n</i> = 4,000 can refute it.</td></tr>
     </table>
-    <p class="small">Not yet compared: local search over <i>k</i>-sets, and AMP and spectral methods given the same number of restarts.
-      Local search is the strongest practical competitor below κ = 1.</p>
+    <p class="small">Open: is there any planting, size or regime where the energy solves graphs that a tuned local search does not? Six
+      instances at κ ≤ 0.60 were solved by the energy and not by local search. Not yet compared: local search at <i>n</i> = 2,000 and 4,000.</p>
   </section>
 
   <p class="small">Experiments, figures and the note were made with Claude (Anthropic) as a research assistant; every number comes from a
