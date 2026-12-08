@@ -26,7 +26,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.035em;
 h1 { font-size: clamp(2.7rem, 5.4vw, 4.8rem); line-height: .99 }
 h2 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.07 }
 h3 { font: 650 1.06rem/1.35 var(--body); letter-spacing: -.012em }
-a { color: var(--violet); text-underline-offset: .22em }
+a { color: var(--violet); text-underline-offset: .22em; transition: color .15s }
 a:hover { color: var(--ink) }
 button, summary { font: inherit; cursor: pointer }
 button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible,
@@ -69,8 +69,9 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 #watch .instrument-control { min-height: 278px; align-content: start }
 .phase-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px }
 .seg { display: flex; gap: 4px; flex-wrap: wrap }
-.seg button, .btn { border: 1px solid var(--rule); border-radius: 5px; color: var(--ink);
-  background: var(--pane); font: 620 .81rem/1.35 var(--body); padding: 6px 10px }
+.seg button, .btn { border: 1px solid var(--rule); border-radius: 6px; color: var(--ink);
+  background: var(--pane); font: 620 .81rem/1.35 var(--body); padding: 6px 10px; transition: background .15s, border-color .15s, color .15s }
+.seg button:hover:not(:disabled), .btn:hover:not(:disabled) { background: var(--pane2); border-color: #c8c0d8 }
 .seg button[aria-pressed="true"], .btn.primary { background: #e5deef; border-color: #cebede }
 .instrument .seg button, .instrument .btn { color: #e8e2ed; background: #252539; border-color: #514960 }
 .instrument .seg button:hover, .instrument .btn:hover { background: #343148 }
@@ -101,7 +102,7 @@ input[type=range] { width: 100%; accent-color: #c4a9ed }
   padding-top: 22px; display: grid; gap: 12px; min-width: 0 }
 .reading-section > h2 { margin-bottom: 3px }
 ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
-.in-brief { border-left: 3px solid var(--violet); padding-left: 14px; margin-bottom: 18px }
+.in-brief { border-left: 3px solid var(--violet); background: linear-gradient(90deg, #f2eef8 0%, transparent 100%); padding: 10px 15px; border-radius: 0 8px 8px 0; margin-bottom: 18px }
 .result-steps { display: grid; gap: 16px }
 .cite { font-size: .82em; white-space: nowrap }
 .cite a { text-decoration: none }
@@ -110,14 +111,15 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .references h2 { margin-bottom: 10px }
 .references ol { padding-left: 1.6em; font-size: .9rem; color: var(--muted); display: grid; gap: 4px }
 .references li:target { background: #fbe6d6 }
-.phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 6px; font-weight: 650; text-decoration: none }
+.phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 7px; font-weight: 650; text-decoration: none; transition: background .15s, border-color .15s, color .15s, transform .08s }
 .phase-link:hover { background: var(--pane2) }
-.phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet) }
+.phase-link:active { transform: translateY(1px) }
+.phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet); box-shadow: 0 2px 10px -2px #5a478755 }
 .phase-link.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--pane) }
 .hero-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: .92rem }
 .solver-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art kicker go" "art title go" "art text go";
-  gap: 3px 22px; align-items: center; margin-top: 18px; padding: 14px 22px; background: var(--pane); color: var(--ink); text-decoration: none;
-  border: 1.5px solid var(--violet); border-radius: 12px; box-shadow: 0 10px 26px #5a478726; transition: transform .15s, box-shadow .15s }
+  gap: 3px 22px; align-items: center; margin-top: 20px; padding: 15px 22px; background: linear-gradient(135deg, #fffefa 0%, #f5f1fa 100%); color: var(--ink); text-decoration: none;
+  border: 1.5px solid var(--violet); border-radius: 13px; box-shadow: 0 2px 4px #2224310a, 0 12px 28px -10px #5a47872e; transition: transform .15s, box-shadow .15s }
 .solver-card:hover { color: var(--ink); transform: translateY(-2px); box-shadow: 0 14px 32px #5a478738 }
 .solver-card:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px }
 .solver-card svg { grid-area: art; width: 76px; height: 76px }
@@ -147,7 +149,7 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .el-advanced { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 8px }
 .el-advanced > summary { font-size: .85rem; font-weight: 650 }
 .energy-lab figcaption { margin-top: 9px; font-size: .85rem; color: var(--muted) }
-.energy-lab { margin: 6px 0 20px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 12px }
+.energy-lab { margin: 8px 0 22px; background: var(--pane); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 16px; box-shadow: 0 1px 2px #2224310a, 0 10px 26px -18px #28223522 }
 .el-eq { font-size: .92rem; line-height: 2.1; text-align: center }
 .el-eqlabel { white-space: nowrap }
 .el-term { font: inherit; border: 1.5px solid var(--c); color: var(--c); background: transparent; border-radius: 6px; padding: 0 6px; cursor: pointer; white-space: nowrap }
@@ -164,9 +166,9 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .el-chart { width: 100%; height: 170px; display: block; margin-top: 6px }
 .el-stats { font-size: .82rem; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums }
 .overview-fig { margin: 4px 0 18px }
-.overview-fig img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 6px }
+.overview-fig img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 9px; padding: 8px; box-shadow: 0 2px 14px -6px #28223520 }
 .aim-fig { margin: 10px 0 4px }
-.aim-fig img { width: 100%; max-width: 620px; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 6px }
+.aim-fig img { width: 100%; max-width: 620px; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 9px; padding: 8px; box-shadow: 0 2px 14px -6px #28223520 }
 .aim-fig figcaption { font-size: .85rem; color: var(--muted); margin-top: 4px }
 .overview-fig figcaption { font-size: .88rem; color: var(--muted); margin-top: 6px }
 .plain-ol { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px }
@@ -261,7 +263,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 .experiment-readout th[scope="row"] { background: transparent; font-size: inherit; font-weight: 580 }
 .experiment-summary > div, #experimentNullNote { margin-top: 14px }
 @media (max-width: 540px) { .experiment-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-.completion-demo { margin: 6px 0 20px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 12px }
+.completion-demo { margin: 8px 0 22px; background: var(--pane); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 16px; box-shadow: 0 1px 2px #2224310a, 0 10px 26px -18px #28223522 }
 .cd-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: center }
 @media (max-width: 640px) { .cd-body { grid-template-columns: 1fr } }
 #cdCanvas { width: 100%; aspect-ratio: 1; display: block }
@@ -269,7 +271,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 .cd-controls { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font-size: .85rem; min-height: 36px }
 .cd-show { display: inline-flex; gap: 4px; align-items: center; color: var(--muted) }
 .rt-frame { width: 100%; height: clamp(960px, 148vw, 1140px); border: 1px solid var(--rule); border-radius: 8px; background: #fff; display: block }
-.sinkhorn-demo { margin: 6px 0 20px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 12px }
+.sinkhorn-demo { margin: 8px 0 22px; background: var(--pane); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 16px; box-shadow: 0 1px 2px #2224310a, 0 10px 26px -18px #28223522 }
 #skCanvas { width: 100%; display: block; cursor: crosshair }
 .sk-controls { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: .85rem }
 .sk-controls label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); white-space: nowrap }
@@ -308,7 +310,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
       <p class="lede">I propose to study algorithms for recovering hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The planted clique is the test case.</p>
       <p class="hero-summary">In the replay, alternating <a href="#energies">gather and quench</a> energies with transport puts 13 of the 24 clique vertices in one corner.</p>
-      <p class="hero-links"><a class="phase-link" href="#approach">Jump to the energy lab ↓</a></p>
+      <p class="hero-links"><a class="phase-link" href="#approach">Jump to the energy lab ↓</a><a class="phase-link" href="sphere-energy-note/">Working note (n ≤ 4,000) →</a></p>
     </div>
     <div class="instrument" id="watch" aria-label="Recorded 3D sphere flow">
       <div class="instrument-head"><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
@@ -1083,7 +1085,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <footer>
   <p>Draft first posted <time datetime="2026-11-27">27 November 2026</time>, revised <time datetime="2026-12-01">1 December 2026</time> · <a href="https://github.com/the13fools/the13fools.github.io/commits/master/play/cliques-on-the-sphere">Revision history</a> · <a href="https://web.archive.org/web/20261127201434/https://foolzone.com/play/cliques-on-the-sphere/">Archived first version</a></p>
   <p><a href="https://foolzone.com/">Research home</a> · <a href="https://foolzone.com/play/">Play</a> · <a href="large/">Hypersphere solver</a> · <a href="sphere-energy-note/">Sphere-energy note</a></p>
-  <p class="note">Interactive solver links updated with Petrel (Gemini, Google).</p>
+  <p class="note">Interactive solver links and visual polish with Petrel (Gemini, Google).</p>
 </footer>
 </div>
 

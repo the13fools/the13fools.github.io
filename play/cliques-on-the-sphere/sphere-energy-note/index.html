@@ -23,7 +23,7 @@ h1, h2, h3, p { margin: 0 }
 h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.035em; text-wrap: balance }
 h1 { font-size: clamp(2.1rem, 4.3vw, 3.2rem); line-height: 1.05 }
 h2 { font-size: clamp(1.55rem, 2.7vw, 2.05rem); line-height: 1.12 }
-a { color: var(--violet); text-underline-offset: .22em }
+a { color: var(--violet); text-underline-offset: .22em; transition: color .15s }
 a:hover { color: var(--ink) }
 a:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px }
 [id] { scroll-margin-top: 20px }
@@ -36,37 +36,48 @@ a:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); out
 .who strong { font: 600 1.18rem/1.2 var(--display) }
 .who span { color: var(--muted); font-size: .82rem }
 .mast nav { display: flex; gap: 10px clamp(14px, 2vw, 22px); flex-wrap: wrap }
-.mast nav a { color: var(--muted); font-size: .84rem; font-weight: 580; text-decoration: none }
+.mast nav a { color: var(--muted); font-size: .84rem; font-weight: 580; text-decoration: none; transition: color .15s }
 .mast nav a:hover { color: var(--violet); text-decoration: underline }
 .narrative { max-width: 780px; margin-inline: auto }
 .note-head { display: grid; gap: 15px; padding-top: clamp(28px, 4.5vw, 48px) }
-.lede { font-size: clamp(1.04rem, 1.8vw, 1.18rem); line-height: 1.55; color: var(--ink) }
-.in-brief { border-left: 3px solid var(--violet); padding: 2px 0 2px 15px; color: var(--ink) }
+.lede { font-size: clamp(1.04rem, 1.8vw, 1.18rem); line-height: 1.58; color: var(--ink) }
+.in-brief { border-left: 3px solid var(--violet); background: linear-gradient(90deg, #f2eef8 0%, #faf8f3 100%);
+  padding: 12px 16px; border-radius: 0 9px 9px 0; color: var(--ink) }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 2px }
-.phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 6px; font-size: .9rem; font-weight: 650; text-decoration: none }
+.phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 7px; font-size: .9rem; font-weight: 650; text-decoration: none; transition: background .15s, border-color .15s, color .15s, transform .08s }
 .phase-link:hover { background: var(--pane2) }
-.phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet) }
+.phase-link:active { transform: translateY(1px) }
+.phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet); box-shadow: 0 2px 10px -2px #5a478755 }
 .phase-link.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--pane) }
-.reading-section { margin-top: clamp(32px, 4.5vw, 50px); border-top: 1px solid var(--rule);
-  padding-top: 22px; display: grid; gap: 14px; min-width: 0 }
+.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 6px }
+@media (max-width: 700px) { .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.stat-card { background: var(--pane); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px;
+  box-shadow: 0 1px 2px #22243108, 0 8px 20px -16px #28223520 }
+.stat-card b { font: 600 1.12rem/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink) }
+.stat-card span { font-size: .76rem; line-height: 1.35; color: var(--muted) }
+.reading-section { margin-top: clamp(34px, 4.8vw, 52px); border-top: 1px solid var(--rule);
+  padding-top: 24px; display: grid; gap: 14px; min-width: 0 }
 .reading-section > h2 { margin-bottom: 2px }
-ol.take { margin: 0; padding-left: 1.35em; display: grid; gap: 12px }
-ol.take li { padding-left: 2px }
+ol.take { margin: 0; padding-left: 1.35em; display: grid; gap: 13px }
+ol.take li { padding-left: 3px }
 ol.take li::marker { color: var(--violet); font-weight: 650 }
 ol.take b { color: var(--ink); font-weight: 650 }
-figure { margin: 4px 0 8px; display: grid; gap: 8px }
-figure img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 8px }
-figcaption { font-size: .88rem; color: var(--muted); line-height: 1.5 }
-.table-wrap { overflow-x: auto; background: var(--pane); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px }
+figure { margin: 6px 0 10px; display: grid; gap: 9px }
+figure img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 10px;
+  box-shadow: 0 2px 14px -6px #28223522 }
+figcaption { font-size: .88rem; color: var(--muted); line-height: 1.55 }
+.table-wrap { overflow-x: auto; background: var(--pane); border: 1px solid var(--rule); border-radius: 10px; padding: 4px 0;
+  box-shadow: 0 1px 2px #2224310a, 0 10px 24px -18px #28223524 }
 table { border-collapse: collapse; font-size: .9rem; width: 100% }
-td, th { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top }
+td, th { padding: 8px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top }
 tr:last-child td, tr:last-child th { border-bottom: 0 }
-th { font-weight: 650; color: var(--ink) }
+th { font-weight: 650; color: var(--ink); background: #f8f6f2; font-size: .84rem }
+tbody tr:hover td, tr:hover td { background: #faf8f4 }
 th.n { text-align: right; white-space: nowrap }
 td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
 .nw { white-space: nowrap }
-.tag { font-family: var(--mono); font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--violet); white-space: nowrap; padding-top: 9px }
-footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px; display: grid; gap: 8px; font-size: .88rem; color: var(--muted) }
+.tag { font-family: var(--mono); font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--violet); white-space: nowrap; padding-top: 10px }
+footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 8px; font-size: .88rem; color: var(--muted) }
 </style>
 </head>
 <body>
@@ -100,6 +111,12 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px;
         <a class="phase-link primary" href="../large/">Open hypersphere solver (n ≤ 2,000) →</a>
         <a class="phase-link" href="sphere-energy-note.pdf">Full note (PDF, 7 pages)</a>
         <a class="phase-link" href="../">Back to proposal</a>
+      </div>
+      <div class="stat-strip" aria-label="Headline recorded numbers">
+        <div class="stat-card"><b>182 vs 66</b><span>Local search vs sphere energy solved of 240 (<i>n</i> = 1,000)</span></div>
+        <div class="stat-card"><b>66 vs 4</b><span>Sphere energy vs six spectral, triangle &amp; codegree baselines</span></div>
+        <div class="stat-card"><b>0.82 → 0.89</b><span>Top-spectrum AUC for sphere hardness (<i>n</i> = 1,000 → 2,000)</span></div>
+        <div class="stat-card"><b>6/6 · 6/12</b><span>Sphere solved at <i>n</i> = 4,000, κ = 0.70 and 0.65 (AMP: 0/6)</span></div>
       </div>
     </header>
 
