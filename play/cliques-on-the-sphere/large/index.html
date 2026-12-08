@@ -70,13 +70,23 @@ details.weights summary { cursor: pointer; font-size: .88rem; color: var(--viole
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted) }
 .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px }
 .rank b { font: 500 1.05rem var(--mono); font-variant-numeric: tabular-nums }
-.tries { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px }
-.try { text-align: left; display: grid; gap: 2px; font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: border-color .15s, background .15s }
-.try b { font-weight: 650; font-size: .86rem }
-.try span { font-size: .78rem; color: var(--muted); line-height: 1.35 }
+.tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+@media (max-width: 780px) { .tries { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 480px) { .tries { grid-template-columns: 1fr } }
+.try { text-align: left; display: grid; gap: 1px; font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 9px; cursor: pointer; transition: border-color .15s, background .15s }
+.try b { font-weight: 650; font-size: .82rem; line-height: 1.25 }
+.try span { font-size: .74rem; color: var(--muted); line-height: 1.3; font-family: var(--mono) }
 .try:hover { border-color: var(--muted) }
 .try[aria-pressed="true"] { border-color: var(--clique); background: #fdf5ef }
-.sphere-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: .86rem }
+.try-detail { font-size: .82rem; color: var(--muted); line-height: 1.45; max-width: none }
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 18px; align-items: start }
+@media (max-width: 760px) { .intro-grid { grid-template-columns: 1fr } }
+.intro-box { background: var(--ground); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: .88rem }
+.intro-box mjx-container[display="true"] { margin: 2px 0; font-size: 94% }
+.intro-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px }
+.toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.sphere-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: .84rem }
 .sphere-pick > b { font-weight: 650 }
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden }
 .seg button { font: 600 .86rem var(--body); color: var(--ink); background: var(--ground); border: 0; border-left: 1px solid var(--rule); padding: 6px 15px; cursor: pointer }
@@ -123,21 +133,37 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
 
   <header class="lede">
     <h1>Energy Lab on larger graphs</h1>
-    <p>Place the vertices of a graph on a sphere \(S^j\), pull edges together while spreading empty triples apart, and watch whether a hidden clique gathers (<a href="../#approach">Tool 1</a>). Exact gradient descent on 120 to 2,000 vertices, computed live in your browser. <a href="#objective">How the math works ↓</a></p>
   </header>
 
-  <section class="panel" aria-labelledby="try-title">
-    <div class="actions" style="justify-content:space-between">
-      <h2 id="try-title" style="font-size:1.1rem">Presets</h2>
+  <section class="panel" aria-label="Overview and energy summary">
+    <div class="intro-grid">
+      <div style="display:grid;gap:6px">
+        <p><strong>What is happening:</strong> We place the \(n\) vertices of a random graph (containing a hidden degree-matched clique of size \(k=\kappa\sqrt n\)) at random points on a sphere \(S^j\) and run exact gradient descent in your browser (<a href="../#approach">Tool 1</a>). Every vertex keeps its random degree, so degree statistics see nothing.</p>
+        <p class="muted" style="font-size:.9rem">The energy pulls graph edges and triangles together while spreading empty triples out so the bulk fills every direction (a spherical 2-design). Above \(S^4\) the bulk melts into a smooth cloud instead of trapping vertices at simplex corners, letting the hidden clique stand out below the spectral threshold (\(\kappa\lt1\)) among the tightest triangles.</p>
+        <div class="intro-links">
+          <a href="#objective">Full math &amp; derivations ↓</a>
+          <a href="#setup-panel">Setup &amp; presets ↓</a>
+          <a href="../sphere-energy-note/">Working note &amp; experiments →</a>
+        </div>
+      </div>
+      <div class="intro-box">
+        <div style="font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)">The energy</div>
+        \[E(X)=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2+\frac{\mu}{n}\sum_{T}f(m_T)\,\Delta_T^2\]
+        <p class="muted" style="font-size:.82rem;line-height:1.45">\(\theta_{ab}\) is the angle between vertices \(a,b\); \(\Delta_T\) is the flat triangle area of triple \(T\) with \(m_T\in\{0,1,2,3\}\) edges. With \(f(0)\lt0\) and \(f(3)\gt0\), empty triples spread the cloud out while graph triangles shrink dense subgraphs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel toolbar" aria-label="Run controls">
+    <div class="toolbar-left">
       <div class="actions">
         <button class="btn primary" id="run" data-run type="button">Run</button>
         <button class="btn" id="restart" data-restart type="button">Restart</button>
         <button class="btn" id="newstart" data-newstart type="button">New start</button>
       </div>
+      <div class="sphere-pick"><b id="sphereLab">Sphere</b><div class="seg" id="spherePick" role="group" aria-labelledby="sphereLab"><button type="button" data-dim="3" aria-pressed="true">S²</button><button type="button" data-dim="5" aria-pressed="false">S⁴</button><button type="button" data-dim="9" aria-pressed="false">S⁸</button></div></div>
     </div>
-    <div class="sphere-pick"><b id="sphereLab">Sphere</b><div class="seg" id="spherePick" role="group" aria-labelledby="sphereLab"><button type="button" data-dim="3" aria-pressed="true">S²</button><button type="button" data-dim="5" aria-pressed="false">S⁴</button><button type="button" data-dim="9" aria-pressed="false">S⁸</button></div><span class="note">Each preset runs on the sphere chosen here, computed live in your browser.</span></div>
-    <div class="tries" id="tries"></div>
-    <div class="actions"><span class="status" id="status" role="status">Preparing the graph…</span></div>
+    <span class="status" id="status" role="status">Preparing the graph…</span>
   </section>
 
   <div class="main" id="workspace">
@@ -172,7 +198,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     </div>
   </div>
 
-  <section class="panel" aria-labelledby="setup-title">
+  <section class="panel" id="setup-panel" aria-labelledby="setup-title">
     <div class="actions" style="justify-content:space-between">
       <h2 id="setup-title">Setup</h2>
       <div class="actions">
@@ -219,6 +245,15 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
       <p class="muted" style="margin-top:8px;font-size:.85rem">The phase family sets <var>k</var><sub>s</sub> = 1, <var>f</var> = (−4, 0, 0, 4<var>r</var>). The quench is the second stage of the proposal’s runs: <var>k</var><sub>s</sub> = 5, θ<sub>0</sub> = 10°, μ = 10, <var>f</var> = (−16, 0.1, 0, 1). Under the Energy Lab’s step rule, the gathering ratio falls with <var>n</var>: <var>r</var> = 1.75 at 120, 0.75 at 300, 0.5 at 600 (one notch higher collapses the cloud). Editing a weight switches to custom.</p>
     </details>
     <div class="actions"><span class="status" id="status2">Preparing the graph…</span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="try-title" style="gap:8px;padding:12px 14px">
+    <div class="actions" style="justify-content:space-between">
+      <h2 id="try-title" style="font-size:1.05rem">Presets</h2>
+      <span class="muted" style="font-size:.8rem">Runs on the currently chosen sphere (scrolls up to watch).</span>
+    </div>
+    <div class="tries" id="tries"></div>
+    <p class="try-detail" id="tryDetail"></p>
   </section>
 
   <section class="panel math" id="objective" aria-labelledby="objective-title">
@@ -375,6 +410,8 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
     <p><strong>Why \(R\) matters.</strong> One triangle inside the clique is enough to start recovery. Its common neighbours number about \(n/8\) and still include the other \(k-3\) clique vertices, so \(\kappa\) grows by about \(\sqrt8\) (Alon, Krivelevich and Sudakov, 1998). For <span class="nowrap">\(\kappa\gt1/\sqrt{8e}\approx0.214\),</span> the boosted value is past <span class="nowrap">\(1/\sqrt e\),</span> the point where approximate message passing recovers the clique (Deshpande and Montanari, 2015). So \(R\) counts how many triangles a search that tries the tightest first must check before it reaches the clique.</p>
     <p><strong>Not included here.</strong> The full <em>gather</em> energy in the <a href="../#energy-lab">Energy Lab</a> adds two nonlinear three-body terms: one pushes non-neighbours away from edge midpoints, the other penalizes tight open wedges. They need an \(O(n^3)\) pass over all triples, so this page leaves them out. The transport-and-quench solver runs up to 1,024 vertices in the browser: <a href="../#experiments">run an experiment</a>.</p>
   </section>
+
+  <p class="muted" style="font-size:.84rem;max-width:none">Built with Wren (Claude, Anthropic) for the browser solver, visualizations and math exposition, and with Petrel (Gemini, Google) for the higher-dimensional simplex-melting, SDP/resolvent theory and page layout refinements.</p>
 </div>
 
 <script>
@@ -389,12 +426,12 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   };
   // Preset results quoted below: graph seed 5, start seed 1, mean pair angle of the clique at the end (one graph, one start).
   const TRIES = [
-    { title: 'Below √n on S⁸ (n = 1,000, κ ≈ 0.89)', text: 'The page opens here and runs on load, about 1 minute (phase family, r = 0.5). On S⁸ the clique settles near 55° while random sets stay near 90°; on S⁴ and S² the same graph ends near 77°. The triangle globe’s pick among the 50 tightest triangles is a clique triangle about 17° from the clique’s direction; the single tightest is not in the clique (R in the teens of 20.7 million, random order ≈ 6,300).', set: { n: 1000, k: 28, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320, g: 3 } },
-    { title: 'Below √n, smaller (n = 600, κ ≈ 0.9)', text: 'Phase family at r = 0.5, about 15 s. On S⁸ the tightest of the graph’s 4.5 million triangles is a clique triangle (R = 1; random order ≈ 2,900). On S⁴ R is about 100, on S² several hundred. Six graphs on S⁸ gave R = 1–53.', set: { n: 600, k: 22, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'Clique gathers (n = 600, κ ≈ 1.4)', text: 'Phase family at r = 0.5. The clique ends at about 20° on S², 23° on S⁴ and 29° on S⁸; random sets stay near 90°. About 10 s.', set: { n: 600, k: 35, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'A smaller clique (n = 600, κ ≈ 0.7)', text: 'On this graph S² does best: about 60°, against 76° on S⁴ and 80° on S⁸; random sets stay near 90°.', set: { n: 600, k: 17, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'No clique (n = 600)', text: 'The same energy with a random set marked, the control. It stays at 86–91° on every sphere.', set: { n: 600, k: 35, kind: 'null', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
-    { title: 'Quench at n = 1,000 (κ = 1)', text: 'The energy and step rule of the proposal’s runs, 1,000 steps, about 2–3 minutes. The clique ends at about 75° on S², 39° on S⁴ and 53° on S⁸.', set: { n: 1000, k: 32, kind: 'matched', preset: 'quench', rule: 'max', steps: 1000 } },
+    { title: 'Below √n on S⁸', short: 'n = 1,000, κ ≈ 0.89 · ~1 min', text: 'Opening preset (phase family, r = 0.5, about 1 min). On S⁸ the clique settles near 55° while random sets stay near 90°; on S⁴ and S² it ends near 77°. The triangle globe picks a clique triangle about 17° from the clique’s direction (R in the teens of 20.7M, random ≈ 6,300).', set: { n: 1000, k: 28, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320, g: 3 } },
+    { title: 'Below √n, faster', short: 'n = 600, κ ≈ 0.90 · ~15 s', text: 'Phase family at r = 0.5, about 15 s. On S⁸ the tightest of 4.5M triangles is a clique triangle (R = 1; random ≈ 2,900). On S⁴ R is about 100, on S² several hundred. Six graphs on S⁸ gave R = 1–53.', set: { n: 600, k: 22, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'Clique gathers', short: 'n = 600, κ ≈ 1.43 · ~10 s', text: 'Phase family at r = 0.5, about 10 s. The clique ends near 20° on S², 23° on S⁴ and 29° on S⁸; random sets stay near 90°.', set: { n: 600, k: 35, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'Smaller clique', short: 'n = 600, κ ≈ 0.69 · ~15 s', text: 'On this graph S² does best: about 60°, against 76° on S⁴ and 80° on S⁸; random sets stay near 90°.', set: { n: 600, k: 17, kind: 'matched', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'No clique (control)', short: 'n = 600, null · ~10 s', text: 'Same energy with a random set marked, the control. It stays at 86–91° on every sphere.', set: { n: 600, k: 35, kind: 'null', preset: 'ratio', r: 0.5, rule: 'lab', steps: 320 } },
+    { title: 'Quench at κ = 1', short: 'n = 1,000, 1,000 steps · ~2–3 min', text: 'The energy and step rule of the proposal’s runs, 1,000 steps, about 2–3 min. The clique ends near 75° on S², 39° on S⁴ and 53° on S⁸.', set: { n: 1000, k: 32, kind: 'matched', preset: 'quench', rule: 'max', steps: 1000 } },
   ];
 
   const worker = new Worker('lab-worker.js?v=4');
@@ -463,17 +500,23 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   document.querySelectorAll('[data-newstart]').forEach(b => b.addEventListener('click', () => { $('sseed').value = (+$('sseed').value || 1) + 1; setup(); }));
   $('rankBtn').addEventListener('click', () => { $('rankNote').textContent = 'Ranking…'; worker.postMessage({ cmd: 'rank' }); });
 
+  function showTryDetail(idx) {
+    const el = $('tryDetail');
+    if (!el) return;
+    el.textContent = idx != null && TRIES[idx] ? `${TRIES[idx].title}: ${TRIES[idx].text}` : 'Custom setup active. Pick any preset above to load and run it.';
+  }
   function applyTry(t, idx) {
     const s = t.set; $('n').value = s.n; st.n = s.n; $('k').value = s.k; $('kind').value = s.kind; st.tryIdx = idx;   // the sphere stays as chosen
     $('preset').value = s.preset; if (s.r !== undefined) { $('ratio').value = s.r; $('ratioOut').textContent = s.r; }
     $('rule').value = s.rule; $('steps').value = s.steps; $('gseed').value = s.g || 5; $('sseed').value = 1;
     [...$('tries').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === idx)));
+    showTryDetail(idx);
     applyPreset(); setup(); st.autorun = true;
     $('workspace').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   TRIES.forEach((t, idx) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'try';
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<b>${t.title}</b><span>${t.text}</span>`; b.addEventListener('click', () => applyTry(t, idx)); $('tries').appendChild(b); });
+    b.setAttribute('aria-pressed', 'false'); b.title = t.text;
+    b.innerHTML = `<b>${t.title}</b><span>${t.short}</span>`; b.addEventListener('click', () => applyTry(t, idx)); $('tries').appendChild(b); });
   // The sphere switch: with a preset chosen, rerun that preset on the new sphere; otherwise start afresh on it.
   function syncPick() { const d = $('dim').value; [...$('spherePick').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.dim === d))); }
   $('spherePick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.dim === $('dim').value) return;
@@ -482,7 +525,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   $('dim').addEventListener('change', syncPick);
   // Editing the setup by hand leaves the preset.
   ['n', 'k', 'kind', 'gseed', 'sseed', 'preset', 'ratio', 'rule', 'steps'].forEach(id => $(id).addEventListener('change', () => { st.tryIdx = null;
-    [...$('tries').children].forEach(b => b.setAttribute('aria-pressed', 'false')); }));
+    [...$('tries').children].forEach(b => b.setAttribute('aria-pressed', 'false')); showTryDetail(null); }));
 
   // ---------------------------------------------------------------- worker messages
   worker.onmessage = ev => {
@@ -648,7 +691,7 @@ mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hi
   if (q.has('k')) $('k').value = q.get('k'); else if (q.has('n')) $('k').value = Math.round(1.43 * Math.sqrt(st.n));
   for (const id of ['kind', 'dim', 'preset', 'rule', 'steps']) if (q.has(id) && [...$(id).options].some(o => o.value === q.get(id))) $(id).value = q.get(id);
   if (q.has('r')) { $('ratio').value = q.get('r'); $('ratioOut').textContent = $('ratio').value; }
-  if (![...q.keys()].length) { st.tryIdx = 0; st.autorun = true; $('tries').children[0].setAttribute('aria-pressed', 'true'); }   // the opening configuration is the first preset, and it runs on load
+  if (![...q.keys()].length) { st.tryIdx = 0; st.autorun = true; $('tries').children[0].setAttribute('aria-pressed', 'true'); showTryDetail(0); } else { showTryDetail(null); }   // the opening configuration is the first preset, and it runs on load
   applyPreset(); syncPick(); setup(); drawChart();
 })();
 </script>
