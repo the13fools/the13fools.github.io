@@ -111,6 +111,11 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .references ol { padding-left: 1.6em; font-size: .9rem; color: var(--muted); display: grid; gap: 4px }
 .references li:target { background: #fbe6d6 }
 .phase-link { display: inline-block; padding: 8px 14px; border: 1px solid var(--violet); border-radius: 6px; font-weight: 650; text-decoration: none }
+.phase-link:hover { background: var(--pane2) }
+.phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet) }
+.phase-link.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--pane) }
+.hero-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.el-phase-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between }
 .el-phase { display: grid; gap: 9px; padding: 5px 0 12px; border-bottom: 1px solid var(--rule) }
 .el-phase h3 { margin: 0 }
 .el-phase-buttons, .el-ratio-run { display: flex; align-items: center; flex-wrap: wrap; gap: 6px }
@@ -270,7 +275,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
       <p class="lede">I propose to study algorithms for recovering hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The planted clique is the test case.</p>
       <p class="hero-summary">In the replay, alternating <a href="#energies">gather and quench</a> energies with transport puts 13 of the 24 clique vertices in one corner.</p>
-      <p><a class="phase-link" href="#approach">Jump to the energy lab ↓</a></p>
+      <p class="hero-links"><a class="phase-link" href="#approach">Jump to the energy lab ↓</a><a class="phase-link primary" href="large/">Open hypersphere solver (n ≤ 2,000) →</a></p>
     </div>
     <div class="instrument" id="watch" aria-label="Recorded 3D sphere flow">
       <div class="instrument-head"><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
@@ -354,8 +359,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <p>Changing one weight takes this example from spread to clique gathering to whole-cloud collapse.</p>
       <figure class="energy-lab" id="energy-lab">
         <div class="el-phase">
-          <h3>Change the triangle weight</h3>
-          <p class="el-note">A random graph on 120 vertices with a planted clique of 12 (orange). Each comparison starts from the same layout. <a href="large/">Run it on larger graphs (up to 2,000 vertices) and on S⁴ or S⁸ →</a></p>
+          <div class="el-phase-head">
+            <h3>Change the triangle weight</h3>
+            <a class="phase-link primary" href="large/" style="padding:6px 12px;font-size:.84rem">Run on larger graphs (n ≤ 2,000) &amp; S⁴/S⁸ →</a>
+          </div>
+          <p class="el-note">A random graph on 120 vertices with a planted clique of 12 (orange). Each comparison starts from the same layout. See also the <a href="sphere-energy-note/">sphere-energy working note</a>.</p>
           <div class="el-phase-buttons" role="group" aria-label="Example weight ratios">
             <button type="button" class="btn" data-weight-ratio="0" aria-pressed="false">Spread (0)</button>
             <button type="button" class="btn" data-weight-ratio="1.75" aria-pressed="false">Clique gathers (1.75)</button>
@@ -1041,7 +1049,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 <footer>
   <p>Draft first posted <time datetime="2026-11-27">27 November 2026</time>, revised <time datetime="2026-12-01">1 December 2026</time> · <a href="https://github.com/the13fools/the13fools.github.io/commits/master/play/cliques-on-the-sphere">Revision history</a> · <a href="https://web.archive.org/web/20261127201434/https://foolzone.com/play/cliques-on-the-sphere/">Archived first version</a></p>
-  <p><a href="https://foolzone.com/">Research home</a> · <a href="https://foolzone.com/play/">Play</a></p>
+  <p><a href="https://foolzone.com/">Research home</a> · <a href="https://foolzone.com/play/">Play</a> · <a href="large/">Hypersphere solver</a> · <a href="sphere-energy-note/">Sphere-energy note</a></p>
+  <p class="note">Interactive solver links updated with Petrel (Gemini, Google).</p>
 </footer>
 </div>
 
