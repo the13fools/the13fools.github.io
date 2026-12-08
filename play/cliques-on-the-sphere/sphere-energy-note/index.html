@@ -49,12 +49,13 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
     <p class="small">"Solved" means some start returned exactly the planted set. Every method is told <i>k</i> and uses no labels.
       κ = <i>k</i>/√<i>n</i>.</p>
     <ol class="take">
-      <li><b>Plain local search beats the energy.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
+      <li><b>Plain local search beats the energy, with steep scaling and sharp temperature sensitivity.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
         temperature, solves 182 of 240 graph–κ instances at <i>n</i> = 1,000 against the energy's 66, including every instance the energy
         solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours. At <i>n</i> = 4,000, with its temperature
-        retuned (β = 1.2; β = 1.5 solves 1 of 6), it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60, where the energy
+        retuned (β = 1.2; β = 1.5 solves 1 of 6, β = 1.25 solves 3 of 6, β = 1.75 solves 0 of 6), it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60, where the energy
         solves 6 of 6, and so far 4 of 8 and 2 of 7 (run in progress, 6 starts a graph); every graph the energy solves there, local
-        search solves too.</li>
+        search solves too. Over this 4× jump in <i>n</i>, however, Metropolis's expected swaps per hit rise 6.7× at κ 0.70 (10.2M to 68.1M; median hit 5.0M to 47.3M)
+        and 15.1× at κ 0.65–0.66 (13.4M to 202.2M), while its solved rate at κ 0.60 drops from 71% to 58% despite a 4× larger step budget, consistent with finite-<i>n</i> barrier hopping.</li>
       <li><b>The energy recovers cliques that AMP, spectral and triangle baselines miss.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
         it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
         all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
@@ -62,16 +63,24 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
         AMP goes from 0 to 6 of 12 graphs at κ ≈ 0.70.</li>
       <li><b>At <i>n</i> = 1,000, half the graphs are solved at κ ≈ 0.685</b>, and almost none below 0.60 (48 graphs). Whether that point
         moves with <i>n</i> is open.</li>
-      <li><b>Success depends on the graph, not the start.</b> Per graph, the fraction of 8 starts that succeed is nearly always 0 or 1 (203 of
-        240 cells), and none of five graph statistics predicts which graphs are hard.</li>
+      <li><b>Success depends on the graph, not the start, and upper-spectral-edge alignment predicts it.</b> Per graph, the fraction of 8 starts that succeed is nearly always 0 or 1 (203 of
+        240 cells). Five local or unweighted top-64 statistics missed hardness (best within-cell Spearman ρ = 0.25), but weighting the clique indicator <i>v</i><sub><i>K</i></sub> = <b>1</b><sub><i>K</i></sub>/√<i>k</i>
+        toward the upper spectral edge of the signed adjacency <i>S</i> = 2<i>A</i> − 1 predicts it strongly and sharpens with <i>n</i>: at <i>n</i> = 1,000 (48 graphs × 5 κ),
+        <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(<i>S</i>/√<i>n</i>)<sup>4</sup><i>v</i><sub><i>K</i></sub> gives mean within-cell ρ = +0.47 (joint graph-permutation <i>p</i> &lt; 5·10<sup>−4</sup>, mean AUC 0.82),
+        and top-20 eigenvector overlap ‖<i>P</i><sub>20</sub><i>v</i><sub><i>K</i></sub>‖<sup>2</sup> reaches bimodal (0/8 vs 8/8) AUC 0.86 at κ 0.70. At <i>n</i> = 2,000 (16 graphs × 5 κ),
+        the upper-edge polynomial filter <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(½<i>I</i> + ¼<i>S</i>/√<i>n</i>)<sup>32</sup><i>v</i><sub><i>K</i></sub> hits mean ρ = +0.62 (<i>p</i> &lt; 5·10<sup>−4</sup>, mean AUC 0.89, and ρ = +0.88 at κ 0.69).</li>
       <li><b>More starts help; longer descent does not.</b> At <i>n</i> = 4,000 the number of starts holding the clique is flat from 320 to
         1,280 steps (5, 4, 5, 5 of 24); 32 starts solve a graph that 8 did not.</li>
       <li><b>A returned <i>k</i>-clique is the planted one</b>, so "restart until a <i>k</i>-clique" needs no labels: 785 of 791. The other 6
         are one second 19-clique of one graph, sharing 18 vertices with the planted one.</li>
       <li><b>The gain is nonlinear.</b> The energy's linear part is a spectral method that localises nothing on these graphs; dropping the
         adjacency term from the energy loses every recovery.</li>
-      <li><b>The planted clique is not visibly the energy's minimum.</b> A clique started collapsed spreads out, and the final energy does not
-        separate successful from failed starts. Success comes from the dynamics.</li>
+      <li><b>The planted clique settles at a resolvent-predicted weak correlation, not a collapsed minimum.</b> A clique started collapsed spreads out to 72°–81°, and the final energy does not
+        separate successful from failed starts. In the high-<i>D</i> Gram relaxation, the energy balances linear attraction against quadratic bulk repulsion at the soft-thresholded spectral projection
+        <i>Y</i>* = (<i>c</i><i>S</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub> (effective rank scaling as <i>n</i><sup>7/10</sup>, confirmed in K500: 47.8 at <i>n</i> = 1,000 to 75.5 at <i>n</i> = 2,000, ratio 1.58 vs 2<sup>0.7</sup> = 1.625).
+        Below the BBP threshold, Sherman–Morrison resolvent tilting boosts <i>v</i><sub><i>K</i></sub> at the upper spectral edge by (1 − κ)<sup>−2</sup> and predicts the 72°–81° angle to about 1° with no free parameters.
+        Because the area gradient vanishes on a collapsed clique, holding a tight cluster requires a higher-order term: adding a zero-mean signed cubic −(β<sub>3</sub>/4)∑(2<i>A</i><sub><i>ab</i></sub> − 1)<i>g</i><sub><i>ab</i></sub><sup>3</sup>
+        locks hard <i>n</i> = 1,000 cliques down to 35.9° (triangle rank <i>R</i> = 1 on 22/22 starts on graph 5) and lifts <i>n</i> = 2,000, κ 0.60 start recovery from 4/64 to 15/64 at <i>D</i> = 129, though at the cost of lower effective rank and stronger graph selectivity (K500).</li>
     </ol>
   </section>
 
@@ -101,6 +110,39 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
     <figure><img src="local-search.png" alt="Graphs solved of 48 at n = 1000: local search 6, 34, 46, 48, 48 at kappa 0.57 to 0.70; the sphere energy 4, 6, 10, 19, 27.">
       <figcaption>Graphs solved of 48, the same graphs and cliques for both methods, 8 starts a graph. Local search: swap one vertex in and
         one out, Metropolis rule at β = 1.5 (the best of six values on six graphs at κ 0.70), up to 2·10⁷ steps a start.</figcaption></figure>
+  </section>
+
+  <section class="panel">
+    <h2>Why they fail on different graphs</h2>
+    <p>The sphere energy is not a slow approximation to Metropolis local search. Across the 48 graphs at <i>n</i> = 1,000 (K505, K509, K510),
+      the two algorithms exploit orthogonal fluctuations of the same graph: sphere-energy success tracks upper-spectral-edge alignment of
+      <i>v</i><sub><i>K</i></sub> = <b>1</b><sub><i>K</i></sub>/√<i>k</i>, whereas Metropolis hitting speed tracks local vertex degrees and
+      external bridge vertices into <i>K</i>. Directly comparing the two on the same 48 graphs gives Spearman ρ = −0.36 between sphere solve
+      rate and Metropolis speed at κ = 0.70 (mean ρ = −0.03 across κ = 0.57–0.70), which explains why the sphere energy solved 6 instances at
+      κ ≤ 0.60 that Metropolis missed and motivates testing sphere output as a warm start for local search.</p>
+    <table>
+      <tr><th>Graph statistic (within-cell Spearman ρ)</th><th class="n">Sphere <i>n</i> = 1,000</th><th class="n">Sphere <i>n</i> = 2,000</th><th class="n">Metropolis <i>n</i> = 1,000</th></tr>
+      <tr><td>Upper-edge 4th moment <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(<i>S</i>/√<i>n</i>)<sup>4</sup><i>v</i><sub><i>K</i></sub></td><td class="n">+0.47 (AUC 0.82)</td><td class="n">+0.56 (AUC 0.89)</td><td class="n">+0.08</td></tr>
+      <tr><td>Upper-edge filter <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(½<i>I</i> + ¼<i>S</i>/√<i>n</i>)<sup>32</sup><i>v</i><sub><i>K</i></sub></td><td class="n">+0.40 (AUC 0.77)</td><td class="n">+0.62 (AUC 0.89)</td><td class="n">–</td></tr>
+      <tr><td>Top-20 eigenvector overlap ‖<i>P</i><sub>20</sub><i>v</i><sub><i>K</i></sub>‖<sup>2</sup></td><td class="n">+0.43 (AUC 0.79)</td><td class="n">–</td><td class="n">−0.05</td></tr>
+      <tr><td>SDP equilibrium alignment <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(6<i>S</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub><i>v</i><sub><i>K</i></sub></td><td class="n">+0.39 (AUC 0.78)</td><td class="n">–</td><td class="n">+0.10</td></tr>
+      <tr><td>Top-5 external vertices into <i>K</i> (bridge degrees)</td><td class="n">+0.23</td><td class="n">+0.49</td><td class="n">+0.29</td></tr>
+      <tr><td>Mean degree of clique vertices (<i>z</i>-score)</td><td class="n">−0.11</td><td class="n">−0.20</td><td class="n">+0.26</td></tr>
+    </table>
+    <p class="small">Mean within-cell Spearman ρ over the 5 κ cells (48 graphs at <i>n</i> = 1,000; 16 graphs at <i>n</i> = 2,000). All four
+      spectral-edge predictors have joint graph-permutation <i>p</i> &lt; 5·10<sup>−4</sup> for the sphere energy; at <i>n</i> = 2,000, κ = 0.69
+      the upper-edge filter reaches ρ = +0.88. Earlier K508 missed this because unweighted top-64 projection dilutes the top ~20 edge modes
+      with bulk eigenvectors, and uncentered 0/1 codegree is swamped by mean clique degree (whereas centered signed codegree
+      <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(<i>S</i>/√<i>n</i>)<sup>2</sup><i>v</i><sub><i>K</i></sub> reaches ρ = +0.42 at <i>n</i> = 1,000 and +0.51 at <i>n</i> = 2,000).</p>
+    <table>
+      <tr><th>Metropolis scaling across <i>n</i> (K510 vs K511)</th><th class="n">κ 0.60</th><th class="n">0.65 / 0.66</th><th class="n">0.70</th></tr>
+      <tr><td>Expected swaps per hit at <i>n</i> = 1,000 (β = 1.5, <i>T</i> = 2·10<sup>7</sup>)</td><td class="n">145.8M (34/48)</td><td class="n">13.4M (48/48)</td><td class="n">10.2M (48/48)</td></tr>
+      <tr><td>Expected swaps per hit at <i>n</i> = 4,000 (β = 1.2, <i>T</i> = 8·10<sup>7</sup>)</td><td class="n">615.0M (7/12)</td><td class="n">202.2M (12/12)</td><td class="n">68.1M (6/6)</td></tr>
+      <tr><td>Growth factor over 4× in <i>n</i> (swaps / swaps per vertex)</td><td class="n">4.2× / 1.05×</td><td class="n">15.1× / 3.8×</td><td class="n">6.7× / 1.7×</td></tr>
+    </table>
+    <p class="small">Expected swaps per hit = total swaps across all starts divided by successful hits. Each Metropolis swap updates an <i>O</i>(<i>n</i>)
+      degree table, so 6.7×–15.1× more swaps over 4× in <i>n</i> corresponds to ~<i>n</i><sup>2.4</sup>–<i>n</i><sup>3.0</sup> total work alongside a moving optimal β,
+      whereas the sphere energy runs a fixed 320–640 deterministic steps with unchanged parameters.</p>
   </section>
 
   <section class="panel">
@@ -134,16 +176,23 @@ td.n { font-family: var(--f-mono); text-align: right; white-space: nowrap; }
       <tr><td class="tag">Proved</td><td>The energy is a quadratic in the Gram matrix with a closed matrix form (two <i>n</i>×<i>n</i> products per
         evaluation); every triangle weight splits into four Fourier levels (constant, edge, two edges, signed triangle); each single-vertex
         update is a trust-region problem, and a collapsed clique exerts no force on its own members.</td></tr>
-      <tr><td class="tag">First order</td><td>The embedding collapses when the constant level turns positive; this predicts the measured
-        collapse point.</td></tr>
+      <tr><td class="tag">First order</td><td>The embedding collapses when the constant level turns positive, predicting the measured collapse point.
+        In the high-<i>D</i> Gram relaxation, the stationary point is the soft-thresholded spectral projection <i>Y</i>* = (<i>c</i><i>S</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub>
+        with natural rank scaling as <i>n</i><sup>7/10</sup>, and Sherman–Morrison resolvent tilting below BBP predicts the 72°–81° clique correlation
+        to about 1° with no free parameters.</td></tr>
       <tr><td class="tag">Observed</td><td>The linear stage localises nothing; the edge level is needed and the two-edge level is not; the
-        planted clique settles at a weak correlation (72°–81°), not a collapsed cluster.</td></tr>
-      <tr><td class="tag">Conjectured</td><td>(1) Each graph's success probability tends to 0 or 1 as <i>n</i> grows. (2) There is a fixed
-        κ* between 0.6 and 0.8 where the fraction of graphs solved switches from 0 to 1. Runs at <i>n</i> = 2,000 (48 graphs) and
-        <i>n</i> = 4,000 can refute it.</td></tr>
+        planted clique settles at 72°–81° with unclipped effective rank growing 47.8 → 75.5 from <i>n</i> = 1,000 to 2,000 (matching <i>n</i><sup>7/10</sup>);
+        graph hardness is strongly predicted by upper-spectral-edge alignment of <i>v</i><sub><i>K</i></sub> (AUC 0.82 at <i>n</i> = 1,000, 0.89 at <i>n</i> = 2,000),
+        orthogonal to Metropolis local search; adding a zero-mean signed cubic −(β<sub>3</sub>/4)∑(2<i>A</i><sub><i>ab</i></sub> − 1)<i>g</i><sub><i>ab</i></sub><sup>3</sup>
+        locks hard cliques to 35.9° (<i>R</i> = 1) and raises <i>n</i> = 2,000, κ 0.60 start recovery from 4/64 to 15/64 at <i>D</i> = 129 while compressing rank.</td></tr>
+      <tr><td class="tag">Conjectured</td><td>(1) Each graph's success probability tends to 0 or 1 as <i>n</i> grows (driven by its upper-spectral-edge fluctuation).
+        (2) There is a fixed κ* between 0.6 and 0.8 where the fraction of graphs solved switches from 0 to 1. Caveat: in the SDP/resolvent limit,
+        single-triangle signal is Θ(1) against ~0.72√(ln <i>n</i>) extreme-value bulk noise, and √(ln <i>n</i>) moves only 9.5% from <i>n</i> = 1,000 (2.63)
+        to <i>n</i> = 4,000 (2.88), so a slow logarithmic drift is hard to distinguish from a constant κ* over 4× in <i>n</i>.</td></tr>
     </table>
-    <p class="small">Open: is there any planting, size or regime where the energy solves graphs that a tuned local search does not? Six
-      instances at κ ≤ 0.60 were solved by the energy and not by local search. Not yet compared: local search at <i>n</i> = 2,000.</p>
+    <p class="small">Open: because the sphere energy and Metropolis fail on orthogonal graph fluctuations, the question is no longer whether the energy merely mimics local search,
+      but whether a hybrid (warm-starting Metropolis from the sphere embedding, K512) or a rank-preserving nonlinear sharpening can beat tuned Metropolis alone, and how both scale beyond <i>n</i> = 4,000.
+      Not yet compared: local search at <i>n</i> = 2,000.</p>
   </section>
 
   <p class="small">Experiments, figures and the note were made with Claude (Anthropic) as a research assistant; every number comes from a
