@@ -129,7 +129,7 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px;
         <li><b>Some failures are in the read-out, not the layout.</b> Two never-solved instances at <i>n</i> = 1,000 (κ 0.70 and 0.60), re-run
           with their layouts saved, had gathered the clique (its pairs sit 81° and 83° apart, against 87° for other edges), but its tightest
           triangle ranked 238th and 1,275th, past the 50 triangles the read-out checks. Reading 500 and 5,000 triangles, still without labels,
-          returns the planted clique in each, and no wrong clique at any window (K513). So far "hard" means hard for this read-out; whole cells have not been re-scored.</li>
+          returns the planted clique in each, and no wrong clique at any window (K513; <a href="#threshold">figure</a>). So far "hard" means hard for this read-out; whole cells have not been re-scored.</li>
         <li><b>More starts help; longer descent does not.</b> At <i>n</i> = 4,000 the number of starts holding the clique is flat from 320 to
           1,280 steps (5, 4, 5, 5 of 24); 32 starts solve a graph that 8 did not.</li>
         <li><b>A returned <i>k</i>-clique is the planted one</b>, so "restart until a <i>k</i>-clique" needs no labels: 785 of 791. The other 6
@@ -175,8 +175,8 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px;
     <section class="reading-section" id="orthogonal" aria-labelledby="orth-title">
       <h2 id="orth-title">Do they fail on the same graphs?</h2>
       <p>Mostly not. On the 48 graphs at <i>n</i> = 1,000 (K505, K509, K510), the energy's per-graph success rate and local search's speed
-        are nearly unrelated: Spearman ρ = −0.03 averaged over κ, and −0.36 at κ 0.70. The six instances the energy alone solves are all at
-        κ ≤ 0.60.</p>
+        are not consistently related: their Spearman ρ runs from −0.36 (κ 0.70) to +0.41 (κ 0.63) and averages −0.03 over the five κ values.
+        The six instances the energy alone solves are all at κ ≤ 0.60.</p>
       <p>The two also track different features of the graph. Write <i>S</i> for the ±1 adjacency matrix (+1 for an edge, −1 for a non-edge)
         and <span class="nw"><i>v</i><sub><i>K</i></sub> = <b>1</b><sub><i>K</i></sub>/√<i>k</i></span> for the unit vector on the clique. The energy succeeds when
         <i>v</i><sub><i>K</i></sub> lies along the top eigenvectors of <i>S</i>; local search is fast, weakly, when the clique's vertices have
@@ -193,8 +193,9 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px;
       </table></div>
       <p class="small">Each entry is the rank correlation between the statistic and the per-graph result within one κ, averaged over the five κ
         values (48 graphs at <i>n</i> = 1,000; 16 at <i>n</i> = 2,000). AUC is for telling solved graphs from unsolved ones. For the energy, all
-        four spectral statistics pass a test that shuffles graphs (<i>p</i> &lt; 5·10<sup>−4</sup>). An earlier attempt (K508) found nothing because it
-        weighted the top 64 eigenvectors equally, mixing the ~20 that matter with bulk ones. Computed by Petrel; not re-run for this page.</p>
+        four spectral statistics pass a test that shuffles graphs (<i>p</i> ≤ 5·10<sup>−4</sup>). An earlier attempt (K508) found nothing because it
+        weighted the top 64 eigenvectors equally, mixing the ~20 that matter with bulk ones. Computed by Petrel; re-run for this page from the
+        recorded runs, and every entry reproduces.</p>
       <div class="table-wrap" id="cost" tabindex="0"><table>
         <tr><th>Local search's cost, <i>n</i> = 1,000 → 4,000 (K510, K511)</th><th class="n">κ 0.60</th><th class="n">0.65 / 0.66</th><th class="n">0.70</th></tr>
         <tr><td>Swaps per success at <i>n</i> = 1,000 (β = 1.5, budget 2·10<sup>7</sup>)</td><td class="n">145.8M (34/48)</td><td class="n">13.4M (48/48)</td><td class="n">10.2M (48/48)</td></tr>
@@ -230,6 +231,12 @@ footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-top: 18px;
         <figcaption>(a) Fraction of graphs solved (band: ±1 standard error, 48 graphs). The five κ values at one <i>n</i> share their base
           graphs, so a curve is one sample of graphs; the first 16 graphs at <i>n</i> = 1,000 were an easy draw. (b) Per graph, the fraction
           of 8 starts that succeed.</figcaption></figure>
+      <figure><img src="readout.png" alt="Three starts at n = 1000. Left: the planted clique sits around its own centre with mean cosine 0.49, 0.43 and 0.42, against about 0.21 for random sets of the same size. Right: the read-out returns the clique from the 2nd tightest triangle on the solved graph, and from the 238th and 2,648th on the two never-solved graphs; it checks only the first 50.">
+        <figcaption>Three starts at <i>n</i> = 1,000, re-run with their layouts saved (K513, K513b). (a) How tightly a set of vertices sits
+          around its own centre: the planted clique against 400 random sets of the same size (grey: mean ± 2 sd). The clique has gathered in
+          all three, including the two whose graphs were never solved. (b) The read-out goes through the triangles tightest first and tests the
+          <i>k</i> vertices nearest each one; the dot marks the first triangle that returns the planted clique. It checks only 50, so on these
+          starts the failures are the read-out's, not the layout's. Reading further gave no wrong clique.</figcaption></figure>
     </section>
 
     <section class="reading-section" id="mechanism" aria-labelledby="mech-title">
