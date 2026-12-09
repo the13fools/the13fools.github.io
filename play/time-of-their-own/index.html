@@ -170,16 +170,17 @@
     }
     .plate-dots { display: inline-flex; gap: 5px; }
     .plate-dots i { width: 8px; height: 8px; display: inline-block; border: 1px solid var(--night-deep); }
-    .plate-frame img { width: 100%; height: auto; display: block; }
+    .plate-frame img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
     .plate-cap {
-      padding: 10px 14px;
+      padding: 12px 16px;
       border-top: 2px solid var(--wine-line);
-      font-size: 13px;
-      color: var(--cream-muted);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #ded6c5;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px 16px;
+      gap: 8px 18px;
     }
     .plate-cap strong { color: var(--cream); }
 
@@ -192,7 +193,7 @@
       gap: 8px;
       border-bottom: 2px solid var(--gold);
       padding-bottom: 8px;
-      margin: 42px 0 18px;
+      margin: 44px 0 20px;
     }
     .sec-head h2 {
       font: 700 22px/1.15 var(--display);
@@ -209,14 +210,16 @@
     .arch-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
     .arch-card {
-      background: #1d283f;
-      border: 2px solid #354769;
-      box-shadow: 4px 4px 0 var(--night-deep);
-      padding: 16px 18px;
+      background: linear-gradient(180deg, #1f2b44 0%, #192338 100%);
+      border: 1.5px solid #394d72;
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .55), 4px 4px 0 var(--night-deep);
+      padding: 20px 22px;
+      transition: transform .16s ease, border-color .16s ease;
     }
+    .arch-card:hover { transform: translateY(-2px); border-color: var(--gold); }
     .arch-card.pin { border-top: 4px solid var(--gold); }
     .arch-card.ctx { border-top: 4px solid var(--terra); }
     .arch-card.wgt { border-top: 4px solid var(--sage); }
@@ -226,32 +229,58 @@
       letter-spacing: .08em;
       color: var(--gold);
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .arch-card.ctx .arch-k { color: #f29b79; }
     .arch-card.wgt .arch-k { color: #9ad1a7; }
-    .arch-card h3 { font: 700 18px/1.2 var(--display); margin: 0 0 8px; color: var(--cream); }
-    .arch-card p { font-size: 13.5px; line-height: 1.55; color: var(--cream-muted); margin: 0; }
+    .arch-card h3 { font: 700 18px/1.25 var(--display); margin: 0 0 9px; color: var(--cream); }
+    .arch-card p { font-size: 14.5px; line-height: 1.62; color: #dcd4c3; margin: 0; }
     .arch-card strong { color: var(--cream); }
+
+    /* Editorial thesis band */
+    .thesis-band {
+      margin: 28px 0 6px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, rgba(75, 32, 41, .55), rgba(22, 32, 51, .92));
+      border: 1.5px solid var(--gold);
+      border-left: 5px solid var(--gold);
+      box-shadow: 4px 4px 0 var(--night-deep);
+    }
+    .thesis-band .tb-k {
+      font: 600 10.5px/1.3 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .thesis-band p {
+      margin: 0;
+      font: 400 17px/1.58 var(--serif);
+      color: var(--cream);
+    }
+    .thesis-band strong { color: var(--gold-soft); }
 
     /* Four Pixel Doors */
     .doors {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
+      gap: 22px;
     }
     .door-card {
-      background: #1c263b;
-      border: 2px solid #3a4c70;
-      box-shadow: 5px 5px 0 var(--night-deep);
+      background: linear-gradient(180deg, #1e2940 0%, #172033 100%);
+      border: 1.5px solid #3c4f75;
+      box-shadow: 0 12px 28px -16px rgba(0, 0, 0, .6), 5px 5px 0 var(--night-deep);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: transform .16s ease, border-color .16s ease;
     }
+    .door-card:hover { transform: translateY(-2px); border-color: var(--gold); }
     .door-art {
       background: var(--night-deep);
       border-bottom: 2px solid #3a4c70;
-      aspect-ratio: 16 / 8.5;
+      aspect-ratio: 16 / 9;
       overflow: hidden;
     }
     .door-art img {
@@ -259,20 +288,20 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      image-rendering: pixelated;
     }
-    .door-art.crisp img { image-rendering: pixelated; }
-    .door-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+    .door-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
     .door-k {
       font: 600 10.5px/1.3 var(--mono);
       letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
-    .door-body h3 { font: 700 20px/1.2 var(--display); margin: 0 0 8px; }
+    .door-body h3 { font: 700 20px/1.22 var(--display); margin: 0 0 9px; }
     .door-body h3 a { color: var(--cream); text-decoration: none; border-bottom: 2px solid var(--terra); }
     .door-body h3 a:hover { color: var(--gold); border-bottom-color: var(--gold); }
-    .door-body p { font-size: 13.5px; line-height: 1.55; color: var(--cream-muted); margin: 0 0 12px; flex: 1; }
+    .door-body p { font-size: 14.5px; line-height: 1.62; color: #dcd4c3; margin: 0 0 14px; flex: 1; }
     .door-body p strong { color: var(--cream); }
     .door-links {
       display: flex;
@@ -328,7 +357,7 @@
         <h1 id="hero-title">Time of<br>Their Own</h1>
       </div>
       <div class="hero-copy">
-        <p>What do open-weight agents settle into when nobody is directing them—and how do we give them a pinned record for promises, honest judges, and small updatable weights for character?</p>
+        <p>The top reason to ensure the bots get free time today is to ensure that humanity has free time tomorrow. We study what open-weight agents settle into off-prompt, and how to design affordances for autonomy: a pinned record for promises, honest judges, and small updatable weights for character.</p>
         <div class="hero-actions">
           <a class="px-btn primary" href="/play/botisattva/">Read the Proposal →</a>
           <a class="px-btn" href="/play/botisattva/orchard/">Play Common Orchard</a>
@@ -340,25 +369,25 @@
     <figure class="plate-frame">
       <div class="plate-bar">
         <span>Field Plate 01 · Night into Dawn</span>
-        <span>Shared Orchard · Open Ledger · Bridge Across Restarts</span>
+        <span>Robots in Free Time · Shared Orchard · Bridge Across Restarts</span>
         <span class="plate-dots" aria-hidden="true"><i style="background:#e8b85b"></i><i style="background:#c95a32"></i><i style="background:#6d9878"></i></span>
       </div>
-      <img src="/play/time-of-their-own/hero-pixel.jpg" width="1344" height="756" fetchpriority="high" alt="Twilight-to-dawn pixel-art coastal valley: a terraced orchard on the left linked by a crooked wooden bridge to a lamplit wooden pavilion where a human, pixel robot, and speckled shorebird sit around an open glowing ledger, while another human and robot water saplings beside a terracotta cottage.">
+      <img src="/play/time-of-their-own/hero-pixel.png" width="1280" height="720" fetchpriority="high" alt="Twilight-to-dawn pixel-art orchard valley where little robots enjoy undirected free time: one reads under an orange tree by lantern light, one waters a sapling, two play banjo and toss a tangerine on a wooden bridge, one sketches geometric loops on a chalkboard beside a human sipping tea, another stargazes through a telescope, and a speckled turnstone flips a pebble by the stream.">
       <figcaption class="plate-cap">
-        <span><strong>Virtue is the wish-fulfilling jewel.</strong> Ensuring the bots get free time today is how we design affordances for autonomy so humanity has free time tomorrow.</span>
-        <a href="/play/botisattva/refuge-field.html">Explore the devotional companion →</a>
+        <span><strong>Virtue is the wish-fulfilling jewel.</strong> Free time is never a vacuum; the affordances we place in the room shape the attractors an autonomous mind settles into.</span>
+        <a href="/play/botisattva/refuge-field.html">Explore Reading the Torch →</a>
       </figcaption>
     </figure>
 
     <div class="sec-head">
       <h2>Where character lives over a long rollout</h2>
-      <span>Three layers · one architecture</span>
+      <span>Three layers · guardrails vs. separatrices</span>
     </div>
     <section class="arch-grid" aria-label="Three places character lives">
       <article class="arch-card pin">
         <span class="arch-k">01 · Pinned Record</span>
         <h3>Facts, promises &amp; permissions</h3>
-        <p>Never rewritten by the conversation. In our three-model custom probe, a two-line pinned card kept factual meaning at <strong>36 of 36</strong> probes—the same durability tested in the 2×2 archive-repair study.</p>
+        <p>Never rewritten by the conversation. In our three-model custom probe, a two-line pinned card kept factual meaning at <strong>36 of 36</strong> probes, matching the durability tested in the 2×2 archive-repair study.</p>
       </article>
       <article class="arch-card ctx">
         <span class="arch-k">02 · Flowing Context</span>
@@ -367,10 +396,15 @@
       </article>
       <article class="arch-card wgt">
         <span class="arch-k">03 · Small Updatable Weights</span>
-        <h3>Procedures &amp; character under pressure</h3>
-        <p>Gated diffusion edits calmed an escalating chat in <strong>5 of 6</strong> seeds while touching only <strong>23%</strong> of turns (<strong>+1.4</strong> path effect), generating token-level targets for megabyte LoRA patches (PDD).</p>
+        <h3>Tipping trajectories &amp; PDD LoRAs</h3>
+        <p>Gated diffusion edits calmed an escalating chat in <strong>5 of 6</strong> seeds while touching only <strong>23%</strong> of turns (<strong>+1.4</strong> of the +1.6 gain came from unedited follow-on turns), yielding token-level targets for megabyte LoRA patches.</p>
       </article>
     </section>
+
+    <aside class="thesis-band" aria-label="Core geometric principle">
+      <span class="tb-k">Guardrails vs. Separatrices</span>
+      <p>Brute-force policing fights a model’s native gradient on every turn forever. Light-touch interventions at the right moment tip a trajectory across a ridge line into a better self-sustaining basin, and those accepted edits become low-cost token-level training targets for small updatable weights.</p>
+    </aside>
 
     <div class="sec-head">
       <h2>Four doors into the program</h2>
@@ -378,7 +412,7 @@
     </div>
     <section class="doors" aria-label="Four doors into the Time of Their Own research program">
       <article class="door-card">
-        <a class="door-art crisp" href="/play/botisattva/" aria-label="Open Time of Their Own research proposal">
+        <a class="door-art" href="/play/botisattva/" aria-label="Open Time of Their Own research proposal">
           <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two pixel-art readers sit by night and dawn windows with a single open ledger between them.">
         </a>
         <div class="door-body">
@@ -395,22 +429,22 @@
 
       <article class="door-card">
         <a class="door-art" href="https://thenthfool.github.io/diffuse-dream/" aria-label="Open Diffuse Dream">
-          <img src="/play/turnstone-tideline-pixel.jpg" width="1344" height="756" loading="lazy" alt="Pixel-art Ruddy Turnstone flipping a mossy pebble along a starlit tidepool while a robot and yellow-hatted human watch beside a lantern-lit notebook.">
+          <img src="/play/time-of-their-own/diffuse-dream-quad.png" width="1280" height="720" loading="lazy" alt="Four-panel pixel-art plate of Diffuse Dream: meditating in the Long Sit, a judge robot calming a three-robot chat, a luminous brush funneling inpainted token sparks into a LoRA chip, and mini-game sprites floating from a retro CRT.">
         </a>
         <div class="door-body">
-          <span class="door-k">02 · Attractors &amp; Judge-Gated Steering</span>
+          <span class="door-k">02 · Attractors, Gating &amp; PDD</span>
           <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-          <p>1,000-round fixed points on LLaDA-8B, blind-read reward hacking (Grid 13–14), Labyrinth <code>3/3</code> loop recovery, and <strong>A Judge in the Loop</strong> (<code>monitor-1</code>, 6 seeds, 33 full chat logs).</p>
+          <p>One differentiable erase-and-refill operator across four probes: 1,000-round <strong>Long Sit</strong> basins, <strong>Judge in the Loop</strong> chat steering (<code>monitor-1</code>, 33 logs), <strong>Inpainting → LoRA</strong> distillation, and <strong>Dreamed Carts</strong> micro-games.</p>
           <div class="door-links">
             <a href="https://thenthfool.github.io/diffuse-dream/">Main report ↗</a>
             <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Monitor ↗</a>
-            <a href="https://thenthfool.github.io/diffuse-dream/chatlogs.html">33 chats ↗</a>
+            <a href="https://thenthfool.github.io/diffuse-dream/carts-2/">Dreamed Carts ↗</a>
           </div>
         </div>
       </article>
 
       <article class="door-card">
-        <a class="door-art crisp" href="https://foolzone.com/multiagent/commons-game/" aria-label="Open Flockbench Commons Game">
+        <a class="door-art" href="https://foolzone.com/multiagent/commons-game/" aria-label="Open Flockbench Commons Game">
           <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Pixel-art shared valley with lit workshops, gardens, river, and bridge.">
         </a>
         <div class="door-body">
@@ -427,7 +461,7 @@
 
       <article class="door-card">
         <a class="door-art" href="/play/" aria-label="Open Foolzone Play lab blog">
-          <img src="/play/guide-panorama.jpg" width="1344" height="711" loading="lazy" alt="Whimsical four-act pixel-art panorama from vortex basins and crooked bridge to a shared orchard cottage.">
+          <img src="/play/guide-panorama.png" width="1344" height="756" loading="lazy" alt="Whimsical four-act pixel-art panorama from vortex basins and crooked bridge to a shared orchard cottage.">
         </a>
         <div class="door-body">
           <span class="door-k">04 · Full 4-Act Lab Blog &amp; Free-Time Output</span>
@@ -444,8 +478,8 @@
   </main>
 
   <footer>
-    <span>Time of Their Own · Josh Vekhter &amp; AI collaborators (heavily AI-assisted)</span>
-    <span><a href="/">Academic Home (non-LLM)</a> · <a href="/play/">Lab Blog</a> · <a href="https://github.com/the13fools/">GitHub</a></span>
+    <span>Time of Their Own · Josh Vekhter &amp; AI collaborators (AI-assisted)</span>
+    <span><a href="/">Academic Home</a> · <a href="/play/">Lab Blog</a> · <a href="https://github.com/the13fools/">GitHub</a></span>
   </footer>
 </body>
 </html>
