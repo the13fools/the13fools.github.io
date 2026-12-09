@@ -1,60 +1,84 @@
-/* Illustrated 4-act guide & reading-track styles for foolzone.com/play/ */
+/* Illustrated 4-act guide & warm orange-accented palette for foolzone.com/play/ */
+.splash{
+  --ink:#242047;
+  --paper:#fffbf0;
+  --orange:#ff8a3d;
+  --orange-deep:#c94d24;
+  --orange-soft:#ffe6cf;
+  --yellow:#ffef63;
+  --lime:#b8f062;
+  --pink:#ff90bf;
+  --teal:#2f5d50;
+  background-color:#b2a5e3;
+  background-image:
+    radial-gradient(#2420475c 1px,transparent 1px),
+    repeating-linear-gradient(135deg,transparent 0 25px,#ff9b521c 25px 29px,transparent 29px 56px);
+}
+.splash .masthead{background:var(--yellow);box-shadow:5px 5px 0 var(--ink)}
+.splash nav a:hover{background:var(--orange);color:var(--ink)}
+.splash .welcome-tag{background:var(--orange);color:var(--ink)}
+.splash h1 .bang{color:var(--orange)}
+.splash .section-head{background:var(--ink);box-shadow:4px 4px 0 var(--orange)}
+.splash .section-head>span{color:var(--yellow)}
+.splash .research-door{background:var(--orange-soft);box-shadow:5px 5px 0 var(--ink)}
+.splash .research-door>a:hover{background:var(--orange);color:var(--ink)}
+
+/* Hero "Time of their own" idea card */
 .splash .idea-card{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:0;align-self:start}
-.splash .idea-head{background:#242047;color:#fffce8;padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid var(--ink)}
-.splash .idea-head h2{font-family:"Arial Black",system-ui,sans-serif;font-size:19px;letter-spacing:-.5px;margin:0;color:#ffef63}
-.splash .idea-head span{font:bold 10px/1.4 "Courier New",monospace;text-transform:uppercase;color:#b1f35d;letter-spacing:.06em}
+.splash .idea-head{background:var(--ink);color:var(--paper);padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid var(--ink)}
+.splash .idea-head h2{font-family:"Arial Black",system-ui,sans-serif;font-size:19px;letter-spacing:-.5px;margin:0;color:var(--orange)}
+.splash .idea-head span{font:bold 10px/1.4 "Courier New",monospace;text-transform:uppercase;color:var(--yellow);letter-spacing:.06em}
 .splash .idea-body{padding:16px 18px 18px}
 .splash .idea-lead{font-size:19px;line-height:1.25;font-weight:900;letter-spacing:-.4px;margin:0 0 11px;color:var(--ink)}
 .splash .idea-body p{font-size:14px;line-height:1.58;margin:0 0 10px;color:#352f54}
 .splash .idea-body p:last-of-type{margin-bottom:14px}
 .splash .idea-jumps{display:flex;flex-wrap:wrap;gap:8px}
-.splash .idea-jumps a{font:bold 11px/1.4 "Courier New",monospace;text-transform:uppercase;text-decoration:none;padding:5px 10px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:#ffef63;color:var(--ink)}
-.splash .idea-jumps a:nth-child(2){background:#b1f35d}
-.splash .idea-jumps a:nth-child(3){background:#ff8fc3}
-.splash .idea-jumps a:nth-child(4){background:#fffce8}
-.splash .idea-jumps a:hover{transform:translate(-1px,-1px);background:#fffce8}
+.splash .idea-jumps a{font:bold 11px/1.4 "Courier New",monospace;text-transform:uppercase;text-decoration:none;padding:5px 10px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--orange);color:var(--ink)}
+.splash .idea-jumps a:nth-child(2){background:var(--yellow)}
+.splash .idea-jumps a:nth-child(3){background:var(--lime)}
+.splash .idea-jumps a:nth-child(4){background:var(--orange-soft)}
+.splash .idea-jumps a:hover{transform:translate(-1px,-1px);background:#fff}
 
 /* Centered featured centerpiece: Time of Their Own */
-.splash .toto-spotlight{grid-column:1/-1;background:#fffce8;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:0;text-align:center;overflow:hidden}
-.splash .toto-bar{background:#345c50;color:#fffce8;padding:9px 18px;border-bottom:3px solid var(--ink);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px;font:bold 10.5px/1.4 "Courier New",monospace;text-transform:uppercase;letter-spacing:.08em}
-.splash .toto-bar .toto-star{background:#ffef63;color:var(--ink);padding:2px 8px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.splash .toto-spotlight{grid-column:1/-1;background:linear-gradient(180deg,#fff9ed 0%,#fffdf7 100%);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:0;text-align:center;overflow:hidden}
+.splash .toto-bar{background:var(--orange-deep);color:var(--paper);padding:9px 18px;border-bottom:3px solid var(--ink);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px;font:bold 10.5px/1.4 "Courier New",monospace;text-transform:uppercase;letter-spacing:.08em}
+.splash .toto-bar .toto-star{background:var(--yellow);color:var(--ink);padding:2px 8px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .splash .toto-inner{padding:22px 28px 24px;max-width:780px;margin:0 auto}
 .splash .toto-inner h2{font-family:"Arial Black",system-ui,sans-serif;font-size:clamp(28px,3.6vw,38px);line-height:1.08;letter-spacing:-1px;margin:0 0 10px;color:var(--ink)}
-.splash .toto-inner h2 a{text-decoration:none;border-bottom:3px solid #345c50}
-.splash .toto-inner h2 a:hover{background:#ffef63;color:var(--ink)}
+.splash .toto-inner h2 a{text-decoration:none;border-bottom:3px solid var(--orange-deep)}
+.splash .toto-inner h2 a:hover{background:var(--orange);color:var(--ink)}
 .splash .toto-lead{font-size:17px;line-height:1.45;font-weight:800;color:var(--ink);margin:0 0 10px}
 .splash .toto-copy{font-size:14px;line-height:1.6;color:#352f54;margin:0 0 18px}
 .splash .toto-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
 .splash .toto-actions a{font:bold 12px/1.4 "Courier New",monospace;text-transform:uppercase;text-decoration:none;padding:8px 15px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;color:var(--ink)}
-.splash .toto-actions a.toto-primary{background:#b1f35d}
-.splash .toto-actions a.toto-secondary{background:#ffef63}
-.splash .toto-actions a:hover{transform:translate(-1px,-1px);background:#ff8fc3;color:var(--ink)}
-@media(max-width:620px){.splash .toto-inner{padding:18px 16px 20px}}
+.splash .toto-actions a.toto-primary{background:var(--orange)}
+.splash .toto-actions a.toto-secondary{background:var(--yellow)}
+.splash .toto-actions a:hover{transform:translate(-1px,-1px);background:var(--lime);color:var(--ink)}
 
 /* Full-width illustrated panoramic map */
 .splash .panorama-card{grid-column:1/-1;background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);overflow:hidden}
-.splash .panorama-art{margin:0;border-bottom:3px solid var(--ink);background:#fffce8;position:relative}
+.splash .panorama-art{margin:0;border-bottom:3px solid var(--ink);background:var(--paper);position:relative}
 .splash .panorama-art img{display:block;width:100%;height:auto}
 .splash .act-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper)}
-.splash .act-pill{display:block;padding:13px 14px 15px;text-decoration:none;color:var(--ink);border-right:2px dashed #9b91ac;transition:background .15s}
+.splash .act-pill{display:block;padding:13px 14px 15px;text-decoration:none;color:var(--ink);border-right:2px dashed #b59985;transition:background .15s}
 .splash .act-pill:last-child{border-right:0}
-.splash .act-pill:hover{background:#f5f0ff;color:var(--ink)}
-.splash .act-num{display:inline-block;font:bold 10px/1.3 "Courier New",monospace;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);margin-bottom:7px;background:#b1f35d;color:var(--ink)}
-.splash .act-pill.a2 .act-num{background:#ff8fc3}
-.splash .act-pill.a3 .act-num{background:#ffef63}
-.splash .act-pill.a4 .act-num{background:#345c50;color:#fffce8}
+.splash .act-pill:hover{background:var(--orange-soft);color:var(--ink)}
+.splash .act-num{display:inline-block;font:bold 10px/1.3 "Courier New",monospace;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);margin-bottom:7px;background:var(--lime);color:var(--ink)}
+.splash .act-num.a2,.splash .act-pill.a2 .act-num{background:var(--orange);color:var(--ink)}
+.splash .act-num.a3,.splash .act-pill.a3 .act-num{background:var(--yellow);color:var(--ink)}
+.splash .act-num.a4,.splash .act-pill.a4 .act-num{background:var(--teal);color:var(--paper)}
 .splash .act-pill strong{display:block;font-size:15px;line-height:1.2;letter-spacing:-.3px;margin-bottom:4px;font-weight:900}
 .splash .act-pill span.act-desc{display:block;font-size:12px;line-height:1.42;color:#4c4565}
 
 /* Guided field map (#experiments) */
 .splash #experiments{grid-column:1/-1;margin-top:4px}
 .splash .guide-shell{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 18px 18px}
-.splash .track-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:16px;border-bottom:2px dashed #9b91ac}
+.splash .track-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:16px;border-bottom:2px dashed #b59985}
 .splash .track-label{font:bold 11px/1.4 "Courier New",monospace;text-transform:uppercase;letter-spacing:.05em;color:#4c4565;margin-right:4px}
-.splash .track-btn{font:bold 11px/1.4 "Courier New",monospace;text-transform:uppercase;padding:5px 11px;border:2px solid var(--ink);background:#fffce8;color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
-.splash .track-btn:hover{background:#ffef63;transform:translate(-1px,-1px)}
-.splash .track-btn[aria-pressed="true"]{background:#242047;color:#ffef63;box-shadow:2px 2px 0 #ff8fc3}
-.splash .track-btn:focus-visible{outline:3px solid #b5246d;outline-offset:3px}
+.splash .track-btn{font:bold 11px/1.4 "Courier New",monospace;text-transform:uppercase;padding:5px 11px;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.splash .track-btn:hover{background:var(--orange-soft);transform:translate(-1px,-1px)}
+.splash .track-btn[aria-pressed="true"]{background:var(--ink);color:var(--orange);box-shadow:2px 2px 0 var(--orange)}
+.splash .track-btn:focus-visible{outline:3px solid var(--orange-deep);outline-offset:3px}
 .splash .track-hint{margin-left:auto;font:12px/1.4 "Trebuchet MS",system-ui,sans-serif;color:#4c4565}
 
 .splash .act-group{margin:0 0 22px;scroll-margin-top:20px}
@@ -69,26 +93,27 @@
 .splash .door#lost{margin-top:0}
 .splash .door{display:grid;grid-template-columns:30px minmax(0,1fr);gap:11px;align-items:start;padding:13px 14px;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .splash .door[hidden]{display:none}
-.splash .door .path-no{margin-top:1px}
-.splash .door:nth-child(2n) .path-no{background:#ff8fc3;transform:rotate(6deg)}
-.splash .door:nth-child(3n) .path-no{background:#ffef63}
+.splash .door .path-no{margin-top:1px;background:var(--lime)}
+.splash .door:nth-child(2n) .path-no{background:var(--orange);transform:rotate(6deg)}
+.splash .door:nth-child(3n) .path-no{background:var(--yellow)}
+.splash .door:nth-child(4n) .path-no{background:var(--pink);transform:rotate(-5deg)}
 .splash .door h4{font-size:18px;line-height:1.2;margin:0 0 5px;letter-spacing:-.4px;font-weight:900}
 .splash .door h4 a{text-decoration:underline;text-decoration-thickness:1.5px}
-.splash .door h4 a:hover{background:#ffef63;color:var(--ink)}
-.splash .door h4 span{color:#573496}
+.splash .door h4 a:hover{background:var(--orange-soft);color:var(--ink)}
+.splash .door h4 span{color:var(--orange-deep)}
 .splash .door p{font-size:13px;line-height:1.5;color:#4c4565;margin:0}
 .splash .door .sub-links{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px 12px;font:bold 11px/1.4 "Courier New",monospace}
-.splash .door .sub-links a{color:#573496;text-decoration:underline}
-.splash .door .sub-links a:hover{background:#ffef63;color:var(--ink)}
+.splash .door .sub-links a{color:var(--orange-deep);text-decoration:underline}
+.splash .door .sub-links a:hover{background:var(--yellow);color:var(--ink)}
 .splash .door .tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
 .splash .door .tag{font:bold 9.5px/1.3 "Courier New",monospace;text-transform:uppercase;padding:2px 6px;border:1.5px solid var(--ink);background:#f3f0ff;color:var(--ink)}
-.splash .door .tag.ai{background:#e7fce1}
+.splash .door .tag.ai{background:var(--orange-soft)}
 .splash .door .tag.geo{background:#ffe8f3}
-.splash .door .tag.play{background:#fff8c4}
+.splash .door .tag.play{background:#fff6bd}
 
 @media(max-width:860px){
   .splash .act-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .splash .act-pill{border-bottom:2px dashed #9b91ac}
+  .splash .act-pill{border-bottom:2px dashed #b59985}
   .splash .act-pill:nth-child(2n){border-right:0}
   .splash .act-pill:nth-last-child(-n+2){border-bottom:0}
   .splash .door-grid{grid-template-columns:1fr}
@@ -96,10 +121,11 @@
 }
 @media(max-width:620px){
   .splash .act-strip{grid-template-columns:1fr}
-  .splash .act-pill{border-right:0;border-bottom:2px dashed #9b91ac}
+  .splash .act-pill{border-right:0;border-bottom:2px dashed #b59985}
   .splash .act-pill:last-child{border-bottom:0}
   .splash .guide-shell{padding:12px}
+  .splash .toto-inner{padding:18px 16px 20px}
 }
 @media(prefers-reduced-motion:reduce){
-  .splash .idea-jumps a:hover,.splash .track-btn:hover,.splash nav a:hover{transform:none}
+  .splash .idea-jumps a:hover,.splash .toto-actions a:hover,.splash .track-btn:hover,.splash nav a:hover{transform:none}
 }
