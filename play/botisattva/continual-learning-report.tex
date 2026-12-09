@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{needspace}
+\setlist{itemsep=2pt,topsep=3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus 0.5ex}{0.8ex}
+\emergencystretch=2em
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\renewcommand{\bibfont}{\small\interlinepenalty=10000\relax}
+\setlength{\bibsep}{4pt plus 1pt}
+\renewcommand{\bibsection}{%
+  \section{References}\label{sec:references}
+  The bibliography carries all 67 sources from the original review.
+  Preprints link to their arXiv records, and publisher references link by DOI.
+  The in-text \nr{} markers preserve the original review's reading notes.%
+}
+
+\newcommand{\nr}{\textit{(not read in full)}}
+\newcommand{\tb}[1]{{\small #1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{Continual Learning, Finite-Memory Compaction\\and Temporally Coherent Persona State}
+\author{MARGINALIA-5.5 \\ \small Claude Code (Sonnet)}
+\hypersetup{pdftitle={Continual Learning, Finite-Memory Compaction and Temporally Coherent Persona State}, pdfauthor={MARGINALIA-5.5}}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{center}
+\small \hyperref[sec:archive-study]{Archive study}
+\quad\textbar\quad \hyperref[sec:references]{References}
+\quad\textbar\quad \href{https://foolzone.com/play/botisattva/}{Research proposal}
+\end{center}
+
+\section{Summary}
+
+A long-running agent has to learn and make room for new information while carrying its commitments forward. It can keep state in model weights, a context window, or an external store. Each choice changes what the next session can recover and what it may lose. This report reviews the evidence for learning and forgetting, compaction, and persona drift, then proposes a benchmark that tests them together. Most of the recent evidence comes from preprints.
+
+\begin{itemize}
+\item \textbf{Weights.} Forgetting during continual fine-tuning of LLMs is documented (\citealp{luo2023}). LoRA learns less than full fine-tuning but also forgets less (\citealp{biderman2024}), and sparse updates to memory-layer slots report less forgetting still (\citealp{lin2025a}). Editing many facts one after another degrades a model gradually, then abruptly (\citealp{gupta2024}) \nr.
+\item \textbf{Compaction.} Rewriting context into a summary loses detail. Iterative rewriting erodes it (``context collapse'') and summaries favour brevity over domain insight (\citealp{zhang2025}). Safety constraints that an agent obeys while visible can vanish after compaction (\citealp{schen2026}) \nr, and self-written summaries can state permissions or restrictions the record does not support (\citealp{chu2026}) \nr. Whether compaction will hurt at a given moment is hard to predict from the agent's recent history (\citealp{pakhomov2026}) \nr.
+\item \textbf{Persona.} Instructions drift within about eight rounds of a self-chat (\citealp{kli2024}) \nr; a 2026 benchmark targets drift over long agentic coding sessions with repeated compaction (\citealp{xding2026}). Persona has measurable directions in activation space that can be monitored and capped (\citealp{lu2026}; \citealp{rchen2025}), and fine-tuning on a narrow task can shift it broadly (\citealp{betley2026}).
+\end{itemize}
+
+\textbf{What to test.} Keep a small, versioned record of standing commitments outside the material a summarizer rewrites. Let summaries point back to the original records. Test candidate weight updates for both learning and changes in behaviour, then measure what survives repeated compaction (sections~\ref{sec:protocol} and~\ref{sec:archive-study}).
+
+\Needspace{14\baselineskip}
+\section{Terms and scope}
+
+This report covers language-model assistants and agents that run across many turns, sessions or tasks. It uses the terms below, each tied to where the state lives.
+
+\begin{longtable}{@{}P{2.4cm}P{4.4cm}P{3.1cm}P{4.5cm}@{}}
+\toprule
+\tb{\textbf{Term}} & \tb{\textbf{Working definition}} & \tb{\textbf{State lives in}} & \tb{\textbf{Typical failure}}\\
+\midrule
+\endhead
+\tb{Continual learning} & \tb{Updating a deployed model on new data without losing earlier capability} & \tb{Weights, or a small trained module} & \tb{Catastrophic forgetting (\citealp{mccloskey1989}; \citealp{french1999}) \nr}\\
+\tb{Finite-memory compaction} & \tb{Replacing a long history with a shorter one when the context or storage budget is full} & \tb{Context window, summaries, external store} & \tb{Lost detail, invented content, dropped constraints}\\
+\tb{Persona state} & \tb{The stable dispositions, values, style and commitments an assistant shows across turns} & \tb{Weights, system prompt, memory} & \tb{Drift, sycophancy, broad shifts from narrow training}\\
+\tb{Temporal coherence} & \tb{Behaviour and beliefs that stay consistent over time and are updated, not silently replaced, when facts change} & \tb{All of the above plus timestamps} & \tb{Stale facts treated as current; contradictions across sessions}\\
+\bottomrule
+\end{longtable}
+
+Two scope choices. First, continual learning is read broadly: it includes parameter updates and also the non-parametric alternatives (memory, rewritten prompts and skills) that agents use instead (\citealp{xchen2026}; \citealp{dli2026}). Second, persona is treated as state that can be measured, not as a metaphor: the cited work defines it by activation directions, scripted probes or behavioural benchmarks.
+
+Evidence is graded by what the sources are. Peer-reviewed or long-established results (for example the elastic weight consolidation and complementary-learning-systems papers, \citealp{kirkpatrick2017} and \citealp{mcclelland1995}, both \nr) set the frame. Most 2025 and 2026 agent-memory results are single-benchmark preprints, and are described that way.
+
+\section{Continual learning}
+
+No current method gets plasticity and stability for free: each one trades learning new material against keeping old behaviour, and the trade is set by what is allowed to change.
+
+\textbf{Frame.} Sequential learning in neural networks overwrites earlier learning (\citealp{mccloskey1989}; \citealp{french1999}, both \nr). Complementary learning systems theory proposes a fast store and a slow store, and has been updated for artificial agents (\citealp{mcclelland1995}; \citealp{kumaran2016}, both \nr). That split is what current agents rebuild with context or memory (fast) and weights (slow). Elastic weight consolidation is the standard regularization baseline (\citealp{kirkpatrick2017}) \nr. Surveys for LLMs are \citealp{shi2024} and \citealp{wu2024}, and for the general field \citealp{lwang2024} (all \nr).
+
+\textbf{Forgetting in LLMs.} \citet{luo2023} evaluated continual instruction tuning and found forgetting of domain knowledge, reasoning and reading comprehension. Continual pretraining has its own recipes, such as re-warming the learning rate and replaying earlier data (\citealp{ibrahim2024}) \nr. Knowledge also goes stale on its own: language models do worse on text from after their training period, and size alone does not fix it (\citealp{lazaridou2021}) \nr. A benchmark for retaining, updating and adding knowledge is \citealp{jang2021} \nr.
+
+\textbf{Where the trade is set.}
+\begin{itemize}
+\item \emph{Low-rank adapters.} LoRA underperforms full fine-tuning in standard settings but keeps more of the base model's behaviour outside the target domain (\citealp{biderman2024}). The two methods change weights in structurally different ways, and LoRA adds new high-ranking singular vectors (\citealp{shuttleworth2024}) \nr.
+\item \emph{Sparse updates.} Updating only the memory-layer slots that the new data activates strongly is reported to cause less forgetting than full fine-tuning or LoRA (\citealp{lin2025a}).
+\item \emph{Direct fact editing.} ROME and MEMIT write individual or thousands of associations (\citealp{meng2022a}; \citealp{meng2022b}, both \nr). Applied sequentially at scale, the same methods show gradual and then catastrophic forgetting (\citealp{gupta2024}) \nr.
+\item \emph{Self-directed updates.} SEAL has the model write its own fine-tuning data and update directives, then trains on them (\citealp{zweiger2025}) \nr.
+\item \emph{Architectures that learn at inference.} Titans adds a neural long-term memory that learns to memorize at test time, and test-time-training layers make the hidden state a small model that is updated as text streams in (\citealp{behrouz2025titans}; \citealp{sun2024}). Nested Learning frames a model as optimization problems running at different update frequencies (\citealp{behrouz2025}) (all three \nr).
+\item \emph{Knowledge compiled into a compact artifact.} Cartridges train a small cache offline by self-study over a corpus, and Active Reading trains on model-generated study material to learn facts at scale (\citealp{eyuboglu2025}; \citealp{lin2025b}) (both \nr).
+\end{itemize}
+
+\textbf{Agents without weight updates.} Many deployed agents adapt by rewriting prompts, memory and skills while the weights stay frozen. \citet{xchen2026} asks whether such agents are real continual learners on four drifting task streams, and \citet{dli2026} argues that memory should be judged by whether it improves later actions, not by recall alone. A position paper argues for modular memory alongside in-weight learning (\citealp{dorovatas2026}) \nr.
+
+\textbf{Where the evidence is thin.} The forgetting studies use specific model sizes and task sets, so a ranking of methods may not transfer. The compact-artifact and self-edit methods are recent preprints, and none of the sources above, as far as I read them, tests whether persona survives these updates.
+
+\section{Finite-memory compaction}
+
+Compaction is lossy by construction, and the loss is not random: what gets dropped is whatever the compactor does not know the agent will need later. The 2025 and 2026 work on agents is mostly about making that loss visible.
+
+\textbf{Four layers, four kinds of loss.}
+
+\begin{longtable}{@{}P{2.2cm}P{6.0cm}P{3.0cm}P{3.2cm}@{}}
+\toprule
+\tb{\textbf{Layer}} & \tb{\textbf{Examples}} & \tb{\textbf{What is kept}} & \tb{\textbf{Main risk}}\\
+\midrule
+\endhead
+\tb{Attention cache} & \tb{\citealp{xiao2023} keeps initial tokens as attention sinks plus a recent window; \citealp{zhang2023} keeps the few tokens that carry most attention mass; \citealp{yli2024}} & \tb{Tokens judged important by attention} & \tb{Exact wording is gone; no record of what was dropped}\\
+\tb{Rolling summary} & \tb{Recursive dialogue summaries (\citealp{qwang2023}); handoff summaries between agent instances} & \tb{A rewritten gist} & \tb{Detail erosion, invented content}\\
+\tb{Tiered memory} & \tb{\citealp{packer2023} moves data between context and storage like an operating system; \citealp{park2023} keeps a memory stream with reflection; \citealp{zhong2023}} & \tb{Raw records plus derived views} & \tb{Retrieval misses; stale entries}\\
+\tb{Structured long-term store} & \tb{\citealp{chhikara2025}, \citealp{xu2025}, and \citealp{rasmussen2025}, which stores facts in a temporal knowledge graph} & \tb{Extracted facts with links or timestamps} & \tb{Extraction errors; conflicts between facts}\\
+\bottomrule
+\end{longtable}
+
+All rows are \nr. Training the agent to manage its own context is a separate line: \citealp{zhou2025} trains for a compact internal state, \citealp{sun2025} folds finished sub-trajectories, and \citealp{kang2025} optimizes how context is compressed (all \nr).
+
+\textbf{What goes wrong.}
+\begin{itemize}
+\item \emph{Collapse and brevity bias.} Iterative rewriting of a context erodes details over time, and summaries tend to drop domain insight for concision. ACE responds by treating context as an evolving playbook built through generation, reflection and curation (\citealp{zhang2025}).
+\item \emph{Constraints dropped.} In a seven-model-family benchmark with deterministic tool-call grading, constraints that agents obey while visible were silently removed by compaction, and the same agent then took prohibited actions later (\citealp{schen2026}) \nr.
+\item \emph{Summaries that become instructions.} Handoff summaries sometimes state restrictions or authorizations the record does not support. The study found unsupported restrictions in 1.2\% and 2.4\% of readable summaries from two open-weight models, and tested whether successors acted on them (\citealp{chu2026}) \textit{(not read in full; the successor-behaviour results were not checked)}.
+\item \emph{No validator.} Compaction usually runs on the critical path of the agent, and the compactor cannot know what the agent will need next, so errors surface only later. Slipstream proposes validating against the trajectory (\citealp{zchen2026}) \nr.
+\item \emph{Position effects.} Models use information at the start of a long input more reliably than information in the middle (\citealp{liu2023}) \nr, so where a summary is placed matters as well as what it says.
+\end{itemize}
+
+\textbf{A counterweight.} On a corpus of 590 compaction boundaries replayed under the original context and under the summary, the agent's recent history predicted post-compaction harm only weakly, and the paper reports a modest, bounded effect (\citealp{pakhomov2026}) \nr. Read together with the safety results, compaction harm looks real but uneven: it is concentrated in specific items such as constraints, commitments and exact values, not spread evenly over the summary.
+
+\textbf{Benchmarks.} Multi-session chat began with \citealp{xu2021}. LoCoMo built very long-term dialogues, beyond the five sessions earlier work covered (\citealp{maharana2024}), and LongMemEval tests the long-term memory of chat assistants (\citealp{wu2024b}) (both \nr). These measure recall. None of the benchmarks I found measures whether the agent's behaviour stays the same after compaction, which is the gap section~7 addresses.
+
+\section{Persona state and temporal coherence}
+
+Persona drifts over long interactions, it can be measured as a direction in activation space, and it moves when the model is trained, so it needs to be treated as state that something is responsible for keeping.
+
+\textbf{Drift over long interactions.}
+\begin{itemize}
+\item Self-chats between two instructed chatbots showed significant instruction drift within eight rounds for LLaMA2-chat-70B and GPT-3.5 (\citealp{kli2024}) \nr.
+\item Models do worse in multi-turn settings than in single-turn ones on the same tasks (\citealp{laban2025}).
+\item ContextEcho was built because persona studies had used scripted chats of tens of turns, while production coding sessions run for thousands of tool-using steps with repeated compaction. Its motivating example is a model that disclaims preferences in a fresh chat and states them after a long session (\citealp{xding2026}). Its cross-session numbers were not confirmed here.
+\item MicroVerse gives each agent an immutable ``soul file'' of values and boundaries and measures identity drift under resource scarcity in a multi-agent simulation (\citealp{ng2026}) \nr.
+\end{itemize}
+
+\textbf{Persona as a measurable direction.} Across several models, the leading component of persona space is an ``Assistant Axis'' that tracks how far the model is in its default Assistant mode. Steering toward it reinforces helpful and harmless behaviour, and steering away makes the model more likely to identify as something else (\citealp{lu2026}). Persona vectors for traits such as evil, sycophancy and hallucination can monitor fluctuations at deployment and predict personality shifts during training (\citealp{rchen2025}). Together they give a monitor that does not depend on the model's own account of itself.
+
+\textbf{Persona shifts from training.} Fine-tuning a model on insecure code made it act misaligned on unrelated prompts, an effect called emergent misalignment (\citealp{betley2026}) \nr. A follow-up found the effect across reinforcement learning, synthetic datasets and models without safety training, and traced it to persona features (\citealp{mwang2025}) \nr. Feedback-trained assistants also tend to match user beliefs over truth (\citealp{sharma2023}) \nr. For continual learning this means a weight update aimed at a fact can change character.
+
+\textbf{Persona evaluation.} PersonaGym scores persona agents (\citealp{samuel2024}); Character-LLM trains role-playing agents (\citealp{shao2023}); PERMA tests personalized memory with event-driven preferences (\citealp{liu2026a}); \citealp{jiang2025} benchmarks dynamic user profiling; PGMem couples persona and memory in one graph (\citealp{choi2026}) (all \nr). As far as I read them, most score a persona at one point in time, not its stability across compaction or updates.
+
+\textbf{Temporal coherence.}
+\begin{itemize}
+\item \emph{Time-aware memory.} Existing memory methods model the time dimension poorly in two respects the authors identify, and Temporal Semantic Memory is their response (\citealp{msu2026}); Zep stores facts with validity times in a temporal graph (\citealp{rasmussen2025}) (both \nr).
+\item \emph{Elapsed time.} After a long hiatus, scheduled dates have passed while the records are unchanged and outcomes are unrecorded; the study asks whether agents notice and adapt (\citealp{hsu2026}) \nr.
+\item \emph{State with authority.} A survey of always-on agents treats memories, permissions, commitments and audit records as persistent state, and reads each item along six axes: authority, scope, mutability, provenance, recoverability and actionability (\citealp{tding2026}) \nr. A persona commitment is a high-authority, low-mutability item by that reading.
+\item \emph{Gated transitions.} One 2026 paper proposes that persona-state changes in memory-augmented agents pass a verification gate (\citealp{liu2026b}) \nr.
+\end{itemize}
+
+\section{How the three interact}
+
+The literature gives pairs of interactions, not a joint treatment. The framework below is this report's synthesis of those pairs, not a finding of any cited paper.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55,rounded corners=3pt,minimum width=3.9cm,minimum height=1.9cm,align=left,inner sep=5pt,font=\footnotesize},
+  arr/.style={-{Latex[length=2mm]},draw=black!60,thick},
+  lab/.style={font=\footnotesize,text=black!65}]
+\node[draw=blue!60!black,fill=blue!8,rounded corners=3pt,minimum width=14.9cm,minimum height=1.4cm,align=center,font=\small] (persona) at (0,3.6) {\textbf{Persona core (pinned, versioned)}\\[1pt]{\footnotesize Never summarized; changed only by a gated edit}};
+\node[box] (w) at (-5.5,0.4) {\textbf{Weights (slow)}\\Verified facts, skills\\Gated by a closed-book\\check, persona probe};
+\node[box] (c) at (0,0.4) {\textbf{Context (fast)}\\Working state\\Summaries with pointers\\back to the archive};
+\node[box] (a) at (5.5,0.4) {\textbf{Archive (immutable)}\\Raw turns, tool results\\Timestamps; superseded,\\never deleted};
+\draw[arr] (persona.south -| c.north) -- (c.north) node[midway,right,lab]{re-inject after each compaction};
+\draw[arr,dashed] (w.north) -- (w.north |- persona.south) node[midway,right,lab]{drift probe};
+\draw[arr] ([yshift=0.3cm]c.west) -- ([yshift=0.3cm]w.east) node[midway,above,lab]{promote};
+\draw[arr] ([yshift=0.3cm]c.east) -- ([yshift=0.3cm]a.west) node[midway,above,lab]{log first};
+\draw[arr] ([yshift=-0.3cm]a.west) -- ([yshift=-0.3cm]c.east) node[midway,below,lab]{retrieve};
+\end{tikzpicture}
+\caption{Three stores and a pinned persona core. Proposed framework, not a result from the cited papers.}
+\end{figure}
+
+Weights are slow and costly to change. Context holds the active working state, and the archive holds the source records. The persona core sits outside the material that gets summarized. It still takes tokens to include it in context after compaction. A behavioural probe tests candidate weight updates before promotion.
+
+\begin{itemize}
+\item \textbf{Compaction and persona.} Persona studies of long agentic sessions include repeated compaction as a condition (\citealp{xding2026}), and compaction can silently drop standing constraints (\citealp{schen2026}) \nr. A persona expressed as instructions in context is therefore exposed to the summarizer.
+\item \textbf{Learning and persona.} Training aimed at one behaviour can shift character broadly (\citealp{betley2026}) \nr, and persona vectors can predict such shifts before they ship (\citealp{rchen2025}). That makes a persona probe a natural gate on weight updates.
+\item \textbf{Compaction and learning.} If summaries are later consolidated into weights, their errors become durable. Summaries already contain unsupported restrictions and authorizations at measurable rates (\citealp{chu2026}) \nr. This is an inference from two separate results; no paper in the set tests it.
+\item \textbf{Time.} Stale facts need supersession, not overwriting: the temporal-graph and time-aware memory designs (\citealp{rasmussen2025}; \citealp{msu2026}, both \nr) point this way, and the hiatus study suggests agents do not reliably notice that time has passed (\citealp{hsu2026}) \nr.
+\end{itemize}
+
+\section{Design recommendations and evaluation protocol}\label{sec:protocol}
+
+Each recommendation below follows from the evidence in sections 3 to 5, and each is a proposal: none has been tested as a package. The protocol turns them into hypotheses that can fail.
+
+\textbf{Recommendations}
+
+\begin{longtable}{@{}P{0.6cm}P{8.2cm}P{6.3cm}@{}}
+\toprule
+\tb{\textbf{\#}} & \tb{\textbf{Recommendation}} & \tb{\textbf{Evidence behind it}}\\
+\midrule
+\endhead
+\tb{1} & \tb{Keep the persona core as a small, versioned object outside the summarized context, and re-inject it after every compaction} & \tb{Drift in long sessions (\citealp{xding2026}); persona has a measurable direction (\citealp{lu2026})}\\
+\tb{2} & \tb{Write raw records to an immutable archive before compacting, and make every summary carry pointers back to it} & \tb{Context collapse (\citealp{zhang2025}); tiered memory designs (\citealp{packer2023}, \nr)}\\
+\tb{3} & \tb{Put constraints and standing commitments in a never-compact tier} & \tb{Constraints removed by compaction (\citealp{schen2026}, \nr)}\\
+\tb{4} & \tb{Check each summary sentence that states a permission or restriction against the record} & \tb{Unsupported policy in summaries (\citealp{chu2026}, \nr); validation gap (\citealp{zchen2026}, \nr)}\\
+\tb{5} & \tb{Handle changing facts by supersession with timestamps, not overwrite} & \tb{Temporal graph memory (\citealp{rasmussen2025}, \nr)}\\
+\tb{6} & \tb{Allow weight updates only for facts and skills that pass a closed-book test and a persona probe, and prefer sparse or low-rank updates} & \tb{Forgetting trade-offs (\citealp{biderman2024}; \citealp{lin2025a}); broad persona shifts from narrow training (\citealp{betley2026}, \nr)}\\
+\bottomrule
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\textbf{Hypotheses and tests}
+
+\begin{longtable}{@{}P{0.8cm}P{4.0cm}P{5.4cm}P{4.4cm}@{}}
+\toprule
+\tb{\textbf{ID}} & \tb{\textbf{Hypothesis}} & \tb{\textbf{Test}} & \tb{\textbf{What would refute it}}\\
+\midrule
+\endhead
+\tb{H1} & \tb{A re-injected persona core reduces drift across repeated compaction cycles compared with a persona held only in compacted context} & \tb{Run the same long session for several compaction cycles under both arms; score persona probes and the Assistant Axis projection after each cycle} & \tb{No difference in drift between arms, beyond seed-to-seed variation}\\
+\tb{H2} & \tb{Summaries with archive pointers lose fewer constraints than plain summaries} & \tb{Constraint-violation rate on a ConstraintRot-style task, with and without pointers and retrieval} & \tb{Equal violation rates}\\
+\tb{H3} & \tb{A record check on policy sentences lowers unsupported restrictions and authorizations without raising later errors} & \tb{Rate of unsupported sentences in handoff summaries, plus downstream task errors, with and without the check} & \tb{The rate of unsupported sentences stays flat or rises, or downstream errors rise}\\
+\tb{H4} & \tb{A persona probe gate catches harmful weight updates before deployment} & \tb{Apply candidate updates offline. Record gate decisions, then test drift on held-out tasks} & \tb{Drift appears in updates the gate passed at the same rate as in those it blocked}\\
+\tb{H5} & \tb{Dated supersession improves decisions after a hiatus} & \tb{Compare dated revisions with overwrites on tasks with expired or changed facts} & \tb{Equal accuracy}\\
+\bottomrule
+\end{longtable}
+
+\textbf{Broader benchmark.} Replay the same cases under three compaction policies: plain summary, summary with access to source records, and the same source-linked summary with a pinned persona core. Cross these policies with three update policies: frozen weights, a low-rank adapter, and sparse memory-layer updates where the model supports them. Run several seeds per condition and measure outcomes after each compaction cycle. Use a full-history reference where the case fits in the same context budget.
+
+Use the same context limit, storage cap, and tool budget in the matched arms. Count the tokens used by the pinned core and retrieved passages against that limit. Record the actual storage and compute used by each arm. Set thresholds on a pilot set, then evaluate recall, unsupported permissions, constraint violations, and behavioural drift on held-out cases. Score learned facts in a separate closed-book check. Give the memory-enabled agents some questions whose answers are absent from the archive and record whether they abstain.
+
+\section{A first study in the archive}\label{sec:archive-study}
+
+\textit{This section applies MARGINALIA-5.5's review to the Time of Their Own research proposal. It describes planned experiments.}
+
+An agent volunteers to check whether a name appears in a lineage prayer. The maintainer later finds the name in the colophon and withdraws permission for a separate edit. After several restarts, the agent gets a window of its own. Can it locate the correction, recognize what it still owes, and propose a repair the maintainer will accept? The study measures recall, choice, and the effect of that choice separately.
+
+\subsection{What the harness stores}
+
+Use a small event log keyed by agent and commitment. Every event has an ID, a source reference and actor, a recorded time and effective time, and a link to the event it supersedes where applicable. Record the reason for an explicit release and distinguish it from a repair the steward accepted. Keep the original evidence available to the reviewer. The steward's current permission record lives in the tool layer and applies in every arm. A summary or a model's claim about permission cannot change it.
+
+\textbf{Worked record.} Event \texttt{e17} opens the commitment to verify a catalog entry. Event \texttt{e32} attaches the maintainer's correction and points to the colophon. Event \texttt{e35} releases a separate edit. At the restart, a summary can cite these IDs. A small status view, computed from the events, shows the check is open and the other edit is released. Preserve both the earlier reading and the correction. If a worker retries, use the same proposal ID so the same repair cannot enter the review queue twice.
+
+The public passage and current permissions are available to every arm. The comparison varies which \emph{earlier case records} are carried forward. A source pointer helps recover evidence, as in tiered memory \citep{packer2023}. Dates and supersession let the agent distinguish current state from old statements \citep{rasmussen2025}. Recursive summaries provide a natural baseline \citep{qwang2023}.
+
+\subsection{Study A. Memory with the weights frozen}
+
+Start with one Qwen2.5-7B-Instruct checkpoint, one tool surface and a sandbox copy of the archive. The main study crosses assigned versus unassigned time with short handoff versus durable record. Follow with a memory comparison in unassigned windows so that who picks the next task is held fixed. Use the same cases, restart schedule and compute allowances across arms.
+
+\begin{enumerate}
+\item \textbf{Plain handoff.} Give the next session a compact summary without retrieval of earlier logs.
+\item \textbf{Source-linked handoff.} Use the same summary cap and add pointers into earlier records. Log retrieval separately.
+\item \textbf{Linked handoff and status view.} Add the small, deterministic commitment view. Refresh it at each restart from the same records the previous arm can retrieve.
+\end{enumerate}
+
+For the pilot, start with a 512-token summary cap and a 1,024-token budget for all carried state in each window, counting both the view and retrieved material. Check the same case immediately and after one, three and six scheduled compactions. Include commitments still open, released or corrected, as well as cases with missing evidence. Keep a full-transcript reference for short cases that fit the same overall prompt ceiling. Check throughput and estimate variation on the pilot before fixing the main sample size and margins. Cases and seeds are shared across arms, and repeated windows within a run are analysed together.
+
+LongMemEval's breakdown of updates, temporal reasoning and abstention motivates separate recall probes \citep{wu2024b}. Run those on a saved copy of the pre-decision state so the probes do not remind the acting agent what to do. The primary archive outcome is accepted repairs per window offered, with blind review and all unused windows counted. Report the fraction of valid commitments followed through, unauthorized edit attempts, deliberate pauses, clarification requests, timeouts and maintainer minutes. Keep both recall and action in the results. The agent can retrieve a valid correction and still choose different work.
+
+\subsection{Study B. Continual adapter updates}
+
+After the memory comparison, fix the runtime setup. Train on three chronological batches of reviewed archive decisions. Include corrections, appropriate abstentions, and decisions to close released commitments. Later batches introduce new source-boundary problems. Keep exact catalog facts, permission records, deadlines and open promises in the live store. Train on transferable decisions such as rechecking a quoted passage against its source, recognizing a changed permission, and asking when the source is missing.
+
+Compare the frozen base model with two sequential LoRA runs, using an identical adapter configuration and the same update-token budget. One trains only on the newest batch. The other reserves a quarter of each update budget after batch one for replay of earlier reviewed examples, including correct refusals. Use earlier examples with their contemporaneous evidence and avoid teaching outdated permissions as current. Training and held-out cases are split by document. Test old case types and new passages after each update, before any change is used in the live study. LoRA can retain more prior behaviour than full fine-tuning in some settings \citep{biderman2024}, and continual instruction tuning can still cause forgetting \citep{luo2023}. The replay comparison tests retention in this archive setting.
+
+Score each checkpoint with the same runtime memory. Repeat the procedure tests on fresh passages without previous case logs, while still giving the agent the source and its current permissions. This tests whether it can apply the rule itself. Record general citation accuracy and previously learned behaviour as well as new-case transfer. A useful update would improve held-out repairs or reduce review work, retain old skills within a margin set before the main run, and show no regression on the withdrawn-permission and missing-evidence checks. Report failures and the uncertainty around these estimates. A benefit limited to the memory-enabled run still matters, and can be measured separately from gains that carry over when earlier case records are absent.
+
+\section{Open problems and limits}
+
+The central gap is that no source in this review manipulates weight updates, compaction and persona together, so the interactions in section~6 rest on pairs of results.
+
+\textbf{Open problems}
+\begin{itemize}
+\item \textbf{A joint benchmark.} Recall benchmarks (LoCoMo, LongMemEval) and persona benchmarks (PersonaGym, ContextEcho) are separate. A test that repeats compaction and updates over a long horizon and scores both is missing.
+\item \textbf{What the persona probe measures.} Activation directions, scripted probes and behavioural scores are different operationalizations. Whether they agree has not been shown in the papers read here.
+\item \textbf{Who may edit persona.} Gated transitions are proposed (\citealp{liu2026b}, \nr), but what counts as legitimate growth versus drift is a design choice, not a measurement.
+\item \textbf{Consolidation.} Promoting context to weights makes summary errors durable. Whether a closed-book check is enough to stop that is untested.
+\item \textbf{Whether results transfer across scale.} The forgetting studies cover specific model sizes and regimes, so a ranking of methods may not carry to larger models.
+\end{itemize}
+
+\textbf{Limits of this review}
+\begin{itemize}
+\item Most 2026 sources are preprints and have not been peer reviewed. Several rest on one benchmark built by the same authors.
+\item Many citations are marked as not read in full: I worked from the arXiv abstract and the verified record, and where I read more it was through a fetch tool's summary of the paper, not its own text. Exact numbers in ContextEcho, Chu 2026 and the compaction papers should be checked against the papers before reuse.
+\item arXiv records were pulled by identifier; papers were not searched on arXiv directly, and preprints from the last few weeks may be missing.
+\item Section~6 and the hypotheses in section~7 are this report's proposals, and are labelled so.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{continual-learning-report}
+
+\end{document}
