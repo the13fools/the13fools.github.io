@@ -113,6 +113,22 @@
 .splash .door .tag.geo{background:#ffe8f3}
 .splash .door .tag.play{background:#fff6bd}
 
+/* Transparent "How this page was made" colophon */
+.splash .how-made{grid-column:1/-1;background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);margin-top:4px;overflow:hidden;scroll-margin-top:24px}
+.splash .how-made-head{background:var(--ink);color:var(--paper);padding:10px 16px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 14px}
+.splash .how-made-head h2{font-family:"Arial Black",system-ui,sans-serif;font-size:21px;letter-spacing:-.5px;margin:0;color:var(--yellow)}
+.splash .how-made-head span{font:bold 10px/1.4 "Courier New",monospace;text-transform:uppercase;color:var(--orange);letter-spacing:.06em}
+.splash .how-made-body{padding:18px 20px 20px}
+.splash .how-made-lead{font-size:15px;line-height:1.55;font-weight:800;color:var(--ink);margin:0 0 14px;max-width:78ch}
+.splash .how-made-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.splash .how-made-col{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:13px 14px}
+.splash .how-made-col h3{font-size:15px;line-height:1.25;margin:0 0 6px;font-weight:900;color:var(--ink)}
+.splash .how-made-col p{font-size:13px;line-height:1.52;color:#4c4565;margin:0}
+.splash .how-made-col .hm-k{display:inline-block;font:bold 9.5px/1.3 "Courier New",monospace;text-transform:uppercase;padding:2px 6px;border:1.5px solid var(--ink);margin-bottom:7px;background:var(--orange-soft);color:var(--ink)}
+.splash .how-made-col:nth-child(2) .hm-k{background:#e7fce1}
+.splash .how-made-col:nth-child(3) .hm-k{background:#fff6bd}
+@media(max-width:860px){.splash .how-made-grid{grid-template-columns:1fr}}
+
 @media(max-width:860px){
   .splash .act-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .splash .act-pill{border-bottom:2px dashed #b59985}
