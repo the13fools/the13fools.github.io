@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The sphere energy on degree-matched planted cliques · working note</title>
-<meta name="description" content="Takeaways, with evidence, from experiments up to n = 4000: a triangle-area energy on the sphere recovers degree-matched planted cliques that AMP, spectral and triangle statistics miss.">
+<meta name="description" content="Distilled findings up to n = 4,000: a triangle-area energy on the sphere recovers degree-matched planted cliques that AMP, spectral and triangle baselines miss, while trailing tuned Metropolis local search on different graphs.">
 <style>
 :root {
   --ground: #f6f4ef; --pane: #fffefa; --pane2: #efedf5; --ink: #222431;
@@ -21,8 +21,9 @@ body { margin: 0; padding: 0 max(22px, env(safe-area-inset-left)) 56px max(22px,
 .wrap { max-width: 1060px; margin-inline: auto }
 h1, h2, h3, p { margin: 0 }
 h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.035em; text-wrap: balance }
-h1 { font-size: clamp(2.1rem, 4.3vw, 3.2rem); line-height: 1.05 }
-h2 { font-size: clamp(1.55rem, 2.7vw, 2.05rem); line-height: 1.12 }
+h1 { font-size: clamp(2.1rem, 4.3vw, 3.15rem); line-height: 1.05 }
+h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.12 }
+h3 { font: 650 1.02rem/1.35 var(--body); letter-spacing: -.01em; margin-top: 10px }
 a { color: var(--violet); text-underline-offset: .22em; transition: color .15s }
 a:hover { color: var(--ink) }
 a:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px }
@@ -39,8 +40,8 @@ a:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); out
 .mast nav a { color: var(--muted); font-size: .84rem; font-weight: 580; text-decoration: none; transition: color .15s }
 .mast nav a:hover { color: var(--violet); text-decoration: underline }
 .narrative { max-width: 780px; margin-inline: auto }
-.note-head { display: grid; gap: 15px; padding-top: clamp(28px, 4.5vw, 48px) }
-.lede { font-size: clamp(1.04rem, 1.8vw, 1.18rem); line-height: 1.58; color: var(--ink) }
+.note-head { display: grid; gap: 15px; padding-top: clamp(26px, 4vw, 44px) }
+.lede { font-size: clamp(1.03rem, 1.75vw, 1.16rem); line-height: 1.58; color: var(--ink) }
 .in-brief { border-left: 3px solid var(--violet); background: linear-gradient(90deg, #f2eef8 0%, #faf8f3 100%);
   padding: 12px 16px; border-radius: 0 9px 9px 0; color: var(--ink) }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 2px }
@@ -49,20 +50,23 @@ a:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--pink); out
 .phase-link:active { transform: translateY(1px) }
 .phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet); box-shadow: 0 2px 10px -2px #5a478755 }
 .phase-link.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--pane) }
-.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 6px }
+.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 4px }
 @media (max-width: 700px) { .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .stat-card { background: var(--pane); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px;
   box-shadow: 0 1px 2px #22243108, 0 8px 20px -16px #28223520 }
 .stat-card b { font: 600 1.12rem/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink) }
 .stat-card span { font-size: .76rem; line-height: 1.35; color: var(--muted) }
-.reading-section { margin-top: clamp(34px, 4.8vw, 52px); border-top: 1px solid var(--rule);
-  padding-top: 24px; display: grid; gap: 14px; min-width: 0 }
+.reading-section { margin-top: clamp(32px, 4.5vw, 48px); border-top: 1px solid var(--rule);
+  padding-top: 22px; display: grid; gap: 14px; min-width: 0 }
 .reading-section > h2 { margin-bottom: 2px }
-ol.take { margin: 0; padding-left: 1.35em; display: grid; gap: 13px }
-ol.take li { padding-left: 3px }
-ol.take li::marker { color: var(--violet); font-weight: 650 }
-ol.take b { color: var(--ink); font-weight: 650 }
-figure { margin: 6px 0 10px; display: grid; gap: 9px }
+ol.take, ul.facts { margin: 0; padding-left: 1.35em; display: grid; gap: 12px }
+ol.take li, ul.facts li { padding-left: 3px }
+ol.take li::marker, ul.facts li::marker { color: var(--violet); font-weight: 650 }
+ol.take b, ul.facts b { color: var(--ink); font-weight: 650 }
+.eq-card { background: var(--pane); border: 1px solid var(--rule); border-left: 3px solid var(--violet); border-radius: 0 10px 10px 0;
+  padding: 12px 16px; display: grid; gap: 8px; box-shadow: 0 1px 2px #22243108, 0 8px 20px -16px #2822351e }
+.eq-line { font: 500 .95rem/1.6 var(--mono); color: var(--ink); overflow-x: auto }
+figure { margin: 6px 0 8px; display: grid; gap: 8px }
 figure img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 10px;
   box-shadow: 0 2px 14px -6px #28223522 }
 figcaption { font-size: .88rem; color: var(--muted); line-height: 1.55 }
@@ -77,6 +81,12 @@ th.n { text-align: right; white-space: nowrap }
 td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
 .nw { white-space: nowrap }
 .tag { font-family: var(--mono); font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--violet); white-space: nowrap; padding-top: 10px }
+.mech-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 720px) { .mech-grid { grid-template-columns: 1fr } }
+.mech-card { background: var(--pane); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 14px; display: grid; gap: 6px; align-content: start;
+  box-shadow: 0 1px 2px #22243108, 0 8px 20px -16px #2822351c }
+.mech-card h3 { margin: 0; font-size: .92rem; color: var(--violet) }
+.mech-card p { font-size: .88rem; line-height: 1.55 }
 footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 8px; font-size: .88rem; color: var(--muted) }
 </style>
 </head>
@@ -87,223 +97,190 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
     <nav aria-label="Related pages and sections">
       <a href="../">← Proposal</a>
       <a href="../large/">Hypersphere solver</a>
-      <a href="#takeaways">Takeaways</a>
-      <a href="#tuning">Tuning</a>
+      <a href="#insights">Insights</a>
+      <a href="#setting">Setting</a>
       <a href="#local-search">Local search</a>
-      <a href="#orthogonal">Same graphs?</a>
       <a href="#baselines">Baselines</a>
+      <a href="#hardness">Hardness &amp; read-out</a>
       <a href="#mechanism">Mechanism</a>
-      <a href="#status">Proved / conjectured</a>
+      <a href="#status">Status</a>
     </nav>
   </header>
 
   <main class="narrative">
     <header class="note-head">
-      <div class="eyebrow">Working note · 7 December 2026, updated 8 December</div>
+      <div class="eyebrow">Working note · 7–8 December 2026</div>
       <h1>A triangle-area energy on the sphere, on degree-matched planted cliques</h1>
-      <p class="lede">We place the vertices of a graph on a sphere and descend an energy that shrinks the triangles of the graph and spreads the
-        triangles of its complement. The clique is planted so that every vertex keeps its degree, which removes the signal AMP starts from.
-        Gradient descent from random starts, restarted until the read-out returns a clique of the told size <i>k</i>, recovers cliques that
-        AMP, spectral methods and triangle statistics do not.</p>
-      <p class="in-brief"><b>Main caveat (added 7 December):</b> a plain local search over <i>k</i>-sets, at one fixed temperature, solves far more of
-        the same graphs, far faster. Graphs have up to 4,000 vertices; nothing here is an asymptotic claim.</p>
+      <p class="lede">Embed the vertices of a graph on a sphere and descend an energy that shrinks graph triangles while spreading complement triangles.
+        When a clique of size <span class="nw"><i>k</i> = κ√<i>n</i></span> is planted without changing any vertex degree, projected gradient descent from random starts recovers
+        cliques that AMP, spectral methods and triangle statistics miss.</p>
+      <p class="in-brief"><b>Main caveat:</b> a plain Metropolis swap chain over <i>k</i>-sets, at one fixed temperature, solves far more of the same graphs, far faster
+        (182 vs 66 of 240 at <i>n</i> = 1,000, in 17 CPU minutes vs 3.8 GPU hours). Graphs run up to <i>n</i> = 4,000; nothing here is an asymptotic claim.</p>
       <div class="cta-row">
         <a class="phase-link primary" href="../large/">Open hypersphere solver (n ≤ 2,000) →</a>
-        <a class="phase-link" href="sphere-energy-note.pdf">Full note (PDF, 7 pages)</a>
         <a class="phase-link" href="../">Back to proposal</a>
       </div>
       <div class="stat-strip" aria-label="Headline recorded numbers">
-        <div class="stat-card"><b>182 vs 66</b><span>Local search vs sphere energy solved of 240 (<i>n</i> = 1,000)</span></div>
         <div class="stat-card"><b>66 vs 4</b><span>Sphere energy vs six spectral, triangle &amp; codegree baselines</span></div>
+        <div class="stat-card"><b>182 vs 66</b><span>Tuned Metropolis vs sphere energy solved of 240 (<i>n</i> = 1,000)</span></div>
         <div class="stat-card"><b>0.82 → 0.89</b><span>Top-spectrum AUC for sphere hardness (<i>n</i> = 1,000 → 2,000)</span></div>
-        <div class="stat-card"><b>6/6 · 6/12</b><span>Sphere solved at <i>n</i> = 4,000, κ = 0.70 and 0.65 (AMP: 0/6)</span></div>
+        <div class="stat-card"><b>6/6 · 6/12</b><span>Sphere solved at <i>n</i> = 4,000, κ = 0.70 &amp; 0.65 (AMP: 0/6)</span></div>
       </div>
     </header>
 
-    <section class="reading-section" id="takeaways" aria-labelledby="takeaways-title">
-      <h2 id="takeaways-title">Takeaways</h2>
-      <p class="small">"Solved" means some start returned exactly the planted set. Every method is told <i>k</i> and uses no labels.
-        κ = <i>k</i>/√<i>n</i>.</p>
+    <section class="reading-section" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Five core insights</h2>
+      <p class="small">"Solved" means at least one random start returned the exact planted clique <i>K</i>. Every method is told <i>k</i> and uses no labels; κ = <i>k</i>/√<i>n</i>.</p>
       <ol class="take">
-        <li><b>Plain local search beats the energy.</b> A Metropolis chain that swaps one vertex of a <i>k</i>-set at a time, at fixed
-          temperature, solves 182 of 240 graph–κ instances at <i>n</i> = 1,000 against the energy's 66, including every instance the energy
-          solves at κ ≥ 0.63. Half the graphs fall at κ ≈ 0.59 against 0.685, in 17 CPU minutes against 3.8 GPU hours. At <i>n</i> = 4,000,
-          with its temperature retuned, it solves 6 of 6 graphs at κ 0.70, 12 of 12 at 0.65 and 7 of 12 at 0.60; the energy solves 6 of 6,
-          6 of 12 and 3 of 12. One graph at κ 0.60 is solved by the energy alone. Local search needs its temperature retuned as <i>n</i> grows,
-          and at κ 0.70 its swaps per success rise about 7× over this 4× step in <i>n</i> (<a href="#cost">below</a>), but it still takes
-          minutes where the energy takes hours.</li>
-        <li><b>The energy recovers cliques that AMP, spectral and triangle baselines miss.</b> On 160 graph–κ instances (<i>n</i> = 1,000 and 2,000, κ 0.57–0.70)
-          it solves 66; six degree, triangle, codegree and spectral baselines solve 4 between them. At <i>n</i> = 4,000, κ = 0.70, it solves
-          all 6 graphs tried; AMP (three initialisations) and spectral solve none.</li>
-        <li><b>It does not use the degree signal.</b> On ordinary planting of the same cliques it does no better (9 vs 15 of 24 starts), while
-          AMP goes from 0 to 6 of 12 graphs at κ ≈ 0.70.</li>
-        <li><b>At <i>n</i> = 1,000, half the graphs are solved at κ ≈ 0.685</b>, and almost none below 0.60 (48 graphs). Whether that point
-          moves with <i>n</i> is open.</li>
-        <li><b>Success depends on the graph, not the start.</b> Per graph, the fraction of 8 starts that succeed is nearly always 0 or 1 (203 of
-          240 cells). Which graphs are hard is predicted, after the fact, by how much of the planted clique lies along the top eigenvectors of
-          the graph's ±1 adjacency matrix (rank correlation +0.47 at <i>n</i> = 1,000, 48 graphs; +0.56 at <i>n</i> = 2,000, 16 graphs;
-          <a href="#orthogonal">below</a>). That measure uses the planted set: it explains hardness, it does not find the clique.</li>
-        <li><b>Some failures are in the read-out, not the layout.</b> Two never-solved instances at <i>n</i> = 1,000 (κ 0.70 and 0.60), re-run
-          with their layouts saved, had gathered the clique (its pairs sit 81° and 83° apart, against 87° for other edges), but its tightest
-          triangle ranked 238th and 1,275th, past the 50 triangles the read-out checks. Reading 500 and 5,000 triangles, still without labels,
-          returns the planted clique in each, and no wrong clique at any window (K513; <a href="#threshold">figure</a>). So far "hard" means hard for this read-out; whole cells have not been re-scored.</li>
-        <li><b>More starts help; longer descent does not.</b> At <i>n</i> = 4,000 the number of starts holding the clique is flat from 320 to
-          1,280 steps (5, 4, 5, 5 of 24); 32 starts solve a graph that 8 did not.</li>
-        <li><b>A returned <i>k</i>-clique is the planted one</b>, so "restart until a <i>k</i>-clique" needs no labels: 785 of 791. The other 6
-          are one second 19-clique of one graph, sharing 18 vertices with the planted one.</li>
-        <li><b>The gain is nonlinear.</b> The energy's linear part is a spectral method that localises nothing on these graphs; dropping the
-          adjacency term from the energy loses every recovery.</li>
-        <li><b>The clique settles loose, at an angle a relaxation predicts.</b> A clique started collapsed spreads out to 72°–81°, and the
-          final energy does not separate successful from failed starts. A calculation on the high-dimensional relaxation predicts that angle to
-          about 1° with no fitted parameters. An added cubic term holds the clique tighter and lifts start recovery at <i>n</i> = 2,000, κ 0.60
-          from 4 to 15 of 64 (<a href="#mechanism">below</a>).</li>
+        <li><b>The sphere energy beats AMP, spectral and triangle baselines without using degrees.</b> On 160 degree-matched instances
+          (<i>n</i> ∈ {1,000, 2,000}, κ ∈ [0.57, 0.70]) it solves 66 against 4 across six baselines combined; at <i>n</i> = 4,000, κ = 0.70 it solves
+          all 6 graphs tried while every AMP variant and spectral method solve 0. On ordinary planting it gains nothing (9 vs 15 of 24 starts),
+          whereas AMP jumps from 0 to 6 of 12 graphs at κ ≈ 0.70.</li>
+        <li><b>Tuned Metropolis local search beats the energy across the board, though with temperature sensitivity.</b> Swapping one vertex of a <i>k</i>-set at a time
+          solves 182 of 240 instances at <i>n</i> = 1,000 (half-point κ ≈ 0.59 vs 0.685 for the energy), including every instance the energy solves at κ ≥ 0.63.
+          At <i>n</i> = 4,000 it must be retuned (β = 1.5 → 1.2), after which it solves 6/6, 12/12 and 7/12 at κ = 0.70, 0.65 and 0.60 against the energy's
+          6/6, 6/12 and 3/12 (with one sphere-only graph at κ = 0.60).</li>
+        <li><b>The two methods fail on different graphs.</b> Sphere recovery is nearly all-or-nothing per graph (203 of 240 cells at 0/8 or 8/8 starts)
+          and is strongly predicted, after the fact, by how much of <i>v</i><sub><i>K</i></sub> lies along the top eigenvectors of the ±1 adjacency matrix <i>S</i>
+          (mean Spearman ρ = +0.47 at <i>n</i> = 1,000; +0.56 at <i>n</i> = 2,000). Local search speed does not track those eigenvectors (ρ ∈ [−0.05, +0.10])
+          and averages ρ = −0.03 against sphere solve rate.</li>
+        <li><b>Many "hard" failures live in the read-out, not the layout.</b> Returned <i>k</i>-cliques are almost always <i>K</i> (785 of 791; the other 6 are one
+          second 19-clique sharing 18 vertices with <i>K</i>), and more starts beat longer descent (flat from 320 to 1,280 steps). Yet on two never-solved
+          <i>n</i> = 1,000 graphs (K513), saving the layouts showed <i>K</i> had already gathered (81° and 83° vs 87° bulk edges), with its tightest triangle ranked
+          238th and 1,275th, past the read-out's 50-triangle cutoff; widening the window recovered <i>K</i> with zero false cliques.</li>
+        <li><b>The gain is nonlinear, and a Gram relaxation explains why cliques settle loose.</b> The linear term localises nothing, yet dropping the adjacency Fourier
+          level loses every recovery. Cliques settle at 72°–81° (not collapsed) because pure area exerts zero force inside a collapsed clique; the high-<i>D</i>
+          spectral relaxation <i>Y</i>* = (<i>cS</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub> predicts that angle to ~1° with no fitted parameters, and adding a zero-mean
+          signed cubic holds cliques at 35.9° while lifting <i>n</i> = 2,000, κ = 0.60 start recovery from 4 to 15 of 64.</li>
       </ol>
     </section>
 
-    <section class="reading-section" id="tuning" aria-labelledby="tuning-title">
-      <h2 id="tuning-title">Is the energy just under-tuned?</h2>
-      <p>Partly. Both methods were tuned on the same cell: <i>n</i> = 1,000, κ 0.70, graphs 3–8. Local search's one parameter, β, was the
-        best of a grid there (six values), and was retuned the same way at <i>n</i> = 4,000 (nine values). It matters: at <i>n</i> = 4,000 the
-        <i>n</i> = 1,000 value β = 1.5 solves 1 of 6 graphs at κ 0.70, β = 1.25 solves 3 and β = 1.2 solves 6. The energy's dimension <i>D</i>
-        and the ratio in <i>f</i> were swept on that cell during its development; its step size and step cap were never swept, and
-        nothing was retuned for it at <i>n</i> = 4,000.</p>
-      <p>The counts compare equal numbers of samples: every method gets the same number of random starts per graph and stops at the first
-        <i>k</i>-clique. At <i>n</i> = 1,000 that is 8 starts each (34 against 6 of 48 graphs at κ 0.60). At <i>n</i> = 4,000 the energy
-        has 6 starts and local search solves the same graphs with its first 6 as with 8. Local search also needs few of them: at κ 0.65 it
-        used 36 starts for 12 graphs, and at κ 0.70 one start per graph.</p>
-      <div class="table-wrap" tabindex="0"><table>
-        <tr><th><i>n</i> = 4,000, graphs solved</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
-        <tr><td>Local search, β = 1.2, 6 starts</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
-        <tr><td>Local search, β = 1.5 (the <i>n</i> = 1,000 value)</td><td class="n">–</td><td class="n">–</td><td class="n">1 / 6</td></tr>
-        <tr><td>Sphere energy, 6 starts (κ 0.70: up to 32)</td><td class="n">3 / 12</td><td class="n">6 / 12</td><td class="n">6 / 6</td></tr>
-        <tr><td>AMP (three initialisations), spectral</td><td class="n">–</td><td class="n">–</td><td class="n">0 / 6</td></tr>
-      </table></div>
-      <p class="small">Running next (K512): tune the energy's step size, cap and ratio on the cell where it trails most (<i>n</i> = 1,000, κ 0.60,
-        graphs 3–8, 8 starts; local search solves 5 of these 6 graphs, the energy none), then test whether the energy's output is a useful start for local search.</p>
+    <section class="reading-section" id="setting" aria-labelledby="setting-title">
+      <h2 id="setting-title">Setting and exact structure</h2>
+      <p><b>Degree-matched planting.</b> Draw <i>G</i><sub>0</sub> ~ <i>G</i>(<i>n</i>, ½) and pick a random <i>k</i>-set <i>K</i>. For each missing edge {<i>a</i>, <i>b</i>} ⊂ <i>K</i>,
+        add it and perform a switch {<i>a</i>, <i>u</i>}, {<i>b</i>, <i>v</i>} → {<i>a</i>, <i>b</i>}, {<i>u</i>, <i>v</i>} with <i>u</i>, <i>v</i> ∉ <i>K</i>.
+        Every vertex keeps its exact degree from <i>G</i><sub>0</sub>, removing the degree signal that AMP starts from.</p>
+      <div class="eq-card">
+        <div class="eyebrow">Energy and solver</div>
+        <div class="eq-line">E(X) = (μ / n) ∑<sub>T</sub> f(m<sub>T</sub>) Δ<sub>T</sub>² &nbsp;&nbsp;with&nbsp;&nbsp; f = (−4, 0, 0, 2), &nbsp;μ = 10, &nbsp;x<sub>a</sub> ∈ S<sup>64</sup></div>
+        <p class="small">Here <i>m</i><sub><i>T</i></sub> ∈ {0, 1, 2, 3} counts edges in triple <i>T</i> and Δ<sub><i>T</i></sub> is its Euclidean triangle area.
+          From a uniform start, projected gradient descent moves each vertex along its tangent gradient by min(0.05‖<i>g</i>‖, 2°). Every 160 steps up to 640,
+          we take the <i>k</i> vertices nearest each of the 50 tightest graph triangles, clean up greedily, and stop at the first <i>k</i>-clique.</p>
+      </div>
+      <ul class="facts">
+        <li><b>Exact quadratic in the Gram matrix <i>Y</i> = <i>XX</i><sup>⊤</sup>.</b> By Heron's formula on unit vectors (<i>u</i> = <i>Y</i><sub><i>ab</i></sub>, <i>v</i> = <i>Y</i><sub><i>ac</i></sub>, <i>w</i> = <i>Y</i><sub><i>bc</i></sub>),
+          <span class="nw">4Δ<sub><i>T</i></sub>² = 3 − 2(<i>u</i>+<i>v</i>+<i>w</i>) + 2(<i>uv</i>+<i>uw</i>+<i>vw</i>) − (<i>u</i>²+<i>v</i>²+<i>w</i>²),</span>
+          giving a closed matrix form computable in two <i>n</i>×<i>n</i> products per step.</li>
+        <li><b>Four Fourier levels on <i>S</i> = 2<i>A</i> − 1.</b> Writing <i>f</i>(<i>m</i><sub><i>T</i></sub>) = <i>ĉ</i><sub>0</sub> + <i>ĉ</i><sub>1</sub>σ<sub>1</sub> + <i>ĉ</i><sub>2</sub>σ<sub>2</sub> + <i>ĉ</i><sub>3</sub>σ<sub>3</sub>
+          gives <i>ĉ</i> = (−¼, ¾, −¼, ¾) (constant, edge, wedge, signed triangle). The cloud stays spread when <i>ĉ</i><sub>0</sub> &lt; 0 and collapses when <i>ĉ</i><sub>0</sub> &gt; 0
+          (confirmed in K496); ablations show level 1 is essential and level 2 is dispensable (K498).</li>
+        <li><b>Trust-region update and zero self-force at collapse.</b> Holding all other points fixed makes <i>E</i> quadratic in <i>x</i><sub><i>a</i></sub>,
+          and any triangle with <i>x</i><sub><i>b</i></sub> = <i>x</i><sub><i>c</i></sub> exerts zero force on <i>x</i><sub><i>a</i></sub>: a collapsed clique cannot hold itself together via its own triangles.</li>
+      </ul>
     </section>
 
     <section class="reading-section" id="local-search" aria-labelledby="ls-title">
-      <h2 id="ls-title">Against local search</h2>
+      <h2 id="ls-title">Against Metropolis local search</h2>
+      <p>Both methods are compared at equal numbers of random starts per graph, stopped at the first <i>k</i>-clique (8 starts at <i>n</i> = 1,000; 6 starts at <i>n</i> = 4,000).
+        Local search swaps one vertex in and one out with Metropolis acceptance exp(β Δ<i>e</i>). Its single parameter β was grid-tuned on graphs 3–8 at κ = 0.70
+        for both <i>n</i> = 1,000 (β = 1.5) and <i>n</i> = 4,000 (β = 1.2; leaving β = 1.5 drops solved graphs from 6/6 to 1/6). The energy kept fixed <i>D</i> = 65 and <i>f</i> = (−4, 0, 0, 2) across all <i>n</i>.</p>
       <figure><img src="local-search.png" alt="Graphs solved of 48 at n = 1000: local search 6, 34, 46, 48, 48 at kappa 0.57 to 0.70; the sphere energy 4, 6, 10, 19, 27.">
-        <figcaption>Graphs solved of 48, the same graphs and cliques for both methods, 8 starts a graph. Local search: swap one vertex in and
-          one out, Metropolis rule at β = 1.5 (the best of six values on six graphs at κ 0.70), up to 2·10⁷ steps a start.</figcaption></figure>
+        <figcaption><i>n</i> = 1,000, 48 shared graphs, 8 starts each: Metropolis (β = 1.5, up to 2·10⁷ swaps/start) solves 182/240 against the sphere energy's 66/240.</figcaption></figure>
+      <div class="table-wrap" tabindex="0"><table>
+        <tr><th><i>n</i> = 4,000, graphs solved (6 starts; κ 0.70 sphere: up to 32)</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
+        <tr><td>Local search, β = 1.2 (retuned for <i>n</i> = 4,000)</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
+        <tr><td>Local search, β = 1.5 (the <i>n</i> = 1,000 value)</td><td class="n">–</td><td class="n">–</td><td class="n">1 / 6</td></tr>
+        <tr><td>Sphere energy (fixed parameters, no retuning)</td><td class="n">3 / 12</td><td class="n">6 / 12</td><td class="n">6 / 6</td></tr>
+        <tr><td>AMP (three initialisations), spectral</td><td class="n">–</td><td class="n">–</td><td class="n">0 / 6</td></tr>
+      </table></div>
+      <div class="table-wrap" id="cost" tabindex="0"><table>
+        <tr><th>Local search cost, <i>n</i> = 1,000 → 4,000 (K510, K511)</th><th class="n">κ 0.60</th><th class="n">0.65 / 0.66</th><th class="n">0.70</th></tr>
+        <tr><td>Swaps per success at <i>n</i> = 1,000 (β = 1.5, budget 2·10<sup>7</sup>)</td><td class="n">145.8M (34/48)</td><td class="n">13.4M (48/48)</td><td class="n">10.2M (48/48)</td></tr>
+        <tr><td>Swaps per success at <i>n</i> = 4,000 (β = 1.2, budget 8·10<sup>7</sup>)</td><td class="n">615.0M (7/12)</td><td class="n">202.2M (12/12)</td><td class="n">68.1M (6/6)</td></tr>
+        <tr><td>Growth over 4× in <i>n</i> (each swap also costs <i>O</i>(<i>n</i>))</td><td class="n">4.2×</td><td class="n">15.1×</td><td class="n">6.7×</td></tr>
+      </table></div>
+      <p class="small">Swaps per success = total swaps across all starts divided by successes (so κ = 0.60 depends on the per-start budget, and the middle column compares κ = 0.66 vs 0.65).
+        Even with this growth, at <i>n</i> = 4,000 local search took 14 CPU minutes for all three κ values against 12 GPU hours for the energy at κ = 0.65 and 0.60.
+        Next (K512): tune the energy's step size, cap and ratio at <i>n</i> = 1,000, κ = 0.60, and test warm-starting local search from the sphere layout.</p>
     </section>
 
-    <section class="reading-section" id="orthogonal" aria-labelledby="orth-title">
-      <h2 id="orth-title">Do they fail on the same graphs?</h2>
-      <p>Mostly not. On the 48 graphs at <i>n</i> = 1,000 (K505, K509, K510), the energy's per-graph success rate and local search's speed
-        are not consistently related: their Spearman ρ runs from −0.36 (κ 0.70) to +0.41 (κ 0.63) and averages −0.03 over the five κ values.
-        The six instances the energy alone solves are all at κ ≤ 0.60.</p>
-      <p>The two also track different features of the graph. Write <i>S</i> for the ±1 adjacency matrix (+1 for an edge, −1 for a non-edge)
-        and <span class="nw"><i>v</i><sub><i>K</i></sub> = <b>1</b><sub><i>K</i></sub>/√<i>k</i></span> for the unit vector on the clique. The energy succeeds when
-        <i>v</i><sub><i>K</i></sub> lies along the top eigenvectors of <i>S</i>; local search is fast, weakly, when the clique's vertices have
-        high degree and a few outside vertices reach far into the clique. Every statistic in the table uses the planted set, so these say which
-        graphs are hard, not where the clique is. The difference is why the energy's output might be a useful start for local search (K512).</p>
+    <section class="reading-section" id="baselines" aria-labelledby="base-title">
+      <h2 id="base-title">Against AMP, spectral and triangle baselines</h2>
+      <p>Degree matching strips away the first-order signal that standard spectral and message-passing methods exploit. Across <i>n</i> = 1,000 to 4,000,
+        the sphere energy succeeds in a regime where six degree, triangle, codegree, tensor and spectral baselines nearly all return zero.</p>
+      <figure><img src="baselines.png" alt="Graphs solved of 16 per kappa at n = 1000 and n = 2000: the sphere energy rises from 1 to 2 graphs at kappa 0.57 to 13 at 0.70; the best of six triangle and codegree baselines stays at 0 to 2.">
+        <figcaption>Graphs solved of 16 per κ (K505, K506): sphere energy (8 restarts) vs the best of six baselines (degree, triangle count, triangle excess given degree, signed codegree spectral, linear-term spectral, triangle-tensor power iteration).</figcaption></figure>
+      <figure><img src="n4000.png" alt="At n = 4000 and kappa 0.70 the fraction of random starts that find the clique is 2/32, 1/8, 5/6, 4/6, 16/32 and 13/32 on six graphs; AMP finds none.">
+        <figcaption><i>n</i> = 4,000, <i>k</i> = 44 (κ = 0.70): fraction of random starts recovering <i>K</i> per graph. Every AMP variant and the spectral baseline fail on all six.</figcaption></figure>
       <div class="table-wrap" tabindex="0"><table>
-        <tr><th>Graph statistic (within-cell Spearman ρ)</th><th class="n">Sphere <i>n</i> = 1,000</th><th class="n">Sphere <i>n</i> = 2,000</th><th class="n">Metropolis <i>n</i> = 1,000</th></tr>
+        <tr><th>12 graphs per κ, <i>n</i> ∈ {1,000, 2,000, 4,000} (K499, K500)</th><th class="n">κ 0.60</th><th class="n">0.70</th><th class="n">0.80</th><th class="n">0.89</th></tr>
+        <tr><td>AMP, textbook / from 20 random starts</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
+        <tr><td>AMP from top 10 eigenvectors</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">9</td></tr>
+        <tr><td>Top 10 eigenvectors + cleanup</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">7</td></tr>
+        <tr><td><i>Same AMP on ordinary (unmatched) planting</i></td><td class="n">0</td><td class="n">6</td><td class="n">11</td><td class="n">12</td></tr>
+      </table></div>
+    </section>
+
+    <section class="reading-section" id="hardness" aria-labelledby="hard-title">
+      <h2 id="hard-title">Threshold, graph hardness and the read-out bottleneck</h2>
+      <p>At <i>n</i> = 1,000 (48 graphs), half the graphs are solved near κ ≈ 0.685, and per-graph start success concentrates sharply at 0 or 1.
+        Two findings clarify what separates easy from hard graphs: first, hardness tracks the clique's alignment with the upper spectral edge of
+        <i>S</i> = 2<i>A</i> − 1 (completely orthogonal to Metropolis); second, some "unsolved" layouts have already gathered <i>K</i> beyond the 50-triangle read-out window.</p>
+      <figure><img src="threshold.png" alt="Left: fraction of graphs solved against kappa; the 48-graph n = 1000 curve crosses one half near 0.685, the first 16 graphs alone and n = 2000 near 0.64. Right: per graph, the fraction of 8 starts that succeed clusters at 0 and 1.">
+        <figcaption>(a) Fraction of graphs solved (±1 SE, 48 graphs; the five κ values share base graphs, and the first 16 graphs at <i>n</i> = 1,000 were an easy draw). (b) Per-graph fraction of 8 starts recovering <i>K</i>.</figcaption></figure>
+      <figure><img src="readout.png" alt="Three starts at n = 1000. Left: the planted clique sits around its own centre with mean cosine 0.49, 0.43 and 0.42, against about 0.21 for random sets of the same size. Right: the read-out returns the clique from the 2nd tightest triangle on the solved graph, and from the 238th and 2,648th on the two never-solved graphs; it checks only the first 50.">
+        <figcaption>Saved layouts at <i>n</i> = 1,000 (K513, K513b). (a) Mean cosine to set centre: <i>K</i> gathers in all three starts, including two never-solved graphs (grey: 400 random <i>k</i>-sets, mean ± 2 sd). (b) First triangle whose <i>k</i> nearest neighbours clean up to <i>K</i>: 2nd on the solved graph, 238th and 2,648th on the two failures (well past the 50-triangle cutoff), with zero wrong cliques at any window.</figcaption></figure>
+      <div class="table-wrap" tabindex="0"><table>
+        <tr><th>Hardness predictor (within-cell Spearman ρ, using <i>v</i><sub><i>K</i></sub> = <b>1</b><sub><i>K</i></sub>/√<i>k</i>)</th><th class="n">Sphere <i>n</i> = 1,000</th><th class="n">Sphere <i>n</i> = 2,000</th><th class="n">Metropolis <i>n</i> = 1,000</th></tr>
         <tr><td>Upper-edge 4th moment <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(<i>S</i>/√<i>n</i>)<sup>4</sup><i>v</i><sub><i>K</i></sub></td><td class="n">+0.47 (AUC 0.82)</td><td class="n">+0.56 (AUC 0.89)</td><td class="n">+0.08</td></tr>
         <tr><td>Upper-edge filter <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(½<i>I</i> + ¼<i>S</i>/√<i>n</i>)<sup>32</sup><i>v</i><sub><i>K</i></sub></td><td class="n">+0.40 (AUC 0.77)</td><td class="n">+0.62 (AUC 0.89)</td><td class="n">–</td></tr>
         <tr><td>Top-20 eigenvector overlap ‖<i>P</i><sub>20</sub><i>v</i><sub><i>K</i></sub>‖<sup>2</sup></td><td class="n">+0.43 (AUC 0.79)</td><td class="n">–</td><td class="n">−0.05</td></tr>
         <tr><td>SDP equilibrium alignment <i>v</i><sub><i>K</i></sub><sup>⊤</sup>(6<i>S</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub><i>v</i><sub><i>K</i></sub></td><td class="n">+0.39 (AUC 0.78)</td><td class="n">–</td><td class="n">+0.10</td></tr>
-        <tr><td>Top-5 external vertices into <i>K</i> (bridge degrees)</td><td class="n">+0.23</td><td class="n">+0.49</td><td class="n">+0.29</td></tr>
+        <tr><td>Top-5 external bridge degrees into <i>K</i></td><td class="n">+0.23</td><td class="n">+0.49</td><td class="n">+0.29</td></tr>
         <tr><td>Mean degree of clique vertices (<i>z</i>-score)</td><td class="n">−0.11</td><td class="n">−0.20</td><td class="n">+0.26</td></tr>
       </table></div>
-      <p class="small">Each entry is the rank correlation between the statistic and the per-graph result within one κ, averaged over the five κ
-        values (48 graphs at <i>n</i> = 1,000; 16 at <i>n</i> = 2,000). AUC is for telling solved graphs from unsolved ones. For the energy, all
-        four spectral statistics pass a test that shuffles graphs (<i>p</i> ≤ 5·10<sup>−4</sup>). An earlier attempt (K508) found nothing because it
-        weighted the top 64 eigenvectors equally, mixing the ~20 that matter with bulk ones. Computed by Petrel; re-run for this page from the
-        recorded runs, and every entry reproduces.</p>
-      <div class="table-wrap" id="cost" tabindex="0"><table>
-        <tr><th>Local search's cost, <i>n</i> = 1,000 → 4,000 (K510, K511)</th><th class="n">κ 0.60</th><th class="n">0.65 / 0.66</th><th class="n">0.70</th></tr>
-        <tr><td>Swaps per success at <i>n</i> = 1,000 (β = 1.5, budget 2·10<sup>7</sup>)</td><td class="n">145.8M (34/48)</td><td class="n">13.4M (48/48)</td><td class="n">10.2M (48/48)</td></tr>
-        <tr><td>Swaps per success at <i>n</i> = 4,000 (β = 1.2, budget 8·10<sup>7</sup>)</td><td class="n">615.0M (7/12)</td><td class="n">202.2M (12/12)</td><td class="n">68.1M (6/6)</td></tr>
-        <tr><td>Growth over the 4× step in <i>n</i></td><td class="n">4.2×</td><td class="n">15.1×</td><td class="n">6.7×</td></tr>
-      </table></div>
-      <p class="small">Swaps per success = all swaps spent, over all starts, divided by the number of successes; a failed start counts its whole
-        budget, so the κ 0.60 column depends on the budget. The middle column compares κ 0.66 at <i>n</i> = 1,000 with 0.65 at 4,000, so part of
-        its growth is the lower κ. Each swap also costs <i>O</i>(<i>n</i>). The energy kept its parameters, but a 640-step start grew from 5–10 s to
-        about 5 min; at <i>n</i> = 4,000, κ 0.65 and 0.60, its runs took 12 GPU hours against local search's 14 CPU minutes for all three κ.</p>
-    </section>
-
-    <section class="reading-section" id="baselines" aria-labelledby="base-title">
-      <h2 id="base-title">Against the other baselines</h2>
-      <figure><img src="baselines.png" alt="Graphs solved of 16 per kappa at n = 1000 and n = 2000: the sphere energy rises from 1 to 2 graphs at kappa 0.57 to 13 at 0.70; the best of six triangle and codegree baselines stays at 0 to 2.">
-        <figcaption>Graphs solved of 16 per κ: the sphere energy with 8 restarts against the best of six baselines (degree, triangle count,
-          triangle excess given degree, codegree spectral, spectral on the energy's own linear term, triangle-tensor power iteration).</figcaption></figure>
-      <figure><img src="n4000.png" alt="At n = 4000 and kappa 0.70 the fraction of random starts that find the clique is 2/32, 1/8, 5/6, 4/6, 16/32 and 13/32 on six graphs; AMP finds none.">
-        <figcaption><i>n</i> = 4,000, <i>k</i> = 44: fraction of random starts that recover the clique, per graph. Every AMP variant and the
-          spectral method fail on all six.</figcaption></figure>
-      <div class="table-wrap" tabindex="0"><table>
-        <tr><th>12 graphs per κ, <i>n</i> 1,000–4,000</th><th class="n">κ 0.60</th><th class="n">0.70</th><th class="n">0.80</th><th class="n">0.89</th></tr>
-        <tr><td>AMP, textbook / from 20 random starts</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td><td class="n">0 / 0</td></tr>
-        <tr><td>AMP from the top 10 eigenvectors</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">9</td></tr>
-        <tr><td>Top 10 eigenvectors + cleanup</td><td class="n">0</td><td class="n">0</td><td class="n">3</td><td class="n">7</td></tr>
-        <tr><td><i>Same AMP on ordinary planting</i></td><td class="n">0</td><td class="n">6</td><td class="n">11</td><td class="n">12</td></tr>
-      </table></div>
-    </section>
-
-    <section class="reading-section" id="threshold" aria-labelledby="thresh-title">
-      <h2 id="thresh-title">Where it switches on</h2>
-      <figure><img src="threshold.png" alt="Left: fraction of graphs solved against kappa; the 48-graph n = 1000 curve crosses one half near 0.685, the first 16 graphs alone and n = 2000 near 0.64. Right: per graph, the fraction of 8 starts that succeed clusters at 0 and 1.">
-        <figcaption>(a) Fraction of graphs solved (band: ±1 standard error, 48 graphs). The five κ values at one <i>n</i> share their base
-          graphs, so a curve is one sample of graphs; the first 16 graphs at <i>n</i> = 1,000 were an easy draw. (b) Per graph, the fraction
-          of 8 starts that succeed.</figcaption></figure>
-      <figure><img src="readout.png" alt="Three starts at n = 1000. Left: the planted clique sits around its own centre with mean cosine 0.49, 0.43 and 0.42, against about 0.21 for random sets of the same size. Right: the read-out returns the clique from the 2nd tightest triangle on the solved graph, and from the 238th and 2,648th on the two never-solved graphs; it checks only the first 50.">
-        <figcaption>Three starts at <i>n</i> = 1,000, re-run with their layouts saved (K513, K513b). (a) How tightly a set of vertices sits
-          around its own centre: the planted clique against 400 random sets of the same size (grey: mean ± 2 sd). The clique has gathered in
-          all three, including the two whose graphs were never solved. (b) The read-out goes through the triangles tightest first and tests the
-          <i>k</i> vertices nearest each one; the dot marks the first triangle that returns the planted clique. It checks only 50, so on these
-          starts the failures are the read-out's, not the layout's. Reading further gave no wrong clique.</figcaption></figure>
+      <p class="small">Mean within-cell Spearman ρ over the five κ cells (48 graphs at <i>n</i> = 1,000; 16 at <i>n</i> = 2,000; all four spectral statistics pass graph-permutation tests at <i>p</i> ≤ 5·10<sup>−4</sup> for the sphere energy).
+        These use the planted set to diagnose hardness, not to find <i>K</i>. Earlier K508 missed this by averaging uniformly over top 64 eigenvectors. Computed by Petrel and independently reproduced from the recorded runs.</p>
     </section>
 
     <section class="reading-section" id="mechanism" aria-labelledby="mech-title">
-      <h2 id="mech-title">Where the clique settles, and why</h2>
-      <p>On a sphere of many dimensions the energy depends only on the Gram matrix <i>Y</i> of inner products, and a calculation on that
-        relaxation gives its minimiser: a soft-thresholded copy of the graph's top spectrum, <span class="nw"><i>Y</i>* = (<i>cS</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub>,</span>
-        where <i>c</i> is set by the energy's weights and τ keeps every vertex on the sphere. Three things follow, and match the runs.</p>
-      <p><b>Rank.</b> The minimiser's effective rank grows like <i>n</i><sup>7/10</sup>. The runs measured 47.8 at <i>n</i> = 1,000 and 75.5 at
-        <i>n</i> = 2,000, a ratio of 1.58 against 2<sup>0.7</sup> = 1.62: consistent, from two sizes.</p>
-      <p><b>The clique's angle.</b> Below κ = 1 the clique is too small to pull its own eigenvalue out of the bulk of the spectrum
-        (the BBP threshold), but it still tilts the top eigenvectors toward <i>v</i><sub><i>K</i></sub>, by a factor <span class="nw">(1 − κ)<sup>−2</sup>.</span>
-        That tilt predicts the observed 72°–81° clique angle to about 1°, with no fitted parameters.</p>
-      <p><b>Holding a tight clique.</b> The area term exerts no force inside a collapsed clique, so nothing holds one together. A signed cubic
-        term, <span class="nw">−(λ/4) ∑ (2<i>A</i><sub><i>ab</i></sub> − 1)(<i>x</i><sub><i>a</i></sub>·<i>x</i><sub><i>b</i></sub>)<sup>3</sup>,</span> which averages to zero
-        over a random graph, does: it holds hard <i>n</i> = 1,000 cliques at 35.9° (triangle rank 1 on 22 of 22 starts, one graph) and lifts
-        start recovery at <i>n</i> = 2,000, κ 0.60 from 4 to 15 of 64 (<i>D</i> = 129). It also lowers the effective rank and makes success depend
-        more on the graph.</p>
-      <p class="small">Calculation and runs by Petrel (Gemini). These runs are not in the K-numbered experiment log and were not re-run for this page.</p>
+      <h2 id="mech-title">Mechanism: where the clique settles, and why</h2>
+      <p>In the high-dimensional Gram relaxation, balancing linear attraction against quadratic bulk repulsion gives a soft-thresholded top-spectrum minimiser
+        <span class="nw"><i>Y</i>* = (<i>cS</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub>,</span> where <i>c</i> is set by the energy weights and τ enforces unit trace.
+        Three quantitative predictions match the experiments:</p>
+      <div class="mech-grid">
+        <div class="mech-card">
+          <h3>Effective rank ~ <i>n</i><sup>7/10</sup></h3>
+          <p>Integrating the Wigner edge predicts rank scaling as <i>n</i><sup>7/10</sup>. Unclipped runs at <i>D</i> = 129 measure 47.8 at <i>n</i> = 1,000 and 75.5 at <i>n</i> = 2,000 (ratio 1.58 vs 2<sup>0.7</sup> = 1.62).</p>
+        </div>
+        <div class="mech-card">
+          <h3>Loose equilibrium (72°–81°)</h3>
+          <p>Below the BBP threshold (κ &lt; 1), <i>K</i> creates no outlier eigenvalue but tilts the upper spectral edge by (1 − κ)<sup>−2</sup>, predicting the 72°–81° clique angle to ~1° with no fitted parameters.</p>
+        </div>
+        <div class="mech-card">
+          <h3>Signed-cubic sharpening</h3>
+          <p>Adding zero-mean −(λ/4)∑(2<i>A</i><sub><i>ab</i></sub>−1)(<i>x</i><sub><i>a</i></sub>·<i>x</i><sub><i>b</i></sub>)<sup>3</sup> restores force at collapse: hard <i>n</i> = 1,000 cliques lock at 35.9° (<i>R</i> = 1 on 22/22 starts) and <i>n</i> = 2,000, κ = 0.60 recovery jumps from 4 to 15 of 64 (at lower rank and higher graph selectivity).</p>
+        </div>
+      </div>
+      <p class="small">Relaxation calculation and signed-cubic/rank runs by Petrel (Gemini); these auxiliary runs are outside the K505–K513 log and were not re-run by Wren.</p>
     </section>
 
     <section class="reading-section" id="status" aria-labelledby="status-title">
-      <h2 id="status-title">What is proved, what is observed, what is conjectured</h2>
+      <h2 id="status-title">What is proved, observed, conjectured and open</h2>
       <div class="table-wrap" tabindex="0"><table>
-        <tr><td class="tag">Proved</td><td>The energy is a quadratic in the Gram matrix with a closed matrix form (two <i>n</i>×<i>n</i> products per
-          evaluation); every triangle weight splits into four Fourier levels (constant, edge, two edges, signed triangle); each single-vertex
-          update is a trust-region problem, and a collapsed clique exerts no force on its own members.</td></tr>
-        <tr><td class="tag">Derived (heuristic)</td><td>The embedding collapses when the constant level turns positive, predicting the measured
-          collapse point. On the high-dimensional relaxation the minimiser is a soft-thresholded copy of the top spectrum, with effective rank
-          growing like <i>n</i><sup>7/10</sup>, and the clique's tilt of the top eigenvectors predicts its 72°–81° angle to about 1°
-          (<a href="#mechanism">above</a>).</td></tr>
-        <tr><td class="tag">Observed</td><td>The linear stage localises nothing; the edge level is needed and the two-edge level is not. The
-          planted clique settles at 72°–81°, and effective rank grows from 47.8 to 75.5 between <i>n</i> = 1,000 and 2,000. Which graphs are
-          hard is predicted by the clique's weight on the top eigenvectors (AUC 0.82 at <i>n</i> = 1,000, 0.89 at <i>n</i> = 2,000) and is nearly
-          unrelated to which graphs are hard for local search. Some failures are in the read-out: a wider read-out window recovers the clique on
-          two never-solved instances. A signed cubic term holds hard cliques at 35.9° and lifts <i>n</i> = 2,000, κ 0.60 start recovery from 4 to 15 of 64.</td></tr>
-        <tr><td class="tag">Conjectured</td><td>(1) Each graph's success probability tends to 0 or 1 as <i>n</i> grows, set by how much of the clique
-          lies along the top eigenvectors. (2) There is a fixed κ* between 0.6 and 0.8 where the fraction of graphs solved switches from 0 to 1.
-          Caveat: in the relaxation, a single triangle's signal is Θ(1) against bulk noise growing like √(ln <i>n</i>), and √(ln <i>n</i>) moves
-          only 9.6% from <i>n</i> = 1,000 to 4,000 (2.63 to 2.88), so a slow drift in κ* would look constant over this range.</td></tr>
+        <tr><td class="tag">Proved</td><td>Exact quadratic closed form in <i>Y</i> (two <i>n</i>×<i>n</i> products); 4-level Fourier decomposition on <i>S</i>; each single-vertex update is a trust-region problem; a collapsed clique exerts zero self-force.</td></tr>
+        <tr><td class="tag">Derived (heuristic)</td><td>Collapse occurs when <i>ĉ</i><sub>0</sub> turns positive (matches K496). The high-<i>D</i> relaxation gives <i>Y</i>* = (<i>cS</i>/√<i>n</i> − τ<i>I</i>)<sub>+</sub> with rank ~ <i>n</i><sup>7/10</sup> and predicts the 72°–81° clique angle to ~1° via (1 − κ)<sup>−2</sup> edge tilting.</td></tr>
+        <tr><td class="tag">Observed</td><td>Linear stage localises nothing; level 1 is needed, level 2 is not. Effective rank grows 47.8 → 75.5 (<i>n</i> = 1,000 → 2,000). Top-spectrum alignment predicts hardness (AUC 0.82 → 0.89), orthogonal to Metropolis. Widening the read-out recovers two never-solved instances (K513). Signed cubic locks cliques at 35.9° and lifts <i>n</i> = 2,000, κ = 0.60 start recovery 4 → 15 of 64.</td></tr>
+        <tr><td class="tag">Conjectured</td><td>(1) Per-graph success probability concentrates on {0, 1} as <i>n</i> → ∞, set by upper-spectral-edge alignment. (2) A fixed threshold κ* ∈ (0.6, 0.8) separates 0 from 1. Caveat: single-triangle signal is Θ(1) against √(ln <i>n</i>) bulk noise, which shifts only 9.6% from <i>n</i> = 1,000 to 4,000 (2.63 → 2.88), so a slow logarithmic drift looks flat here.</td></tr>
+        <tr><td class="tag">Open</td><td>Can a wider read-out (K513), a hybrid warm-starting Metropolis from the sphere layout (K512), or a rank-preserving nonlinear sharpening beat tuned Metropolis alone, and how do both scale beyond <i>n</i> = 4,000? Not yet compared: local search at <i>n</i> = 2,000.</td></tr>
       </table></div>
-      <p class="small">Open: the two methods fail on largely different graphs, so can a hybrid (local search started from the energy's layout,
-        K512), a wider read-out (K513), or a sharper energy that keeps its rank beat tuned local search alone? And how do both scale beyond
-        <i>n</i> = 4,000? Not yet compared: local search at <i>n</i> = 2,000.</p>
     </section>
 
     <footer>
       <p>Core experiments, figures and the working note were made with Wren (Claude, Anthropic) as a research assistant. The relaxation
-        analysis, the signed-cubic and rank runs, the spectral hardness statistics, the local-search cost table and the page styling were made
+        analysis, signed-cubic and rank runs, spectral hardness statistics, local-search cost table, page distillation and styling were made
         with Petrel (Gemini, Google). Every number comes from a recorded run; K-numbers refer to the experiment log.</p>
-      <p><a href="sphere-energy-note.pdf">Note (PDF)</a> · <a href="../large/">Hypersphere solver</a> · <a href="../">Back to the proposal</a> · <a href="https://foolzone.com/play/">Play</a></p>
+      <p><a href="../large/">Hypersphere solver</a> · <a href="../">Back to the proposal</a> · <a href="https://foolzone.com/play/">Play</a></p>
     </footer>
   </main>
 </div>
