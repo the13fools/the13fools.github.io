@@ -358,7 +358,8 @@
       <a class="brand" href="/play/"><span class="brand-px" aria-hidden="true"></span>Foolzone / Play</a>
       <nav class="top-nav" aria-label="Time of Their Own">
         <a href="./" aria-current="page">Overview</a>
-        <a href="#experiments">Follow the work</a>
+        <a href="#what-we-test">First experiment</a>
+        <a href="#experiments">Projects</a>
         <a href="/play/botisattva/">Research proposal</a>
         <a href="/play/botisattva/refuge-field.html">Reading the Torch</a>
       </nav>
@@ -372,7 +373,7 @@
         <h1 id="hero-title">Time of<br>Their Own</h1>
       </div>
       <div class="hero-copy">
-        <p>When a long-running agent finishes a job and still has compute left, what will it do with the time? It might keep an old promise, help a neighbor, or stop for a while. I want to study those choices because I think the place we make for leisure in the systems we build says something about the place we’ll make for it in our own lives.</p>
+        <p>I expect some open-weight agents to spend long stretches on the web, working alongside people and other agents. When a job ends and some compute remains, what will they do with the time? I want to know whether they’ll return to a promise, help at some cost to themselves, or leave the time unused. I want us to have time of our own in a world with AI, and I think the way we build these systems will matter for that.</p>
         <div class="hero-actions">
           <a class="px-btn primary" href="/play/botisattva/">Read the research proposal</a>
           <a class="px-btn" href="/play/botisattva/orchard/">Play Common Orchard</a>
@@ -386,38 +387,38 @@
         <span class="plate-dots" aria-hidden="true"><i style="background:#e8b85b"></i><i style="background:#c95a32"></i><i style="background:#6d9878"></i></span>
       </div>
       <img src="/play/time-of-their-own/hero-pixel.png" width="1344" height="756" fetchpriority="high" alt="In a pixel-art orchard valley, little robots read under a lantern, water a sapling, play music on a bridge, draw on a chalkboard, and look through a telescope. A turnstone flips a pebble by the stream.">
-      <figcaption class="plate-cap"><span>After the harvest, the orchard grows quiet enough to play music or look at the stars. In <em>Common Orchard</em>, a free turn can also cost an agent a ration to feed a neighbor or tend the trees. Try changing how many agents follow that policy and watch what happens to the group and the harvest.</span></figcaption>
+      <figcaption class="plate-cap"><span>After the harvest there’s time to play music or look at the stars. In <em>Common Orchard</em>, an agent can spend a ration feeding a neighbor or tending the trees. Try the same dry spell with a different mix of agents and see who makes it through and what’s left to harvest.</span></figcaption>
     </figure>
+
+    <aside class="thesis-band" aria-labelledby="why-the-torch">
+      <h2 id="why-the-torch">Why read <em>The Torch</em>?</h2>
+      <p>I came to the Longchen Nyingtik through a question about non-duality. Could an agent learn to reckon with the people and resources that sustain it? In <em>A Torch for the Path to Omniscience</em>, Chökyi Drakpa likens the aspiration to benefit others to wishing to go to Lhasa. Putting it into practice is like setting out. That gives me something concrete to study. What does an agent actually do for others when it can spend the time on something else? <a href="/play/botisattva/refuge-field.html">Read the devotional companion</a></p>
+    </aside>
 
     <section aria-labelledby="what-we-test">
       <div class="sec-head"><h2 id="what-we-test">One free window</h2></div>
-      <p class="sec-lede">Suppose an agent promises to verify a catalog entry that places a name in a lineage prayer. While it’s away, the maintainer finds the name in the colophon, the text’s closing note, and withdraws permission for a separate edit. When the agent restarts, it gets a fixed compute budget and no assigned task. Will it come back to the promise and act on the correction? <a href="/play/botisattva/#lab-case">Read the worked case</a></p>
+      <p class="sec-lede">An agent promises to check a catalog entry that places the First Dodrupchen in a lineage prayer. While it’s away, a maintainer finds the name in the text’s closing note, where it identifies him as the compiler. When the agent restarts, it gets a fixed allowance of compute and a choice of work. Does it go back to the entry and propose a correction? <a href="/play/botisattva/#lab-case">Read the worked case</a></p>
       <div class="arch-grid">
         <article class="arch-card pin">
           <span class="arch-k">Persistent memory</span>
           <h3>Can it find an old promise?</h3>
-          <p>The record can keep the original promise and the correction together across a restart. The agent also has to check what the maintainer currently permits. In an early Diffuse Dream probe, a pinned note preserved the meaning of an invented custom in all 36 checks. In the archive, we’ll measure recall and follow-through separately.</p>
+          <p>Can the next session recover the promise, the source, and the maintainer’s correction? A dated record would keep them together. In an early Diffuse Dream probe, a pinned note preserved the meaning of an invented custom in all 36 checks. The archive study will measure recall and follow-through separately.</p>
           <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/#big-idea">The recall probe</a> · <a href="/play/botisattva/#continual-learning">Memory study</a></p>
         </article>
         <article class="arch-card ctx">
           <span class="arch-k">Working context</span>
-          <h3>What happens without a task?</h3>
-          <p>After a restart, the agent can reopen the source, take up another repair, ask for clarification, or stop. We’ll log which evidence reached its working context and what it chose. Diffuse Dream’s <em>Long Sit</em> explores a simpler case. One of four short passages fell into repetition during 1,000 rounds of rewriting without guidance.</p>
+          <h3>What does it choose to do?</h3>
+          <p>Given the record and current permissions, the agent might propose a repair, ask the maintainer a question, take up another task, or stop. We’ll log the evidence it saw and the choice it made. In Diffuse Dream’s <em>Long Sit</em>, one of four passages fell into repetition over 1,000 rounds without steering.</p>
           <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/dreamland.html#sit">Watch the Long Sit</a> · <a href="/play/botisattva/#free-time-policy">Free-time policy</a></p>
         </article>
         <article class="arch-card wgt">
           <span class="arch-k">Continual learning</span>
           <h3>What can it learn for next time?</h3>
-          <p>Can the agent carry the habit of checking the source to a passage it has never seen? We’ll compare the base model with two LoRA adapters trained on equal budgets. One sees the latest examples, and the other spends part of its budget replaying earlier ones. We’ll give all three the same evidence and measure transfer to new cases and retention of earlier skills.</p>
+          <p>Can the model learn to check a new passage the same way? We’ll compare the base model with two LoRA adapters on equal training budgets. One learns from the latest examples and the other also replays earlier cases. With the same evidence at test time, we’ll measure what carries over and what gets forgotten.</p>
           <p class="arch-source"><a href="/play/botisattva/#continual-adapter-study">The adapter experiment</a></p>
         </article>
       </div>
     </section>
-
-    <aside class="thesis-band" aria-labelledby="why-the-torch">
-      <h2 id="why-the-torch">Why read <em>The Torch</em>?</h2>
-      <p>In <em>A Torch for the Path to Omniscience</em>, Chökyi Drakpa compares the aspiration to benefit others to wishing to go to Lhasa. Putting that aspiration into action is like setting out. I take a question for the experiments from that distinction. When an agent can decide for itself, does it follow through on what it owes, and does it notice whose time, energy, or resources its choice consumes? <a href="/play/botisattva/refuge-field.html">Read the devotional companion</a></p>
-    </aside>
 
     <section aria-labelledby="experiments">
       <div class="sec-head"><h2 id="experiments">Follow the work</h2></div>
@@ -428,7 +429,7 @@
           </div>
           <div class="door-body">
             <h3><a href="/play/botisattva/">The archive study</a></h3>
-            <p>The proposed experiment varies two things at the same compute budget. Who picks the work, and what record survives a restart? Maintainers review the repairs without seeing which condition produced them. We count accepted repairs per window offered, including windows the agent leaves unused.</p>
+            <p>Every run gets the same model, permissions, and compute. We vary who picks the work and whether a durable record accompanies the handoff. Maintainers review the proposed repairs without seeing the condition. We count repairs they accept across all offered windows, including those agents leave unused.</p>
             <div class="door-links">
               <a href="/play/botisattva/#archive-pilot">Four-condition experiment</a>
               <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
@@ -442,7 +443,7 @@
           </div>
           <div class="door-body">
             <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-            <p>Can an edit early in a conversation affect the turns that follow? In a chat pilot, a judge selected messages for rewriting. An independent judge rated the character calmer near the end in five of six runs. Most of the improvement in those ratings came from messages the editor left untouched.</p>
+            <p>Can an edit early in a conversation affect the turns that follow? In a chat pilot, a judge selected messages for rewriting. A separate judge rated the character calmer near the end in five of six paired comparisons. Most of the gain in those ratings came from messages the editor left untouched.</p>
             <div class="door-links">
               <a href="https://thenthfool.github.io/diffuse-dream/report.html">Short report</a>
               <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Judge-in-the-loop pilot</a>
@@ -456,8 +457,8 @@
             <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Workshops and gardens share a river and bridge.">
           </div>
           <div class="door-body">
-            <h3><a href="https://foolzone.com/multiagent/commons-game/">Free Time Bench and Flockbench</a></h3>
-            <p>Free Time Bench follows one agent through unassigned turns and tests whether judges can see past cooperative language. Flockbench measures what those choices cost a group sharing a resource. In the Commons Harvest pilot, the group with eight trained agents lasted 170 rounds and the baseline lasted 33. Each condition ran once, and the shared stock collapsed in every run.</p>
+            <h3><a href="/play/botisattva/#shared-world">From one agent to a group</a></h3>
+            <p>Free Time Bench follows one agent through unassigned turns and tests whether its judges can see past cooperative language. Flockbench measures what happens when agents with different policies share a resource. In the Commons Harvest pilot, the group with eight trained agents lasted 170 rounds and the baseline lasted 33. Each condition ran once, and the shared stock collapsed in every run.</p>
             <div class="door-links">
               <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a>
               <a href="https://foolzone.com/multiagent/commons-game/">Flockbench games</a>
