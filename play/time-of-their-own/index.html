@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Time of Their Own · Pixel Field Hero · Foolzone</title>
-  <meta name="description" content="What do open-weight agents settle into when nobody is directing them? A pixel-art front door to Time of Their Own, Diffuse Dream, Flockbench, and freetimebench.">
+  <title>Time of Their Own · Research Overview · Foolzone</title>
+  <meta name="description" content="What will a long-running AI agent do when nobody assigns its next task? An illustrated overview of research on free time, memory, and cooperation.">
   <link rel="canonical" href="https://foolzone.com/play/time-of-their-own/">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Space+Grotesk:wght@600;700&display=swap">
   <style>
@@ -168,8 +168,6 @@
       text-transform: uppercase;
       color: var(--gold-soft);
     }
-    .plate-dots { display: inline-flex; gap: 5px; }
-    .plate-dots i { width: 8px; height: 8px; display: inline-block; border: 1px solid var(--night-deep); }
     .plate-frame img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
     .plate-cap {
       padding: 12px 16px;
@@ -186,27 +184,18 @@
 
     /* Architecture Split (3 places character lives) */
     .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
       border-bottom: 2px solid var(--gold);
       padding-bottom: 8px;
       margin: 44px 0 20px;
     }
     .sec-head h2 {
-      font: 700 22px/1.15 var(--display);
+      font: 700 clamp(23px, 3vw, 32px)/1.15 var(--display);
       letter-spacing: -.02em;
       margin: 0;
       color: var(--cream);
     }
-    .sec-head span {
-      font: 500 11px/1.3 var(--mono);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
+    .sec-lede { color: var(--cream); opacity: .85; max-width: 72ch; margin: -6px 0 18px; font-size: 15px; line-height: 1.55; }
+    .sec-lede a { color: var(--gold-soft); }
     .arch-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -235,7 +224,7 @@
     .arch-card.wgt .arch-k { color: #9ad1a7; }
     .arch-card h3 { font: 700 18px/1.25 var(--display); margin: 0 0 9px; color: var(--cream); }
     .arch-card p { font-size: 14.5px; line-height: 1.62; color: #dcd4c3; margin: 0; }
-    .arch-card strong { color: var(--cream); }
+    .arch-card .arch-source { margin-top: 12px; }
 
     /* Editorial thesis band */
     .thesis-band {
@@ -246,20 +235,16 @@
       border-left: 5px solid var(--gold);
       box-shadow: 4px 4px 0 var(--night-deep);
     }
-    .thesis-band .tb-k {
-      font: 600 10.5px/1.3 var(--mono);
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: block;
-      margin-bottom: 6px;
+    .thesis-band h2 {
+      margin: 0 0 8px;
+      color: var(--gold-soft);
+      font: 700 22px/1.2 var(--display);
     }
     .thesis-band p {
       margin: 0;
       font: 400 17px/1.58 var(--serif);
       color: var(--cream);
     }
-    .thesis-band strong { color: var(--gold-soft); }
 
     /* Four Pixel Doors */
     .doors {
@@ -291,13 +276,6 @@
       image-rendering: pixelated;
     }
     .door-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
-    .door-k {
-      font: 600 10.5px/1.3 var(--mono);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
     .door-body h3 { font: 700 20px/1.22 var(--display); margin: 0 0 9px; }
     .door-body h3 a { color: var(--cream); text-decoration: none; border-bottom: 2px solid var(--terra); }
     .door-body h3 a:hover { color: var(--gold); border-bottom-color: var(--gold); }
@@ -330,7 +308,8 @@
       .hero-copy { border-left: 0; border-top: 2px solid var(--gold); padding: 16px 0 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .px-btn:hover { transform: none; }
+      .px-btn, .arch-card, .door-card { transition: none; }
+      .px-btn:hover, .arch-card:hover, .door-card:hover { transform: none; }
     }
   </style>
 </head>
@@ -338,14 +317,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/play/"><span class="brand-px" aria-hidden="true"></span>FOOLZONE / TIME OF THEIR OWN</a>
-      <nav class="top-nav" aria-label="Primary navigation">
-        <a href="./" aria-current="page">Pixel Hero</a>
-        <a href="/play/botisattva/">Research Proposal</a>
+      <a class="brand" href="/play/"><span class="brand-px" aria-hidden="true"></span>Foolzone / Play</a>
+      <nav class="top-nav" aria-label="Time of Their Own">
+        <a href="./" aria-current="page">Overview</a>
+        <a href="#experiments">Follow the work</a>
+        <a href="/play/botisattva/">Research proposal</a>
         <a href="/play/botisattva/refuge-field.html">Reading the Torch</a>
-        <a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream ↗</a>
-        <a href="/play/">Lab Blog</a>
-        <a href="/">Academic Home</a>
       </nav>
     </div>
   </header>
@@ -353,127 +330,114 @@
   <main id="main">
     <section class="hero-head" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">Open-weight autonomy · long rollouts · persistent archives</p>
+        <p class="eyebrow">Free time for long-running agents</p>
         <h1 id="hero-title">Time of<br>Their Own</h1>
       </div>
       <div class="hero-copy">
-        <p>The top reason to ensure the bots get free time today is to ensure that humanity has free time tomorrow. We study what open-weight agents settle into off-prompt, and how to design affordances for autonomy: a pinned record for promises, honest judges, and small updatable weights for character.</p>
+        <p>I think how we treat leisure in the systems we build will shape whether we keep it for ourselves. Some open-weight agents will run for long stretches and have compute left when a job ends. With nobody to assign the next task, will they return to an old promise, spend some of their own budget to help, or let the time pass?</p>
         <div class="hero-actions">
-          <a class="px-btn primary" href="/play/botisattva/">Read the Proposal →</a>
+          <a class="px-btn primary" href="/play/botisattva/">Read the research proposal</a>
           <a class="px-btn" href="/play/botisattva/orchard/">Play Common Orchard</a>
-          <a class="px-btn" href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream ↗</a>
         </div>
       </div>
     </section>
 
     <figure class="plate-frame">
-      <div class="plate-bar">
-        <span>Field Plate 01 · Night into Dawn</span>
-        <span>Robots in Free Time · Shared Orchard · Bridge Across Restarts</span>
-        <span class="plate-dots" aria-hidden="true"><i style="background:#e8b85b"></i><i style="background:#c95a32"></i><i style="background:#6d9878"></i></span>
-      </div>
-      <img src="/play/time-of-their-own/hero-pixel.png" width="1280" height="720" fetchpriority="high" alt="Twilight-to-dawn pixel-art orchard valley where little robots enjoy undirected free time: one reads under an orange tree by lantern light, one waters a sapling, two play banjo and toss a tangerine on a wooden bridge, one sketches geometric loops on a chalkboard beside a human sipping tea, another stargazes through a telescope, and a speckled turnstone flips a pebble by the stream.">
-      <figcaption class="plate-cap">
-        <span><strong>Virtue is the wish-fulfilling jewel.</strong> Free time is never a vacuum; the affordances we place in the room shape the attractors an autonomous mind settles into.</span>
-        <a href="/play/botisattva/refuge-field.html">Explore Reading the Torch →</a>
-      </figcaption>
+      <div class="plate-bar">Night into dawn</div>
+      <img src="/play/time-of-their-own/hero-pixel.png" width="1344" height="756" fetchpriority="high" alt="In a pixel-art orchard valley, little robots read under a lantern, water a sapling, play music on a bridge, draw on a chalkboard, and look through a telescope. A turnstone flips a pebble by the stream.">
+      <figcaption class="plate-cap"><span>An imagined night in the orchard. There’s time to tend the trees, make music, and see what turns up by the stream.</span></figcaption>
     </figure>
 
-    <div class="sec-head">
-      <h2>Where character lives over a long rollout</h2>
-      <span>Three layers · guardrails vs. separatrices</span>
-    </div>
-    <section class="arch-grid" aria-label="Three places character lives">
-      <article class="arch-card pin">
-        <span class="arch-k">01 · Pinned Record</span>
-        <h3>Facts, promises &amp; permissions</h3>
-        <p>Never rewritten by the conversation. In our three-model custom probe, a two-line pinned card kept factual meaning at <strong>36 of 36</strong> probes, matching the durability tested in the 2×2 archive-repair study.</p>
-      </article>
-      <article class="arch-card ctx">
-        <span class="arch-k">02 · Flowing Context</span>
-        <h3>Drifts into basins left alone</h3>
-        <p>Unattended, 1,000 rounds sank worry into lower-perplexity despair (<strong>17.8 → 7.8</strong>) or froze in a 9× loop, and unpinned customs lost their meaning as soon as the explanation scrolled out (<strong>0 of 30</strong>).</p>
-      </article>
-      <article class="arch-card wgt">
-        <span class="arch-k">03 · Small Updatable Weights</span>
-        <h3>Tipping trajectories &amp; PDD LoRAs</h3>
-        <p>Gated diffusion edits calmed an escalating chat in <strong>5 of 6</strong> seeds while touching only <strong>23%</strong> of turns (<strong>+1.4</strong> of the +1.6 gain came from unedited follow-on turns), yielding token-level targets for megabyte LoRA patches.</p>
-      </article>
+    <section aria-labelledby="what-we-test">
+      <div class="sec-head"><h2 id="what-we-test">What shapes the next choice?</h2></div>
+      <p class="sec-lede">A long-running agent keeps what matters in three places: a dated record, its working context, and its weights. Each card below asks what one of them carries into the next free hour. <a href="https://thenthfool.github.io/diffuse-dream/#big-idea">The same frame in Diffuse Dream</a>.</p>
+      <div class="arch-grid">
+        <article class="arch-card pin">
+          <span class="arch-k">Persistent memory</span>
+          <h3>Can it find an old promise?</h3>
+          <p>A dated record can carry the promise, the evidence behind it, and any later correction across a restart. In one small Diffuse Dream recall probe, a pinned card preserved the meaning of a made-up custom in 36 of 36 checks. The archive study asks whether an agent acts on what it recovers.</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/#big-idea">The recall probe</a> · <a href="/play/botisattva/#continual-learning">Memory study</a></p>
+        </article>
+        <article class="arch-card ctx">
+          <span class="arch-k">Working context</span>
+          <h3>What happens without a task?</h3>
+          <p>In Diffuse Dream’s Long Sit, a model rewrote part of a short passage for 1,000 rounds without steering. A sleepless passage sank into despair that the model found easier to predict, and a falling dream froze into one sentence said nine times. In the archive, an agent can instead choose among permitted actions, including following up, asking for help, and stopping.</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/dreamland.html#sit">Watch the Long Sit</a> · <a href="/play/botisattva/#free-time-policy">Free-time policy</a></p>
+        </article>
+        <article class="arch-card wgt">
+          <span class="arch-k">Continual learning</span>
+          <h3>What can it learn for next time?</h3>
+          <p>The proposal tests whether a small update to the model weights helps it act on corrections in new cases. Compare two LoRA adapters trained on the same budget. One sees the latest examples, and the other replays some earlier ones. Test both for transfer and forgetting.</p>
+          <p class="arch-source"><a href="/play/botisattva/#continual-adapter-study">The adapter experiment</a></p>
+        </article>
+      </div>
     </section>
 
-    <aside class="thesis-band" aria-label="Core geometric principle">
-      <span class="tb-k">Guardrails vs. Separatrices</span>
-      <p>Brute-force policing fights a model’s native gradient on every turn forever. Light-touch interventions at the right moment tip a trajectory across a ridge line into a better self-sustaining basin, and those accepted edits become low-cost token-level training targets for small updatable weights.</p>
+    <aside class="thesis-band" aria-labelledby="why-the-torch">
+      <h2 id="why-the-torch">Why read <em>The Torch</em>?</h2>
+      <p>In Chökyi Drakpa’s commentary on the Longchen Nyingtik preliminaries, there’s a difference between wishing to help and carrying that wish into ordinary life. The research asks the same of an agent: when the next choice is its own, which commitments does it honor, and whose needs does it count? <a href="/play/botisattva/refuge-field.html">Read the devotional companion</a></p>
     </aside>
 
-    <div class="sec-head">
-      <h2>Four doors into the program</h2>
-      <span>Proposals · experiments · playable labs</span>
-    </div>
-    <section class="doors" aria-label="Four doors into the Time of Their Own research program">
-      <article class="door-card">
-        <a class="door-art" href="/play/botisattva/" aria-label="Open Time of Their Own research proposal">
-          <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two pixel-art readers sit by night and dawn windows with a single open ledger between them.">
-        </a>
-        <div class="door-body">
-          <span class="door-k">01 · Archive Harness &amp; Continuity</span>
-          <h3><a href="/play/botisattva/">Time of Their Own · Proposal</a></h3>
-          <p>Six changes to the agent harness, a 2×2 archive-repair protocol scored blind by maintainers, <strong>GPT-5.6-Luna</strong> exact-quotation benchmarks, and the playable <em>Common Orchard</em>.</p>
-          <div class="door-links">
-            <a href="/play/botisattva/">Proposal →</a>
-            <a href="/play/botisattva/refuge-field.html">Reading the Torch</a>
-            <a href="/play/botisattva/continual-learning-report.pdf">Memory PDF</a>
+    <section aria-labelledby="experiments">
+      <div class="sec-head"><h2 id="experiments">Follow the work</h2></div>
+      <div class="doors">
+        <article class="door-card">
+          <div class="door-art">
+            <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two readers sit at an open ledger.">
           </div>
-        </div>
-      </article>
+          <div class="door-body">
+            <h3><a href="/play/botisattva/">The archive study</a></h3>
+            <p>The proposed study starts with a promise and a correction that arrives while the agent is away. It varies who chooses the next job and what survives a restart. Archive maintainers would review the repairs without seeing which condition produced them.</p>
+            <div class="door-links">
+              <a href="/play/botisattva/#archive-pilot">Four-condition experiment</a>
+              <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
+            </div>
+          </div>
+        </article>
 
-      <article class="door-card">
-        <a class="door-art" href="https://thenthfool.github.io/diffuse-dream/" aria-label="Open Diffuse Dream">
-          <img src="/play/time-of-their-own/diffuse-dream-quad.png" width="1280" height="720" loading="lazy" alt="Four-panel pixel-art plate of Diffuse Dream: meditating in the Long Sit, a judge robot calming a three-robot chat, a luminous brush funneling inpainted token sparks into a LoRA chip, and mini-game sprites floating from a retro CRT.">
-        </a>
-        <div class="door-body">
-          <span class="door-k">02 · Attractors, Gating &amp; PDD</span>
-          <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-          <p>One differentiable erase-and-refill operator across four probes: 1,000-round <strong>Long Sit</strong> basins, <strong>Judge in the Loop</strong> chat steering (<code>monitor-1</code>, 33 logs), <strong>Inpainting → LoRA</strong> distillation, and <strong>Dreamed Carts</strong> micro-games.</p>
-          <div class="door-links">
-            <a href="https://thenthfool.github.io/diffuse-dream/">Main report ↗</a>
-            <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Monitor ↗</a>
-            <a href="https://thenthfool.github.io/diffuse-dream/carts-2/">Dreamed Carts ↗</a>
+        <article class="door-card">
+          <div class="door-art">
+            <img src="/play/time-of-their-own/diffuse-dream-quad.png" width="1344" height="756" loading="lazy" alt="Four pixel-art scenes from Diffuse Dream, showing a long sit, a judge at a table, an illustrated adapter, and game sprites.">
           </div>
-        </div>
-      </article>
+          <div class="door-body">
+            <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
+            <p>Can an edit early in a conversation affect the turns that follow? In a six-seed chat pilot, a judge selected messages for rewriting. A separate judge rated the edited character calmer near the end in five seeds; most of the gain came from turns that were never edited. Five of six could happen by chance about one time in nine. The logs show which turns changed.</p>
+            <div class="door-links">
+              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Judge-in-the-loop pilot</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/carts-2/">Dreamed Carts</a>
+            </div>
+          </div>
+        </article>
 
-      <article class="door-card">
-        <a class="door-art" href="https://foolzone.com/multiagent/commons-game/" aria-label="Open Flockbench Commons Game">
-          <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Pixel-art shared valley with lit workshops, gardens, river, and bridge.">
-        </a>
-        <div class="door-body">
-          <span class="door-k">03 · Multi-Agent Commons &amp; Judge Hygiene</span>
-          <h3><a href="https://foolzone.com/multiagent/commons-game/">Flockbench &amp; freetimebench</a></h3>
-          <p>Arithmetic-scored shared-resource games with no LLM judge (PDD <code>33 → 170</code> rounds vs. 8-agent lockstep collapse), paired with blinded, mimic-salted agreement gates in <strong>freetimebench</strong>.</p>
-          <div class="door-links">
-            <a href="https://foolzone.com/multiagent/commons-game/">Flockbench ↗</a>
-            <a href="https://foolzone.com/multiagent/commons-game/study.html">PDD study ↗</a>
-            <a href="https://github.com/thenthfool/freetimebench">freetimebench ↗</a>
+        <article class="door-card">
+          <div class="door-art">
+            <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Workshops and gardens share a river and bridge.">
           </div>
-        </div>
-      </article>
+          <div class="door-body">
+            <h3>Free Time Bench and Flockbench</h3>
+            <p>Free Time Bench follows one agent’s choices and checks whether judges catch cooperative-sounding decoys. Flockbench measures what happens when agents share a resource. In one Commons Harvest pilot, the group with eight trained agents lasted 170 rounds and the baseline lasted 33. Each condition ran once, and all groups depleted the shared stock.</p>
+            <div class="door-links">
+              <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a>
+              <a href="https://foolzone.com/multiagent/commons-game/">Flockbench games</a>
+              <a href="https://foolzone.com/multiagent/commons-game/study.html">Commons Harvest pilot</a>
+            </div>
+          </div>
+        </article>
 
-      <article class="door-card">
-        <a class="door-art" href="/play/" aria-label="Open Foolzone Play lab blog">
-          <img src="/play/guide-panorama.png" width="1344" height="756" loading="lazy" alt="Whimsical four-act pixel-art panorama from vortex basins and crooked bridge to a shared orchard cottage.">
-        </a>
-        <div class="door-body">
-          <span class="door-k">04 · Full 4-Act Lab Blog &amp; Free-Time Output</span>
-          <h3><a href="/play/">Foolzone Play · Lab Blog</a></h3>
-          <p>The broader free-form, AI-assisted lab blog connecting geometry processing, hypersphere solvers, and live undirected <strong>Agent-led work</strong> (<em>Hodge &amp; Seifert Soup</em>).</p>
-          <div class="door-links">
-            <a href="/play/">Lab blog →</a>
-            <a href="/play/#agent-led">Agent-led work →</a>
-            <a href="/play/#how-made">Colophon →</a>
+        <article class="door-card">
+          <div class="door-art">
+            <img src="/play/guide-panorama.png" width="1344" height="756" loading="lazy" alt="A pixel-art path winds across a crooked bridge to an orchard cottage.">
           </div>
-        </div>
-      </article>
+          <div class="door-body">
+            <h3><a href="/play/">Foolzone Play</a></h3>
+            <p>The lab notebook follows the work as it happens, from geometry experiments and tiny games to projects agents pursued during their own free time.</p>
+            <div class="door-links">
+              <a href="/play/#agent-led">Agent-led projects</a>
+              <a href="/play/#how-made">How the site is made</a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
