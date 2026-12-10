@@ -138,6 +138,9 @@ details.math-more > ul { margin-top: 8px }
 .math table { border-collapse: collapse; font-size: .9rem; max-width: 100% }
 .math th, .math td { border-bottom: 1px solid var(--rule); padding: 6px 14px 6px 0; text-align: left; vertical-align: top }
 .math th { font-weight: 600; color: var(--muted) }
+.energy-fig { margin: 4px 0; display: grid; gap: 6px }
+.energy-fig svg { width: 100%; height: auto; display: block }
+.energy-fig figcaption { font-size: .84rem; color: var(--muted); line-height: 1.5; max-width: 78ch }
 .tablewrap { overflow-x: auto }
 .lede, .panel { grid-template-columns: minmax(0, 1fr) }
 mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; min-width: 0; padding: 2px 0 }
@@ -176,8 +179,8 @@ footer p { max-width: none }
       </div>
       <div class="intro-box">
         <div class="eyebrow">The energy</div>
-        \[E(X)=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2+E_{\mathrm{repel}}(X)+\frac{\mu}{n}\sum_{T}f(m_T)\,\Delta_T^2\]
-        <p class="muted" style="font-size:.82rem;line-height:1.48">Here \(\theta_{ab}=\arccos\langle x_a,x_b\rangle\), \(\Delta_T\) is the Euclidean triangle area of triple \(T\) with \(m_T\in\{0,1,2,3\}\) edges, and \(E_{\mathrm{repel}}\) is a short-range non-edge repulsion (\(k_r=0\) in both presets; <a href="#objective">exact form ↓</a>). With \(f(0)\lt0\lt f(3)\), empty triples spread the cloud while triangles of \(G\) contract dense subgraphs.</p>
+        \[E(X)=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2+\frac{\mu_+}{n}\sum_{T\in\mathcal T_3(G)}\Delta_T^2-\frac{\mu_-}{n}\sum_{T\in\mathcal T_0(G)}\Delta_T^2\]
+        <p class="muted" style="font-size:.82rem;line-height:1.48">Here \(\theta_{ab}=\arccos\langle x_a,x_b\rangle\) and \(\Delta_T=\tfrac12|(x_b-x_a)\wedge(x_c-x_a)|\) is the Euclidean area of \(\triangle x_ax_bx_c\) in \(\mathbb R^{j+1}\). Triangles of \(G\) (\(\mathcal T_3\)) contract dense subgraphs, while empty triples (\(\mathcal T_0\), zero edges) spread the cloud into a spherical 2-design; optional regularizers for scaling up are detailed in <a href="#regularization">section 4 ↓</a>.</p>
       </div>
     </div>
   </section>
@@ -294,49 +297,157 @@ footer p { max-width: none }
       <dt>\(Y_{ab}=\langle x_a,x_b\rangle\)</dt><dd>inner product of two positions; \(Y=XX^\top\)</dd>
       <dt>\(\theta_{ab}=\arccos Y_{ab}\)</dt><dd>angle between \(a\) and <span class="nowrap">\(b\),</span> in radians</dd>
       <dt>\(D_{ab}=|x_a-x_b|^2\)</dt><dd>squared chord length, equal to \(2-2Y_{ab}\)</dd>
-      <dt>\(T=\{a,b,c\}\)</dt><dd>a triple of vertices; \(m_T\in\{0,1,2,3\}\) counts how many of its three pairs are edges</dd>
-      <dt>\(\Delta_T\)</dt><dd>area of the flat triangle with corners \(x_a,x_b,x_c\)</dd>
+      <dt>\(\mathcal T_m(G)\)</dt><dd>unordered triples of vertices containing exactly \(m\in\{0,1,2,3\}\) edges of \(G\) (\(\mathcal T_0\): empty triples, \(\mathcal T_3\): graph triangles)</dd>
+      <dt>\(\Delta_T\)</dt><dd>Euclidean area of the triangle with corners \(x_a,x_b,x_c\) in \(\mathbb R^d\)</dd>
     </dl>
 
     <h3>1. The energy</h3>
-    <p>The energy has three parts. Sums run over unordered pairs and triples.</p>
-    \[\begin{aligned}E&=E_{\text{spring}}+E_{\text{repel}}+E_{\text{area}},\\[6pt]E_{\text{spring}}&=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2,\\E_{\text{repel}}&=k_r\sum_{\{a,b\}\notin\mathcal E}\exp\bigl(-\theta_{ab}^2/2\sigma^2\bigr),\\E_{\text{area}}&=\frac{\mu}{n}\sum_{T}f(m_T)\,\Delta_T^2.\end{aligned}\]
+    <p>The core energy has three parts: edge springs, a positive area penalty on graph triangles, and a negative area reward on empty triples. Sums run over unordered pairs \(\{a,b\}\) and unordered triples \(T=\{a,b,c\}\).</p>
+    \[\begin{aligned}E(X)&=E_{\text{spring}}(X)+E_{\text{tri}}^+(X)-E_{\text{tri}}^-(X),\\[6pt]E_{\text{spring}}(X)&=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2,\\E_{\text{tri}}^+(X)&=\frac{\mu_+}{n}\sum_{T\in\mathcal T_3(G)}\Delta_T^2,\\E_{\text{tri}}^-(X)&=\frac{\mu_-}{n}\sum_{T\in\mathcal T_0(G)}\Delta_T^2.\end{aligned}\]
     <ul>
-      <li><strong>Springs</strong> pull the two ends of each edge toward a small angle <span class="nowrap">\(\theta_0=10^\circ\).</span></li>
-      <li><strong>Repulsion</strong> pushes non-adjacent pairs apart at short range. It is off <span class="nowrap">(\(k_r=0\))</span> in both presets.</li>
-      <li><strong>Area</strong> weights each triple’s squared area by <span class="nowrap">\(f(m_T)\),</span> which depends on how many of its pairs are edges. \(f(0)\lt0\) rewards large empty triples, which spreads the cloud out; \(f(3)\gt0\) penalizes large triangles of <span class="nowrap">\(G\),</span> which pulls dense subgraphs together. The factor \(1/n\) puts the \(n^3\) triples on the same per-vertex scale as the \(n^2\) pairs.</li>
+      <li><strong>Edge springs (\(E_{\text{spring}}\))</strong> pull the endpoints of each edge toward a small rest angle <span class="nowrap">\(\theta_0=10^\circ\).</span></li>
+      <li><strong>Contracting graph triangles (\(+E_{\text{tri}}^+\))</strong> penalize large triangles in \(\mathcal T_3(G)\), pulling dense subgraphs together.</li>
+      <li><strong>Spreading empty triples (\(-E_{\text{tri}}^-\))</strong> reward large triangles in \(\mathcal T_0(G)\), pushing the cloud out across every direction on the sphere.</li>
     </ul>
-    <p>Squared flat area, unlike spherical area, is a polynomial in the chord lengths (Heron’s formula):</p>
-    \[\begin{aligned}16\,\Delta_T^2={}&2\bigl(D_{ab}D_{ac}+D_{ab}D_{bc}+D_{ac}D_{bc}\bigr)\\&-\bigl(D_{ab}^2+D_{ac}^2+D_{bc}^2\bigr).\end{aligned}\]
-    <p>So \(E_{\text{area}}\) is quadratic in \(Y\) (quartic in <span class="nowrap">\(X\)),</span> which is what makes the fast exact gradient of section 4 possible. The angle terms have kinks where two points coincide or are antipodal; the code floors \(\sin^2\theta\) at \(10^{-12}\) there.</p>
+    <figure class="energy-fig">
+      <svg viewBox="0 0 880 250" role="img" aria-labelledby="tfig-title tfig-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="tfig-title">The four triple classes T0, T1, T2, T3 in the sphere triangle-area energy</title>
+        <desc id="tfig-desc">Four schematic panels on the sphere: T0 (0 edges) spreads vertices outward with negative area weight; T1 (1 edge) and T2 (2 edges) have zero weight in the core phase family; T3 (3 edges, a triangle of G) contracts vertices inward with positive area weight.</desc>
+        <defs>
+          <marker id="arr-v" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#5a4787"/>
+          </marker>
+          <marker id="arr-c" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M1 1.5 L8.5 5 L1 8.5 z" fill="#e05a1c"/>
+          </marker>
+        </defs>
+
+        <!-- Panel 1: T0 (0 edges, spreading) -->
+        <g transform="translate(8,8)">
+          <rect width="204" height="202" rx="10" fill="#fffefa" stroke="#5a4787" stroke-width="1.3"/>
+          <text x="14" y="27" font-family="Georgia, serif" font-size="16" fill="#222431">T<tspan dy="3" font-size="11">0</tspan><tspan dy="-3" font-family="system-ui, sans-serif" font-size="12" fill="#5c5d70"> · 0 edges</tspan></text>
+          <rect x="140" y="13" width="52" height="18" rx="4" fill="#efedf5"/>
+          <text x="166" y="25.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#5a4787">SPREAD</text>
+          <circle cx="102" cy="96" r="50" fill="#f6f4ef" stroke="#dedbe4" stroke-width="1"/>
+          <ellipse cx="102" cy="96" rx="50" ry="14" fill="none" stroke="#dedbe4" stroke-dasharray="3 3"/>
+          <polygon points="102,65 75,112 129,112" fill="#5a4787" fill-opacity="0.14" stroke="#9aa0b4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="102" y1="57" x2="102" y2="43" stroke="#5a4787" stroke-width="1.8" marker-end="url(#arr-v)"/>
+          <line x1="68" y1="116" x2="56" y2="123" stroke="#5a4787" stroke-width="1.8" marker-end="url(#arr-v)"/>
+          <line x1="136" y1="116" x2="148" y2="123" stroke="#5a4787" stroke-width="1.8" marker-end="url(#arr-v)"/>
+          <circle cx="102" cy="65" r="4.2" fill="#5a4787"/>
+          <circle cx="75" cy="112" r="4.2" fill="#5a4787"/>
+          <circle cx="129" cy="112" r="4.2" fill="#5a4787"/>
+          <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5a4787">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#5a4787">−(μ₋ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
+          <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#5c5d70">pushes cloud → 2-design</text>
+        </g>
+
+        <!-- Panel 2: T1 (1 edge, weight 0) -->
+        <g transform="translate(228,8)">
+          <rect width="204" height="202" rx="10" fill="#fbfaf7" stroke="#dedbe4" stroke-dasharray="4 3"/>
+          <text x="14" y="27" font-family="Georgia, serif" font-size="16" fill="#5c5d70">T<tspan dy="3" font-size="11">1</tspan><tspan dy="-3" font-family="system-ui, sans-serif" font-size="12" fill="#7d8296"> · 1 edge</tspan></text>
+          <rect x="136" y="13" width="56" height="18" rx="4" fill="#f1efe9"/>
+          <text x="164" y="25.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#7d8296">WEIGHT 0</text>
+          <circle cx="102" cy="96" r="50" fill="#f6f4ef" stroke="#e4e1ea" stroke-width="1"/>
+          <ellipse cx="102" cy="96" rx="50" ry="14" fill="none" stroke="#e4e1ea" stroke-dasharray="3 3"/>
+          <polygon points="102,65 75,112 129,112" fill="#9aa0b4" fill-opacity="0.09" stroke="none"/>
+          <line x1="102" y1="65" x2="75" y2="112" stroke="#9aa0b4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="102" y1="65" x2="129" y2="112" stroke="#9aa0b4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="75" y1="112" x2="129" y2="112" stroke="#222431" stroke-width="2.4"/>
+          <circle cx="102" cy="65" r="4.2" fill="#7d8296"/>
+          <circle cx="75" cy="112" r="4.2" fill="#222431"/>
+          <circle cx="129" cy="112" r="4.2" fill="#222431"/>
+          <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#7d8296">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7d8296">f(1) = 0  (off)</text>
+          <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#7d8296">optional in quench (§4)</text>
+        </g>
+
+        <!-- Panel 3: T2 (2 edges, wedge, weight 0) -->
+        <g transform="translate(448,8)">
+          <rect width="204" height="202" rx="10" fill="#fbfaf7" stroke="#dedbe4" stroke-dasharray="4 3"/>
+          <text x="14" y="27" font-family="Georgia, serif" font-size="16" fill="#5c5d70">T<tspan dy="3" font-size="11">2</tspan><tspan dy="-3" font-family="system-ui, sans-serif" font-size="12" fill="#7d8296"> · 2 edges</tspan></text>
+          <rect x="136" y="13" width="56" height="18" rx="4" fill="#f1efe9"/>
+          <text x="164" y="25.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#7d8296">WEIGHT 0</text>
+          <circle cx="102" cy="96" r="50" fill="#f6f4ef" stroke="#e4e1ea" stroke-width="1"/>
+          <ellipse cx="102" cy="96" rx="50" ry="14" fill="none" stroke="#e4e1ea" stroke-dasharray="3 3"/>
+          <polygon points="102,65 75,112 129,112" fill="#9aa0b4" fill-opacity="0.09" stroke="none"/>
+          <line x1="75" y1="112" x2="129" y2="112" stroke="#9aa0b4" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="102" y1="65" x2="75" y2="112" stroke="#222431" stroke-width="2.4"/>
+          <line x1="102" y1="65" x2="129" y2="112" stroke="#222431" stroke-width="2.4"/>
+          <circle cx="102" cy="65" r="4.2" fill="#222431"/>
+          <circle cx="75" cy="112" r="4.2" fill="#222431"/>
+          <circle cx="129" cy="112" r="4.2" fill="#222431"/>
+          <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#7d8296">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7d8296">f(2) = 0  (off)</text>
+          <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#7d8296">wedge · off in presets</text>
+        </g>
+
+        <!-- Panel 4: T3 (3 edges, contracting) -->
+        <g transform="translate(668,8)">
+          <rect width="204" height="202" rx="10" fill="#fffefa" stroke="#e05a1c" stroke-width="1.3"/>
+          <text x="14" y="27" font-family="Georgia, serif" font-size="16" fill="#222431">T<tspan dy="3" font-size="11">3</tspan><tspan dy="-3" font-family="system-ui, sans-serif" font-size="12" fill="#5c5d70"> · 3 edges</tspan></text>
+          <rect x="128" y="13" width="64" height="18" rx="4" fill="#fdf1e8"/>
+          <text x="160" y="25.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#c94d14">CONTRACT</text>
+          <circle cx="102" cy="96" r="50" fill="#f6f4ef" stroke="#dedbe4" stroke-width="1"/>
+          <ellipse cx="102" cy="96" rx="50" ry="14" fill="none" stroke="#dedbe4" stroke-dasharray="3 3"/>
+          <polygon points="102,65 75,112 129,112" fill="#e05a1c" fill-opacity="0.15" stroke="#e05a1c" stroke-width="2.4"/>
+          <line x1="102" y1="42" x2="102" y2="56" stroke="#e05a1c" stroke-width="1.8" marker-end="url(#arr-c)"/>
+          <line x1="55" y1="124" x2="67" y2="117" stroke="#e05a1c" stroke-width="1.8" marker-end="url(#arr-c)"/>
+          <line x1="149" y1="124" x2="137" y2="117" stroke="#e05a1c" stroke-width="1.8" marker-end="url(#arr-c)"/>
+          <circle cx="102" cy="65" r="4.2" fill="#e05a1c"/>
+          <circle cx="75" cy="112" r="4.2" fill="#e05a1c"/>
+          <circle cx="129" cy="112" r="4.2" fill="#e05a1c"/>
+          <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#c94d14">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#c94d14">+(μ₊ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
+          <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#5c5d70">shrinks dense subgraphs</text>
+        </g>
+
+        <!-- Bottom key -->
+        <g transform="translate(0,231)" font-family="system-ui, sans-serif" font-size="11.5" fill="#5c5d70">
+          <line x1="88" y1="-4" x2="114" y2="-4" stroke="#222431" stroke-width="2.4"/>
+          <text x="122" y="0">edge of G (also pulled by spring (kₛ/2)(θ − θ₀)²)</text>
+          <line x1="422" y1="-4" x2="448" y2="-4" stroke="#9aa0b4" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="456" y="0">non-edge of G</text>
+          <polygon points="574,-9 567,2 581,2" fill="#5a4787" fill-opacity="0.22" stroke="#5a4787" stroke-width="1"/>
+          <text x="589" y="0">Euclidean triangle area Δₜ in ℝᵈ</text>
+        </g>
+      </svg>
+      <figcaption>Every unordered triple of vertices falls into one of four classes \(\mathcal T_0,\mathcal T_1,\mathcal T_2,\mathcal T_3\) by its number of graph edges. The core energy acts only on the two extremes: \(\mathcal T_0\) spreads empty triples to fill the sphere, while \(\mathcal T_3\) contracts graph triangles; pairwise springs also pull along every solid edge.</figcaption>
+    </figure>
+    <p>The factor \(1/n\) places the \(\binom n3\) triples on the same per-vertex scale as the \(\binom n2\) pairs. In the solver’s <em>Weights</em> panel, the same area terms are parameterized via \(\mu\) and \(f=(f(0),f(1),f(2),f(3))\) with \(\mu_-=-\mu f(0)\) and \(\mu_+=\mu f(3)\), so the slider ratio is <span class="nowrap">\(r=\mu_+/\mu_-=f(3)/|f(0)|\).</span> Optional regularizers (such as short-range non-edge repulsion and nonzero \(f(1),f(2)\)) are collected separately in <a href="#regularization">section 4</a>.</p>
+    <p><strong>Why squared Euclidean area.</strong> Viewing \(S^j\subset\mathbb R^d\), the triangle with corners \(x_a,x_b,x_c\) has squared Euclidean area</p>
+    \[\begin{aligned}\Delta_T^2&=\frac14\bigl|(x_b-x_a)\wedge(x_c-x_a)\bigr|^2\\&=\frac{1}{16}\Bigl[2\bigl(D_{ab}D_{ac}+D_{ab}D_{bc}+D_{ac}D_{bc}\bigr)-\bigl(D_{ab}^2+D_{ac}^2+D_{bc}^2\bigr)\Bigr],\end{aligned}\]
+    <p>where the second line is Heron’s formula in the squared chord lengths <span class="nowrap">\(D_{ab}=|x_a-x_b|^2=2-2Y_{ab}\).</span> Unlike spherical area or unsquared area, \(\Delta_T^2\) is a smooth polynomial of degree 2 in \(Y\) (degree 4 in <span class="nowrap">\(X\)):</span> it has no square-root singularities, vanishes whenever two points coincide, and enables the fast exact gradient of section 5. (The angle terms have kinks at \(\theta=0,\pi\), where the code floors \(\sin^2\theta\) at \(10^{-12}\).) </p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Preset energy parameters"><table>
-      <thead><tr><th scope="col"></th><th scope="col">\(k_s\)</th><th scope="col">\(\theta_0\)</th><th scope="col">\(k_r\)</th><th scope="col">\(\mu\)</th><th scope="col">\(f=\bigl(f(0),\dots,f(3)\bigr)\)</th></tr></thead>
+      <thead><tr><th scope="col">Preset</th><th scope="col">\(k_s\)</th><th scope="col">\(\theta_0\)</th><th scope="col">\(\mu_+\) (triangles)</th><th scope="col">\(\mu_-\) (empty triples)</th><th scope="col">Notes</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Phase family (Energy Lab)</th><td>1</td><td>10°</td><td>0</td><td>10</td><td><span class="nowrap">\((-4,\,0,\,0,\,4r)\),</span> \(r\ge0\)</td></tr>
-        <tr><th scope="row">Quench (proposal’s runs)</th><td>5</td><td>10°</td><td>0</td><td>10</td><td>\((-16,\,0.1,\,0,\,1)\)</td></tr>
+        <tr><th scope="row">Phase family (Energy Lab)</th><td>1</td><td>10°</td><td>\(40\,r\)</td><td>40</td><td>\(r=\mu_+/\mu_-\ge0\); pure \(\mathcal T_3,\mathcal T_0\)</td></tr>
+        <tr><th scope="row">Quench (proposal’s runs)</th><td>5</td><td>10°</td><td>10</td><td>160</td><td>also adds \(f(1)=0.1\) on 1-edge triples (<a href="#regularization">section 4</a>)</td></tr>
       </tbody>
     </table></div>
     <p class="scroll-hint">Scroll horizontally to view all parameters.</p>
 
     <h3>2. Why the cloud spreads instead of collapsing</h3>
-    <p><strong>Only inner products matter.</strong> Every term depends on the positions only through <span class="nowrap">\(Y\),</span> so rotating all the points together changes nothing. Minimizing over \((S^j)^n\) is the same as minimizing over correlation matrices <span class="nowrap">(\(Y\succeq0\),</span> unit diagonal) of rank at most <span class="nowrap">\(d\),</span> the Burer–Monteiro form. A higher sphere loosens the rank cap.</p>
-    <p><strong>Split the area term by pattern.</strong> Any weight on \(m\in\{0,1,2,3\}\) can be written in binomials, <span class="nowrap">\(f(m)=c_0+c_1m+c_2\binom m2+c_3\binom m3\).</span> This splits the area sum into four sums, one per pattern of edges:</p>
-    \[\begin{aligned}\sum_T f(m_T)\,\Delta_T^2={}&c_0N_0+c_1N_1\\&+c_2N_2+c_3N_3.\end{aligned}\]
+    <p><strong>Only inner products matter.</strong> Every term depends on the positions only through <span class="nowrap">\(Y=XX^\top\),</span> so rotating all the points together changes nothing. Minimizing over \((S^j)^n\) is equivalent to minimizing over correlation matrices <span class="nowrap">(\(Y\succeq0\),</span> unit diagonal) of rank at most <span class="nowrap">\(d\),</span> the Burer–Monteiro form. A higher sphere loosens the rank cap.</p>
+    <p><strong>Inclusion–exclusion turns empty triples into graph subgraphs.</strong> Summing over empty triples \(\mathcal T_0(G)\) directly would require iterating over all non-edges. Instead, define four <em>inclusive</em> subgraph area sums \(N_q=\sum_T \binom{m_T}{q}\Delta_T^2\), where \(m_T\in\{0,1,2,3\}\) is the number of edges of \(G\) inside triple \(T\):</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="The four pattern sums"><table>
-      <thead><tr><th scope="col"></th><th scope="col">adds up \(\Delta_T^2\) over</th></tr></thead>
+      <thead><tr><th scope="col">Sum</th><th scope="col">Sums \(\Delta_T^2\) over</th><th scope="col">Multiplicity of a graph triangle</th></tr></thead>
       <tbody>
-        <tr><th scope="row">\(N_0\)</th><td>all triples</td></tr>
-        <tr><th scope="row">\(N_1\)</th><td>an edge of \(G\) plus any third vertex</td></tr>
-        <tr><th scope="row">\(N_2\)</th><td>two-edge paths (wedges) of \(G\)</td></tr>
-        <tr><th scope="row">\(N_3\)</th><td>triangles of \(G\)</td></tr>
+        <tr><th scope="row">\(N_0\)</th><td>all \(\binom n3\) triples (independent of \(G\))</td><td>1</td></tr>
+        <tr><th scope="row">\(N_1\)</th><td>every (edge of \(G\), third vertex) pair</td><td>3</td></tr>
+        <tr><th scope="row">\(N_2\)</th><td>every two-edge path (wedge) of \(G\)</td><td>3</td></tr>
+        <tr><th scope="row">\(N_3\)</th><td>every triangle of \(G\) (\(\mathcal T_3(G)\))</td><td>1</td></tr>
       </tbody>
     </table></div>
-    <p>The coefficients are \((c_0,c_1,c_2,c_3)=(-4,\,4,\,-4,\,4+4r)\) for the phase family and \((-16,\,16.1,\,-16.2,\,17.3)\) for the quench. <span class="nowrap">\(N_0\),</span> \(N_1\) and \(N_2\) reduce to second moments of the points (see the derivations below); only \(N_3\) involves triangles of <span class="nowrap">\(G\).</span></p>
-    <p><strong>The all-triples sum forces the cloud to fill every direction.</strong> Let \(\bar x\) be the cloud’s mean and \(K\) its covariance,</p>
+    <p>By inclusion–exclusion, the empty-triple sum is \(\sum_{T\in\mathcal T_0(G)}\Delta_T^2=N_0-N_1+N_2-N_3\), so the combined triangle-area term expands immediately as</p>
+    \[\begin{aligned}E_{\text{tri}}^+(X)-E_{\text{tri}}^-(X)&=\frac{1}{n}\Bigl[\mu_+ N_3-\mu_-(N_0-N_1+N_2-N_3)\Bigr]\\&=\frac{1}{n}\Bigl[-\mu_- N_0+\mu_- N_1-\mu_- N_2+(\mu_-+\mu_+)N_3\Bigr].\end{aligned}\]
+    <p>(Any general weight \(f(m_T)\) similarly writes as \(\frac{\mu}{n}\sum_{q=0}^3 c_q N_q\); for the quench preset, \((c_0,c_1,c_2,c_3)=(-16,\,16.1,\,-16.2,\,17.3)\).) The rewrite pays off twice: \(N_0,N_1,N_2\) reduce to second moments computable in \(O(n^2d)\) time (leaving only \(N_3\) to loop over triangles of \(G\)), and \(N_0\) isolates the global spreading term.</p>
+    <p><strong>\(N_0\) is a spherical 2-design energy, and \(\mu_+-\mu_-\) sets collapse.</strong> Let \(\bar x\) be the cloud’s mean and \(K\) its covariance,</p>
     \[\begin{aligned}\bar x&=\frac1n\sum_a x_a,\\K&=\frac1n\sum_a(x_a-\bar x)(x_a-\bar x)^\top,\end{aligned}\]
-    <p>and let <span class="nowrap">\(e_2(K)=\sum_{p\lt q}\lambda_p\lambda_q\),</span> summed over pairs of eigenvalues of <span class="nowrap">\(K\).</span> Then</p>
+    <p>and let <span class="nowrap">\(e_2(K)=\sum_{p\lt q}\lambda_p\lambda_q\)</span> be the second elementary symmetric polynomial of the eigenvalues of <span class="nowrap">\(K\).</span> Then</p>
     \[N_0=\frac{n^3}{4}\,e_2(K)\;\le\;\frac{n^3}{8}\cdot\frac{d-1}{d},\]
-    <p>with equality exactly when \(\bar x=0\) and <span class="nowrap">\(K=I/d\):</span> the cloud’s first and second moments match those of the uniform sphere, which makes it a <em>spherical 2-design</em>. Since <span class="nowrap">\(c_0=f(0)\lt0\),</span> the energy wants \(N_0\) large. A sum of pairwise distances would only force <span class="nowrap">\(\bar x=0\),</span> which two antipodal clumps already satisfy (and for them <span class="nowrap">\(N_0=0\)).</span> \(N_0\) also penalizes flattening into any lower-dimensional subspace. The smallest 2-designs are regular simplices with \(d+1\) corners, such as the tetrahedron on \(S^2\) (Delsarte–Goethals–Seidel, 1977).</p>
+    <p>with equality exactly when \(\bar x=0\) and <span class="nowrap">\(K=I/d\):</span> the cloud’s first and second moments match those of the uniform sphere (a <em>spherical 2-design</em>). Unlike a sum of pairwise distances, which only forces \(\bar x=0\) and is already satisfied by two antipodal clumps (where \(N_0=0\)), maximizing \(N_0\) penalizes flattening into any lower-dimensional subspace. The smallest 2-designs are regular simplices with \(d+1\) corners, such as the tetrahedron on \(S^2\) (Delsarte–Goethals–Seidel, 1977).</p>
+    <p>On a random graph \(G(n,\tfrac12)\), any triple belongs to \(\mathcal T_3(G)\) with probability \(\tfrac18\) and to \(\mathcal T_0(G)\) with probability \(\tfrac18\), so the area terms average to \(\mathbb E[E_{\text{tri}}^+-E_{\text{tri}}^-]=\frac{\mu_+-\mu_-}{8n}\,N_0\). Thus the net bulk term maximizes \(N_0\) and keeps the cloud spread while \(\frac{\mu_+-\mu_-}{8}+k_s(\tfrac\pi2-\theta_0)\lt0\) (for the phase family, \(r\lt1-2k_s(\tfrac\pi2-\theta_0)/\mu\approx0.72\)), and flips sign to collapse the cloud above that threshold.</p>
     <details class="math-more">
       <summary>Derivations: the \(N_0\) identity, \(N_1\) and <span class="nowrap">\(N_2\),</span> stationary points</summary>
       <p><strong>Proof that <span class="nowrap">\(N_0=n^3e_2(K)/4\).</span></strong> Areas do not change under translation, so shift to zero mean: <span class="nowrap">\(y_a=x_a-\bar x\),</span> with <span class="nowrap">\(\sum_a y_a=0\).</span> Then</p>
@@ -381,7 +492,18 @@ footer p { max-width: none }
       <p>which on \(S^2\) means <span class="nowrap">\(k\gtrsim n^{3/4}\).</span> With \(M=n/k\) corners the clique corner wins down to <span class="nowrap">\(k=\Theta(\log n)\).</span></p>
     </details>
 
-    <h3>4. The update and the fast gradient</h3>
+    <h3 id="regularization">4. Regularization terms and scaling extensions</h3>
+    <p>The core objective above uses only edges, graph triangles, and empty triples. Several optional regularizers are built into the solver or tested in the <a href="../sphere-energy-note/">working note</a> to control bulk geometry and cluster tightness as \(n\) grows:</p>
+    <ul>
+      <li><strong>Short-range non-edge repulsion (\(E_{\text{repel}}\)).</strong>
+        \[E_{\text{repel}}(X)=k_r\sum_{\{a,b\}\notin\mathcal E}\exp\bigl(-\theta_{ab}^2/2\sigma^2\bigr).\]
+        Pushes non-adjacent pairs apart below angular width \(\sigma\) to keep bulk vertices from crowding into a gathering cluster. Off (\(k_r=0\)) in both browser presets, adjustable under <em>Weights</em>.</li>
+      <li><strong>Intermediate edge-count weights (\(f(1),f(2)\)).</strong> More generally, the solver accepts arbitrary weights \(f(m_T)\) on triples with \(m_T\in\{0,1,2,3\}\) edges via \(\frac{\mu}{n}\sum_T f(m_T)\Delta_T^2\) (the quench preset sets \(f(1)=0.1\), \(f(2)=0\)). Fourier-level ablations in the working note show the 2-edge wedge level is dispensable while the edge and signed-triangle levels drive recovery.</li>
+      <li><strong>Zero-mean signed-cubic sharpening.</strong> Because \(\nabla\Delta_T^2=0\) whenever two vertices coincide, the pure area term cannot hold a collapsed clique tight (cliques settle loose at 72°–81°). Adding a centered cubic term \(-\frac{\lambda}{4}\sum_{\{a,b\}}(2A_{ab}-1)Y_{ab}^3\) contributes zero bulk mean pull while restoring attractive force near \(Y_{ab}=1\); in auxiliary runs (<a href="../sphere-energy-note/#mechanism">working note</a>) it locks hard \(n=1{,}000\) cliques down to 35.9° and lifts \(n=2{,}000\), \(\kappa=0.60\) start recovery, at the cost of lower effective rank.</li>
+      <li><strong>Nonlinear three-body terms (small-graph Energy Lab).</strong> The full <em>gather</em> energy in the <a href="../#energy-lab">proposal’s Energy Lab</a> adds two further three-body terms that push non-neighbours away from edge midpoints and penalize tight open wedges. They require an \(O(n^3)\) pass over all triples and are omitted here for speed (the transport-and-quench solver runs up to \(1{,}024\) vertices on the <a href="../#experiments">proposal page</a>).</li>
+    </ul>
+
+    <h3>5. The update and the fast gradient</h3>
     <p>The points start independent and uniform on <span class="nowrap">\(S^j\).</span> Each step takes the gradient at each point, drops its component along \(x_a\) (which would leave the sphere), steps, and renormalizes:</p>
     \[\begin{aligned}h_a&=(I-x_ax_a^\top)\,\nabla_{x_a}E,\\x_a&\leftarrow\frac{x_a-\eta_a h_a}{|x_a-\eta_a h_a|}.\end{aligned}\]
     <p>This turns \(x_a\) along a great circle by <span class="nowrap">\(\arctan(\eta_a|h_a|)\).</span> There are two step-size rules:</p>
@@ -409,7 +531,7 @@ footer p { max-width: none }
       </ul>
     </details>
 
-    <h3>5. Viewing spheres above \(S^2\)</h3>
+    <h3>6. Viewing spheres above \(S^2\)</h3>
     <p>On \(S^2\) we draw the sphere directly. On <span class="nowrap">\(S^4\),</span> \(S^8\) and \(S^{12}\) there are three 3D views:</p>
     <ul>
       <li><em>Clique globe (default):</em> the north pole \(\hat s\) (+) is the marked set’s mean direction, and every vertex is drawn at its <em>exact</em> angle (latitude) from <span class="nowrap">\(\hat s\).</span> Longitude is a projection carried smoothly from frame to frame and has no metric meaning. On \(S^8\) most random vertices lie within about 20° of the equator, so they form a band. Each member of \(S\) is measured from the mean of the <em>other</em> \(k-1\) members, which removes its \(1/\sqrt k\) pull on its own mean. At the end of the \(n=1{,}000\) quench on <span class="nowrap">\(S^8\),</span> the middle 80% of the clique sits 21–54° from <span class="nowrap">\(\hat s\),</span> against 66–113° for the bulk.</li>
@@ -418,7 +540,7 @@ footer p { max-width: none }
     </ul>
     <p><em>Why not PCA?</em> The 2-design term drives \(K\) to <span class="nowrap">\(I/d\):</span> in the \(S^8\) quench every eigenvalue stays within 3% of \(1/9\) from step 100 on. The top three principal axes are then nearly tied, and they wander by 14–76° between snapshots.</p>
 
-    <h3>6. Graphs and read-outs</h3>
+    <h3>7. Graphs and read-outs</h3>
     <p>\(S\) is a uniformly random \(k\)-set of vertices. There are three graph models:</p>
     <ul>
       <li><em>Degree-matched:</em> sample <span class="nowrap">\(G(n,\tfrac12)\),</span> then add the missing edges inside \(S\) by double edge switches \(\{ap,bq\}\to\{ab,pq\}\) with <span class="nowrap">\(p,q\notin S\).</span> Every vertex keeps its degree, so counting degrees finds nothing; each clique vertex loses about \((k-1)/2\) neighbours outside <span class="nowrap">\(S\).</span></li>
@@ -436,7 +558,6 @@ footer p { max-width: none }
         where \(T\) runs over the triangles of \(G\) and \(w_S\) is the width of the tightest triangle inside \(S\) (ties go to <span class="nowrap">\(S\)).</span> In random order \(R\) averages <span class="nowrap">\((t+1)/(P+1)\),</span> with \(t\) triangles in \(G\) and \(P\) inside <span class="nowrap">\(S\).</span></li>
     </ul>
     <p><strong>Why \(R\) matters.</strong> One triangle inside the clique is enough to start recovery. Its common neighbours number about \(n/8\) and still include the other \(k-3\) clique vertices, so \(\kappa\) grows by about \(\sqrt8\) (Alon, Krivelevich and Sudakov, 1998). For <span class="nowrap">\(\kappa\gt1/\sqrt{8e}\approx0.214\),</span> the boosted value is past <span class="nowrap">\(1/\sqrt e\),</span> the point where approximate message passing recovers the clique (Deshpande and Montanari, 2015). So \(R\) counts how many triangles a search that tries the tightest first must check before it reaches the clique.</p>
-    <p><strong>Not included here.</strong> The full <em>gather</em> energy in the <a href="../#energy-lab">Energy Lab</a> adds two nonlinear three-body terms: one pushes non-neighbours away from edge midpoints, the other penalizes tight open wedges. They need an \(O(n^3)\) pass over all triples, so this page leaves them out. The transport-and-quench solver runs up to 1,024 vertices in the browser: <a href="../#experiments">run an experiment</a>.</p>
   </section>
 
   <footer>
