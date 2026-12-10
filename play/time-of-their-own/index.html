@@ -227,9 +227,7 @@
       padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      transition: transform .16s ease, border-color .16s ease;
     }
-    .arch-card:hover { transform: translateY(-2px); border-color: var(--gold); }
     .arch-card.pin { border-top: 4px solid var(--gold); }
     .arch-card.ctx { border-top: 4px solid var(--terra); }
     .arch-card.wgt { border-top: 4px solid var(--sage); }
@@ -285,6 +283,7 @@
       gap: 22px;
     }
     .door-card {
+      position: relative;
       background: linear-gradient(180deg, rgba(30, 41, 64, .94) 0%, rgba(21, 30, 48, .98) 100%);
       border: 1.5px solid #394d72;
       border-radius: 6px;
@@ -292,9 +291,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      cursor: pointer;
       transition: transform .16s ease, border-color .16s ease;
     }
-    .door-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .door-card:hover, .door-card:focus-within { transform: translateY(-2px); border-color: var(--gold); }
     .door-art {
       background: var(--night-deep);
       border-bottom: 1.5px solid #394d72;
@@ -311,10 +311,13 @@
     .door-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
     .door-body h3 { font: 700 20px/1.22 var(--display); margin: 0 0 10px; }
     .door-body h3 a { color: var(--cream); text-decoration: none; border-bottom: 2px solid var(--terra); transition: color .14s, border-color .14s; }
-    .door-body h3 a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+    .door-body h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .door-card:hover .door-body h3 a { color: var(--gold); border-bottom-color: var(--gold); }
     .door-body p { font-size: 14.5px; line-height: 1.64; color: #dcd4c3; margin: 0 0 16px; flex: 1; }
     .door-body p strong { color: var(--cream); }
     .door-links {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-wrap: wrap;
       gap: 8px 16px;
@@ -441,8 +444,9 @@
             <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
             <p>Can an edit early in a conversation affect the turns that follow? In a chat pilot, a judge selected messages for rewriting. An independent judge rated the character calmer near the end in five of six runs. Most of the improvement in those ratings came from messages the editor left untouched.</p>
             <div class="door-links">
+              <a href="https://thenthfool.github.io/diffuse-dream/report.html">Short report</a>
               <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Judge-in-the-loop pilot</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/carts-2/">Dreamed Carts</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/carts/">Dreamed Atari games</a>
             </div>
           </div>
         </article>
@@ -464,7 +468,7 @@
 
         <article class="door-card">
           <div class="door-art">
-            <img src="/play/guide-panorama.png" width="1344" height="756" loading="lazy" alt="A pixel-art path winds across a crooked bridge to an orchard cottage.">
+            <img src="/play/foolzone-play-workshop.png" width="1344" height="756" loading="lazy" alt="Pixel-art Foolzone Play workshop: a lamplit desk with a glowing woven sphere, a soap-film wire loop, a brass spring, an open notebook of polyhedra and spirals, a peeking green Moss Club creature, a moss terrarium by a starry window, and a little robot holding a brass compass and game cartridge.">
           </div>
           <div class="door-body">
             <h3><a href="/play/">Foolzone Play</a></h3>
