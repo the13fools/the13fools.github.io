@@ -25,6 +25,14 @@ The colorful `/play/` splash leads to the essays, labs, and original Let’s Get
 
 The index links to the existing Direction Field Lab and multiagent deployments. It does not copy or alter those projects; the budget-free Commons Game publication remains a separate backlog item. Botisattva remains a separate project at `botisattva.org`, with a working-conclusions teaser page linked at `/play/botisattva/`.
 
+## Time of Their Own
+
+[Time of Their Own](https://foolzone.com/play/time-of-their-own/) introduces the project. The [research proposal](https://foolzone.com/play/botisattva/#shared-grounding) connects the human prerequisites discussed in *A Torch for the Path to Omniscience* to design questions about agent-directed compute, persistent records, and continual learning.
+
+- [Flockbench](https://github.com/thenthfool/flockbench) measures group outcomes in repeated shared-resource games.
+- [Free Time Bench](https://github.com/thenthfool/freetimebench) studies how an agent uses unassigned turns and checks whether judges reward cooperative-sounding decoys.
+- [Multiagent Nudge Eval](https://github.com/thenthfool/multiagent-nudge-eval) is the upstream for the `continuum-eval` checkout. It evaluates context resets, bounded persistent memory, and continual learning in shared environments.
+
 ## Local remix workbench
 
 `/hack/` lets a visitor edit the splash page’s actual body/CSS, a small spring simulation, or a personal-page starter. The splash links to the editor and the personal corner. `?example=homepage`, `?example=spring`, and `?example=corner` select the starting point.

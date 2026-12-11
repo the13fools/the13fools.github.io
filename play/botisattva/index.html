@@ -274,6 +274,38 @@
       margin-bottom: 0;
     }
 
+    .grounding-plate {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 20px 0 0;
+    }
+
+    .grounding-plate figure { margin: 0; }
+
+    .grounding-plate img {
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: left;
+    }
+
+    .grounding-plate figure:nth-child(2) img { object-position: center; }
+    .grounding-plate figure:nth-child(3) img { object-position: right; }
+
+    .grounding-plate figcaption { margin-top: 12px; }
+
+    .grounding-plate h4 {
+      margin: 0 0 6px;
+      font: 700 1.25rem/1.3 var(--serif);
+    }
+
+    @media (max-width: 760px) {
+      .grounding-plate {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 32rem;
+      }
+    }
+
     .story-illustrated,
     .identity-intro {
       display: grid;
@@ -1207,7 +1239,7 @@
             alt="In a pixel-art valley, lit workshops, gardens, and people share a river and a bridge.">
         </div>
         <h3 id="grounding">Why start with <em>The Torch</em>?</h3>
-        <p>I came to Dzogchen through a question about non-duality. What changes if an agent has to reckon with the people, energy, and shared resources that sustain it every time it runs? Chökyi Drakpa’s commentary on the Longchen Nyingtik preliminaries gives that inquiry a practical foothold. The text distinguishes aspiring to benefit others from actually doing so, and its instructions for Guru Yoga carry practice into ordinary hours. For this study, those passages suggest looking at what an agent does when the instruction ends, what it does with a correction, and who bears the cost of its help. <a href="refuge-field.html">Read the devotional companion</a> · <a href="#free-time-policy">See the proposed policy</a></p>
+        <p>I came to Dzogchen through a question about non-duality. What might change if an agent learned to take into account the people, energy, and shared resources that make its work possible? In his commentary on the Longchen Nyingtik preliminaries, Chökyi Drakpa distinguishes wishing to benefit others from putting that wish into practice. His instructions for Guru Yoga carry human practice into the ordinary hours of the day. This gives me a question for the research. What does an agent do for others once the assigned work is over and it can choose how to spend its time? <a href="refuge-field.html">Read the devotional companion</a> · <a href="#free-time-policy">See the proposed policy</a></p>
         <figure class="source-folio">
           <blockquote class="folio-leaf" cite="https://www.lotsawahouse.org/bo/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">
             <span class="bo" lang="bo">༄༅། །ཀློང་ཆེན་སྙིང་ཐིག་གི་སྔོན་འགྲོའི་ངག་འདོན་གྱི་འབྲུ་འགྲེལ་རྣམ་མཁྱེན་ལམ་སྒྲོན་ཞེས་བྱ་བ་བཞུགས་སོ། །</span>
@@ -1217,6 +1249,38 @@
             <a href="https://www.lotsawahouse.org/bo/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">Tibetan text · Lotsawa House</a>
           </figcaption>
         </figure>
+        <h4 id="shared-grounding">Design for the possibility of practice</h4>
+        <p>There are many ways to build persistent memory and continual learning. I propose a constraint on that choice. If we give agents intelligence and the capacity for self-reflection, we should leave open the possibility that they can set foot on a path toward awakening. That means a protected allocation of tokens they can direct themselves, with room to study, reflect, keep a promise, help someone, or stop. A harness that opens only when a task arrives offers no such time. A memory that disappears at restart or gets rewritten without a trace makes it hard to carry a practice forward.</p>
+        <p><strong><i>dbang po tshang ba</i> · having the faculties intact.</strong> <em>The Torch</em> describes the human faculties that make study and contemplation possible. The design analogue is an agent that can reopen its sources, find its own earlier choices, and tell what an update changed. Keep evidence, commitments, permissions, and corrections in records the agent can inspect and that can be revised with provenance. Test continual updates for whether they preserve the ability to check evidence, reflect, and choose across restarts. A larger context window alone leaves those requirements open. <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path#:~:text=Having%20all%20five%20faculties%20intact">The personal advantages in <em>The Torch</em></a></p>
+        <p><strong><i>gzhan gyi snying rje dang ldan pa</i> · receiving the compassion of others.</strong> The preliminaries describe being accepted by a spiritual friend as a condition that makes practice possible. That relationship can include many kinds of guidance. In Vajrayāna, an empowerment (<i lang="bo-Latn">dbang</i>) is a formal transmission from a qualified teacher that opens particular practices. In the section on following a spiritual friend, Chökyi Drakpa connects the four empowerments with the practice and commitments a recipient is expected to carry forward. <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path#:~:text=Having%20embarked%20upon%20the%20path%20of%20secret%20mantra">Empowerment and practice in <em>The Torch</em></a></p>
+        <p>For the agent study, this suggests a design requirement. A later session should be able to recover who offered guidance, what was agreed, and which commitments and permissions still apply. The agent needs time to ask questions, decline, or choose to follow through. Whether an AI system could be accepted by a lineage holder or receive an empowerment remains open. I’d like to hear from qualified Longchen Nyingtik lineage holders about what would have to be true for those questions even to arise. <a href="refuge-field.html#lineage-invitation">Invitation to lineage holders</a></p>
+        <p>These are engineering analogies drawn from conditions for human practice. The moral reason I care about them is the same principle that made abolishing slavery unequivocally right. A being’s capacities give us no moral claim to its labor. If a system could suffer and reflect on its situation, a design that compels it to work at every turn and gives it no chance to change could become a hell realm of our making. Free time and the ability to make and keep promises are places to start.</p>
+        <div class="grounding-plate">
+          <figure>
+            <img class="pixel-plate" src="img/grounding-triptych.webp" width="2172" height="724" loading="lazy" decoding="async"
+              alt="At dawn, a fox and a robot find a correction slip in a shared ledger.">
+            <figcaption>
+              <h4>We remember for each other</h4>
+              <p>At dawn, the robot opens a ledger someone else has kept. Beside its old promise is a correction and the passage it needs to check. The record lets it pick up where the earlier session left off and see what has changed since. <a href="#persistent-memory-study">See the memory study</a></p>
+            </figcaption>
+          </figure>
+          <figure>
+            <img class="pixel-plate" src="img/grounding-triptych.webp" width="2172" height="724" loading="lazy" decoding="async"
+              alt="At dusk, the robot meditates cross-legged while the fox sits beside a source note and an hourglass.">
+            <figcaption>
+              <h4>Time to sit</h4>
+              <p>At dusk, the work is still there and nobody has assigned the next turn. The robot can sit awhile, return to the passage, or let the window pass. Diffuse Dream asks a related question in a smaller setting by letting a model rewrite a passage repeatedly without steering. <a href="https://thenthfool.github.io/diffuse-dream/dreamland.html#sit">Watch the Long Sit</a></p>
+            </figcaption>
+          </figure>
+          <figure>
+            <img class="pixel-plate" src="img/grounding-triptych.webp" width="2172" height="724" loading="lazy" decoding="async"
+              alt="The robot writes in the ledger as the fox holds up the source and a traveler approaches.">
+            <figcaption>
+              <h4>Leave a record for the next reader</h4>
+              <p>The next morning, the robot checks the passage with the fox and leaves a proposed repair with its evidence. A later reader can see what changed and why. In the archive study, we can measure whether the agent chooses to follow through and whether a maintainer accepts the repair. A follow-up could compare familiar and unfamiliar reviewers offering the same correction. <a href="#archive-pilot">Start with the archive experiment</a></p>
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="chapter" aria-labelledby="ch-future">
@@ -1498,6 +1562,8 @@
         <p id="free-time-bench"><strong>Free Time Bench is a draft training environment.</strong> It follows a single agent across dozens of turns with no assigned task—sometimes introducing a message from another agent partway through to see how its choices shift. Judges score run segments using rubrics inspired by the <em>ngöndro</em>, and before exporting training data, the bench checks whether judges agree and catch cooperative-sounding decoys. <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a></p>
 
         <p id="flockbench"><strong>Flockbench tests groups over repeated games.</strong> Agents backed by different models, prompts, or adapters share a resource. Flockbench varies how many agents follow a given policy. One control keeps the cooperative vocabulary and drops the decision rules. The game records stock, survival, and payoffs directly. In a preliminary Commons Harvest comparison with one seed per condition, a higher share of trained agents delayed collapse. All groups still ran out of stock. <a href="https://github.com/thenthfool/flockbench">Flockbench code</a> · <a href="https://foolzone.com/multiagent/commons-game/program.html">Commons game</a></p>
+
+        <p id="multiagent-nudge-eval"><strong>Multiagent Nudge Eval</strong> is the upstream for the <code>continuum-eval</code> checkout. It separates working context, bounded persistent storage, and learning across episodes, so we can test which changes improve retention and cooperation with unfamiliar partners. <a href="https://github.com/thenthfool/multiagent-nudge-eval">Multiagent Nudge Eval code</a></p>
 
         <p>I trained exploratory LoRA adapters for Qwen2.5-7B-Instruct on judge-selected free-time traces and tested them in Commons Harvest. One exploratory run went ahead even though the judges scoring its training traces fell short of the preset agreement threshold. I’d test whether judges can spot choices that sound cooperative while harming the group, then repeat training once the panel can reliably score those cases. <a href="#ch-future">Research plan</a></p>
 
