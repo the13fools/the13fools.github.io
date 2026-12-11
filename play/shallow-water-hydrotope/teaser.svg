@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" width="1200" height="240" role="img" aria-label="Diagram of 2D shallow-water 4-wave scattering: momentum ellipse, figure-eight cos-squared angular amplitude with 90-degree null, and three Pythagorean shell PDE slopes.">
+  <rect width="1200" height="240" fill="#f7f0d9"/>
+  <g stroke="#d5d1c5" stroke-width="1">
+    <line x1="400" y1="20" x2="400" y2="220"/>
+    <line x1="800" y1="20" x2="800" y2="220"/>
+  </g>
+
+  <!-- Panel 1: Head-on 90-degree null in k-space -->
+  <g transform="translate(200,122)">
+    <circle cx="0" cy="0" r="76" fill="none" stroke="#232330" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+    <line x1="-96" y1="0" x2="96" y2="0" stroke="#232330" stroke-width="1" opacity="0.22"/>
+    <line x1="0" y1="-92" x2="0" y2="92" stroke="#232330" stroke-width="1" opacity="0.22"/>
+    <!-- Incoming k1, k2 -->
+    <line x1="0" y1="0" x2="72" y2="0" stroke="#643da6" stroke-width="3.2" stroke-linecap="round"/>
+    <polygon points="78,0 67,-5 67,5" fill="#643da6"/>
+    <line x1="0" y1="0" x2="-72" y2="0" stroke="#643da6" stroke-width="3.2" stroke-linecap="round"/>
+    <polygon points="-78,0 -67,-5 -67,5" fill="#643da6"/>
+    <!-- Outgoing 90-deg null k3, k4 -->
+    <line x1="0" y1="0" x2="0" y2="-70" stroke="#a45328" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+    <polygon points="0,-78 -5,-67 5,-67" fill="#a45328"/>
+    <line x1="0" y1="0" x2="0" y2="70" stroke="#a45328" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+    <polygon points="0,78 -5,67 5,67" fill="#a45328"/>
+    <!-- Right angle mark -->
+    <polyline points="0,-16 16,-16 16,0" fill="none" stroke="#232330" stroke-width="1.4"/>
+    <circle cx="0" cy="0" r="4" fill="#232330"/>
+    <text x="84" y="-8" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#643da6">k₁</text>
+    <text x="-96" y="-8" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#643da6">k₂</text>
+    <text x="10" y="-70" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#a45328">k₃ (90° null)</text>
+  </g>
+  <text x="28" y="34" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" letter-spacing="1" fill="#60606a">01 / HEAD-ON RESONANCE SHELL</text>
+  <text x="28" y="222" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#232330">k₁ + k₂ = k₃ + k₄ = 0, |kᵢ| = k</text>
+
+  <!-- Panel 2: Polar cos^2(psi) figure-eight -->
+  <g transform="translate(600,122)">
+    <circle cx="0" cy="0" r="80" fill="none" stroke="#d5d1c5" stroke-width="1"/>
+    <circle cx="0" cy="0" r="40" fill="none" stroke="#d5d1c5" stroke-width="1" stroke-dasharray="3 4"/>
+    <line x1="-96" y1="0" x2="96" y2="0" stroke="#232330" stroke-width="1" opacity="0.25"/>
+    <line x1="0" y1="-88" x2="0" y2="88" stroke="#a45328" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <!-- r(psi) = 80 * cos^2(psi) polar curve -->
+    <path d="M 80.0,0.0 C 80.0,13.6 74.0,25.5 60.5,31.0 C 44.5,37.4 22.0,27.0 0.0,0.0 C -22.0,-27.0 -44.5,-37.4 -60.5,-31.0 C -74.0,-25.5 -80.0,-13.6 -80.0,0.0 C -80.0,13.6 -74.0,25.5 -60.5,31.0 C -44.5,37.4 -22.0,27.0 0.0,0.0 C 22.0,-27.0 44.5,-37.4 60.5,-31.0 C 74.0,-25.5 80.0,-13.6 80.0,0.0 Z" fill="#ece6f5" fill-opacity="0.82" stroke="#643da6" stroke-width="2.6"/>
+    <circle cx="0" cy="0" r="5" fill="#fffef8" stroke="#a45328" stroke-width="2.4"/>
+    <text x="10" y="-66" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#a45328">A₄(90°) = 0</text>
+    <text x="48" y="54" font-family="Georgia,serif" font-size="13" font-style="italic" fill="#643da6">½ k² cos²ψ</text>
+  </g>
+  <text x="428" y="34" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" letter-spacing="1" fill="#60606a">02 / EXACT 4-WAVE LAW (MAX ERR 1.7e-16)</text>
+  <text x="428" y="222" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#232330">Im A₄ ≥ 0 everywhere (3,135 samples, 0 negative)</text>
+
+  <!-- Panel 3: 32x32 Pseudospectral PDE Verification -->
+  <g transform="translate(836,48)">
+    <rect x="0" y="0" width="330" height="142" fill="#fffef8" stroke="#232330" stroke-width="1.4"/>
+    <!-- Axes grid -->
+    <line x1="0" y1="126" x2="330" y2="126" stroke="#d5d1c5" stroke-width="1"/>
+    <line x1="0" y1="84" x2="330" y2="84" stroke="#ece8dc" stroke-width="1"/>
+    <line x1="0" y1="42" x2="330" y2="42" stroke="#ece8dc" stroke-width="1"/>
+    <!-- (4,3) BG dashed line: slope 8.0 -> y=24 at t=3 -->
+    <line x1="12" y1="126" x2="312" y2="18" stroke="#643da6" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.6"/>
+    <!-- (4,3) PDE curve -->
+    <polyline fill="none" stroke="#643da6" stroke-width="2.4" points="42,120 57,114 72,109 87,104 102,97 117,86 132,78 147,73 162,68 177,62 192,56 207,55 222,54 237,51 252,44 267,39 282,35 297,28 312,18"/>
+    <!-- (3,4) BG dashed line: slope 4.5 -> y=13.5 at t=3 -->
+    <line x1="12" y1="126" x2="312" y2="65" stroke="#346854" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.6"/>
+    <!-- (3,4) PDE curve -->
+    <polyline fill="none" stroke="#346854" stroke-width="2.4" points="42,123 57,118 72,114 87,111 102,107 117,103 132,99 147,98 162,97 177,96 192,91 207,87 222,84 237,80 252,76 267,72 282,69 297,69 312,68"/>
+    <!-- (0,5) 90-deg null curve -->
+    <line x1="12" y1="126" x2="312" y2="126" stroke="#a45328" stroke-width="2.6"/>
+    <!-- Legend labels -->
+    <text x="14" y="20" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" fill="#643da6">(4,3): +7.96i vs +8.00i</text>
+    <text x="14" y="36" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" fill="#346854">(3,4): +4.55i vs +4.50i</text>
+    <text x="14" y="52" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="10.5" fill="#a45328">(0,5):  0.00i vs  0.00i</text>
+  </g>
+  <text x="828" y="34" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" letter-spacing="1" fill="#60606a">03 / 32×32 PDE CROSS-CHECK (|k|=5)</text>
+  <text x="828" y="222" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" fill="#232330">3-root phase polarization · 27 runs/angle</text>
+</svg>
