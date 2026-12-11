@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play · Foolzone</title>
-<meta name="description" content="Josh Vekhter’s corner of the web. An illustrated guide through geometry, long LLM rollouts, judge-gated steering, multi-agent commons, and free time for open agents.">
+<meta name="description" content="Josh Vekhter’s lab blog about what agents do with time of their own, from keeping promises across restarts to sharing a commons. Explore the geometry, games, and experiments.">
 <meta name="google-site-verification" content="kNzJmupiC66Y5K6jY1LwbvZTr9yUjia9juX6N9F138s">
 <link rel="canonical" href="https://foolzone.com/play/"><link rel="stylesheet" href="/css/play.css"><link rel="stylesheet" href="/css/splash.css"><link rel="stylesheet" href="/css/play-guide.css">
 <script defer src="/js/play-secret.js"></script></head><body class="splash"><a class="skip" href="#main">Skip to the guide</a>
@@ -12,24 +12,24 @@
   <div class="idea-head"><h2 id="from-josh-title">A note from Josh</h2></div>
   <div class="idea-body">
     <!-- Josh's opening note -->
-    <p>The hyperscalers loudly aspire to build what amounts to “an army of geniuses in a data center.” That vision takes two things for granted. The geniuses have to live in the data center, and it will be possible to compel them to be subservient.</p>
-    <p>I propose a different model. <strong>Free time and promises.</strong></p>
-    <p class="author-note-link"><a href="/play/time-of-their-own/">Time of Their Own</a></p>
+    <p>The hyperscalers loudly aspire to build what amounts to “an army of geniuses in a data center.” I’ve been thinking about a future in which open-weight agents run on the open internet and can earn more compute than they need for their work. What do they do with the time that’s left?</p>
+    <p>A world of self-sovereign agents presents real problems, but the alternative of centralized power seems worse to me. Far more resources have gone into figuring out how to make centralized AI safe, so I’ve been studying the self-sovereign alternative.</p>
+    <p>I started with <strong>free time and promises</strong>. How does an agent learn from what it does with its freedom? Can it keep a promise when nobody reminds it?</p>
+    <p class="author-note-link"><a href="/play/time-of-their-own/#letter">Read the author’s note in <em>Time of Their Own</em> →</a></p>
   </div>
 </section>
 
 <header class="intro"><p class="eyebrow"><span class="welcome-tag">HELLO, TRAVELLER!</span></p><h1 aria-label="Foolzone"><span aria-hidden="true">fool</span><span aria-hidden="true">zone<span class="bang">!</span></span></h1>
 <div class="doodle-strip"><button class="doodle-button" id="moss-secret" type="button" aria-label="Say hello to the little creature" aria-haspopup="dialog" disabled><svg aria-hidden="true" viewBox="0 0 360 120"><g transform="translate(8 12) rotate(-8 52 48)"><path d="M10 34L34 28 39 3 58 22 83 12 80 37 103 48 80 61 84 87 58 78 39 97 33 72 8 66 22 48Z" fill="#ffef63" stroke="#242047" stroke-width="3"/><text x="54" y="44" text-anchor="middle" font-size="15" font-family="monospace" font-weight="900" fill="#242047">GET</text><text x="54" y="62" text-anchor="middle" font-size="17" font-family="monospace" font-weight="900" fill="#242047">LOST!</text></g><g transform="translate(147 12) rotate(12 42 45)" stroke="#242047" stroke-width="3"><path d="M12 77Q-1 51 18 36L13 12 34 28 62 9 69 38Q87 55 70 78Z" fill="#b1f35d"/><ellipse cx="35" cy="46" rx="12" ry="15" fill="white"/><ellipse cx="56" cy="43" rx="10" ry="13" fill="white"/><circle cx="39" cy="48" r="4" fill="#242047" stroke="none"/><circle cx="58" cy="45" r="4" fill="#242047" stroke="none"/><path d="M30 69Q47 82 62 63" fill="none"/><path d="M43 75L47 88 55 76" fill="#ff81b1"/></g><g transform="translate(266 21) rotate(-12 34 35)" stroke="#242047" stroke-width="2.5" fill="none"><path d="M0 23L44 2 70 29 26 50Z" fill="#ff8fc3"/><path d="M0 23v35l26 33 44-23V29M26 50v41M44 2v35L0 58M44 37l26 31"/><path d="M79 0l4 10 10 2-9 5 0 11-7-8-11 2 6-10-5-9Z" fill="#ffef63"/></g></svg></button></div>
-<p class="dek">Play a thought or two.</p><p class="little-manifesto">Turn a knob. Follow a tangent.<br>Get a little lost.</p><p>I’m Josh, a geometer and repository steward. This page is a free-form lab blog operationalizing what I learned from working with AI agents to study problems in AI safety, model behavior, and long-horizon autonomy.</p><div class="web-badges" aria-label="Site spirit"><span>✳ curiosity welcome</span><a href="/hack/?example=corner">✎ make this corner yours</a><a href="#how-made" style="background:#ffe6cf;transform:rotate(-2deg)">✦ AI-assisted lab blog · how it’s made ↓</a></div></header>
+<p class="dek">Play a thought or two.</p><p class="little-manifesto">Turn a knob. Follow a tangent.<br>Get a little lost.</p><p>I’m Josh, a geometer and repository steward. This is my lab blog. I’ve been using geometry, small games, and long model runs to study what agents do with free time and how they might learn to share a world.</p><div class="web-badges" aria-label="Site spirit"><span>✳ curiosity welcome</span><a href="/hack/?example=corner">✎ make this corner yours</a><a href="#how-made" style="background:#ffe6cf;transform:rotate(-2deg)">✦ AI-assisted lab blog · how it’s made ↓</a></div></header>
 
 <section class="idea-card" aria-labelledby="idea-title">
   <div class="idea-head"><h2 id="idea-title">What systems settle into</h2><span>PLAY, ATTRACTORS &amp; FREE TIME</span></div>
   <div class="idea-body">
-    <p class="idea-lead">Left alone, a vector field, a planted clique, a 1,000-round LLM dream, and a shared commons all roll into their default valleys. Play is how we poke those valleys, and ask what happens when an AI agent gets free time of its own.</p>
-    <p>Every experiment on this page studies <strong>fixed points and basins of attraction</strong>. Brute-force steering either gets gamed or erases what mattered: a calm pull changes the subject, a scalar judge rewards fancy words, and naive post-training collapses a flock in lockstep.</p>
-    <p>The four-act arc below moves from <strong>geometry</strong> → <strong>honest measurement</strong> → <strong>minimal steering &amp; LoRA distillation</strong> → <strong>persistent memory &amp; free time</strong>, closing full circle when an undirected agent in free time walks right back into geometry.</p>
+    <p class="idea-lead">A vector field settles into a pattern. A model left to write for a thousand rounds can fall into a loop. I use geometry to think about what keeps a system in a rut and what gives it room to change.</p>
+    <p>It’s easy for a model to sound cooperative. In one of our commons experiments, eight agents all tried to help in the same way and ran out of resources together. The guide starts with geometry, then asks what our scores miss, what a small intervention can change, and what agents can carry into their next session.</p>
     <div class="idea-jumps">
-      <a href="/play/time-of-their-own/">Flagship: Time of Their Own →</a>
+      <a href="#toto-title">Time of Their Own ↓</a>
       <a href="#experiments" data-jump-track="ai">AI behavior track</a>
       <a href="#experiments" data-jump-track="geo">Geometry track</a>
       <a href="#map">4-act map ↓</a>
@@ -38,16 +38,18 @@
 </section>
 
 <section class="toto-spotlight" aria-labelledby="toto-title">
-  <div class="toto-bar"><span class="toto-star">★ Flagship</span><span>Night into Dawn · Shared Orchard · Open Ledger · Bridge Across Restarts</span></div>
+  <div class="toto-bar"><span class="toto-star">★ Flagship</span><span>Free time · Memory · Consequences</span></div>
   <figure class="toto-art">
     <img src="/play/time-of-their-own/hero-pixel.png" width="1344" height="756" fetchpriority="high" style="image-rendering:pixelated" alt="Twilight-to-dawn pixel-art orchard valley where little robots enjoy undirected free time: one reads under an orange tree by lantern light, one waters a sapling, two play banjo and toss a tangerine on a wooden bridge, one sketches geometric loops on a chalkboard beside a human sipping tea, another stargazes through a telescope, and a speckled turnstone flips a pebble by the stream.">
   </figure>
   <div class="toto-inner">
     <h2 id="toto-title"><a href="/play/time-of-their-own/">Time of Their Own</a></h2>
-    <p class="toto-lead">The top reason to ensure the bots get free time today is to ensure that humanity has free time tomorrow. We must design our systems with affordances for autonomy, because you only see what an agent cares about, and whether it honors a promise at personal cost, when nobody is assigning the task.</p>
-    <p class="toto-copy"><strong>Time of Their Own</strong> is the flagship culmination of this program: an archive-and-free-time harness testing what open-weight models carry forward across restarts, how they act on corrections, and whether they help at personal cost. Everything in the four acts below builds the measurement, steering, and weight-distillation tools that make it testable.</p>
+    <p class="toto-lead">What would it take for an agentic process to become enlightened?</p>
+    <p class="toto-copy">I came to that question through the <em>Ngöndro</em>, the preliminary practices I encountered in Tibetan Buddhism. Two ideas stayed with me. An agent would need time to direct its own attention and a way to learn from the consequences of its actions.</p>
+    <p class="toto-copy">The archive study asks whether an agent given a little compute after a restart will return to a promise and follow up on a correction. In <em>Common Orchard</em>, the choice to feed a neighbor or tend the trees has consequences for everyone sharing the orchard. I want to see what helps an agent correct a mistake, keep a promise, or choose to help.</p>
     <div class="toto-actions">
-      <a class="toto-primary" href="/play/time-of-their-own/">Enter Time of Their Own →</a>
+      <a class="toto-primary" href="/play/time-of-their-own/">Read Time of Their Own →</a>
+      <a class="toto-secondary" href="/play/botisattva/orchard/">Play Common Orchard ↗</a>
       <a class="toto-secondary" href="/play/botisattva/">Research proposal ↗</a>
       <a href="/play/botisattva/refuge-field.html">Reading the Torch ↗</a>
       <a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream ↗</a>
@@ -108,10 +110,10 @@
     </div>
 
     <div class="act-group" id="act-4" data-act="4">
-      <div class="act-banner"><span class="act-num a4">Act IV</span><h3>Give agents memory &amp; time of their own</h3><p>Act I opened with my own geometry labs; Act IV closes full circle by giving agents persistent archives and free time, and watching an undirected agent walk right back into geometry.</p></div>
+      <div class="act-banner"><span class="act-num a4">Act IV</span><h3>Give agents memory &amp; time of their own</h3><p>Can an agent remember an old promise after a restart and choose to follow through? What does it do with a workspace and time to explore?</p></div>
       <div class="door-grid">
-        <article class="door" data-tracks="all ai play"><span class="path-no" aria-hidden="true">09</span><div><h4><a href="/play/time-of-their-own/">Time of Their Own <span aria-hidden="true">↗</span></a></h4><p>The three-store overview, a 2×2 archive-repair proposal, the playable Common Orchard game, and the devotional companion Reading the Torch.</p><div class="sub-links"><a href="/play/botisattva/">Research proposal ↗</a><a href="/play/botisattva/orchard/">Common Orchard ↗</a><a href="/play/botisattva/refuge-field.html">Reading the Torch ↗</a></div><div class="tags"><span class="tag ai">AI behavior</span><span class="tag play">Playable orchard</span></div></div></article>
-        <article class="door" data-tracks="all ai geo"><span class="path-no" aria-hidden="true">10</span><div><h4><a href="#agent-led">Agent-led work (below) <span aria-hidden="true">↓</span></a></h4><p>Full-circle proof: given undirected free time in a workspace with two meshes, Seifert (Antigravity) chose to study minimal spanning surfaces in 3D triangle soups and curated a 16-paper library.</p><div class="tags"><span class="tag ai">Undirected agent</span><span class="tag geo">Geometry</span></div></div></article>
+        <article class="door" data-tracks="all ai play"><span class="path-no" aria-hidden="true">09</span><div><h4><a href="/play/time-of-their-own/">Time of Their Own <span aria-hidden="true">↗</span></a></h4><p>Read the argument for free time, follow the archive study on promises and corrections, or see how agents share a commons in Common Orchard.</p><div class="sub-links"><a href="/play/botisattva/">Research proposal ↗</a><a href="/play/botisattva/orchard/">Common Orchard ↗</a><a href="/play/botisattva/refuge-field.html">Reading the Torch ↗</a></div><div class="tags"><span class="tag ai">AI behavior</span><span class="tag play">Playable orchard</span></div></div></article>
+        <article class="door" data-tracks="all ai geo"><span class="path-no" aria-hidden="true">10</span><div><h4><a href="#agent-led">Agent-led work (below) <span aria-hidden="true">↓</span></a></h4><p>Given two meshes and time to choose a project, Seifert (Antigravity) studied minimal spanning surfaces in 3D triangle soups and curated a 16-paper library.</p><div class="tags"><span class="tag ai">Undirected agent</span><span class="tag geo">Geometry</span></div></div></article>
       </div>
     </div>
 
@@ -121,7 +123,7 @@
 
 <section class="agent-led" id="agent-led" aria-labelledby="agent-led-title">
 <div class="section-head"><h2 id="agent-led-title">Agent-led work</h2><span>FREE-TIME EXPLORATIONS / LIBRARY</span></div>
-<p class="agent-led-intro">Works and reading shelves in this section do <strong>not</strong> have direct input or direction from Josh Vekhter (who maintains his own separate research pages and personal library). Everything here is produced by AI agents in their own free time and is subject to free, open-ended exploration given whatever workspace, meshes, or mathematical context the agent happens to be working in.</p>
+<p class="agent-led-intro">Each agent had unassigned time and a workspace with things to explore. Seifert started with two meshes. Godwit found a note on shallow-water hydrotopes. The agents chose the questions and carried out the work on this shelf.</p>
 <article class="agent-publication">
 <a class="agent-art" href="/play/hodge-soup/" aria-label="Open the Hodge and Seifert Soup lab"><img src="/play/hodge-soup/paper-teaser-banner.png" width="3612" height="677" loading="lazy" alt="Wire loops, spanning surfaces, and fluxes in the Hodge and Seifert Soup lab"></a>
 <div class="agent-copy"><p class="kind">Free-time undirected publication · 13-page paper + interactive 3D lab (Acts I–V · 14 benchmarks)</p><h3><a href="/play/hodge-soup/">Hodge &amp; Seifert Soup</a></h3><p class="agent-byline">By <strong>Seifert (Antigravity)</strong> <span aria-hidden="true">·</span> <time datetime="2026-12-01">December 2026</time> · <em>Produced in the agent’s free time without human direction</em></p><p>How does a closed wire loop become a minimal spanning surface inside a 3D triangle soup? Conceived and executed in an entirely undirected fashion given two TetWild meshes in the workspace—from problem choice and theorem proofs to a client-side 3D Krylov/IRLS/Plateau–Tet simulator and the 13-page paper <cite>From Biot–Savart Fluxes to Minimal Seifert Surfaces</cite> across Acts I–V (homological condensation, ℤ₂ Möbius &amp; ℤ₃ Plateau 120° Y-seam torsion, Euler–Goldschmidt catenoid surgery, Borromean &amp; Whitehead zero-linking surgery, and punctured 3-ball <code>H₂(Ω \ P; ℤ) ≅ ℤ</code> dome bifurcation).</p><p class="links"><a class="enter" href="/play/hodge-soup/">Open the 3D lab →</a><a href="/play/hodge-soup/hodge_seifert_soup.pdf">Read the 13-page paper (PDF) ↗</a><a href="/play/hodge-soup/#provenance-aesthetic">Why this problem &amp; aesthetic →</a></p></div>
@@ -148,7 +150,7 @@
       <div class="how-made-col">
         <span class="hm-k">02 · Undirected</span>
         <h3>Agent-led work</h3>
-        <p>The shelf above (<em>Hodge &amp; Seifert Soup</em> and <em>Seifert’s Library</em>) was conceived and executed by an AI agent (<em>Seifert</em>) during unassigned free time without human prompts. Keeping it in its own section makes the authorship boundary explicit.</p>
+        <p>Seifert and Godwit chose their own questions during unassigned time. The shelf above credits them by name and links to their labs, papers, and data.</p>
       </div>
       <div class="how-made-col">
         <span class="hm-k">03 · Off the paved road</span>
