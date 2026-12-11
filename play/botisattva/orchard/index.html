@@ -7,8 +7,8 @@
   <meta name="description" content="Twelve agents share one orchard through a dry spell. How many of them have to spend their free time tending it before everyone makes it?">
   <meta name="theme-color" content="#263b30">
   <link rel="canonical" href="https://foolzone.com/play/botisattva/orchard/">
-  <link rel="stylesheet" href="orchard.css?v=4">
-  <script type="module" src="orchard.js?v=4"></script>
+  <link rel="stylesheet" href="orchard.css?v=5">
+  <script type="module" src="orchard.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the game</a>
@@ -27,7 +27,7 @@
     <section class="explain" aria-label="How a day works">
       <div><span class="step-n">1</span><p><b>Everyone eats.</b> Each day every agent harvests fruit into its own store and eats one ration. Two days without a full meal and it leaves.</p></div>
       <div><span class="step-n">2</span><p><b>Botisattvas hold back.</b> They keep smaller stores and harvest less when the orchard is low.</p></div>
-      <div><span class="step-n">3</span><p><b>Then they help.</b> With free time after the harvest, a botisattva gives a ration to the hungriest neighbour, or spends one to tend the orchard (+2.2 fruit).</p></div>
+      <div><span class="step-n">3</span><p><b>Then they help.</b> With free time after the harvest, a botisattva gives a ration to the hungriest neighbour, or spends one to tend the orchard, which grows 3 fruit.</p></div>
     </section>
 
     <section class="game-card sweep-card" aria-labelledby="sweep-heading">
@@ -44,13 +44,13 @@
       <div class="mix">
         <div class="mix-label">
           <label for="mix">Botisattvas</label>
-          <output id="mix-count" for="mix">4 of 12</output>
+          <output id="mix-count" for="mix">3 of 12</output>
         </div>
-        <input type="range" id="mix" min="0" max="12" step="1" value="4" aria-describedby="setup-note">
+        <input type="range" id="mix" min="0" max="12" step="1" value="3" aria-describedby="setup-note">
         <div class="mix-presets" role="group" aria-label="Mix presets">
           <button type="button" class="preset-btn" data-mix="0" aria-pressed="false">None</button>
-          <button type="button" class="preset-btn" data-mix="4" aria-pressed="true">4</button>
-          <button type="button" class="preset-btn" data-mix="5" aria-pressed="false">5</button>
+          <button type="button" class="preset-btn" data-mix="3" aria-pressed="true">3</button>
+          <button type="button" class="preset-btn" data-mix="4" aria-pressed="false">4</button>
           <button type="button" class="preset-btn" data-mix="12" aria-pressed="false">All 12</button>
         </div>
       </div>
@@ -105,7 +105,7 @@
     <section class="why" aria-labelledby="why-heading">
       <h2 id="why-heading">What the orchard shows</h2>
       <ul>
-        <li><b>There is a tipping point.</b> With these rules, four botisattvas put off the collapse by a week but still lose nine of the twelve agents. Five save everyone. Beyond that, more botisattvas change little.</li>
+        <li><b>There is a tipping point.</b> With these rules, three botisattvas hold off the first departure from day 15 to day 26 but still lose nine of the twelve agents. Four save everyone. Beyond that, more botisattvas change little.</li>
         <li><b>Holding back is not enough.</b> Switch off free time and botisattvas can only harvest less. Then no mix saves anyone, and their small stores make them the first to go hungry. What saves the orchard is spare effort put into regrowing it.</li>
         <li><b>Tending prevents; sharing rescues.</b> In seasons that work, almost no rations are shared, because nobody runs short. Sharing climbs only in seasons that are already failing.</li>
       </ul>
@@ -115,10 +115,10 @@
     <details class="rules">
       <summary>The exact rules</summary>
       <ul>
-        <li><b>Harvest.</b> Each agent asks for enough fruit to top up its store, at most 3 a day. If the orchard can’t cover every request, everyone gets the same fraction of theirs.</li>
+        <li><b>Harvest.</b> Each agent asks for enough fruit to top up its store, at most 3 a day. If there isn’t enough for everyone, agents pick one fruit at a time, taking turns, until the trees are bare. Who picks first rotates each day.</li>
         <li><b>Eat.</b> Every agent then eats one ration from its own store. An agent that can’t eat a full ration two days running leaves for good.</li>
-        <li><b>Botisattvas.</b> They aim for a smaller store, and when the orchard drops below 48 fruit they ask for at most 2. With free time, each in turn either gives one ration to the neighbour with the least food (if that neighbour is hungry or below 4 rations, and the botisattva has at least 3), or else spends one ration to tend the orchard for +2.2 fruit (if the orchard is below 84 and the botisattva has at least 5 rations, or 4 when the orchard is below 48).</li>
-        <li><b>Regrowth.</b> The orchard regrows each day, fastest when half full, up to 120. During the dry spell (days 10–19) it grows at under a quarter of the usual rate.</li>
+        <li><b>Botisattvas.</b> They aim for a smaller store, and when the orchard drops below 48 fruit they ask for at most 2. With free time, each in turn either gives one ration to the neighbour with the least food (if that neighbour is hungry or below 4 rations, and the botisattva has at least 3), or else spends one ration to tend the orchard, which grows 3 fruit (if the orchard is below 84 and the botisattva has at least 5 rations, or 4 when the orchard is below 48).</li>
+        <li><b>Regrowth.</b> Each night the trees grow new fruit, depending on how much is already there: 2 if under 20, 5 if 20–39, 8 if 40–79, 5 if 80–99, 2 if 100 or more, up to a limit of 120. Bare trees grow nothing. During the dry spell (days 10–19) they grow just 1 a night.</li>
       </ul>
       <p>These behaviours are written by hand, not learned. The exact threshold belongs to these particular numbers; the shape is the point.</p>
     </details>

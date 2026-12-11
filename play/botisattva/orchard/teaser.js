@@ -1,4 +1,4 @@
-import { AGENT_COUNT, DAYS, newOrchard, nextDay, remaining } from "./model.mjs?v=3";
+import { AGENT_COUNT, DAYS, newOrchard, nextDay, remaining } from "./model.mjs?v=5";
 import { drawOrchardScene } from "./pixel-art.js?v=3";
 
 const preview = document.getElementById("orchard-preview");

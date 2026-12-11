@@ -1,4 +1,4 @@
-import { AGENT_COUNT, CAPACITY, DAYS, DRY_SPELL, isDry, newOrchard, nextDay, remaining } from "./model.mjs?v=3";
+import { AGENT_COUNT, CAPACITY, DAYS, DRY_SPELL, isDry, newOrchard, nextDay, remaining } from "./model.mjs?v=5";
 import { drawAgentPortrait, drawOrchardScene } from "./pixel-art.js?v=3";
 
 const controls = document.getElementById("controls");
