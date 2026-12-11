@@ -147,3 +147,32 @@ button:disabled { opacity: 0.48; }
   button { padding-inline: 0.55rem; }
   .agents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* v4: explainer, every-mix chart, plain-language findings */
+.explain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1rem; }
+.explain > div { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.8rem 0.9rem; border: 1px solid var(--line); background: var(--panel); }
+.explain p { margin: 0; font-size: 0.95rem; }
+.step-n { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--green); color: white; font-weight: 700; font-size: 0.9rem; }
+.sweep-card { margin-bottom: 1rem; }
+.sweep-lede, .sweep-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.92rem; max-width: 70ch; }
+.sweep-note { color: var(--ink); }
+.sweep svg { display: block; width: 100%; max-width: 44rem; height: auto; margin-top: 0.4rem; }
+.sw-grid { stroke: #dcdcc8; stroke-width: 1; }
+.sw-ax, .sw-x { fill: var(--muted); font: 14px system-ui, sans-serif; }
+.sw-ok { fill: var(--green); }
+.sw-bad { fill: #b9a2a6; }
+.sw-hit { fill: transparent; }
+.sw-bar { cursor: pointer; outline: none; }
+.sw-bar:hover .sw-hit, .sw-bar:focus-visible .sw-hit { fill: #ece6cf; }
+.sw-bar.sel .sw-hit { fill: #e6e0c4; }
+.sw-bar.sel .sw-x { fill: var(--ink); font-weight: 700; }
+.sw-tip { stroke: #ad722b; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.sw-tiplab { fill: #8a5a1f; font: 600 14px system-ui, sans-serif; }
+.result { margin: 0 0 1rem; }
+.result[data-state="lost"] { border-left-color: var(--wine); background: #f1e4e2; }
+.why { margin-top: 1.4rem; padding: clamp(0.85rem, 2.6vw, 1.5rem); border: 1px solid var(--line); background: var(--panel); }
+.why h2 { margin: 0 0 0.4rem; font: 400 clamp(1.6rem, 3vw, 2.1rem)/1.15 var(--serif); }
+.why ul { max-width: 68ch; padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
+.why li { margin-block: 0.45rem; }
+.why p { max-width: 68ch; margin: 0; }
+@media (max-width: 42rem) { .explain { grid-template-columns: 1fr; } }

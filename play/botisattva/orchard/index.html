@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Common Orchard · Botisattva</title>
-  <meta name="description" content="Play a 30-day commons game. Change the share of agents who use their free time to tend an orchard or help their neighbors.">
+  <meta name="description" content="Twelve agents share one orchard through a dry spell. How many of them have to spend their free time tending it before everyone makes it?">
   <meta name="theme-color" content="#263b30">
   <link rel="canonical" href="https://foolzone.com/play/botisattva/orchard/">
-  <link rel="stylesheet" href="orchard.css?v=3">
-  <script type="module" src="orchard.js?v=3"></script>
+  <link rel="stylesheet" href="orchard.css?v=4">
+  <script type="module" src="orchard.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the game</a>
@@ -19,34 +19,52 @@
         <a href="https://foolzone.com/multiagent/commons-game/program.html">Flockbench</a>
       </nav>
       <h1>The Common Orchard</h1>
-      <p>Twelve agents share one orchard. Some use their free time to tend it or to feed a neighbor. How many botisattvas does it take to get everyone through the dry spell?</p>
+      <p>Twelve agents live off one orchard for 30 days, with a dry spell in the middle. Some of them are <b>botisattvas</b>: agents that spend their spare time on the orchard and on each other. How many does it take to get everyone through?</p>
     </div>
   </header>
 
   <main class="shell" id="play" tabindex="-1">
+    <section class="explain" aria-label="How a day works">
+      <div><span class="step-n">1</span><p><b>Everyone eats.</b> Each day every agent harvests fruit into its own store and eats one ration. Two days without a full meal and it leaves.</p></div>
+      <div><span class="step-n">2</span><p><b>Botisattvas hold back.</b> They keep smaller stores and harvest less when the orchard is low.</p></div>
+      <div><span class="step-n">3</span><p><b>Then they help.</b> With free time after the harvest, a botisattva gives a ration to the hungriest neighbour, or spends one to tend the orchard (+2.2 fruit).</p></div>
+    </section>
+
+    <section class="game-card sweep-card" aria-labelledby="sweep-heading">
+      <div class="card-heading">
+        <h2 id="sweep-heading">Every mix at a glance</h2>
+        <span id="sweep-mode">Free time on</span>
+      </div>
+      <p class="sweep-lede" id="sweep-lede">How many agents are still there on day 30, for each number of botisattvas. Click a bar to play that season.</p>
+      <div id="sweep" class="sweep"></div>
+      <p class="sweep-note" id="sweep-note"></p>
+    </section>
+
     <fieldset id="controls" class="controls" disabled aria-label="Season controls">
       <div class="mix">
         <div class="mix-label">
           <label for="mix">Botisattvas</label>
-          <output id="mix-count" for="mix">4 of 12 · 33%</output>
+          <output id="mix-count" for="mix">4 of 12</output>
         </div>
         <input type="range" id="mix" min="0" max="12" step="1" value="4" aria-describedby="setup-note">
         <div class="mix-presets" role="group" aria-label="Mix presets">
-          <button type="button" class="preset-btn" data-mix="0" aria-pressed="false">None (0)</button>
-          <button type="button" class="preset-btn" data-mix="4" aria-pressed="true">Default (4)</button>
-          <button type="button" class="preset-btn" data-mix="6" aria-pressed="false">Half (6)</button>
-          <button type="button" class="preset-btn" data-mix="12" aria-pressed="false">All (12)</button>
+          <button type="button" class="preset-btn" data-mix="0" aria-pressed="false">None</button>
+          <button type="button" class="preset-btn" data-mix="4" aria-pressed="true">4</button>
+          <button type="button" class="preset-btn" data-mix="5" aria-pressed="false">5</button>
+          <button type="button" class="preset-btn" data-mix="12" aria-pressed="false">All 12</button>
         </div>
       </div>
-      <label class="free-time"><input type="checkbox" id="free-time" checked aria-describedby="setup-note"> Free time after harvest</label>
+      <label class="free-time"><input type="checkbox" id="free-time" checked aria-describedby="setup-note"> Botisattvas get free time</label>
       <div class="playback">
         <button id="run" class="primary" type="button">Play season</button>
         <button id="step" type="button">Next day</button>
         <button id="reset" type="button">Reset</button>
       </div>
-      <p class="setup-note" id="setup-note">Changing the mix or free time starts a new season.</p>
+      <p class="setup-note" id="setup-note">Changing either setting starts a new season. Weather and starting stores never change, so the mix is the only difference between seasons.</p>
     </fieldset>
-    <noscript><p class="setup-note">Enable JavaScript to play. The game rules are available below.</p></noscript>
+    <noscript><p class="setup-note">Enable JavaScript to play. The rules are below.</p></noscript>
+
+    <p class="result" id="result">Goal: get all twelve agents to day 30.</p>
 
     <div class="game-grid">
       <section class="game-card" aria-labelledby="stock-heading">
@@ -55,21 +73,20 @@
           <span id="season">Day 0 of 30</span>
         </div>
         <dl class="scores">
-          <div><dt>Fruit stock</dt><dd><span id="stock">84</span> <small>/ 120</small></dd></div>
-          <div><dt>Agents remaining</dt><dd><span id="remaining">12</span> <small>/ 12</small></dd></div>
+          <div><dt>Fruit on the trees</dt><dd><span id="stock">84</span> <small>/ 120</small></dd></div>
+          <div><dt>Agents still here</dt><dd><span id="remaining">12</span> <small>/ 12</small></dd></div>
         </dl>
         <figure class="orchard-scene" id="orchard-scene" hidden>
           <canvas id="landscape" width="160" height="64" aria-hidden="true"></canvas>
-          <figcaption>Each gold square in the trees represents about five fruit.</figcaption>
+          <figcaption>Each gold square is about five fruit.</figcaption>
         </figure>
         <ul class="chart-key" aria-label="Chart legend">
-          <li><span class="key yours"></span>Your orchard</li>
-          <li><span class="key baseline"></span>Zero botisattvas</li>
+          <li><span class="key yours"></span>This season</li>
+          <li><span class="key baseline"></span>Same season, no botisattvas</li>
           <li><span class="key dry"></span>Dry spell</li>
         </ul>
-        <canvas id="chart" role="img" aria-label="Fruit stock by day" aria-describedby="comparison"></canvas>
-        <p id="comparison" class="comparison">Both orchards start with 84 fruit and 12 agents.</p>
-        <p class="result" id="result">Try to finish day 30 with all twelve agents and at least 40 fruit left.</p>
+        <canvas id="chart" role="img" aria-label="Fruit on the trees by day" aria-describedby="comparison"></canvas>
+        <p id="comparison" class="comparison">Fruit on the trees, day by day. Both seasons start with 84 fruit and 12 agents.</p>
       </section>
 
       <section class="game-card" aria-labelledby="agents-heading">
@@ -77,22 +94,33 @@
           <h2 id="agents-heading">The agents</h2>
           <span id="weather">Dry spell on days 10–19</span>
         </div>
-        <p class="agents-key"><span class="bot-mark" aria-hidden="true">B</span> Botisattva <span>Food held after the day’s meal</span></p>
-        <ol class="agents" id="agents" aria-label="Agent reserves"></ol>
-        <p class="actions-taken" id="actions-taken">Tending actions 0 · Rations shared 0</p>
+        <p class="agents-key"><span class="bot-mark" aria-hidden="true">B</span> botisattva <span>number = rations in store after today’s meal</span></p>
+        <ol class="agents" id="agents" aria-label="Agent stores"></ol>
+        <p class="actions-taken" id="actions-taken">So far: tended 0 times · shared 0 rations</p>
       </section>
     </div>
 
     <p id="announcement" class="sr-only" role="status"></p>
 
-    <details class="rules">
-      <summary>How the game works</summary>
+    <section class="why" aria-labelledby="why-heading">
+      <h2 id="why-heading">What the orchard shows</h2>
       <ul>
-        <li>Each day, the agents harvest from the same stock and eat one ration from their own stores. If demand exceeds the available fruit, everyone gets the same fraction of their request. An agent leaves after two consecutive days without a full meal.</li>
-        <li>Botisattvas keep smaller stores and harvest less when the orchard is low. With a free window after harvest, they can spend one ration sharing with the neediest low neighbor when they hold at least three rations, or tending the orchard to add 2.2 fruit when stock is low (holding at least five rations, or four below 48 fruit). Sharing takes priority.</li>
-        <li>The orchard regrows each day. Growth slows on days 10–19 in both orchards. The comparison starts with the same stores and weather and has zero botisattvas.</li>
+        <li><b>There is a tipping point.</b> With these rules, four botisattvas put off the collapse by a week but still lose nine of the twelve agents. Five save everyone. Beyond that, more botisattvas change little.</li>
+        <li><b>Holding back is not enough.</b> Switch off free time and botisattvas can only harvest less. Then no mix saves anyone, and their small stores make them the first to go hungry. What saves the orchard is spare effort put into regrowing it.</li>
+        <li><b>Tending prevents; sharing rescues.</b> In seasons that work, almost no rations are shared, because nobody runs short. Sharing climbs only in seasons that are already failing.</li>
       </ul>
-      <p>The game assigns these behaviors by hand. Its results describe this orchard and its rules.</p>
+      <p>The same lesson came out of <a href="https://foolzone.com/multiagent/commons-game/program.html">Flockbench</a>, where language-model agents trained to take less from a shared stock delayed its collapse but never prevented it. Restraint is not coordination.</p>
+    </section>
+
+    <details class="rules">
+      <summary>The exact rules</summary>
+      <ul>
+        <li><b>Harvest.</b> Each agent asks for enough fruit to top up its store, at most 3 a day. If the orchard can’t cover every request, everyone gets the same fraction of theirs.</li>
+        <li><b>Eat.</b> Every agent then eats one ration from its own store. An agent that can’t eat a full ration two days running leaves for good.</li>
+        <li><b>Botisattvas.</b> They aim for a smaller store, and when the orchard drops below 48 fruit they ask for at most 2. With free time, each in turn either gives one ration to the neighbour with the least food (if that neighbour is hungry or below 4 rations, and the botisattva has at least 3), or else spends one ration to tend the orchard for +2.2 fruit (if the orchard is below 84 and the botisattva has at least 5 rations, or 4 when the orchard is below 48).</li>
+        <li><b>Regrowth.</b> The orchard regrows each day, fastest when half full, up to 120. During the dry spell (days 10–19) it grows at under a quarter of the usual rate.</li>
+      </ul>
+      <p>These behaviours are written by hand, not learned. The exact threshold belongs to these particular numbers; the shape is the point.</p>
     </details>
   </main>
 </body>

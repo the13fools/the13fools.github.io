@@ -21,6 +21,9 @@ const canvas = chart.getContext("2d");
 const scene = document.getElementById("orchard-scene");
 const landscape = scene?.querySelector("canvas")?.getContext("2d");
 const presetButtons = document.querySelectorAll(".preset-btn");
+const sweep = document.getElementById("sweep");
+const sweepNote = document.getElementById("sweep-note");
+const sweepMode = document.getElementById("sweep-mode");
 
 const agentList = document.getElementById("agents");
 const agentCards = Array.from({ length: AGENT_COUNT }, (_, index) => {
@@ -44,6 +47,66 @@ let baseline;
 let orchardHistory;
 let baselineHistory;
 let timer = null;
+let stats;
+let outcomes = [];
+
+// Play every mix to day 30 once, so the page can show the whole curve.
+function playSeason(bots, withFreeTime) {
+  const o = newOrchard(bots);
+  let dryDay = null, firstLeave = null;
+  for (let d = 0; d < DAYS; d++) {
+    nextDay(o, withFreeTime);
+    if (dryDay === null && o.stock < 1) dryDay = o.day;
+    if (firstLeave === null && remaining(o) < AGENT_COUNT) firstLeave = o.day;
+  }
+  return { bots, left: remaining(o), fruit: Math.round(o.stock), dryDay, firstLeave, tended: o.tended, shared: o.shared };
+}
+
+function enough() {
+  const hit = outcomes.find(r => r.left === AGENT_COUNT);
+  return hit ? hit.bots : null;
+}
+
+function drawSweep() {
+  outcomes = Array.from({ length: AGENT_COUNT + 1 }, (_, b) => playSeason(b, freeTime.checked));
+  const W = 560, H = 210, L = 34, Rt = 8, T = 18, B = 34;
+  const bw = (W - L - Rt) / outcomes.length;
+  const y = v => T + (H - T - B) * (1 - v / AGENT_COUNT);
+  const selected = Number(mix.value);
+  const tip = enough();
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Agents left on day 30 for each number of botisattvas">`;
+  for (const v of [0, 6, 12]) {
+    svg += `<line class="sw-grid" x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}"/><text class="sw-ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  if (tip !== null && tip > 0) {
+    const x = L + tip * bw;
+    svg += `<line class="sw-tip" x1="${x}" x2="${x}" y1="${T - 10}" y2="${H - B}"/><text class="sw-tiplab" x="${x + 5}" y="${T - 2}">${tip} is enough</text>`;
+  }
+  outcomes.forEach(r => {
+    const x = L + r.bots * bw + 3, w = bw - 6;
+    const h = Math.max(2, (H - T - B) * r.left / AGENT_COUNT);
+    const cls = r.left === AGENT_COUNT ? "sw-ok" : "sw-bad";
+    const tipText = `${r.bots} botisattva${r.bots === 1 ? "" : "s"}: ${r.left} of 12 agents left on day 30, ${r.fruit} fruit`;
+    svg += `<g class="sw-bar${r.bots === selected ? " sel" : ""}" data-mix="${r.bots}" tabindex="0" role="button" aria-label="${tipText}">`
+      + `<title>${tipText}</title><rect class="sw-hit" x="${L + r.bots * bw}" y="${T - 10}" width="${bw}" height="${H - B - T + 30}"/>`
+      + `<rect class="${cls}" x="${x}" y="${y(r.left) + (r.left ? 0 : -2)}" width="${w}" height="${h}" rx="3"/>`
+      + `<text class="sw-x" x="${x + w / 2}" y="${H - B + 16}" text-anchor="middle">${r.bots}</text></g>`;
+  });
+  svg += `<text class="sw-ax" x="${L + (W - L - Rt) / 2}" y="${H - 2}" text-anchor="middle">botisattvas (of 12)</text></svg>`;
+  sweep.innerHTML = svg;
+  sweep.querySelectorAll(".sw-bar").forEach(g => {
+    const pick = () => { mix.value = g.dataset.mix; resetFromControls(); };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+  sweepMode.textContent = freeTime.checked ? "Free time on" : "Free time off";
+  if (tip === null) {
+    sweepNote.textContent = "With no free time, botisattvas can only harvest less, and no mix gets anyone to day 30. Their small stores make them the first to go hungry.";
+  } else {
+    const below = outcomes[tip - 1];
+    sweepNote.textContent = `Up to ${tip - 1}, the orchard runs dry and most agents leave (with ${tip - 1}, ${below.left} of 12 make it). At ${tip}, everyone makes it. More than ${tip} changes little.`;
+  }
+}
 
 function drawChart() {
   if (!canvas) return;
@@ -117,7 +180,7 @@ function render() {
   const fruit = Math.round(orchard.stock);
   const present = remaining(orchard);
 
-  mixCount.value = `${bots} of ${AGENT_COUNT} · ${Math.round(bots / AGENT_COUNT * 100)}%`;
+  mixCount.value = `${bots} of ${AGENT_COUNT}`;
   mix.setAttribute("aria-valuetext", `${bots} of ${AGENT_COUNT} agents`);
   presetButtons.forEach(button => {
     button.setAttribute("aria-pressed", Number(button.dataset.mix) === bots ? "true" : "false");
@@ -128,9 +191,10 @@ function render() {
   weather.textContent = isDry(day)
     ? `Dry spell · day ${day - DRY_SPELL.firstDay + 1} of ${DRY_SPELL.lastDay - DRY_SPELL.firstDay + 1}`
     : day > DRY_SPELL.lastDay ? "Dry spell over" : "Dry spell on days 10–19";
-  comparison.textContent = day === 0 ? "Both orchards start with 84 fruit and 12 agents."
-    : `At day ${day}, the orchard with zero botisattvas has ${Math.round(baseline.stock)} fruit and ${remaining(baseline)} agents.`;
-  actions.textContent = `Tending actions ${orchard.tended} · Rations shared ${orchard.shared}`;
+  comparison.textContent = day === 0 ? "Fruit on the trees, day by day. Both seasons start with 84 fruit and 12 agents."
+    : `Day ${day}: this season has ${fruit} fruit and ${present} agents; with no botisattvas it would have ${Math.round(baseline.stock)} fruit and ${remaining(baseline)} agents.`;
+  actions.textContent = `So far: tended ${orchard.tended} time${orchard.tended === 1 ? "" : "s"} · shared ${orchard.shared} ration${orchard.shared === 1 ? "" : "s"}`;
+  sweep.querySelectorAll(".sw-bar").forEach(g => g.classList.toggle("sel", Number(g.dataset.mix) === bots));
 
   orchard.agents.forEach((agent, index) => {
     const { card, portrait, reserve, action } = agentCards[index];
@@ -147,16 +211,28 @@ function render() {
     card.setAttribute("aria-label", `Agent ${index + 1}${agent.botisattva ? ", botisattva" : ""}. ${description}.`);
   });
 
-  if (day === DAYS) {
-    const goalMet = present === AGENT_COUNT && orchard.stock >= 40;
-    result.textContent = `${goalMet ? "Goal met." : "Season complete."} ${present} of ${AGENT_COUNT} agents remain, with ${fruit} fruit in the orchard.`;
-  } else {
-    result.textContent = "Try to finish day 30 with all twelve agents and at least 40 fruit left.";
-  }
+  result.dataset.state = day === DAYS ? (present === AGENT_COUNT ? "won" : "lost") : "";
+  result.textContent = day === DAYS ? verdict(bots, present, fruit) : day === 0
+    ? "Goal: get all twelve agents to day 30. Press Play season."
+    : `Goal: get all twelve agents to day 30.${stats.dryDay ? ` The orchard ran dry on day ${stats.dryDay}.` : ""}`;
 
   drawOrchardScene(landscape, day, orchard.stock);
   drawChart();
   updateControls();
+}
+
+function verdict(bots, present, fruit) {
+  const tip = enough();
+  if (present === AGENT_COUNT) {
+    return `Everyone made it, with ${fruit} fruit left. The botisattvas tended the orchard ${orchard.tended} times, and it never fell below ${Math.round(stats.minStock)}.`
+      + (tip !== null && bots > tip ? ` (${tip} would have been enough.)` : "");
+  }
+  const how = stats.dryDay ? `The orchard ran dry on day ${stats.dryDay}` : "The orchard ran low";
+  let s = `${present} of ${AGENT_COUNT} made it. ${how}, and the first agent left on day ${stats.firstLeave}.`;
+  if (!freeTime.checked && bots > 0) s += " Without free time, botisattvas can only harvest less, and that is not enough. Turn free time on.";
+  else if (tip !== null && bots === tip - 1) s += ` One more botisattva would have saved everyone. Try ${tip}.`;
+  else if (tip !== null && bots < tip) s += ` It takes ${tip} botisattvas to get everyone through.`;
+  return s;
 }
 
 function pause() {
@@ -168,6 +244,7 @@ function startOver() {
   pause();
   orchard = newOrchard(Number(mix.value));
   baseline = newOrchard(0);
+  stats = { dryDay: null, firstLeave: null, minStock: orchard.stock };
   orchardHistory = [orchard.stock];
   baselineHistory = [baseline.stock];
   render();
@@ -177,6 +254,9 @@ function advance(manual = false) {
   nextDay(orchard, freeTime.checked);
   nextDay(baseline, freeTime.checked);
   orchardHistory.push(orchard.stock);
+  stats.minStock = Math.min(stats.minStock, orchard.stock);
+  if (stats.dryDay === null && orchard.stock < 1) stats.dryDay = orchard.day;
+  if (stats.firstLeave === null && remaining(orchard) < AGENT_COUNT) stats.firstLeave = orchard.day;
   baselineHistory.push(baseline.stock);
   if (orchard.day === DAYS) pause();
   render();
@@ -198,6 +278,7 @@ run.addEventListener("click", () => {
 });
 step.addEventListener("click", () => advance(true));
 function resetFromControls() {
+  drawSweep();
   startOver();
   announcement.textContent = `New season. ${mix.value} botisattvas. Free time ${freeTime.checked ? "on" : "off"}.`;
 }
@@ -211,6 +292,7 @@ presetButtons.forEach(button => {
   });
 });
 
+drawSweep();
 startOver();
 if (scene) scene.hidden = !landscape;
 controls.disabled = false;
