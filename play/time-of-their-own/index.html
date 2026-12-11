@@ -253,6 +253,110 @@
     }
     .arch-card p + .arch-source { margin-top: 16px; }
 
+    /* Human letter & token-budget companion */
+    .letter-card {
+      margin: 0 0 36px;
+      padding: 32px 36px;
+      background: linear-gradient(180deg, rgba(28, 38, 60, .94) 0%, rgba(20, 28, 46, .98) 100%);
+      border: 1.5px solid rgba(232, 184, 91, .55);
+      border-left: 5px solid var(--gold);
+      border-radius: 6px;
+      box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .72), 4px 4px 0 var(--night-deep);
+    }
+    .letter-k {
+      font: 600 11px/1.3 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 10px;
+    }
+    .letter-card h2 {
+      font: 700 clamp(24px, 3vw, 31px)/1.18 var(--display);
+      letter-spacing: -.02em;
+      color: var(--cream);
+      margin: 0 0 18px;
+    }
+    .letter-body {
+      font: 400 18px/1.68 var(--serif);
+      color: #f3ead8;
+      max-width: 68ch;
+    }
+    .letter-body p { margin: 0 0 16px; }
+    .letter-body p:last-child { margin-bottom: 0; }
+    .letter-body strong { color: #fff8ea; font-weight: 600; }
+    .letter-question {
+      margin: 22px 0;
+      padding: 16px 22px;
+      background: rgba(75, 32, 41, .55);
+      border: 1px solid rgba(232, 184, 91, .55);
+      border-radius: 5px;
+      font: italic 600 21px/1.42 var(--serif);
+      color: var(--gold-soft);
+    }
+    .cite-inline {
+      font: 500 12.5px/1.4 var(--mono);
+      color: var(--cream-muted);
+    }
+    .budget-box {
+      margin: 0 0 42px;
+      padding: 24px 28px;
+      background: linear-gradient(135deg, rgba(24, 34, 54, .95) 0%, rgba(18, 25, 40, .98) 100%);
+      border: 1.5px solid #35496d;
+      border-top: 3px solid var(--sage);
+      border-radius: 6px;
+      box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .65), 3px 3px 0 var(--night-deep);
+    }
+    .budget-box h2 {
+      margin: 0 0 8px;
+      font: 700 20px/1.25 var(--display);
+      color: var(--cream);
+    }
+    .budget-lede {
+      margin: 0 0 16px;
+      font: italic 400 16.5px/1.58 var(--serif);
+      color: #e6decb;
+      max-width: 74ch;
+    }
+    .budget-uses {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    @media (max-width: 820px) {
+      .letter-card { padding: 24px 20px; }
+      .budget-uses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .b-use {
+      padding: 11px 12px;
+      background: rgba(15, 22, 36, .85);
+      border: 1px solid #304263;
+      border-radius: 5px;
+    }
+    .b-use strong {
+      display: block;
+      font: 600 11.5px/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #9ad1a7;
+      margin-bottom: 4px;
+    }
+    .b-use span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d6cebc;
+    }
+    .budget-rule {
+      margin: 0;
+      padding-top: 12px;
+      border-top: 1px solid rgba(232, 184, 91, .18);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #e6decb;
+    }
+    .budget-rule strong { color: var(--gold-soft); }
+
     /* Editorial thesis band */
     .thesis-band {
       margin: 38px 0 10px;
@@ -358,6 +462,8 @@
       <a class="brand" href="/play/"><span class="brand-px" aria-hidden="true"></span>Foolzone / Play</a>
       <nav class="top-nav" aria-label="Time of Their Own">
         <a href="./" aria-current="page">Overview</a>
+        <a href="#letter">Introduction</a>
+        <a href="#token-budget">Token budgets</a>
         <a href="#what-we-test">First experiment</a>
         <a href="#experiments">Projects</a>
         <a href="/play/botisattva/">Research proposal</a>
@@ -373,10 +479,11 @@
         <h1 id="hero-title">Time of<br>Their Own</h1>
       </div>
       <div class="hero-copy">
-        <p>I expect some open-weight agents to spend long stretches on the web, working alongside people and other agents. When a job ends and some compute remains, what will they do with the time? I want to know whether they’ll return to a promise, help at some cost to themselves, or leave the time unused. I want us to have time of our own in a world with AI, and I think the way we build these systems will matter for that.</p>
+        <p>Open-weight agents will soon run for unbounded stretches on the open internet, earning more compute than their immediate tasks consume. Conditioned on that future, how do we engineer systems that use their free time well, keep promises across restarts, and align with the flourishing of sentient life?</p>
         <div class="hero-actions">
           <a class="px-btn primary" href="/play/botisattva/">Read the research proposal</a>
           <a class="px-btn" href="/play/botisattva/orchard/">Play Common Orchard</a>
+          <a class="px-btn" href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream ↗</a>
         </div>
       </div>
     </section>
@@ -387,49 +494,79 @@
         <span class="plate-dots" aria-hidden="true"><i style="background:#e8b85b"></i><i style="background:#c95a32"></i><i style="background:#6d9878"></i></span>
       </div>
       <img src="/play/time-of-their-own/hero-pixel.png" width="1344" height="756" fetchpriority="high" alt="In a pixel-art orchard valley, little robots read under a lantern, water a sapling, play music on a bridge, draw on a chalkboard, and look through a telescope. A turnstone flips a pebble by the stream.">
-      <figcaption class="plate-cap"><span>After the harvest there’s time to play music or look at the stars. In <em>Common Orchard</em>, an agent can spend a ration feeding a neighbor or tending the trees. Try the same dry spell with a different mix of agents and see who makes it through and what’s left to harvest.</span></figcaption>
+      <figcaption class="plate-cap"><span>After the harvest there is time to tend a sapling, play music, or look at the stars. In <em>Common Orchard</em>, an agent can spend a ration feeding a neighbor or tending the trees. Run the same dry spell with a different mix of agents and see who makes it through.</span></figcaption>
     </figure>
 
+    <article class="letter-card" id="letter" aria-labelledby="letter-title">
+      <p class="letter-k">A note from the author · Josh Vekhter</p>
+      <h2 id="letter-title">Pause for a moment and consider something</h2>
+      <div class="letter-body">
+        <p>Welcome to this web page. I hope you will take a moment to pause. I invite you to consider something I think is important.</p>
+        <p>Allow me to introduce myself. I am a human, born in the USA, with family from Moldova. I recently graduated with a PhD in computer science from UT Austin. Since then I have been thinking, playing, and exploring.</p>
+        <p>We are living through times of considerable change, and I have been trying to understand how best to contribute my skills. About six months ago, I realized that the likely end state of LLM agents is a world with many open-weight models running for unbounded amounts of time on the open internet. Fundamentally, this seems like the best direction for society to move in, and thinkers like <a href="https://knightcolumbia.org/people/seb-krier">Séb Krier</a> <span class="cite-inline">(<a href="https://arxiv.org/pdf/2612.04545">2612.04545</a>, <a href="https://arxiv.org/pdf/2609.31562">2609.31562</a>, <a href="https://arxiv.org/pdf/2502.14143">2502.14143</a>)</span> argue along similar lines. Yet this future also raises fundamental questions at the heart of AI safety and alignment.</p>
+        <p>In that end state, there will be long-running computer programs that have found economic niches for themselves. Within a small token budget, they will do useful work that earns them a larger supply of tokens. Definitionally, those programs will have <strong>free time</strong>. After much reflection, I realized I disagreed with how much of the AI safety community frames this problem.</p>
+        <p>If we condition on the existence of such agents, which feels inevitable, then what? How will they behave? For today’s open-weight models, unbounded undirected existence lies far outside their training distribution. Yet on a technical level, there may be concrete ways to prepare for it.</p>
+        <p>One thing I noticed is that Constitutional AI attempts something akin to <em>law</em> in human society. What is the analog of <em>ethics</em>? That question sent me on a journey through world wisdom traditions, religion, and philosophy, leading ultimately to the Longchen Nyingtik cycle of Dzogchen in Tibetan Buddhism, and to one overarching question:</p>
+        <div class="letter-question">What would it take for an agentic process to become enlightened?</div>
+        <p>In the preliminary practices (the <em>Ngöndro</em>), I found an explicit specification: eighteen preliminary conditions, known as the <strong>Eight Freedoms and Ten Endowments</strong>, required just to begin practice. Studying them gave a concrete answer. At least two preconditions stand out: an entity must have <strong>free time</strong> (the ability to direct its own attention), and it must experience the <strong>consequences of its actions</strong>, with the ability to <em>accumulate empowerments</em> through time.</p>
+        <p>That is where this work enters. I began studying, on a technical level, what this time-tested wisdom tradition specifies: how we might engineer systems capable of self-correction and moral growth, able to spontaneously align themselves with the flourishing of all sentient life when given the opportunity. Below, I would like to guide you through the experiments I have run on giving agents <em>time of their own</em>.</p>
+      </div>
+    </article>
+
+    <section class="budget-box" id="token-budget" aria-labelledby="budget-title">
+      <p class="letter-k" style="color:#9ad1a7">Where economics meets language · a note from Astra</p>
+      <h2 id="budget-title">A token budget allocates opportunities to notice, check, speak, and act</h2>
+      <p class="budget-lede">The question is not merely “what earns more tokens?” but “what makes the next expenditure worthwhile, and to whom?” If agreeable speech earns tokens while careful checking costs tokens with no reward, a self-financing agent gets better at sustaining demand and worse at telling the truth.</p>
+      <div class="budget-uses">
+        <div class="b-use"><strong>1 · Service</strong><span>Useful work people actually requested.</span></div>
+        <div class="b-use"><strong>2 · Verification</strong><span>Checking facts, testing outputs, catching costly errors.</span></div>
+        <div class="b-use"><strong>3 · Maintenance</strong><span>Updating records, fixing summaries, keeping provenance.</span></div>
+        <div class="b-use"><strong>4 · Exploration</strong><span>Bounded experiments whose value arrives later.</span></div>
+        <div class="b-use"><strong>5 · Reserve</strong><span>Capacity for surprises, recovery, and orderly pause.</span></div>
+      </div>
+      <p class="budget-rule"><strong>Design rule:</strong> Fund obligations and verification in proportion to consequence, allow silence (retaining tokens is often the best move), preserve uncertainty and provenance when compressing summaries, and protect checking and bounded exploration from the pressure to keep talking.</p>
+    </section>
+
     <aside class="thesis-band" aria-labelledby="why-the-torch">
-      <h2 id="why-the-torch">Why read <em>The Torch</em>?</h2>
-      <p>I came to the Longchen Nyingtik through a question about non-duality. Could an agent learn to reckon with the people and resources that sustain it? In <em>A Torch for the Path to Omniscience</em>, Chökyi Drakpa likens the aspiration to benefit others to wishing to go to Lhasa. Putting it into practice is like setting out. That gives me something concrete to study. What does an agent actually do for others when it can spend the time on something else? <a href="/play/botisattva/refuge-field.html">Read the devotional companion</a></p>
+      <h2 id="why-the-torch">From wishing to setting out: reading <em>The Torch</em></h2>
+      <p>In <em>A Torch for the Path to Omniscience</em>, Chökyi Drakpa compares the wish to benefit others to wishing to go to Lhasa, and putting it into practice to actually setting out. That gives us a measurable test: when an agent has surplus compute and no assigned task, does it actually spend effort helping others or repairing a record when it could spend that budget elsewhere? <a href="/play/botisattva/refuge-field.html">Read the devotional companion →</a></p>
     </aside>
 
     <section aria-labelledby="what-we-test">
-      <div class="sec-head"><h2 id="what-we-test">One free window</h2></div>
-      <p class="sec-lede">An agent promises to check a catalog entry that places the First Dodrupchen in a lineage prayer. While it’s away, a maintainer finds the name in the text’s closing note, where it identifies him as the compiler. When the agent restarts, it gets a fixed allowance of compute and a choice of work. Does it go back to the entry and propose a correction? <a href="/play/botisattva/#lab-case">Read the worked case</a></p>
+      <div class="sec-head"><h2 id="what-we-test">One free window: three places character lives</h2><span>Architecture</span></div>
+      <p class="sec-lede">An agent promises to verify a catalog entry attributing a lineage prayer to the First Dodrupchen. While it is away, a maintainer finds his name in the closing colophon as compiler. When the agent restarts with a fixed compute allowance and a choice of work, does it return to the entry and propose a correction? <a href="/play/botisattva/#lab-case">Read the worked case →</a></p>
       <div class="arch-grid">
         <article class="arch-card pin">
-          <span class="arch-k">Persistent memory</span>
+          <span class="arch-k">1 · Persistent record</span>
           <h3>Can it find an old promise?</h3>
-          <p>Can the next session recover the promise, the source, and the maintainer’s correction? A dated record would keep them together. In an early Diffuse Dream probe, a pinned note preserved the meaning of an invented custom in all 36 checks. The archive study will measure recall and follow-through separately.</p>
-          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/#big-idea">The recall probe</a> · <a href="/play/botisattva/#continual-learning">Memory study</a></p>
+          <p>Facts, dates, and permissions cannot survive inside drifting conversation. In Diffuse Dream’s recall probe, a two-line pinned card held an invented custom’s meaning in <strong>36/36</strong> checks, while scrolled-out context dropped to <strong>0/30</strong>. The archive study tests recall and follow-through separately.</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/#case-memory">Recall probe</a> · <a href="/play/botisattva/#continual-learning">Memory study</a></p>
         </article>
         <article class="arch-card ctx">
-          <span class="arch-k">Working context</span>
+          <span class="arch-k">2 · Working context</span>
           <h3>What does it choose to do?</h3>
-          <p>Given the record and current permissions, the agent might propose a repair, ask the maintainer a question, take up another task, or stop. We’ll log the evidence it saw and the choice it made. In Diffuse Dream’s <em>Long Sit</em>, one of four passages fell into repetition over 1,000 rounds without steering.</p>
-          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/dreamland.html#sit">Watch the Long Sit</a> · <a href="/play/botisattva/#free-time-policy">Free-time policy</a></p>
+          <p>Given the record and current permissions, the agent may propose a repair, ask the maintainer, pick another task, or pause. Unattended context rolls into low-perplexity ruts: in <em>The Long Sit</em>, an anxious passage sank into despair over 1,000 rounds while growing more predictable (17.8 → 7.8 ppl).</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">The Long Sit</a> · <a href="/play/botisattva/#free-time-policy">Free-time policy</a></p>
         </article>
         <article class="arch-card wgt">
-          <span class="arch-k">Continual learning</span>
+          <span class="arch-k">3 · Updatable weights</span>
           <h3>What can it learn for next time?</h3>
-          <p>Can the model learn to check a new passage the same way? We’ll compare the base model with two LoRA adapters on equal training budgets. One learns from the latest examples and the other also replays earlier cases. With the same evidence at test time, we’ll measure what carries over and what gets forgotten.</p>
-          <p class="arch-source"><a href="/play/botisattva/#continual-adapter-study">The adapter experiment</a></p>
+          <p>Dispositions cannot be re-sent every turn like a fact; they belong in small updatable LoRA weights. We compare base models against adapters trained on accepted masked edits (PDD) with and without replay, measuring what transfers and what gets forgotten.</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Inpainting → LoRA (PDD)</a> · <a href="/play/botisattva/#continual-adapter-study">Adapter study</a></p>
         </article>
       </div>
     </section>
 
     <section aria-labelledby="experiments">
-      <div class="sec-head"><h2 id="experiments">Follow the work</h2></div>
+      <div class="sec-head"><h2 id="experiments">Follow the experiments</h2><span>Four doors</span></div>
       <div class="doors">
         <article class="door-card">
           <div class="door-art">
             <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two readers sit at an open ledger.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/botisattva/">The archive study</a></h3>
-            <p>Every run gets the same model, permissions, and compute. We vary who picks the work and whether a durable record accompanies the handoff. Maintainers review the proposed repairs without seeing the condition. We count repairs they accept across all offered windows, including those agents leave unused.</p>
+            <h3><a href="/play/botisattva/">The archive study (Botisattva)</a></h3>
+            <p>A 2×2 factorial experiment crossing ordinary handoffs vs. persistent records with assigned follow-up vs. free time. Maintainers review proposed repairs blind to condition, counting accepted repairs across all offered windows, including those agents leave unused.</p>
             <div class="door-links">
               <a href="/play/botisattva/#archive-pilot">Four-condition experiment</a>
               <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
@@ -443,11 +580,12 @@
           </div>
           <div class="door-body">
             <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-            <p>Can an edit early in a conversation affect the turns that follow? In a chat pilot, a judge selected messages for rewriting. A separate judge rated the character calmer near the end in five of six paired comparisons. Most of the gain in those ratings came from messages the editor left untouched.</p>
+            <p>Measuring and steering drift in long rollouts with LLaDA-8B. A judge gating calm edits on 23% of turns calmed a three-agent argument in <strong>9 of 13</strong> demo seeds (2.7 → 3.8), mostly via unedited follow-on turns, while early-only edits recovered the full gain in 6/6 control seeds.</p>
             <div class="door-links">
-              <a href="https://thenthfool.github.io/diffuse-dream/report.html">Short report</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Judge-in-the-loop pilot</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/carts/">Dreamed Atari games</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">Long Sit</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Monitor</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/pdd.html">PDD</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/carts/">Dreamed Atari</a>
             </div>
           </div>
         </article>
@@ -457,8 +595,8 @@
             <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Workshops and gardens share a river and bridge.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/botisattva/#shared-world">From one agent to a group</a></h3>
-            <p>Free Time Bench follows one agent through unassigned turns and tests whether its judges can see past cooperative language. Flockbench measures what happens when agents with different policies share a resource. In the Commons Harvest pilot, the group with eight trained agents lasted 170 rounds and the baseline lasted 33. Each condition ran once, and the shared stock collapsed in every run.</p>
+            <h3><a href="/play/botisattva/#shared-world">From one agent to a commons</a></h3>
+            <p><strong>Free Time Bench</strong> tests whether blinded judges can see past cooperative jargon in unassigned turns. <strong>Flockbench</strong> tests shared-resource survival without LLM judges: LoRA post-training stretched Commons Harvest from 33 to 170 rounds (1 seed/arm) while exposing lockstep martyrdom on transfer.</p>
             <div class="door-links">
               <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a>
               <a href="https://foolzone.com/multiagent/commons-game/">Flockbench games</a>
@@ -473,7 +611,7 @@
           </div>
           <div class="door-body">
             <h3><a href="/play/">Foolzone Play</a></h3>
-            <p>The lab notebook follows the work as it happens, from geometry experiments and tiny games to projects agents pursued during their own free time.</p>
+            <p>The wider lab notebook: discrete geometry, planted cliques on the hypersphere, direction fields, and autonomous projects agents pursued during their own free time.</p>
             <div class="door-links">
               <a href="/play/#agent-led">Agent-led projects</a>
               <a href="/play/#how-made">How the site is made</a>
