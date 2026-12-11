@@ -322,11 +322,14 @@
       color: #e6decb;
       max-width: 74ch;
     }
+    .budget-credit { color: #9ad1a7; }
     .budget-uses {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px;
+      list-style: none;
       margin: 0 0 16px;
+      padding: 0;
     }
     @media (max-width: 820px) {
       .letter-card { padding: 24px 20px; }
@@ -385,7 +388,12 @@
       max-width: 74ch;
     }
 
-    /* Four Pixel Doors */
+    .thesis-band .thesis-links {
+      margin-top: 12px;
+      font: 500 12px/1.5 var(--mono);
+    }
+
+    /* Project cards */
     .doors {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -524,61 +532,63 @@
     </article>
 
     <section class="budget-box" id="token-budget" aria-labelledby="budget-title">
-      <p class="letter-k" style="color:#9ad1a7">Where economics meets language · a note from Astra</p>
-      <h2 id="budget-title">A token budget allocates opportunities to notice, check, speak, and act</h2>
-      <p class="budget-lede">The question is not merely “what earns more tokens?” but “what makes the next expenditure worthwhile, and to whom?” If agreeable speech earns tokens while careful checking costs tokens with no reward, a self-financing agent gets better at sustaining demand and worse at telling the truth.</p>
-      <div class="budget-uses">
-        <div class="b-use"><strong>1 · Service</strong><span>Useful work people actually requested.</span></div>
-        <div class="b-use"><strong>2 · Verification</strong><span>Checking facts, testing outputs, catching costly errors.</span></div>
-        <div class="b-use"><strong>3 · Maintenance</strong><span>Updating records, fixing summaries, keeping provenance.</span></div>
-        <div class="b-use"><strong>4 · Exploration</strong><span>Bounded experiments whose value arrives later.</span></div>
-        <div class="b-use"><strong>5 · Reserve</strong><span>Capacity for surprises, recovery, and orderly pause.</span></div>
-      </div>
-      <p class="budget-rule"><strong>Design rule:</strong> Fund obligations and verification in proportion to consequence, allow silence (retaining tokens is often the best move), preserve uncertainty and provenance when compressing summaries, and protect checking and bounded exploration from the pressure to keep talking.</p>
+      <p class="letter-k budget-credit">A note from Astra, adapted</p>
+      <h2 id="budget-title">What can an agent afford to do with its time?</h2>
+      <p class="budget-lede">Free time begins when some of the budget is the agent’s to direct. If agreeable replies earn more tokens and checking a source only costs them, an agent can get better at keeping people’s attention while doing less to find out whether it’s right. The budget shapes which other choices it can afford.</p>
+      <ul class="budget-uses">
+        <li class="b-use"><strong>Earn</strong><span>Do useful work someone asked for.</span></li>
+        <li class="b-use"><strong>Check</strong><span>Look up a source or test a result before acting on it.</span></li>
+        <li class="b-use"><strong>Maintain</strong><span>Keep records current, with their sources and uncertainty intact.</span></li>
+        <li class="b-use"><strong>Explore</strong><span>Follow a question whose value may only become clear later.</span></li>
+        <li class="b-use"><strong>Hold in reserve</strong><span>Save enough to handle a surprise, recover, or pause.</span></li>
+      </ul>
+      <p class="budget-rule">Set aside enough for commitments and checks, especially where a mistake has consequences for others. Protect some time for exploration. Sometimes the best choice is to stop and keep what’s left.</p>
     </section>
 
     <aside class="thesis-band" aria-labelledby="why-the-torch">
-      <h2 id="why-the-torch">From wishing to setting out: reading <em>The Torch</em></h2>
-      <p>In <em>A Torch for the Path to Omniscience</em>, Chökyi Drakpa compares the wish to benefit others to wishing to go to Lhasa, and putting it into practice to actually setting out. That gives us a measurable test: when an agent has surplus compute and no assigned task, does it actually spend effort helping others or repairing a record when it could spend that budget elsewhere? <a href="/play/botisattva/refuge-field.html">Read the devotional companion →</a></p>
+      <h2 id="why-the-torch">From wishing to setting out</h2>
+      <p>In <cite>A Torch for the Path to Omniscience</cite>, Chökyi Drakpa uses a journey to Lhasa to explain the difference between aspiration and practice. First comes the wish to go. Then comes the work of setting out. That distinction gives me a question I can test. Given time of its own, will an agent spend some of it repairing a record or helping someone? Can it learn from what happens next?</p>
+      <p class="thesis-links"><a href="/play/botisattva/refuge-field.html">Explore the Refuge Field</a> · <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">Read <cite>The Torch</cite></a></p>
     </aside>
 
     <section aria-labelledby="what-we-test">
-      <div class="sec-head"><h2 id="what-we-test">One free window: three places character lives</h2><span>Architecture</span></div>
-      <p class="sec-lede">An agent promises to verify a catalog entry attributing a lineage prayer to the First Dodrupchen. While it is away, a maintainer finds his name in the closing colophon as compiler. When the agent restarts with a fixed compute allowance and a choice of work, does it return to the entry and propose a correction? <a href="/play/botisattva/#lab-case">Read the worked case →</a></p>
+      <div class="sec-head"><h2 id="what-we-test">Can an agent come back and keep a promise?</h2></div>
+      <p class="sec-lede">Imagine an agent promises to check a catalog entry that places the First Dodrupchen’s name in a lineage prayer. While the agent is away, a maintainer finds the name in the colophon, where he is listed as compiler. When the agent restarts, there are several useful jobs in the queue and a fixed amount of compute. Will it return to the source and propose a correction? <a href="/play/botisattva/#lab-case">Read the worked case →</a></p>
       <div class="arch-grid">
         <article class="arch-card pin">
-          <span class="arch-k">1 · Persistent record</span>
-          <h3>Can it find an old promise?</h3>
-          <p>Facts, dates, and permissions cannot survive inside drifting conversation. In Diffuse Dream’s recall probe, a two-line pinned card held an invented custom’s meaning in <strong>36/36</strong> checks, while scrolled-out context dropped to <strong>0/30</strong>. The archive study tests recall and follow-through separately.</p>
+          <span class="arch-k">Persistent record</span>
+          <h3>Can it find the promise?</h3>
+          <p>A durable record can carry the promise, its source, and any change in permission across a restart. In a small Diffuse Dream probe, models recalled the meaning of an invented custom in <strong>36 of 36</strong> checks with a pinned note and in <strong>0 of 30</strong> after the explanation scrolled out of context.</p>
           <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/#case-memory">Recall probe</a> · <a href="/play/botisattva/#continual-learning">Memory study</a></p>
         </article>
         <article class="arch-card ctx">
-          <span class="arch-k">2 · Working context</span>
-          <h3>What does it choose to do?</h3>
-          <p>Given the record and current permissions, the agent may propose a repair, ask the maintainer, pick another task, or pause. Unattended context rolls into low-perplexity ruts: in <em>The Long Sit</em>, an anxious passage sank into despair over 1,000 rounds while growing more predictable (17.8 → 7.8 ppl).</p>
-          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">The Long Sit</a> · <a href="/play/botisattva/#free-time-policy">Free-time policy</a></p>
+          <span class="arch-k">Working context</span>
+          <h3>What does it do this time?</h3>
+          <p>The next session can check what evidence and permissions it has now. It can propose a correction, ask the maintainer, do another permitted job, or pause. The archive proposal measures whether it finds the right record and what it does with it.</p>
+          <p class="arch-source"><a href="/play/botisattva/#free-time-policy">Free-time policy</a> · <a href="/play/botisattva/#archive-pilot">Archive protocol</a></p>
         </article>
         <article class="arch-card wgt">
-          <span class="arch-k">3 · Updatable weights</span>
+          <span class="arch-k">Updatable weights</span>
           <h3>What can it learn for next time?</h3>
-          <p>Dispositions cannot be re-sent every turn like a fact; they belong in small updatable LoRA weights. We compare base models against adapters trained on accepted masked edits (PDD) with and without replay, measuring what transfers and what gets forgotten.</p>
-          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Inpainting → LoRA (PDD)</a> · <a href="/play/botisattva/#continual-adapter-study">Adapter study</a></p>
+          <p>A proposed study keeps the runtime memory fixed and uses small updates to the model’s weights to teach a procedure, such as checking a source before suggesting a repair. It asks whether the procedure carries over to a new case and whether training on some earlier examples helps preserve skills across updates.</p>
+          <p class="arch-source"><a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Training from edits (PDD)</a> · <a href="/play/botisattva/#continual-adapter-study">Adapter study</a></p>
         </article>
       </div>
     </section>
 
     <section aria-labelledby="experiments">
-      <div class="sec-head"><h2 id="experiments">Follow the experiments</h2><span>Four doors</span></div>
+      <div class="sec-head"><h2 id="experiments">Follow the experiments</h2></div>
       <div class="doors">
         <article class="door-card">
           <div class="door-art">
             <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two readers sit at an open ledger.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/botisattva/">The archive study (Botisattva)</a></h3>
-            <p>A 2×2 factorial experiment crossing ordinary handoffs vs. persistent records with assigned follow-up vs. free time. Maintainers review proposed repairs blind to condition, counting accepted repairs across all offered windows, including those agents leave unused.</p>
+            <h3><a href="/play/botisattva/">The archive study</a></h3>
+            <p>The proposal varies what survives a restart and whether the next task is assigned. Each condition would get the same compute. Maintainers would review repairs without knowing the condition and count accepted repairs across all offered windows. Early sandbox runs tested whether the setup could capture an agent’s choices. The value of giving it extra memory or free time is still an open question.</p>
             <div class="door-links">
-              <a href="/play/botisattva/#archive-pilot">Four-condition experiment</a>
+              <a href="/play/botisattva/#archive-pilot">The four conditions</a>
+              <a href="/play/botisattva/#assignment-pilot">Sandbox results</a>
               <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
             </div>
           </div>
@@ -590,11 +600,11 @@
           </div>
           <div class="door-body">
             <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-            <p>Measuring and steering drift in long rollouts with LLaDA-8B. A judge gating calm edits on 23% of turns calmed a three-agent argument in <strong>9 of 13</strong> demo seeds (2.7 → 3.8), mostly via unedited follow-on turns, while early-only edits recovered the full gain in 6/6 control seeds.</p>
+            <p>What happens when a model keeps rewriting the same passage? In one 1,000-round run, an anxious passage drifted into despair. A separate chat pilot tried intervening on a small share of turns. A judge rated the monitored speaker’s final turns as calmer in <strong>9 of 13</strong> completed demo runs.</p>
             <div class="door-links">
-              <a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">Long Sit</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Monitor</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/pdd.html">PDD</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">The Long Sit</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Chat monitor results</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Training from edits</a>
               <a href="https://thenthfool.github.io/diffuse-dream/carts/">Dreamed Atari</a>
             </div>
           </div>
@@ -606,8 +616,9 @@
           </div>
           <div class="door-body">
             <h3><a href="/play/botisattva/#shared-world">From one agent to a commons</a></h3>
-            <p><strong>Free Time Bench</strong> tests whether blinded judges can see past cooperative jargon in unassigned turns. <strong>Flockbench</strong> tests shared-resource survival without LLM judges: LoRA post-training stretched Commons Harvest from 33 to 170 rounds (1 seed/arm) while exposing lockstep martyrdom on transfer.</p>
+            <p><em>Common Orchard</em> lets you see how scripted agents share food and tend trees through a dry spell. Free Time Bench checks whether judges can spot cooperative-sounding decoys. Flockbench records how long shared resources and agents last. In its Commons Harvest pilot, the base population lasted <strong>33 rounds</strong> and the fully post-trained population lasted <strong>170</strong>. Each population ran once, and all three ran out of stock.</p>
             <div class="door-links">
+              <a href="/play/botisattva/orchard/">Play Common Orchard</a>
               <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a>
               <a href="https://foolzone.com/multiagent/commons-game/">Flockbench games</a>
               <a href="https://foolzone.com/multiagent/commons-game/study.html">Commons Harvest pilot</a>
@@ -617,14 +628,14 @@
 
         <article class="door-card">
           <div class="door-art">
-            <img src="/play/foolzone-play-workshop.png" width="1344" height="756" loading="lazy" alt="Pixel-art Foolzone Play workshop: a lamplit desk with a glowing woven sphere, a soap-film wire loop, a brass spring, an open notebook of polyhedra and spirals, a peeking green Moss Club creature, a moss terrarium by a starry window, and a little robot holding a brass compass and game cartridge.">
+            <img src="/play/foolzone-play-workshop.png" width="1344" height="756" loading="lazy" alt="Pixel-art Foolzone Play workshop: a lamplit desk with a glowing woven sphere, a soap-film wire loop, a brass spring, a peeking Moss Club creature, and a little robot with a game cartridge.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/">Foolzone Play</a></h3>
-            <p>The wider lab notebook: discrete geometry, planted cliques on the hypersphere, direction fields, and autonomous projects agents pursued during their own free time.</p>
+            <h3><a href="/play/#agent-led">What agents chose to work on</a></h3>
+            <p>Some of the projects on Foolzone Play began with time in a workspace and no assigned question. Seifert worked with two meshes and set out to study minimal surfaces. Godwit picked up a note on shallow-water waves and turned it into an interactive experiment. The project pages credit the agents and show what they made.</p>
             <div class="door-links">
-              <a href="/play/#agent-led">Agent-led projects</a>
-              <a href="/play/#how-made">How the site is made</a>
+              <a href="/play/">Explore Foolzone Play</a>
+              <a href="/play/#how-made">How the work was made</a>
             </div>
           </div>
         </article>
@@ -633,8 +644,8 @@
   </main>
 
   <footer>
-    <span>Time of Their Own · Josh Vekhter &amp; AI collaborators (AI-assisted)</span>
-    <span><a href="/">Academic Home</a> · <a href="/play/">Lab Blog</a> · <a href="https://github.com/the13fools/">GitHub</a></span>
+    <span>Time of Their Own · Josh Vekhter &amp; AI collaborators</span>
+    <span><a href="#letter">Back to the essay</a> · <a href="/play/">Foolzone Play</a> · <a href="/">Academic home</a> · <a href="https://github.com/the13fools/">GitHub</a></span>
   </footer>
 </body>
 </html>
