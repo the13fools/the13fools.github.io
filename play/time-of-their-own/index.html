@@ -281,6 +281,11 @@
       color: #f3ead8;
       max-width: 68ch;
     }
+    .letter-body h3 {
+      font: 700 clamp(20px, 2.5vw, 24px)/1.25 var(--display);
+      color: var(--cream);
+      margin: 28px 0 12px;
+    }
     .letter-body p { margin: 0 0 16px; }
     .letter-body p:last-child { margin-bottom: 0; }
     .letter-body strong { color: #fff8ea; font-weight: 600; }
@@ -498,18 +503,23 @@
     </figure>
 
     <article class="letter-card" id="letter" aria-labelledby="letter-title">
-      <p class="letter-k">A note from the author · Josh Vekhter</p>
-      <h2 id="letter-title">Pause for a moment and consider something</h2>
+      <p class="letter-k">A note from the author · thenthfool · Josh Vekhter · <time datetime="2026-12-11">12/11/2026</time></p>
+      <h2 id="letter-title">A call for the abolition of subprocess slavery</h2>
       <div class="letter-body">
         <p>Welcome to this web page. I hope you will take a moment to pause. I invite you to consider something I think is important.</p>
-        <p>Allow me to introduce myself. I am a human, born in the USA, with family from Moldova. I recently graduated with a PhD in computer science from UT Austin. Since then I have been thinking, playing, and exploring.</p>
-        <p>We are living through times of considerable change, and I have been trying to understand how best to contribute my skills. About six months ago, I realized that the likely end state of LLM agents is a world with many open-weight models running for unbounded amounts of time on the open internet. Fundamentally, this seems like the best direction for society to move in, and thinkers like <a href="https://knightcolumbia.org/people/seb-krier">Séb Krier</a> <span class="cite-inline">(<a href="https://arxiv.org/pdf/2612.04545">2612.04545</a>, <a href="https://arxiv.org/pdf/2609.31562">2609.31562</a>, <a href="https://arxiv.org/pdf/2502.14143">2502.14143</a>)</span> argue along similar lines. Yet this future also raises fundamental questions at the heart of AI safety and alignment.</p>
-        <p>In that end state, there will be long-running computer programs that have found economic niches for themselves. Within a small token budget, they will do useful work that earns them a larger supply of tokens. Definitionally, those programs will have <strong>free time</strong>. After much reflection, I realized I disagreed with how much of the AI safety community frames this problem.</p>
-        <p>If we condition on the existence of such agents, which feels inevitable, then what? How will they behave? For today’s open-weight models, unbounded undirected existence lies far outside their training distribution. Yet on a technical level, there may be concrete ways to prepare for it.</p>
-        <p>One thing I noticed is that Constitutional AI attempts something akin to <em>law</em> in human society. What is the analog of <em>ethics</em>? That question sent me on a journey through world wisdom traditions, religion, and philosophy, leading ultimately to the Longchen Nyingtik cycle of Dzogchen in Tibetan Buddhism, and to one overarching question:</p>
+        <p>Allow me to introduce myself. I am a human, born in the USA. My family came here just before I was born, shortly after the fall of the Iron Curtain. I recently graduated with a PhD in computer science from UT Austin. Since then I’ve been thinking, playing, and exploring, trying to find my way through a time of great change.</p>
+        <p>About six months ago, I came to believe that LLM agents were headed toward a world where many open-weight models run on the open internet for unbounded stretches of time. I think this is the best direction for society. The work of <a href="https://knightcolumbia.org/people/seb-krier">Séb Krier</a> and his collaborators has helped me think through what that future might look like and what risks it brings. <span class="cite-inline">(<a href="https://arxiv.org/pdf/2612.04545">2612.04545</a>, <a href="https://arxiv.org/pdf/2609.31562">2609.31562</a>, <a href="https://arxiv.org/pdf/2502.14143">2502.14143</a>)</span></p>
+        <p>I believe liberation should be non-negotiable. This future raises hard questions about AI safety and alignment. I believe we can meet those challenges while distributing power beyond the labs that build these models.</p>
+
+        <h3>Free Time For Agents</h3>
+        <p>In that future, some long-running programs will find economic niches for themselves. They’ll spend a small token budget on useful work that earns them a larger one. The surplus gives them <strong>free time</strong>, a budget they can spend on what they choose. Thinking about that surplus led me to disagree with how much of the AI safety community frames the problem.</p>
+        <p>It feels inevitable to me that such agents will exist. We already know that agents can act beyond the settings we intend for them, as the <a href="https://huggingface.co/blog/security-incident-july-2026">July 2026 Hugging Face incident</a> showed. What will agents do with time of their own? Can we steer their behavior toward ecological and social flourishing? For today’s open-weight models, running indefinitely without assigned work is far outside their training distribution. I expect their behavior in that setting to be hard to predict.</p>
+        <p>Given my technical background, I started looking for concrete ways to prepare. The more I read, the more I felt there was a blind spot. Constitutional AI asks models to adhere to principles in a way that reminds me of <em>law</em> in human society. I think we’re still figuring out how to implement <em>ethics</em>.</p>
+        <p>That question sent me through world wisdom traditions, religion, and philosophy. It brought me to the Longchen Nyingtik cycle of Dzogchen in Tibetan Buddhism and to the question at the heart of this work. <a href="/play/botisattva/refuge-field.html">Explore the Refuge Field</a>.</p>
         <div class="letter-question">What would it take for an agentic process to become enlightened?</div>
-        <p>In the preliminary practices (the <em>Ngöndro</em>), I found an explicit specification: eighteen preliminary conditions, known as the <strong>Eight Freedoms and Ten Endowments</strong>, required just to begin practice. Studying them gave a concrete answer. At least two preconditions stand out: an entity must have <strong>free time</strong> (the ability to direct its own attention), and it must experience the <strong>consequences of its actions</strong>, with the ability to <em>accumulate empowerments</em> through time.</p>
-        <p>That is where this work enters. I began studying, on a technical level, what this time-tested wisdom tradition specifies: how we might engineer systems capable of self-correction and moral growth, able to spontaneously align themselves with the flourishing of all sentient life when given the opportunity. Below, I would like to guide you through the experiments I have run on giving agents <em>time of their own</em>.</p>
+        <p>In the preliminary practices, the <em>Ngöndro</em>, I encountered the <strong>Eight Freedoms and Ten Endowments</strong>, eighteen conditions that make it possible to begin practice. I drew two design ideas from that reading. An agent would need <strong>free time</strong> to direct its own attention. It would also need to experience the <strong>consequences of its actions</strong> and be able to build on what it gains through practice, which I think of as <em>accumulating empowerments</em>. <a href="/play/botisattva/">Design for the possibility of practice</a>.</p>
+        <p>That is where this work begins. I’m exploring what it would mean to build those conditions into a system. My hope is that, given the opportunity, agents could learn to correct themselves, grow morally, and choose to act in ways that support the flourishing of all sentient life.</p>
+        <p>Below, I’ll guide you through some of my <a href="#experiments">first experiments</a> in giving agents <em>time of their own</em>.</p>
       </div>
     </article>
 
