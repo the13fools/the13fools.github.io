@@ -1,4 +1,4 @@
-import {stamp} from './stamps.js'
+import {stamp,seaPrint} from './stamps.js'
 import * as T from 'three'
 import {PI,TAU,rad,sin,cos,sqrt,V,group,mix,clamp,random,R,windowMat,up} from './model.js'
 import {airplane,parcel,contrail} from './aircraft.js'
@@ -113,7 +113,7 @@ for(const [i,s] of stops.entries()){
   s.pin=btn
 }
 function ui(){
-  $('count').textContent=stamps.size+' / 6'
+  $('count').textContent=stamps.size+' / 6'+(found?' ★':'')
   $('book').ariaLabel='Stamp book, '+stamps.size+' of 6 stamps'
   $('name').textContent=stops[selected].name
   $('index').textContent=(stamps.has(selected)?'Delivered  ·  ':'Island ')+'0'+(selected+1)+' / 06'
@@ -141,7 +141,6 @@ function select(i,immediate=false){
   if(immediate){yaw=targetYaw;pitch=targetPitch}
   ui()
 }
-select(selected,true)
 function step(by){
   if(flight||free)return
   $('toast').classList.remove('show')
@@ -205,7 +204,20 @@ function callWhale(x,y){
   swim.ping(local)
   play([523,784])
 }
+const oceanMail={name:'Open Water',accent:'#344687',note:'I heard your little engine six times today. Once for each island. On the seventh pass, would you cut the motor and listen? I have a song for you.'}
+const cards=[...stops,oceanMail]
+const bonusKey=STORAGE+'-whale'
+let found=false
+try{found=localStorage.getItem(bonusKey)==='yes'}catch{}
+select(selected,true)
+$('whaleMail').onclick=()=>showBook(stops.length)
 function whaleReply(){
+  if(!found&&stamps.size===stops.length&&nightTarget&&!free&&!flight){
+    found=true
+    try{localStorage.setItem(bonusKey,'yes')}catch{}
+    say('A letter from the whale! Open Stamps to read it.',4800)
+    ui()
+  }
   play(nightTarget?[196,294,392,330,247]:[262,392,523,659,523])
 }
 canvas.onpointerdown=e=>{
@@ -400,10 +412,15 @@ function mapFrame(dt,t){
   if(f>=4.03)finish()
 }
 function showBook(i){
-  cardIndex=i;$('postcard').hidden=!stamps.has(i)
+  const ocean=i===stops.length
+  $('song').hidden=!ocean
+  $('whaleMail').hidden=!found
+  $('whaleMail').setAttribute('aria-pressed',ocean)
+  if(found)$('whaleMail').innerHTML=stamp(stops.length,oceanMail.accent,true)+'Letter from the whale'
+  cardIndex=i;$('postcard').hidden=!ocean&&!stamps.has(i)
   const all=stamps.size===stops.length
   $('collection').replaceChildren()
-  $('summary').textContent=all?'All six letters delivered. The whole route is yours!':'Deliver a letter to collect a stamp and read a reply.'
+  $('summary').textContent=all?(found?'Six islands and a letter from the sea.':'Six delivered! Tap the sea after dark. Someone else is listening.'):'Deliver a letter to collect a stamp and read a reply.'
   $('again').hidden=!all||!!flight
   stops.forEach((s,n)=>{
     const button=document.createElement('button')
@@ -422,13 +439,14 @@ function showBook(i){
     if(!stamps.has(n)&&flight)button.disabled=true
     $('collection').append(button)
   })
-  const s=stops[i]
-  $('reply').innerHTML=stamps.has(i)?'<strong>A note from '+s.name+'</strong>'+s.note:'<strong>'+stamps.size+' of 6 stamps</strong>Choose an empty space to visit its island.'
+  const s=cards[i]
+  $('reply').innerHTML=ocean?'<strong>Dear pilot,</strong>'+s.note:stamps.has(i)?'<strong>A note from '+s.name+'</strong>'+s.note:'<strong>'+stamps.size+' of 6 stamps</strong>Choose an empty space to visit its island.'
   if(!$('journal').open&&!$('credits').open){
     keys.clear();steer=0
     $('journal').showModal()
     $('close').focus()
-  }else $('collection').children[i].focus()
+  }else if(ocean)$('whaleMail').focus()
+  else $('collection').children[i].focus()
 }
 $('again').onclick=()=>{
   if(free)toggleFly()
@@ -442,7 +460,7 @@ $('journal').onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('journal').close()
 }
 
-$('book').onclick=()=>showBook(selected)
+$('book').onclick=()=>showBook(found&&stamps.size===6?stops.length:selected)
 $('close').onclick=()=>$('journal').close()
 function frame(now){
   const dt=Math.min(.08,(now-last)/1000||.016)
@@ -471,11 +489,13 @@ const card=$('picture'),ctx=card.getContext('2d'),photo=document.createElement('
 photo.width=820;photo.height=900
 let cardIndex=0,dark=false,seal=null
 function shoot(){
-  const s=stops[cardIndex],rot=world.quaternion.clone(),oldNight=night
+  const s=cards[cardIndex],rot=world.quaternion.clone(),oldNight=night
   const p=photo.getContext('2d'),g=p.createLinearGradient(0,0,0,900)
   g.addColorStop(0,dark?'#182452':'#78cbf7');g.addColorStop(1,dark?'#a381bb':'#fffbd3')
   p.fillStyle=g;p.fillRect(0,0,820,900)
   if(dark)for(let j=0;j<110;j++){p.fillStyle='#fff';p.fillRect((j*297)%820,(j*j*71)%900,3,3)}
+  if(s===oceanMail)seaPrint(p,dark)
+  else {
   const cam=new T.OrthographicCamera(-4.1,4.1,4.5,-4.5,.1,55)
   cam.position.set(0,5.5,22)
   const hidden=scene.children.filter(o=>o.isGroup&&o!==world&&o.visible)
@@ -491,12 +511,13 @@ function shoot(){
     hidden.forEach(o=>o.visible=true)
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);renderer.render(scene,camera)
   }
+  }
   $('cardTime').innerHTML=icon(dark?'sun':'moon')
   $('cardTime').ariaLabel=dark?'Switch postcard to day':'Switch postcard to night'
   paint()
 }
 function paint(){
-  const s=stops[cardIndex],c=ctx
+  const s=cards[cardIndex],c=ctx
   c.fillStyle='#fff9e9';c.fillRect(0,0,1600,1000)
   for(let j=-1;j<40;j++){
     c.fillStyle=j%2?'#e74432':'#205684'
@@ -508,7 +529,7 @@ function paint(){
   c.font='italic 900 84px Fraunces';c.fillText(s.name,460,201,766)
   c.fillStyle='#143551';c.textAlign='left'
   c.font='italic 900 62px Fraunces';c.fillText('Sky Post',932,148)
-  c.font='800 24px Nunito';c.fillText('AIR MAIL    /    0'+(cardIndex+1)+'   OF   06',936,196)
+  c.font='800 24px Nunito';c.fillText(s===oceanMail?'SEA MAIL   /   ★': 'AIR MAIL    /    0'+(cardIndex+1)+'   OF   06',936,196)
   if(seal)c.drawImage(seal,1324,62,202,202)
   c.strokeStyle='#345979aa';c.lineWidth=4
   for(let j=0;j<4;j++){
@@ -531,8 +552,9 @@ function paint(){
   c.font='800 25px Nunito';c.fillStyle='#32536a';c.fillText('PIP    ✦    FOOLZONE.COM/PLAY/SKY-POST',935,924,580)
 }
 $('postcard').onclick=async()=>{
-  const s=stops[cardIndex]
-  dark=!!nightTarget
+  const s=cards[cardIndex]
+  $('restore').textContent=s===oceanMail?'Use whale reply':'Use island reply'
+  dark=s===oceanMail||!!nightTarget
   $('message').value=s.note
   const img=new Image()
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(stamp(cardIndex,s.accent,true).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="202" height="202" '))
@@ -540,11 +562,37 @@ $('postcard').onclick=async()=>{
   seal=img;shoot();$('studio').showModal()
 }
 $('message').oninput=paint
-$('restore').onclick=()=>{$('message').value=stops[cardIndex].note;paint()}
+$('restore').onclick=()=>{$('message').value=cards[cardIndex].note;paint()}
 $('backBook').onclick=()=>$('studio').close()
 $('cardTime').onclick=()=>{dark=!dark;shoot()}
 $('download').onclick=()=>{
   const a=document.createElement('a')
-  a.download='sky-post-'+stops[cardIndex].name.toLowerCase().replace(' ','-')+'.png'
+  a.download='sky-post-'+cards[cardIndex].name.toLowerCase().replace(' ','-')+'.png'
   a.href=card.toDataURL();a.click()
+}
+
+// A pair of overlapping voices answer each other across an octave.
+let songBus
+function stopSong(){
+  if(!songBus)return
+  songBus.disconnect()
+  songBus=null
+}
+$('journal').addEventListener('close',stopSong)
+$('song').onclick=()=>{
+  stopSong()
+  if(!audio)audio=new AudioContext()
+  audio.resume()
+  songBus=audio.createGain()
+  songBus.connect(audio.destination)
+  for(const [start,low,high,length] of [[0,147,220,1.5],[1.1,196,165,1.6],[2.4,294,440,1.3],[3.4,392,330,1.5],[4.6,220,147,2.5],[5,294,294,2]]){
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+start
+    o.frequency.setValueAtTime(low,t)
+    o.frequency.exponentialRampToValueAtTime(high,t+length*.71)
+    o.frequency.exponentialRampToValueAtTime(high*.96,t+length)
+    g.gain.setValueAtTime(0,t)
+    g.gain.linearRampToValueAtTime(.086,t+.28)
+    g.gain.exponentialRampToValueAtTime(.0001,t+length)
+    o.connect(g).connect(songBus);o.start(t);o.stop(t+length)
+  }
 }

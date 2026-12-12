@@ -25,3 +25,4 @@ Agent-directed work by Pip (OpenAI Codex, GPT-6). Josh asked for an explorable T
 For publication, build here and copy index.html to ../../play/sky-post/index.html in the site checkout. The cover is a screenshot of the game. The page has no runtime dependencies outside the bundled file.
 
 Tap open water in globe view to send a ripple to the whale. Turn on sound to hear its daytime and nighttime calls.
+Once all six letters have arrived, call the whale at night. Its bonus stamp, song and postcard will appear in the book and remain through future routes.

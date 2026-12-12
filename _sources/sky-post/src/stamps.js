@@ -40,3 +40,43 @@ export function stamp(i,color,earned){
     <text x="51" y="88" text-anchor="middle" style="font:800 10px Nunito;letter-spacing:1.3px" fill="${earned?'#fff7df':'#476070'}">SKY POST</text>
   </svg>`
 }
+
+art.push(`<circle cx="67" cy="30" r="12" fill="#ffbf50"/>
+<path fill="currentColor" d="M12 66Q27 60 38 66T64 66T88 66V78H12ZM32 52Q51 22 72 43Q83 61 58 62Q40 63 29 55Q19 56 16 43Q25 44 29 49Q26 40 32 35Q38 44 32 52"/>
+<circle cx="66" cy="50" r="2" fill="white"/><path d="M45 36q-1-11-8-10m10 10q2-14 8-14" stroke="currentColor" stroke-width="3" fill="none"/>`)
+
+// A linocut-style view from sea level for the one correspondent without an island.
+export function seaPrint(c,dark){
+  const path=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d))}
+  const oval=(x,y,r,h,color)=>{
+    c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,h,0,0,Math.PI*2);c.fill()
+  }
+  const paper='#fff7d9',ink='#122954',water=dark?'#16537c':'#189fac'
+  oval(643,323,81,81,dark?paper:'#ffb543')
+  for(let i=0;i<5;i++){
+    const y=521+i*78
+    c.fillStyle=[water,dark?'#103962':'#137aa1',water,ink,water][i]
+    c.beginPath();c.moveTo(0,900)
+    for(let x=0;x<=822;x+=2)c.lineTo(x,y+Math.sin(x*.016+i)*16+Math.cos(x*.033+i)*6)
+    c.lineTo(822,900);c.fill()
+  }
+  for(let j=0;j<104;j++){
+    const y=545+j*73%352
+    oval(640+Math.sin(j*13)*((y-490)*.45),y,9+j%31,2,'#ffe3a696')
+    oval(j*311%820,y,4+j%19,2,'#c5faff66')
+  }
+  c.save();c.translate(382,533);c.rotate(-.32)
+  path('M-214 12Q-280 6 -299 -78Q-229 -73 -211 -26Q-213 -94 -147 -121Q-142 -48 -179 -20C-30 -76 149 -210 260 -79C362 115 36 184 -214 12Z',ink)
+  path('M-140 39Q92 142 277 -9C283 92 83 182 -140 39Z','#9ed9da')
+  path('M-5 35Q3 116 -113 162Q-119 104 -65 52Z','#234883')
+  oval(184,-27,11,11,paper);oval(187,-29,7,7,ink)
+  c.restore()
+  for(let i=0;i<22;i++){
+    const u=i/22
+    for(const sign of [-1,1])oval(398+sign*u*u*104,428-410*u*(1-u),3+u*4,6,paper)
+  }
+  c.save();c.translate(402,280);c.rotate(.18)
+  c.fillStyle=paper;c.fillRect(-53,-36,106,72)
+  c.strokeStyle='#de4432';c.lineWidth=6;c.stroke(new Path2D('M-51 -31L0 8L51 -31'))
+  oval(0,6,11,11,'#de4432');c.restore()
+}
