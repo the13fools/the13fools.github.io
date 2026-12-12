@@ -30,3 +30,5 @@ Once all six letters have arrived, call the whale at night. Its bonus stamp, son
 ### Island radio
 
 In Free flight, the radio automatically tunes to nearby mailboxes. Choose a station with the chevrons or [ and ] to lock on. Turn until the compass points up and fly straight. A letter replaces the arrow on approach, then a check appears after delivery. Tap the station name or press T to toggle automatic tuning. Each island has a different broadcast after dark. The captions work with sound off.
+
+When you end free flight, the globe shows your latest trail. Green marks takeoff and red marks landing. A full lap measures 360°. Click the distance to toggle the trail. Replay follows the path at an accelerated pace. Only the latest completed path is kept locally. Long flights are sampled more sparsely to bound memory usage.

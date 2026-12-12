@@ -253,3 +253,23 @@ nav button,#fly{height:48px;box-shadow:var(--cast)}
  #transmission{margin:12px 0 0 54px;font-size:13px;padding:9px 12px}
 }
 @media(max-height:480px){#transmission{font-size:12px}.flying #toast{bottom:70px}}
+#route{display:flex;position:absolute;right:var(--pad);bottom:96px;border-radius:28px;background:var(--paper);box-shadow:var(--cast);padding:4px;font-size:14px}
+#route button{padding:0 13px;height:36px}
+#trace[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#route[inert]{visibility:hidden}
+@media(max-width:950px){
+ #route{bottom:157px;right:50%;transform:translateX(50%);font-size:13px;white-space:nowrap}
+ #route button{padding:0 9px;height:32px}
+}
+@media(max-width:740px){
+ #route{bottom:134px;right:auto;left:14px;transform:none}
+ body:has(#route:not([hidden])) #playBack{display:none}
+ #route button{padding:0 7px;height:36px}
+}
+@media(max-height:610px){
+ #route{bottom:16px;left:12px;right:auto;transform:none;font-size:12px}
+ #route button{padding:0 6px;height:30px}
+}
+@media(max-height:610px) and (max-width:785px){
+ #route{bottom:86px}
+}

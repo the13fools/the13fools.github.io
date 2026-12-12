@@ -1,3 +1,4 @@
+import {flightLog} from './route.js'
 import {receiver} from './radio.js'
 import {stamp,seaPrint} from './stamps.js'
 import * as T from 'three'
@@ -33,6 +34,7 @@ const rim=new T.DirectionalLight(0xe6f9ff,1.09)
 rim.position.set(5,3,-5)
 scene.add(key,hemi,rim)
 const world=group(scene)
+const log=flightLog(world)
 const sea=ocean(world),land=islands(world),sky=weather(scene),swim=whale(world)
 const {plane,update:engine}=airplane(scene),letter=parcel(scene),trail=contrail(plane)
 const STORAGE='sky-post-v1'
@@ -128,12 +130,14 @@ function ui(){
     s.pin.ariaLabel=(d?'Read reply from ':'Deliver to ')+s.name
     s.pin.innerHTML='<span class="mark">'+icon(d?'check':'letter')+'</span><span class="label">'+s.name+'</span>'
   }
+  $('route').inert=!!flight
   $('controls').hidden=free
   $('pilot').hidden=!free
   $('fly').innerHTML=free?icon('back')+'End flight':icon('plane')+'Free flight'
   document.body.classList.toggle('flying',free)
 }
 function select(i,immediate=false){
+  log.stop()
   selected=(i+stops.length)%stops.length
   const s=stops[selected]
   targetYaw=yaw+angle((-s.lon+7)*rad-yaw)
@@ -178,7 +182,7 @@ function finish(){
 const normal=V(),pin=V(),proj=V()
 function markers(){
   for(const s of stops){
-    if(free||flight){s.pin.hidden=true;continue}
+    if(free||flight||log.playing){s.pin.hidden=true;continue}
     s.anchor.getWorldPosition(normal)
     pin.copy(normal).setLength(normal.length()+.76)
     const factor=normal.dot(proj.subVectors(camera.position,normal))
@@ -222,6 +226,7 @@ function whaleReply(){
   play(nightTarget?[196,294,392,330,247]:[262,392,523,659,523])
 }
 canvas.onpointerdown=e=>{
+  log.stop()
   if(flight)return
   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()
   canvas.setPointerCapture(e.pointerId)
@@ -291,6 +296,7 @@ function toggleFly(){
   if(flight)return
   free=!free
   if(free){
+    log.begin()
     radio.reset()
     steer=bank=0
     speed=1
@@ -301,6 +307,7 @@ function toggleFly(){
     play([392,494,587])
     ui()
   }else{
+    log.finish()
     const lastDrop=flyDrop?.id
     if(flyDrop){arrive(flyDrop.id);flyDrop=null}
     letter.visible=false
@@ -311,6 +318,11 @@ function toggleFly(){
     }
     targetZoom=zoom=1
     select(nearest,true)
+    const focus=log.center()
+    if(focus){
+      yaw=targetYaw=-Math.atan2(focus.x,focus.z)
+      pitch=targetPitch=Math.asin(clamp(focus.y,-1,1))
+    }
     if(lastDrop==null)$('toast').classList.remove('show')
     else if(stamps.size===6)showBook(lastDrop)
   }
@@ -324,6 +336,7 @@ function pilot(dt,t){
   speed=mix(speed,boost?1.92:brake?.2:1,1-Math.exp(-dt*3))
   world.rotateOnWorldAxis(turnAxis,bank*1.24*dt)
   world.rotateOnWorldAxis(dir,.232*speed*dt)
+  log.record(dt,turnAxis,.232*speed*dt)
   plane.position.set(.49*bank,7.84+.06*sin(t*3.3),3.39)
   plane.rotation.set(bank*.56,PI*.5-bank*.18,.28,'YXZ')
   plane.scale.setScalar(Math.min(.355,.48*w/h))
@@ -356,6 +369,13 @@ function pilot(dt,t){
   camera.updateProjectionMatrix()
 }
 function mapFrame(dt,t){
+  const cursor=log.update(dt)
+  if(cursor){
+    targetYaw=yaw+angle(-Math.atan2(cursor.x,cursor.z)-yaw)
+    targetPitch=Math.asin(clamp(cursor.y,-1,1))-.25
+    velocityX=velocityY=0
+    targetZoom=1
+  }
   if(!pointer.size&&!flight){
     const friction=Math.exp(-11*dt)
     velocityX*=friction
@@ -507,6 +527,7 @@ function shoot(){
   const cam=new T.OrthographicCamera(-4.1,4.1,4.5,-4.5,.1,55)
   cam.position.set(0,5.5,22)
   const hidden=scene.children.filter(o=>o.isGroup&&o!==world&&o.visible)
+  if(log.path.visible)hidden.push(log.path)
   hidden.forEach(o=>o.visible=false)
   const ratio=renderer.getPixelRatio()
   try{
