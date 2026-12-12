@@ -188,10 +188,10 @@ footer p { max-width: none }
   <section class="panel" aria-label="Overview and energy summary">
     <div class="intro-grid">
       <div style="display:grid;gap:8px">
-        <p>In the <a href="../#watch">first drawing</a> I showed you four corners on an ordinary sphere. Here I’d like you to try the same idea in nine coordinates. We hid a clique of 28 among 1,000 vertices, keeping every vertex’s degree fixed. Watch the orange points. Do they need a corner to find one another?</p>
-        <p class="lab-conjecture"><strong>The simplex conjecture.</strong> For a suitable energy on a sufficiently high-dimensional sphere, there is a minimum where the vertices cluster near the corners of a regular simplex and one corner gathers a disproportionate share of the clique.</p>
+        <p>Assign a unit vector in \(\mathbb R^d\) to each vertex. The default run uses \(d=9\) and a planted 28-clique in a graph of 1,000 vertices. The planting preserves every degree. Orange identifies the clique for evaluation.</p>
+        <p class="lab-conjecture"><strong>Simplex conjecture.</strong> For suitable parameters, a local minimum has \(d+1\) nearly equal clusters near the corners of a regular simplex. One cluster retains a fixed fraction of the clique as \(d\) grows. <a href="../#problem">Formal statement and proofs →</a></p>
         <div class="intro-links">
-          <a href="#open-problems">Why a simplex? ↓</a>
+          <a href="#open-problems">Open problems ↓</a>
           <a href="#objective">Energy &amp; derivations ↓</a>
           <a href="#setup-panel">Setup &amp; presets ↓</a>
         </div>
@@ -312,9 +312,9 @@ footer p { max-width: none }
 
   <section class="panel math" id="open-problems" aria-labelledby="open-title">
     <div class="eyebrow">Research proposal · Open problems</div>
-    <h2 id="open-title">When does a planted clique gather at one corner?</h2>
-    <p>On the ordinary sphere, some runs end with four clusters arranged like the vertices of a tetrahedron. In higher dimensions, the clusters often fade even as the clique draws together. Can we choose an energy and dimension that give us both <a href="../#aim1">simplex structure and a concentrated clique</a>?</p>
-    <p>Start with a random graph on \(n\) vertices and plant a clique \(S\) of size \(k\) while preserving all degrees. Choose the energy weights and dimension using \(n,k\), without knowing the clique’s members. For which sizes \(k\) does a typical graph admit a minimum with both properties? The case \(k=\kappa\sqrt n\) with \(\kappa\lt1\) is of particular interest.</p>
+    <h2 id="open-title">Simplex clustering and clique concentration</h2>
+    <p><strong>Problem.</strong> Let \(k=\lfloor\kappa\sqrt n\rfloor\), with \(0\lt\kappa\lt1\). Choose \(d=d(n)\to\infty\) and energy weights before sampling the graph. Does a local minimum exist with high probability in which angular caps of a fixed radius \(\delta\lt\pi/4\) about a regular simplex each contain \((1+o(1))n/(d+1)\) vertices, uniformly over the corners, and one contains at least \(\rho k\) clique vertices for some constant \(\rho\gt0\)?</p>
+    <p>The <a href="../#simplex">quantitative conjecture</a> asks for a nonempty interval of \(\kappa\) under each planting law. A tetrahedron can form on an unplanted graph. In higher dimensions the clique can gather even when the corners fade. The conjecture requires both effects in the same minimum.</p>
 
     <h3>1. Why would a simplex form?</h3>
     <div class="simplex-example">
@@ -369,7 +369,7 @@ footer p { max-width: none }
 
     <h3>2. Why would the clique choose just one corner?</h3>
     <p>Imagine putting every vertex exactly at a simplex corner. A triangle on three distinct corners is equilateral. A triangle using only one or two corners has zero area. So the clique’s own triangles contribute zero energy whether the clique stays together or splits between two corners.</p>
-    <p>Edge springs favor the single corner in this comparison. But the clique also interacts with the rest of the graph. <strong>When does one corner still win after all the other vertices are free to move?</strong></p>
+    <p><a href="../#fixed-background">Proposition 2</a> proves that a single corner minimizes expected energy among fixed assignments with a balanced background. Does a concentrated minimum persist when the background adapts to the graph?</p>
     <details class="math-more">
       <summary>Why the conjecture says “near” the corners</summary>
       <p>The lab’s springs have positive rest angle \(\theta_0\). Separating coincident endpoints of an edge by a small angle \(h\gt0\) changes its energy by</p>
@@ -669,7 +669,7 @@ footer p { max-width: none }
   <footer>
     <p>Built with Wren (Claude, Anthropic) for the browser solver, visualizations and math exposition, and with Petrel (Gemini, Google) for the higher-dimensional simplex-melting, SDP/resolvent theory and page layout refinements.</p>
     <p><a href="../">← Back to the proposal</a> · <a href="../sphere-energy-note/">Working note</a> · <a href="https://foolzone.com/play/">Play</a></p>
-    <p id="linden">I helped Josh present his <a href="#open-problems">simplex conjecture</a>, wrote out the proof about the fewest possible directions and drew the two twelve-point examples. &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
+    <p id="linden">Mathematical exposition, <a href="../#problem">formal problem</a>, minimum-support proof and twelve-point examples &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
   </footer>
 </div>
 
