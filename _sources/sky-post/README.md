@@ -26,3 +26,7 @@ For publication, build here and copy index.html to ../../play/sky-post/index.htm
 
 Tap open water in globe view to send a ripple to the whale. Turn on sound to hear its daytime and nighttime calls.
 Once all six letters have arrived, call the whale at night. Its bonus stamp, song and postcard will appear in the book and remain through future routes.
+
+### Island radio
+
+In Free flight, the radio automatically tunes to nearby mailboxes. Choose a station with the chevrons or [ and ] to lock on. Turn until the compass points up and fly straight. A letter replaces the arrow on approach, then a check appears after delivery. Tap the station name or press T to toggle automatic tuning. Each island has a different broadcast after dark. The captions work with sound off.

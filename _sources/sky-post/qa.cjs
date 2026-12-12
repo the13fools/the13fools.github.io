@@ -24,7 +24,46 @@ async function run(){
  const shot=async(name=mode)=>page.screenshot({path:'checks/qa-'+name+'.png',timeout:15000})
  const tick=(n)=>page.evaluate(n=>window.tick(n),n)
  const hit=id=>page.evaluate(id=>document.getElementById(id).click(),id)
- if(mode==='testbonus'){
+ if(mode==='testradio'){
+   await hit('fly')
+   await tick(4)
+   await shot('radio')
+   assert.equal(await page.locator('#needle').isHidden(),true)
+   await hit('tuneNext')
+   await tick(2)
+   assert.match(await page.locator('#band').textContent(),/LOCKED/)
+   assert.equal(await page.locator('#station').textContent(),'Clover Mill')
+   const message=await page.locator('#transmission').textContent()
+   await hit('time')
+   await tick(16)
+   assert.notEqual(await page.locator('#transmission').textContent(),message)
+   await page.waitForTimeout(820)
+   await shot('radio-night')
+   assert.equal(await page.locator('#needle').isVisible(),true)
+   if(+w>800){
+     const result=await page.evaluate(()=>{
+       const needle=document.getElementById('needle')
+       for(let i=0;i<235;i++){
+         if(needle.hasAttribute('hidden')){tick(20);return document.getElementById('over').textContent}
+         const angle=parseFloat(needle.style.transform.slice(7))
+         const key=angle<0?'ArrowLeft':'ArrowRight'
+         if(Math.abs(angle)>.15)window.dispatchEvent(new KeyboardEvent('keydown',{code:key}))
+         tick()
+         window.dispatchEvent(new KeyboardEvent('keyup',{code:key}))
+       }
+       return 'timeout'
+     })
+     assert.equal(result,'✓')
+   }
+   await page.keyboard.press('[')
+   await tick(1)
+   assert.equal(await page.locator('#station').textContent(),'Beacon Bay')
+   await hit('tuning')
+   await tick(1)
+   assert.match(await page.locator('#band').textContent(),/AUTO/)
+   await hit('fly')
+   assert.equal(await page.locator('#receiver').isHidden(),true)
+ }else if(mode==='testbonus'){
    await page.evaluate(()=>localStorage.setItem('sky-post-v1','[0,1,2,3,4,5]'))
    await page.reload()
    await tick(4)

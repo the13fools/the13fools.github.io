@@ -1,6 +1,7 @@
+import {receiver} from './radio.js'
 import {stamp,seaPrint} from './stamps.js'
 import * as T from 'three'
-import {PI,TAU,rad,sin,cos,sqrt,V,group,mix,clamp,random,R,windowMat,up} from './model.js'
+import {PI,TAU,rad,sin,cos,sqrt,V,group,mix,clamp,random,R,windowMat} from './model.js'
 import {airplane,parcel,contrail} from './aircraft.js'
 import {stops,islands} from './islands.js'
 import {ocean,weather,whale} from './sea.js'
@@ -272,7 +273,11 @@ window.onkeydown=e=>{
   keys.add(e.code)
   if(e.repeat||flight)return
   if(e.code==='KeyF'||(e.code==='Escape'&&free))toggleFly()
-  else if(free)return
+  else if(free){
+    if(e.code==='BracketLeft'||e.code==='BracketRight')radio.tune(e.code==='BracketLeft'?-1:1)
+    else if(e.code==='KeyT')$('tuning').click()
+    return
+  }
   else if(e.code==='ArrowRight')step(1)
   else if(e.code==='ArrowLeft')step(-1)
   else if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){
@@ -281,10 +286,12 @@ window.onkeydown=e=>{
   else if(e.key==='-')targetZoom=Math.max(.7,targetZoom-.23)
   else if(e.code==='KeyR'){targetZoom=1;select(selected)}
 }
+const radio=receiver(stops,play)
 function toggleFly(){
   if(flight)return
   free=!free
   if(free){
+    radio.reset()
     steer=bank=0
     speed=1
     flyDrop=null
@@ -309,13 +316,13 @@ function toggleFly(){
   }
 }
 $('fly').onclick=toggleFly
-const dir=V(1,0,0)
+const dir=V(1,0,0),turnAxis=V(0,7.84,3.39).normalize()
 function pilot(dt,t){
   const l=keys.has('KeyA')||keys.has('ArrowLeft'),r=keys.has('KeyD')||keys.has('ArrowRight')
   const boost=keys.has('KeyW')||keys.has('ArrowUp'),brake=keys.has('KeyS')||keys.has('ArrowDown')
   bank=mix(bank,l?-1:r?1:steer,1-Math.exp(-dt*4))
   speed=mix(speed,boost?1.92:brake?.2:1,1-Math.exp(-dt*3))
-  world.rotateOnWorldAxis(up,bank*1.24*dt)
+  world.rotateOnWorldAxis(turnAxis,bank*1.24*dt)
   world.rotateOnWorldAxis(dir,.232*speed*dt)
   plane.position.set(.49*bank,7.84+.06*sin(t*3.3),3.39)
   plane.rotation.set(bank*.56,PI*.5-bank*.18,.28,'YXZ')
@@ -344,6 +351,7 @@ function pilot(dt,t){
       letter.visible=false
     }
   }
+  radio.update(dt,plane.position,nightTarget,stamps)
   camera.fov=52
   camera.updateProjectionMatrix()
 }

@@ -219,3 +219,37 @@ nav button,#fly{height:48px;box-shadow:var(--cast)}
 #whaleMail{margin:14px auto 0;background:#e1eef4;padding:4px 18px 4px 9px;font-size:14px}
 #whaleMail svg{width:44px;height:44px;stroke:none;transform:rotate(-7deg)}
 #whaleMail[aria-pressed=true]{color:white;background:#344687}
+/* The receiver takes the place of the wordmark during free flight. */
+.flying .brand{visibility:hidden}
+#receiver{display:none;position:absolute;top:max(25px,env(safe-area-inset-top));left:var(--pad);width:298px;pointer-events:none}
+.flying #receiver{display:block}
+#radioPanel{display:flex;align-items:center;padding:7px 8px;background:var(--paper);border-radius:32px;box-shadow:var(--cast);pointer-events:auto}
+#radioPanel button{height:44px;min-width:37px;background:transparent}
+#radioPanel button:hover{background:#1836500d}
+#radioPanel #tuning{flex:1;flex-direction:column;gap:2px;border-radius:14px}
+#band{font-size:10px;letter-spacing:.08em;color:#47677b;white-space:pre}
+#station{font:900 18px Fraunces;letter-spacing:-.035em}
+#dial{width:44px;height:44px;border:2px solid #bdd1cf;border-radius:50%;display:grid;place-items:center;background:#e4f2ef;color:#d43b2a}
+#needle{width:32px;height:32px}
+#over{font-size:22px;color:#087e82}
+#transmission{margin:11px 0 0;padding:12px 16px;background:#112f49ed;color:#fff9e9;border-radius:17px;font-size:15px;line-height:1.4;text-wrap:pretty;box-shadow:var(--cast)}
+@media(max-width:1100px){
+ .flying #toast{top:auto;bottom:115px;font-size:13px}
+}
+@media(max-width:700px){
+ .flying header{top:11px;right:12px;left:auto}
+ .flying .brand{display:none}
+ .flying nav{gap:5px}
+ .flying nav button{width:36px;height:36px}
+ .flying #book{width:auto;padding:0 9px;gap:4px}
+ .flying #book span{display:none}
+ .flying #count{padding:0;background:none;color:var(--ink)}
+ #receiver{left:10px;top:8px;width:min(294px,calc(100vw - 20px))}
+ #radioPanel{width:min(196px,calc(100vw - 179px));display:grid;grid-template-columns:31px 1fr 31px;padding:2px 1px;border-radius:22px}
+ #radioPanel button{height:40px;min-width:0}
+ #band{font-size:8px;letter-spacing:0}
+ #station{font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
+ #dial{position:absolute;top:56px;left:1px;box-shadow:var(--cast)}
+ #transmission{margin:12px 0 0 54px;font-size:13px;padding:9px 12px}
+}
+@media(max-height:480px){#transmission{font-size:12px}.flying #toast{bottom:70px}}
