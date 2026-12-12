@@ -3,8 +3,8 @@ export const DAYS = 30;
 export const CAPACITY = 120;
 export const DRY_SPELL = { firstDay: 10, lastDay: 19 };
 
-const STARTING_STOCK = 84;
-const STARTING_RESERVES = [5, 4, 0, 3, 6, 4, 5, 1, 7, 4, 5, 3];
+export const STARTING_STOCK = 84;
+export const STARTING_RESERVES = [5, 4, 0, 3, 6, 4, 5, 1, 7, 4, 5, 3];
 const BOTISATTVA_ORDER = [4, 8, 1, 10, 6, 0, 11, 3, 9, 5, 2, 7];
 
 // Daily regrowth by how much fruit is on the trees: slow when nearly bare or nearly full, fastest in between.
@@ -38,6 +38,8 @@ export function newOrchard(botisattvas) {
     })),
     tended: 0,
     shared: 0,
+    // Where every fruit came from and went, for the season's ledger.
+    ledger: { regrown: 0, tendFruit: 0, tendCost: 0, eaten: 0, lostFull: 0 },
   };
 }
 
@@ -50,7 +52,7 @@ function requestedHarvest(agent, index, stock) {
   return Math.min(3, Math.max(0, target + 1 - agent.reserve));
 }
 
-export function nextDay(orchard, freeTime) {
+export function nextDay(orchard, freeTime, tendGain = TEND_GAIN) {
   if (orchard.day >= DAYS) return;
   const { agents } = orchard;
   const requests = agents.map((agent, index) => requestedHarvest(agent, index, orchard.stock));
@@ -92,9 +94,11 @@ export function nextDay(orchard, freeTime) {
         orchard.shared++;
       } else if (agent.reserve >= tendingGate && stock + tending < 84) {
         agent.reserve -= 1;
-        tending += TEND_GAIN;
+        tending += tendGain;
         agent.action = "Tended";
         orchard.tended++;
+        orchard.ledger.tendCost++;
+        orchard.ledger.tendFruit += tendGain;
       }
     }
   }
@@ -104,6 +108,7 @@ export function nextDay(orchard, freeTime) {
     if (agent.reserve >= 1) {
       agent.reserve = Math.max(0, agent.reserve - 1);
       agent.hungryDays = 0;
+      orchard.ledger.eaten++;
     } else {
       agent.reserve = 0;
       agent.hungryDays++;
@@ -114,8 +119,11 @@ export function nextDay(orchard, freeTime) {
     }
   }
 
-  stock += regrowth(stock, isDry(orchard.day + 1));
-  orchard.stock = Math.min(CAPACITY, stock + tending);
+  const grown = regrowth(stock, isDry(orchard.day + 1));
+  orchard.ledger.regrown += grown;
+  const total = stock + grown + tending;
+  orchard.ledger.lostFull += Math.max(0, total - CAPACITY);
+  orchard.stock = Math.min(CAPACITY, total);
   orchard.day++;
 }
 

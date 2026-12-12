@@ -176,3 +176,30 @@ button:disabled { opacity: 0.48; }
 .why li { margin-block: 0.45rem; }
 .why p { max-width: 68ch; margin: 0; }
 @media (max-width: 42rem) { .explain { grid-template-columns: 1fr; } }
+
+/* Where the fruit comes from (2026-12-12): the budget, the live ledger, and the tending-return grid. */
+.budget { margin-top: 1rem; }
+.budget-sub { margin: 1.2rem 0 0; font: 400 1.35rem/1.2 var(--serif); }
+.budget-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.8rem; }
+@media (max-width: 760px) { .budget-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.budget-tiles > div { padding: 0.6rem 0.75rem; border: 1px solid var(--line); background: var(--paper); }
+.budget-tiles b { display: block; font: 400 clamp(1.7rem, 4vw, 2.3rem)/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.budget-tiles span { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+.budget-tiles .gap { border-color: var(--wine); }
+.budget-tiles .gap b { color: var(--wine); }
+.ledger svg { width: 100%; height: auto; display: block; margin-top: 0.5rem; }
+.ledger text { font: 12.5px system-ui, sans-serif; fill: var(--muted); }
+.ledger .lg-lab { font-weight: 600; fill: var(--ink); }
+.ledger .lg-in { fill: white; font-weight: 600; }
+.ledger-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--muted); }
+.ledger-key i { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; vertical-align: -0.1rem; border-radius: 2px; }
+.return-grid { overflow-x: auto; margin-top: 0.5rem; }
+.return-grid table { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; }
+.return-grid th { font: 600 0.8rem system-ui, sans-serif; color: var(--muted); padding: 0.2rem 0.4rem; text-align: center; white-space: nowrap; }
+.return-grid th.row { text-align: right; }
+.return-grid td { min-width: 1.7rem; padding: 0.3rem 0.2rem; text-align: center; font-size: 0.85rem; border: 2px solid transparent; }
+.return-grid td.all { background: var(--green); color: white; }
+.return-grid td.some { background: var(--gold); color: var(--ink); }
+.return-grid td.none { background: #e8dfe0; color: var(--wine); }
+.return-grid tr.rules th.row { color: var(--green); }
+.return-grid td.cur { border-color: var(--ink); }

@@ -1,4 +1,5 @@
-import { AGENT_COUNT, CAPACITY, DAYS, DRY_SPELL, isDry, newOrchard, nextDay, remaining } from "./model.mjs?v=5";
+import { AGENT_COUNT, CAPACITY, DAYS, DRY_SPELL, DRY_GROWTH, REGROWTH, STARTING_RESERVES, STARTING_STOCK, TEND_GAIN,
+  isDry, newOrchard, nextDay, remaining } from "./model.mjs?v=6";
 import { drawAgentPortrait, drawOrchardScene } from "./pixel-art.js?v=3";
 
 const controls = document.getElementById("controls");
@@ -24,6 +25,11 @@ const presetButtons = document.querySelectorAll(".preset-btn");
 const sweep = document.getElementById("sweep");
 const sweepNote = document.getElementById("sweep-note");
 const sweepMode = document.getElementById("sweep-mode");
+const budgetTiles = document.getElementById("budget-tiles");
+const ledger = document.getElementById("ledger");
+const ledgerNote = document.getElementById("ledger-note");
+const returnGrid = document.getElementById("return-grid");
+const returnNote = document.getElementById("return-note");
 
 const agentList = document.getElementById("agents");
 const agentCards = Array.from({ length: AGENT_COUNT }, (_, index) => {
@@ -106,6 +112,79 @@ function drawSweep() {
     const below = outcomes[tip - 1];
     sweepNote.textContent = `Up to ${tip - 1}, the orchard runs dry and most agents leave (with ${tip - 1}, ${below.left} of 12 make it). At ${tip}, everyone makes it. More than ${tip} changes little.`;
   }
+}
+
+
+// ── Where the fruit comes from ───────────────────────────────────────────────────────────────────────────────────
+// Every number here is computed from the model's own constants, so it cannot drift from the rules.
+const NEEDED = AGENT_COUNT * DAYS;
+const STORES = STARTING_RESERVES.reduce((a, b) => a + b, 0);
+const PEAK = Math.max(...REGROWTH.map(band => band.grow));
+// Fruit grown on the night after the last day arrives too late to eat, so count the nights that lead into days 1 … 29.
+const NIGHTS = Array.from({ length: DAYS - 1 }, (_, d) => isDry(d + 1));
+const DRY_NIGHTS = NIGHTS.filter(Boolean).length;
+const BEST_TREES = STARTING_STOCK + (NIGHTS.length - DRY_NIGHTS) * PEAK + DRY_NIGHTS * DRY_GROWTH;
+const GAP = NEEDED - BEST_TREES - STORES;
+const MIN_TENDS = Math.ceil(GAP / (TEND_GAIN - 1));
+const BEST_REGROWTH = Array.from({ length: DAYS }, (_, d) => isDry(d + 1) ? DRY_GROWTH : PEAK).reduce((a, b) => a + b, 0);
+
+function drawBudget() {
+  budgetTiles.innerHTML = [
+    [NEEDED, `rations to feed all ${AGENT_COUNT} agents every day for ${DAYS} days`, ""],
+    [BEST_TREES, `the most the trees can grow in time to eat: ${STARTING_STOCK} to start, ${PEAK} a night on the ${NIGHTS.length - DRY_NIGHTS} ordinary nights, ${DRY_GROWTH} on the ${DRY_NIGHTS} dry ones`, ""],
+    [STORES, "rations the agents start with in their stores", ""],
+    [`${GAP} short`, `only tending can close it: a tend turns 1 ration into ${TEND_GAIN} fruit, so it takes at least ${MIN_TENDS} tends`, "gap"],
+  ].map(([n, t, c]) => `<div class="${c}"><b>${n}</b><span>${t}</span></div>`).join("");
+
+  const gains = [2, 3, 4];
+  const rows = gains.map(g => ({ g, left: Array.from({ length: AGENT_COUNT + 1 }, (_, b) => {
+    const o = newOrchard(b);
+    while (o.day < DAYS) nextDay(o, true, g);
+    return remaining(o);
+  }) }));
+  const tip = r => r.left.findIndex(v => v === AGENT_COUNT);
+  let t = `<table><caption class="sr-only">Agents left on day 30 by tending return and number of botisattvas</caption><tr><th class="row">1 ration of tending grows</th>`;
+  for (let b = 0; b <= AGENT_COUNT; b++) t += `<th scope="col">${b}</th>`;
+  t += "</tr>";
+  for (const r of rows) {
+    t += `<tr class="${r.g === TEND_GAIN ? "rules" : ""}"><th class="row" scope="row">${r.g} fruit${r.g === TEND_GAIN ? " (rules)" : ""}</th>`;
+    r.left.forEach((v, b) => { t += `<td class="${v === AGENT_COUNT ? "all" : v ? "some" : "none"}" data-b="${b}" data-g="${r.g}" title="${b} botisattvas, ${r.g} fruit per tend: ${v} of ${AGENT_COUNT} make it">${v}</td>`; });
+    t += "</tr>";
+  }
+  t += `<tr><th></th><th colspan="${AGENT_COUNT + 1}" style="font-weight:400">botisattvas (of ${AGENT_COUNT})</th></tr></table>`;
+  returnGrid.innerHTML = t;
+  const [two, three, four] = rows.map(tip);
+  returnNote.textContent = `With this page's rules, ${three} botisattvas are enough. If a tend grew only 2 fruit it would take ${two}; at 4 fruit, ${four}. A stingier return needs more tenders, not a different strategy, and tending is still the only way to close the gap.`;
+}
+
+function drawLedger() {
+  const L = orchard.ledger;
+  const storesNow = orchard.agents.reduce((a, ag) => a + ag.reserve, 0);
+  const inParts = [["start on trees", STARTING_STOCK, "#7a9a6c"], ["starting stores", STORES, "#c9a96e"], ["regrown", L.regrown, "#21634c"], ["grown by tending", L.tendFruit, "#2f7fa3"]];
+  const outParts = [["eaten", L.eaten, "#733843"], ["spent on tending", L.tendCost, "#b9a2a6"], ["on the trees now", Math.round(orchard.stock), "#7a9a6c"], ["in stores now", storesNow, "#c9a96e"], ["lost to a full orchard", L.lostFull, "#999"]];
+  const total = inParts.reduce((a, p) => a + p[1], 0);
+  const W = Math.round(Math.min(720, Math.max(340, ledger.clientWidth || 720))), H = 118, x0 = W < 500 ? 64 : 112, x1 = W - 30, scaleMax = 660, X = v => x0 + (x1 - x0) * v / scaleMax;
+  const bar = (parts, y) => { let x = 0, g = ""; for (const [name, v, c] of parts) { if (v <= 0) continue; const w = X(x + v) - X(x);
+    g += `<rect x="${X(x).toFixed(1)}" y="${y}" width="${Math.max(0, w - 1).toFixed(1)}" height="26" fill="${c}"><title>${name}: ${v}</title></rect>`;
+    if (w > 34) g += `<text class="lg-in" x="${(X(x) + w / 2).toFixed(1)}" y="${y + 17}" text-anchor="middle">${v}</text>`; x += v; } return g; };
+  let g = `<text class="lg-lab" x="0" y="31">Came in</text>${bar(inParts, 14)}<text class="lg-lab" x="0" y="75">Went to</text>${bar(outParts, 58)}`;
+  const xn = X(NEEDED);
+  g += `<line x1="${xn}" x2="${xn}" y1="52" y2="92" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${xn}" y="106" text-anchor="middle">${NEEDED}: everyone fed every day</text>`;
+  g += `<text x="${X(total) + 4}" y="31">${total}</text>`;
+  ledger.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fruit that came into the season and where it went">${g}</svg>`
+    + `<ul class="ledger-key">${[["on the trees (at the start / now)", "#7a9a6c"], ["in stores (at the start / now)", "#c9a96e"], ["regrown", "#21634c"],
+      ["grown by tending", "#2f7fa3"], ["eaten", "#733843"], ["spent on tending", "#b9a2a6"], ["lost to a full orchard", "#999"]]
+      .map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join("")}</ul>`;
+  const day = orchard.day;
+  ledgerNote.textContent = day === 0 ? `Day 0: the orchard starts with ${STARTING_STOCK} fruit and the agents hold ${STORES} rations. Play the season to fill the ledger.`
+    : `By day ${day} the trees regrew ${L.regrown} fruit and tending grew ${L.tendFruit} more, from ${L.tendCost} rations spent; the agents ate ${L.eaten} rations`
+      + (day === DAYS ? ` of the ${NEEDED} it takes to feed everyone every day.` : ".")
+      + (day < DAYS ? "" : remaining(orchard) === AGENT_COUNT
+        ? ` That is ${L.tendCost} tends against the arithmetic minimum of ${MIN_TENDS}; the surplus is still on the trees and in the stores at the end.`
+        : L.tendCost >= MIN_TENDS
+          ? ` That is more than the arithmetic minimum of ${MIN_TENDS} tends, and still not enough: the trees ran low and regrew only ${L.regrown} fruit, against up to ${BEST_REGROWTH} if kept in their fastest band. The minimum assumes the trees grow at their fastest every night, so tending has to start early.`
+          : L.tendCost === 0 ? ` Nobody tended, so the ${GAP}-ration gap could not close.`
+            : ` Only ${L.tendCost} tends, below the minimum of ${MIN_TENDS}: the gap could not close.`);
 }
 
 function drawChart() {
@@ -218,6 +297,7 @@ function render() {
 
   drawOrchardScene(landscape, day, orchard.stock);
   drawChart();
+  drawLedger();
   updateControls();
 }
 
@@ -292,8 +372,10 @@ presetButtons.forEach(button => {
   });
 });
 
+drawBudget();
 drawSweep();
 startOver();
 if (scene) scene.hidden = !landscape;
 controls.disabled = false;
 new ResizeObserver(drawChart).observe(chart);
+new ResizeObserver(() => orchard && drawLedger()).observe(ledger);
