@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="The sphere energy from the planted-clique proposal, run exactly in the browser on graphs of 120 to 2,000 vertices.">
+<meta name="description" content="Can a planted clique gather at one corner of a regular simplex? Explore the conjecture and run the sphere energy in the browser on graphs of 120 to 2,000 vertices.">
 <title>Energy Lab on Larger Graphs</title>
 <link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/large/">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };</script>
@@ -99,6 +99,12 @@ details.weights summary:hover { background: var(--pane2) }
 .intro-box { background: linear-gradient(180deg, #faf8f3 0%, #f3eff8 100%); border: 1px solid var(--rule); border-left: 3px solid var(--violet); border-radius: 0 9px 9px 0; padding: 11px 14px; display: grid; gap: 6px; font-size: .88rem }
 .intro-box mjx-container[display="true"] { margin: 2px 0; font-size: 92% }
 .intro-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; font-weight: 560; margin-top: 2px }
+.simplex-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 35%); gap: 18px 32px; align-items: center }
+.simplex-example > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+.simplex-example figure { margin: 0; padding: 8px 12px 12px; border-radius: 9px; background: var(--ground) }
+.simplex-example figure > svg { width: 100%; max-width: 340px; margin: 0 auto; display: block }
+.simplex-example figcaption { color: var(--muted); font-size: .83rem; text-align: center; line-height: 1.45 }
+@media (max-width: 800px) { .simplex-example { grid-template-columns: minmax(0, 1fr) } }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 15px }
 .toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px }
 .sphere-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: .84rem }
@@ -145,6 +151,14 @@ details.math-more > ul { margin-top: 8px }
 .lede, .panel { grid-template-columns: minmax(0, 1fr) }
 mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; min-width: 0; padding: 2px 0 }
 .nowrap { white-space: nowrap }
+@media (max-width: 480px) {
+  .math .nowrap { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle }
+}
+@media (max-width: 375px) {
+  body { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)) }
+  .panel { padding-inline: 12px }
+  .intro-box { padding-inline: 9px }
+}
 footer { margin-top: 8px; border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 6px; font-size: .86rem; color: var(--muted) }
 footer p { max-width: none }
 </style>
@@ -158,29 +172,35 @@ footer p { max-width: none }
       <a href="../sphere-energy-note/">Working note</a>
       <a href="#setup-panel">Setup</a>
       <a href="#presets-panel">Presets</a>
+      <a href="#open-problems">Open problems</a>
       <a href="#objective">The objective</a>
     </nav>
   </header>
 
   <header class="lede">
-    <div class="eyebrow">Exact gradient descent · S² to S¹² · up to 2,000 vertices</div>
+    <div class="eyebrow">Projected gradient descent · S² to S¹² · up to 2,000 vertices</div>
     <h1>Energy Lab on larger graphs</h1>
   </header>
 
   <section class="panel" aria-label="Overview and energy summary">
     <div class="intro-grid">
       <div style="display:grid;gap:8px">
-        <p><strong>Problem and method:</strong> Embed the \(n\) vertices of a graph \(G\) containing a degree-matched planted clique \(S\) of size \(k=\kappa\sqrt n\) on \(S^j\subset\mathbb R^{j+1}\) and run projected gradient descent on \(E\) live in the browser, using the sphere-energy formulation from <a href="../#approach">the research proposal</a>. Degree matching removes the first-order degree signal; above \(S^4\) the bulk relaxes to a smooth spherical 2-design rather than simplex corners, allowing the clique to stand out below the spectral threshold (\(\kappa\lt1\)) among the tightest triangles of \(G\).</p>
+        <p>In the opening example, 28 of 1,000 vertices form a clique. We planted the missing edges among them by rewiring the graph while keeping every vertex’s degree fixed. The graph drives the motion. The orange marks let us see where the clique lands.</p>
+        <p><strong>The simplex conjecture.</strong> For a suitable energy on a sufficiently high-dimensional sphere, there is a minimum where the vertices cluster near the corners of a regular simplex and one corner gathers a disproportionate share of the clique.</p>
         <div class="intro-links">
-          <a href="#objective">Full objective &amp; derivations ↓</a>
+          <a href="#open-problems">Why a simplex? ↓</a>
+          <a href="#objective">Energy &amp; derivations ↓</a>
           <a href="#setup-panel">Setup &amp; presets ↓</a>
-          <a href="../sphere-energy-note/">Working note (n ≤ 4,000) →</a>
         </div>
       </div>
       <div class="intro-box">
-        <div class="eyebrow">The energy</div>
-        \[E(X)=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2+\frac{\mu_+}{n}\sum_{T\in\mathcal T_3(G)}\Delta_T^2-\frac{\mu_-}{n}\sum_{T\in\mathcal T_0(G)}\Delta_T^2\]
-        <p class="muted" style="font-size:.82rem;line-height:1.48">Here \(\theta_{ab}=\arccos\langle x_a,x_b\rangle\) and \(\Delta_T=\tfrac12|(x_b-x_a)\wedge(x_c-x_a)|\) is the Euclidean area of \(\triangle x_ax_bx_c\) in \(\mathbb R^{j+1}\). Triangles of \(G\) (\(\mathcal T_3\)) contract dense subgraphs, while empty triples (\(\mathcal T_0\), zero edges) spread the cloud into a spherical 2-design; optional regularizers for scaling up are detailed in <a href="#regularization">section 4 ↓</a>.</p>
+        <div class="eyebrow">The energy in the opening run</div>
+        \[\begin{aligned}
+          E(X)&=\frac{k_s}{2}\sum_{\{a,b\}\in\mathcal E}(\theta_{ab}-\theta_0)^2\\
+          &+\frac{\mu_+}{n}\sum_{T\in\mathcal T_3}\Delta_T^2
+          -\frac{\mu_-}{n}\sum_{T\in\mathcal T_0}\Delta_T^2 .
+        \end{aligned}\]
+        <p class="muted" style="font-size:.85rem;line-height:1.5">Each vertex starts at a random point on the unit sphere. Springs along edges pull angles \(\theta_{ab}\) toward 10°. The energy penalizes large areas \(\Delta_T\) for graph triangles (\(\mathcal T_3\)) and rewards them for triples with no edges (\(\mathcal T_0\)).</p>
       </div>
     </div>
   </section>
@@ -222,7 +242,7 @@ footer p { max-width: none }
       </section>
       <section class="panel rank" aria-labelledby="rank-title">
         <h3 id="rank-title">First clique triangle, tightest first</h3>
-        <p id="rankText" class="muted">Order the graph’s triangles by their largest pairwise angle. <var>R</var> is the position of the first triangle inside the clique. In random order its expected value is (<var>t</var> + 1)/(<var>P</var> + 1), with <var>t</var> triangles in the graph and <var>P</var> inside the clique (<a href="#objective">definition</a>).</p>
+        <p id="rankText" class="muted">Order the graph’s triangles by their largest pairwise angle, smallest first. <var>R</var> is the position of the first triangle entirely inside the marked set. A low rank can occur even when the cloud has no <a href="#open-problems">simplex corners</a>. <a href="#readouts">How to read the scores</a></p>
         <p class="rank-val"><b id="rankR">–</b></p>
         <div class="actions"><button class="btn" id="rankBtn" type="button">Rank now</button><span class="status" id="rankNote">Updated at the end of each run.</span></div>
       </section>
@@ -285,6 +305,80 @@ footer p { max-width: none }
     </div>
     <div class="tries" id="tries"></div>
     <p class="try-detail" id="tryDetail"></p>
+  </section>
+
+  <section class="panel math" id="open-problems" aria-labelledby="open-title">
+    <div class="eyebrow">Research proposal · Open problems</div>
+    <h2 id="open-title">When does a planted clique gather at one corner?</h2>
+    <p>On the ordinary sphere, some runs end with four clusters arranged like the vertices of a tetrahedron. In higher dimensions, the clusters often fade even as the clique draws together. Can we choose an energy and dimension that give us both <a href="../#aim1">simplex structure and a concentrated clique</a>?</p>
+    <p>Start with a random graph on \(n\) vertices and plant a clique \(S\) of size \(k\) while preserving all degrees. Choose the energy weights and dimension using \(n,k\), without knowing the clique’s members. For which sizes \(k\) does a typical graph admit a minimum with both properties? The case \(k=\kappa\sqrt n\) with \(\kappa\lt1\) is of particular interest.</p>
+
+    <h3>1. Why would a simplex form?</h3>
+    <div class="simplex-example">
+      <div>
+        <p>Write \(S^{d-1}\) for the unit sphere in \(d\) coordinates. The <a href="#spread">total squared area of all triples</a> is largest when the cloud has mean zero and covariance \(I/d\). Its first two moments then match a uniform sphere. This is a <em>spherical 2-design</em>.</p>
+        <p><strong>What follows exactly.</strong> Such a cloud needs at least \(d+1\) distinct directions. If it uses exactly that many, they carry equal numbers of points and form a regular simplex. Any two different corners satisfy</p>
+        \[u_i^\top u_j=-1/d.\]
+        <p>That gives four corners 109.47° apart on \(S^2\), or ten corners 96.38° apart on \(S^8\).</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 306 168" role="img" aria-labelledby="corners-title corners-desc" xmlns="http://www.w3.org/2000/svg">
+          <title id="corners-title">Two equally isotropic arrangements of twelve points</title>
+          <desc id="corners-desc">A regular tetrahedron holds three points at each of four corners. An octahedron holds two at each of six. Both have mean zero and covariance one third times the identity.</desc>
+          <defs>
+            <g id="three-here"><circle r="10" fill="#5a4787"/><text y="4.3">3</text></g>
+            <g id="two-here"><circle r="10" fill="#5a4787"/><text y="4.3">2</text></g>
+          </defs>
+          <g fill="#fffefa" stroke="#dedbe4">
+            <circle cx="75" cy="75" r="58"/><circle cx="231" cy="75" r="58"/>
+          </g>
+          <g stroke="#5a4787" stroke-width="1.5" fill="#efedf5">
+            <path d="M75 21.6 126.1 100.5 32.5 106.2Z"/>
+            <path d="M75 21.6 66.4 71.7 126.1 100.5 M66.4 71.7 32.5 106.2" fill="none" stroke-dasharray="3 3"/>
+            <g transform="translate(156 0)">
+              <path d="M75 22.4 104 53.8 125.2 87.3 75 127.6 46 96.2 24.8 62.7Z"/>
+              <path d="M75 22.4 46 96.2 125.2 87.3 75 22.4 M46 96.2 24.8 62.7" fill="none"/>
+              <path d="M24.8 62.7 104 53.8 75 127.6 24.8 62.7" fill="none" stroke-dasharray="3 3"/>
+            </g>
+          </g>
+          <g font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" text-anchor="middle" fill="#fffefa">
+            <use href="#three-here" x="75" y="21.6"/><use href="#three-here" x="126.1" y="100.5"/>
+            <use href="#three-here" x="32.5" y="106.2"/><use href="#three-here" x="66.4" y="71.7"/>
+            <g transform="translate(156 0)">
+              <use href="#two-here" x="75" y="22.4"/><use href="#two-here" x="125.2" y="87.3"/>
+              <use href="#two-here" x="46" y="96.2"/><use href="#two-here" x="24.8" y="62.7"/>
+              <use href="#two-here" x="104" y="53.8"/><use href="#two-here" x="75" y="127.6"/>
+            </g>
+            <text fill="#222431" x="75" y="158">Tetrahedron</text>
+            <text fill="#222431" x="231" y="158">Octahedron</text>
+          </g>
+        </svg>
+        <figcaption>Each number counts points at a corner. Both arrangements of 12 points have the same total squared area, 144, summed over all triples.</figcaption>
+      </figure>
+    </div>
+    <details class="math-more">
+      <summary>Proof that the smallest support is a regular simplex</summary>
+      <p>Let \(p_i\) be the fraction of points at direction \(u_i\). Make a matrix \(B\) with one column per distinct direction,</p>
+      \[b_i=\sqrt{p_i}\begin{pmatrix}1\\ \sqrt d\,u_i\end{pmatrix}.\]
+      <p>The masses sum to one, the mean vanishes and the second moment is \(I/d\). Multiplying the blocks gives \(BB^\top=I_{d+1}.\) The \(d+1\) orthonormal rows of \(B\) require at least \(d+1\) columns. At equality the matrix is square, so the columns are orthonormal too. Their lengths give \((d+1)p_i=1\), and their mutual orthogonality gives \(1+d\,u_i^\top u_j=0\). ∎</p>
+    </details>
+    <p><strong>Open problem.</strong> Many arrangements share these moments. Which terms in the energy favor the fewest directions? When the clusters have some width, how close are their centers to a regular simplex?</p>
+
+    <h3>2. Why would the clique choose just one corner?</h3>
+    <p>Imagine putting every vertex exactly at a simplex corner. A triangle on three distinct corners is equilateral. A triangle using only one or two corners has zero area. So the clique’s own triangles contribute zero energy whether the clique stays together or splits between two corners.</p>
+    <p>Edge springs favor the single corner in this comparison. But the clique also interacts with the rest of the graph. <strong>When does one corner still win after all the other vertices are free to move?</strong></p>
+    <details class="math-more">
+      <summary>Why the conjecture says “near” the corners</summary>
+      <p>The lab’s springs have positive rest angle \(\theta_0\). Separating coincident endpoints of an edge by a small angle \(h\gt0\) changes its energy by</p>
+      \[-k_s\theta_0 h+\tfrac12 k_s h^2.\]
+      <p>Move one endpoint in either of two opposite tangent directions. Every spring to a coincident neighbor decreases to first order in both directions. At an exact simplex the other terms are smooth, so their first-order changes cancel when we average the two moves. At least one move lowers the energy. Thus with these springs, an exact corner assignment containing an internal edge cannot be a local minimum.</p>
+    </details>
+    <p>For a cluster \(B\), compare its share of the clique, \(|B\cap S|/k\), with its share of all vertices, \(|B|/n\). A corner holding half the clique and a quarter of the graph has twofold enrichment. How large can this advantage remain as \(n\) grows? When can a corner hold almost all of the clique and few outsiders?</p>
+
+    <h3>3. Can descent find such a minimum?</h3>
+    <p>A layout can minimize the energy among nearby configurations while another layout has lower energy overall. Does a simplex with a concentrated clique give a local minimum? Can it be a global minimum? How often does a random start lead to it?</p>
+    <p>In a <a href="../#simplex-basin-check">separate experiment</a>, a clique placed at a corner could return after a perturbation. In the <a href="../#limits">random-start test</a>, the solver made no exact recoveries on 36 graphs of 250 vertices. How large is the set of starting positions that flow to a corner carrying the clique?</p>
+    <p><strong>Try it here.</strong> Select <a href="#presets-panel">Below √n, faster</a> and switch between S² and S⁸. Compare the mean clique angle with the first clique triangle’s rank. The two can move in opposite directions. A triangle can rise in the ranking simply because fewer triangles outside the clique are tighter. The <a href="../sphere-energy-note/#setting">working note</a> describes the separate step of recovering all \(k\) vertices.</p>
   </section>
 
   <section class="panel math" id="objective" aria-labelledby="objective-title">
@@ -427,7 +521,7 @@ footer p { max-width: none }
     </table></div>
     <p class="scroll-hint">Scroll horizontally to view all parameters.</p>
 
-    <h3>2. Why the cloud spreads instead of collapsing</h3>
+    <h3 id="spread">2. What favors a spread-out cloud?</h3>
     <p><strong>Only inner products matter.</strong> Every term depends on the positions only through <span class="nowrap">\(Y=XX^\top\),</span> so rotating all the points together changes nothing. Minimizing over \((S^j)^n\) is equivalent to minimizing over correlation matrices <span class="nowrap">(\(Y\succeq0\),</span> unit diagonal) of rank at most <span class="nowrap">\(d\),</span> the Burer–Monteiro form. A higher sphere loosens the rank cap.</p>
     <p><strong>Inclusion–exclusion turns empty triples into graph subgraphs.</strong> Summing over empty triples \(\mathcal T_0(G)\) directly would require iterating over all non-edges. Instead, define four <em>inclusive</em> subgraph area sums \(N_q=\sum_T \binom{m_T}{q}\Delta_T^2\), where \(m_T\in\{0,1,2,3\}\) is the number of edges of \(G\) inside triple \(T\):</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="The four pattern sums"><table>
@@ -441,13 +535,22 @@ footer p { max-width: none }
     </table></div>
     <p>By inclusion–exclusion, the empty-triple sum is \(\sum_{T\in\mathcal T_0(G)}\Delta_T^2=N_0-N_1+N_2-N_3\), so the combined triangle-area term expands immediately as</p>
     \[\begin{aligned}E_{\text{tri}}^+(X)-E_{\text{tri}}^-(X)&=\frac{1}{n}\Bigl[\mu_+ N_3-\mu_-(N_0-N_1+N_2-N_3)\Bigr]\\&=\frac{1}{n}\Bigl[-\mu_- N_0+\mu_- N_1-\mu_- N_2+(\mu_-+\mu_+)N_3\Bigr].\end{aligned}\]
-    <p>(Any general weight \(f(m_T)\) similarly writes as \(\frac{\mu}{n}\sum_{q=0}^3 c_q N_q\); for the quench preset, \((c_0,c_1,c_2,c_3)=(-16,\,16.1,\,-16.2,\,17.3)\).) The rewrite pays off twice: \(N_0,N_1,N_2\) reduce to second moments computable in \(O(n^2d)\) time (leaving only \(N_3\) to loop over triangles of \(G\)), and \(N_0\) isolates the global spreading term.</p>
-    <p><strong>\(N_0\) is a spherical 2-design energy, and \(\mu_+-\mu_-\) sets collapse.</strong> Let \(\bar x\) be the cloud’s mean and \(K\) its covariance,</p>
+    <p>More generally, expand the four triple weights in the same basis. This gives</p>
+    \[\begin{aligned}
+      f(m)&=\sum_{q=0}^3 c_q\binom{m}{q},\\
+      E_{\rm area}&=\frac{\mu}{n}\sum_{q=0}^3 c_q N_q.
+    \end{aligned}\]
+    <p>For the quench, the coefficients \(c_0\) through \(c_3\) are −16, 16.1, −16.2 and 17.3. This expansion isolates the global spreading term \(N_0\). The first three sums reduce to second moments computable in \(O(n^2d)\) time. Only \(N_3\) requires a loop over triangles of \(G\).</p>
+    <p><strong>The geometry of \(N_0\).</strong> Let \(\bar x\) be the cloud’s mean and \(K\) its covariance,</p>
     \[\begin{aligned}\bar x&=\frac1n\sum_a x_a,\\K&=\frac1n\sum_a(x_a-\bar x)(x_a-\bar x)^\top,\end{aligned}\]
     <p>and let <span class="nowrap">\(e_2(K)=\sum_{p\lt q}\lambda_p\lambda_q\)</span> be the second elementary symmetric polynomial of the eigenvalues of <span class="nowrap">\(K\).</span> Then</p>
     \[N_0=\frac{n^3}{4}\,e_2(K)\;\le\;\frac{n^3}{8}\cdot\frac{d-1}{d},\]
-    <p>with equality exactly when \(\bar x=0\) and <span class="nowrap">\(K=I/d\):</span> the cloud’s first and second moments match those of the uniform sphere (a <em>spherical 2-design</em>). Unlike a sum of pairwise distances, which only forces \(\bar x=0\) and is already satisfied by two antipodal clumps (where \(N_0=0\)), maximizing \(N_0\) penalizes flattening into any lower-dimensional subspace. The smallest 2-designs are regular simplices with \(d+1\) corners, such as the tetrahedron on \(S^2\) (Delsarte–Goethals–Seidel, 1977).</p>
-    <p>On a random graph \(G(n,\tfrac12)\), any triple belongs to \(\mathcal T_3(G)\) with probability \(\tfrac18\) and to \(\mathcal T_0(G)\) with probability \(\tfrac18\), so the area terms average to \(\mathbb E[E_{\text{tri}}^+-E_{\text{tri}}^-]=\frac{\mu_+-\mu_-}{8n}\,N_0\). Thus the net bulk term maximizes \(N_0\) and keeps the cloud spread while \(\frac{\mu_+-\mu_-}{8}+k_s(\tfrac\pi2-\theta_0)\lt0\) (for the phase family, \(r\lt1-2k_s(\tfrac\pi2-\theta_0)/\mu\approx0.72\)), and flips sign to collapse the cloud above that threshold.</p>
+    <p>with equality exactly when \(\bar x=0\) and <span class="nowrap">\(K=I/d\):</span> the cloud’s first and second moments match those of the uniform sphere (a <em>spherical 2-design</em>). Unlike a sum of squared chord distances, which only forces \(\bar x=0\) and is already satisfied by two antipodal clumps (where \(N_0=0\)), maximizing \(N_0\) penalizes flattening into any lower-dimensional subspace. As <a href="#open-problems">proved above</a>, the smallest 2-designs are regular simplices with \(d+1\) corners, such as the tetrahedron on \(S^2\) (Delsarte–Goethals–Seidel, 1977).</p>
+    <p>Fix the positions before drawing an unplanted graph \(G(n,\tfrac12)\). A triple has probability \(1/8\) of being a triangle and \(1/8\) of being empty. Hence</p>
+    \[\mathbb E[E_{\text{tri}}^+-E_{\text{tri}}^-]=\frac{\mu_+-\mu_-}{8n}\,N_0.\]
+    <p>When \(\mu_-\gt\mu_+\), this average favors large \(N_0\). After descent the positions depend on the graph, so this calculation alone cannot tell us which layout wins. A mean-field estimate including the springs puts the change from spreading to contraction near</p>
+    \[\frac{\mu_+-\mu_-}{8}+k_s(\tfrac\pi2-\theta_0)=0.\]
+    <p>This gives \(r\approx0.72\) in the phase family. The transition in the <a href="#setup-panel">lab</a> varies with graph size and step rule.</p>
     <details class="math-more">
       <summary>Derivations: the \(N_0\) identity, \(N_1\) and <span class="nowrap">\(N_2\),</span> stationary points</summary>
       <p><strong>Proof that <span class="nowrap">\(N_0=n^3e_2(K)/4\).</span></strong> Areas do not change under translation, so shift to zero mean: <span class="nowrap">\(y_a=x_a-\bar x\),</span> with <span class="nowrap">\(\sum_a y_a=0\).</span> Then</p>
@@ -465,16 +568,16 @@ footer p { max-width: none }
 
     <h3>3. What changes on higher spheres</h3>
     <ul>
-      <li><strong>Above \(S^4\) the bulk stops clumping.</strong> On \(S^2\) the springs pull the bulk into four tight clusters at the corners of a tetrahedron, about 109.5° apart. The clusters trap clique vertices and pack thousands of background triangles into small angles. On \(S^4\) there are six weaker corners. The force that builds the corners weakens like <span class="nowrap">\(1/d^3\),</span> and because \(\theta_0=10^\circ\) is above a critical angle of 4.67°, edge midpoints become lower than corners from <span class="nowrap">\(j=5\).</span> From \(S^6\) up, the bulk is a smooth, spread-out 2-design.</li>
-      <li><strong>On a high sphere the energy acts like a semidefinite program.</strong> Once most inner products are small <span class="nowrap">(\(Y_{ab}=O(1/\sqrt d)\)),</span> expanding \(E\) in \(Y\) gives
+      <li><strong>In the lab, corners can fade with dimension.</strong> On \(S^2\), four clusters about 109.5° apart can trap clique vertices and pack many background triangles into small angles. On \(S^4\) we see six weaker corners. At higher dimensions the same settings often give a smooth cloud. This is why the <a href="#open-problems">simplex conjecture</a> leaves the choice of energy and its dependence on dimension open.</li>
+      <li><strong>A high-dimensional approximation.</strong> Once most inner products are small <span class="nowrap">(\(Y_{ab}=O(1/\sqrt d)\)),</span> expanding the energy and averaging coefficients gives the model
         \[\begin{aligned}E(Y)\approx{}&\text{const}-\frac{J}{2}\,\langle\tilde A,Y\rangle\\&+\frac{\gamma}{2}\,\|Y-I\|_F^2.\end{aligned}\]
-        The first term rewards large inner products along edges of the centred adjacency matrix <span class="nowrap">\(\tilde A=A-\frac12(\mathbf 1\mathbf 1^\top-I)\);</span> the second keeps \(Y\) near the identity, and part of it is the 2-design term. Its minimizer, with the unit diagonal relaxed, keeps the top \(\approx1.41\,\beta^{-3/5}n^{7/10}\) eigen-directions of <span class="nowrap">\(\tilde A\),</span> where <span class="nowrap">\(\beta=J/2\gamma\):</span> about 46 at \(n=600\) and 66 at \(n=1{,}000\) for the phase family at <span class="nowrap">\(r=0.5\).</span> Raising \(j\) helps until \(d\) nears that number.</li>
-      <li><strong>The clique can stand out below <span class="nowrap">\(\kappa=1\).</span></strong> At \(\kappa=1\) the clique first produces an eigenvalue of \(\tilde A\) that separates from the rest. Below that, it still tilts the top of the spectrum: its weight near the upper edge is amplified by <span class="nowrap">\((1-\kappa)^{-2}\),</span> 100 times at <span class="nowrap">\(\kappa=0.9\).</span> On a high sphere, tight random triangles are rare, so a moderately tight clique triangle can outrank most of the background. The full energy adds two effects the SDP misses: a boost to pairs with many common neighbours, and a quadratic term that reinforces edges and penalizes non-edges.</li>
-      <li><strong>Sharp corners make deep minima that descent cannot reach.</strong> An energy that pins every vertex to one of \(M=n/k\) simplex corners has a planted-clique minimum all the way down to <span class="nowrap">\(k=\Theta(\log n)\).</span> But a random start puts only about \(k/M=\kappa^2\) clique vertices on each corner, so for \(\kappa\lt1\) descent gets stuck in random partitions of the bulk. A melted bulk has no corners to get stuck in: descent reaches the same smooth basin from every start, with the clique about half gathered.</li>
+        The first term rewards alignment with the centered adjacency matrix \(\tilde A=A-\frac12(\mathbf 1\mathbf 1^\top-I)\). The second keeps \(Y\) near the identity. Drop the rank cap and replace the unit diagonal with \(\operatorname{tr}Y=n\). For this relaxed model, a spectral estimate predicts about \(1.41\,\beta^{-3/5}n^{7/10}\) active directions, where \(\beta=J/(2\gamma)\). That gives about 47 at \(n=600\) and 67 at \(n=1{,}000\) for the phase family at \(r=0.5\).</li>
+      <li><strong>Why look below \(\kappa=1\)?</strong> In the usual spectral model for ordinary planting, the clique produces a separate leading eigenvalue above this scale. Below it, the model still predicts extra weight near the upper edge of the spectrum. How well does this picture explain <a href="../sphere-energy-note/#hardness">which degree-matched graphs are hard</a>?</li>
+      <li><strong>How many corners?</strong> With \(M\) equally populated corners, each has room for \(n/M\) vertices. A corner holding almost all of the clique and few other vertices would suggest \(M\approx n/k\). At that scale, a uniform random assignment puts only \(k/M\approx\kappa^2\) clique members at a given corner on average. How does a small initial advantage grow?</li>
     </ul>
     <details class="math-more">
-      <summary>Formulas behind section 3</summary>
-      <p><strong>Melting.</strong> Write <span class="nowrap">\(\alpha=\pi/2-\theta_0\).</span> Expand the mean-field energy on \(G(n,\tfrac12)\) in spherical harmonics of degree <span class="nowrap">\(\ell\).</span> Every even \(\ell\) is stable <span class="nowrap">(\(\lambda_\ell\gt0\)),</span> which disfavors centrally symmetric 2-designs, and the leading instability is <span class="nowrap">\(\ell=3\),</span> with <span class="nowrap">\(\lambda_3\sim-2\alpha/d^3\).</span> Along an edge of the simplex,</p>
+      <summary>Heuristic models for dimension, spectral weight and corner size</summary>
+      <p><strong>Why corners might fade.</strong> Write <span class="nowrap">\(\alpha=\pi/2-\theta_0\).</span> Expand the mean-field energy on \(G(n,\tfrac12)\) in spherical harmonics of degree <span class="nowrap">\(\ell\).</span> In this approximation every even \(\ell\) is stable <span class="nowrap">(\(\lambda_\ell\gt0\)),</span> which disfavors centrally symmetric 2-designs, and the leading instability is <span class="nowrap">\(\ell=3\),</span> with <span class="nowrap">\(\lambda_3\sim-2\alpha/d^3\).</span> Along an edge of the simplex,</p>
       \[\begin{aligned}&V(\text{midpoint})-V(\text{corner})\\&\quad\sim\frac{2(\sqrt2-1)\,\alpha-\pi^2/8}{d},\end{aligned}\]
       <p>which changes sign at the critical rest angle</p>
       \[\theta_{0,\mathrm{crit}}=\frac\pi2-\frac{\pi^2}{16(\sqrt2-1)}\approx4.67^\circ.\]
@@ -484,12 +587,12 @@ footer p { max-width: none }
       \[\begin{aligned}\bar f&=\frac18\bigl(f(0)+3f(1)+3f(2)+f(3)\bigr),\\\delta f&=\frac14\bigl(f(3)+f(2)-f(1)-f(0)\bigr),\\J&=k_s\alpha+\frac\mu2\,\delta f,\\\gamma&=\frac14\bigl(k_s+\mu|\bar f|\bigr).\end{aligned}\]
       <p>So \(\beta=J/2\gamma\approx5.08\) for the phase family at \(r=0.5\) and \(\approx2.40\) for the quench. Relaxing the unit diagonal to <span class="nowrap">\(\operatorname{tr}Y=n\),</span> the minimizer is <span class="nowrap">\((\beta\tilde A-\tau I)_+\),</span> with the threshold \(\tau\) set by the trace. Integrating the semicircle law near its upper edge gives its rank:</p>
       \[\begin{aligned}\operatorname{rank}&\approx C\,\beta^{-3/5}\,n^{7/10},\\C&=\frac{4\sqrt2}{3\pi}\Bigl(\frac{15\pi}{8\sqrt2}\Bigr)^{3/5}\approx1.413.\end{aligned}\]
-      <p><strong>Below the spectral threshold.</strong> For <span class="nowrap">\(\kappa\lt1\),</span> the clique vector’s spectral density along \(y=\lambda/\sqrt n\in[-1,1]\) is</p>
+      <p><strong>Spectral model for ordinary planting.</strong> For <span class="nowrap">\(\kappa\lt1\),</span> the predicted limiting spectral density of the clique direction along \(y=\lambda/\sqrt n\in[-1,1]\) is</p>
       \[\mathrm d\mu_S(y)=\frac2\pi\,\frac{\sqrt{1-y^2}}{1-2\kappa y+\kappa^2}\,\mathrm dy,\]
       <p>which near \(y=1\) is \((1-\kappa)^{-2}\) times the semicircle. On <span class="nowrap">\(S^j\),</span> three random points with \(3\times3\) Gram matrix \(Y_T\) have density proportional to <span class="nowrap">\((\det Y_T)^{(d-4)/2}\),</span> which is small when the triangle is tight.</p>
-      <p><strong>Sharp corners.</strong> With every vertex pinned to one of \(M=j+2\) equal corners, putting the clique on one corner adds \(k^2/4\) edges above average, while the densest bulk corner of size \(n/M\) has an excess of at most about <span class="nowrap">\((n/M)^{3/2}\sqrt{\ln(eM)}\,/\,2\).</span> The clique corner wins when</p>
+      <p><strong>A comparison with fixed corners.</strong> Consider a separate model that pins every vertex to one of \(M=j+2\) balanced corners and scores the edges inside each. Under ordinary planting, a corner containing the clique gains about \(k^2/4\) edges in expectation. A rough scale for the largest excess among background subsets of size \(n/M\) is \((n/M)^{3/2}\sqrt{\ln(eM)}\,/\,2\). Comparing the two suggests</p>
       \[k\gtrsim\Bigl(\frac{n}{j+2}\Bigr)^{3/4}\bigl(\ln(j+2)\bigr)^{1/4},\]
-      <p>which on \(S^2\) means <span class="nowrap">\(k\gtrsim n^{3/4}\).</span> With \(M=n/k\) corners the clique corner wins down to <span class="nowrap">\(k=\Theta(\log n)\).</span></p>
+      <p>On \(S^2\) this comparison gives \(k\gtrsim n^{3/4}\). Substituting \(M=n/k\) gives a logarithmic scale for \(k\). Whether such a comparison carries over to the continuous energy with degree matching remains open.</p>
     </details>
 
     <h3 id="regularization">4. Regularization terms and scaling extensions</h3>
@@ -540,7 +643,7 @@ footer p { max-width: none }
     </ul>
     <p><em>Why not PCA?</em> The 2-design term drives \(K\) to <span class="nowrap">\(I/d\):</span> in the \(S^8\) quench every eigenvalue stays within 3% of \(1/9\) from step 100 on. The top three principal axes are then nearly tied, and they wander by 14–76° between snapshots.</p>
 
-    <h3>7. Graphs and read-outs</h3>
+    <h3 id="readouts">7. Graphs and read-outs</h3>
     <p>\(S\) is a uniformly random \(k\)-set of vertices. There are three graph models:</p>
     <ul>
       <li><em>Degree-matched:</em> sample <span class="nowrap">\(G(n,\tfrac12)\),</span> then add the missing edges inside \(S\) by double edge switches \(\{ap,bq\}\to\{ab,pq\}\) with <span class="nowrap">\(p,q\notin S\).</span> Every vertex keeps its degree, so counting degrees finds nothing; each clique vertex loses about \((k-1)/2\) neighbours outside <span class="nowrap">\(S\).</span></li>
@@ -557,7 +660,7 @@ footer p { max-width: none }
         \[\begin{aligned}R&=1+\#\bigl\{T:\ w(T)\lt w_S\bigr\},\\w(T)&=\max_{\{a,b\}\subset T}\theta_{ab},\end{aligned}\]
         where \(T\) runs over the triangles of \(G\) and \(w_S\) is the width of the tightest triangle inside \(S\) (ties go to <span class="nowrap">\(S\)).</span> In random order \(R\) averages <span class="nowrap">\((t+1)/(P+1)\),</span> with \(t\) triangles in \(G\) and \(P\) inside <span class="nowrap">\(S\).</span></li>
     </ul>
-    <p><strong>Why \(R\) matters.</strong> One triangle inside the clique is enough to start recovery. Its common neighbours number about \(n/8\) and still include the other \(k-3\) clique vertices, so \(\kappa\) grows by about \(\sqrt8\) (Alon, Krivelevich and Sudakov, 1998). For <span class="nowrap">\(\kappa\gt1/\sqrt{8e}\approx0.214\),</span> the boosted value is past <span class="nowrap">\(1/\sqrt e\),</span> the point where approximate message passing recovers the clique (Deshpande and Montanari, 2015). So \(R\) counts how many triangles a search that tries the tightest first must check before it reaches the clique.</p>
+    <p><strong>Why \(R\) matters.</strong> All other clique members are common neighbors of any planted triangle. For a fixed planted triangle under ordinary planting, the expected size of this neighborhood is \(k-3+(n-k)/8\). For \(k=\kappa\sqrt n\) this <a href="https://people.math.ethz.ch/~sudakovb/hidden-clique.pdf#page=7">restriction</a> increases the relative clique size by a factor approaching \(\sqrt8\). This motivates trying <a href="https://arxiv.org/abs/1304.7047">message passing</a> there. Degree-preserving switches and choosing the seed from the embedding both change the probabilistic argument. A small \(R\) measures how early a planted seed appears. Full recovery still requires a decoder and a check of all its edges.</p>
   </section>
 
   <footer>
