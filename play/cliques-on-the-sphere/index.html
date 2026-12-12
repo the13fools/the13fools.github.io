@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="IAS research proposal: planted clique recovery through geometric optimization. Energies on spheres have phases; can one of them gather a hidden clique in one place?">
+<meta name="description" content="A thousand vertices settle into four corners. Why do thirteen of the twenty-four members of a hidden clique share one corner? A research proposal by Josh Vekhter.">
 <title>Planted clique recovery through geometric optimization · Josh Vekhter</title>
 <link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/">
 <style>
@@ -49,11 +49,42 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .mast nav { display: flex; gap: 10px clamp(14px, 2vw, 24px); flex-wrap: wrap }
 .mast nav a { color: var(--muted); font-size: .84rem; font-weight: 580; text-decoration: none }
 .mast nav a:hover { color: var(--violet); text-decoration: underline }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: center;
-  gap: clamp(28px, 5.5vw, 72px); padding-top: clamp(30px, 4.5vw, 54px) }
-.hero-copy { display: grid; gap: 17px }
-.hero .lede { font-size: clamp(1.08rem, 2vw, 1.3rem); line-height: 1.48; max-width: 38ch }
-.hero-summary { max-width: 46ch; color: var(--muted) }
+.hero {
+  --brass: #e8b85b; --paper: #f5ebd6; --night: #141c2e;
+  display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); align-items: center;
+  gap: clamp(22px, 3.1vw, 40px); margin-top: 24px; padding: clamp(22px, 3.1vw, 36px);
+  color: var(--paper); background: linear-gradient(145deg, #212e46, var(--night) 68%);
+  border: 1px solid #977a4b; border-left: 5px solid var(--brass); border-radius: 7px;
+  box-shadow: 4px 4px #101728, 0 19px 32px -24px #1d1c32a6;
+}
+.hero-copy { display: grid; gap: 16px; min-width: 0; font: 1.14rem/1.57 Georgia, serif }
+.hero-copy h1 { font-size: clamp(2rem, 3.5vw, 2.82rem); line-height: 1.05; color: #fff8ea }
+.hero-byline { font: 600 .71rem/1.45 var(--mono); color: var(--brass); text-transform: uppercase; letter-spacing: .09em }
+.hero-question { font: italic 1.25rem/1.4 Georgia, serif; color: #fbe0a1; padding: 13px 17px;
+  background: #492832; border: 1px solid #997449; border-radius: 5px }
+.hero-links a, #watch a { color: #f6df9e }
+.hero-links a:hover, #watch a:hover { color: #fff8ea }
+.hero :focus-visible { outline-color: #ffca63 }
+#watch { border-radius: 7px; justify-self: center; border-color: #52607c; background: #151c2c }
+#watch .stage { background: radial-gradient(ellipse at 52% 44%, #2b3449, #141b2d 82%) }
+#watch .instrument-head, #watch .instrument-control, #watch .replay-details { border-color: #3b4963 }
+#watch .instrument-head { gap: 8px; align-items: center }
+#watch .instrument-meta { display: block; margin-top: 3px; font-size: .72rem; color: #cbc7d3 }
+#watch .seg button[aria-pressed="true"] { color: var(--night); background: var(--paper); border-color: var(--paper) }
+#watch #goldToggle { border-color: var(--brass); color: #ffe2a6; background: #392631; font-size: .85rem }
+#watch #goldToggle:hover { background: #59333c }
+#watch .phase-finding[hidden] { display: none }
+#watch .instrument-caption { font-size: .86rem }
+#watch .phase-finding { font-size: .86rem }
+.narrative .essay { font: 1.16rem/1.64 Georgia, serif }
+.conjecture { border-left: 3px solid #b2782e; padding: 13px 20px; background: #f4ecdc; color: #462330; font: 1.14rem/1.58 Georgia, serif }
+@media (max-width: 480px) {
+  .hero { padding: 20px 13px 13px; margin-inline: -6px; border-left-width: 3px }
+  .hero-copy { font-size: 1.06rem; gap: 13px }
+  .hero-copy h1 { font-size: clamp(1.65rem, 8.6vw, 2.25rem) }
+  .hero-question { font-size: 1.12rem; padding: 11px 13px }
+  #watch .instrument-head, #watch .instrument-control { padding-inline: 10px }
+}
 
 .instrument { min-width: 0; color: #f2edf8; background: #1b1c2d; border: 1px solid #38334d;
   border-radius: 15px; overflow: clip; box-shadow: 0 16px 36px #28223518; scroll-margin-top: 16px }
@@ -66,7 +97,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .stage:focus-visible { outline-offset: -3px }
 .stage .hint { position: absolute; right: 12px; bottom: 8px; color: #bfb7ce; pointer-events: none; font-size: .73rem }
 .instrument-control { display: grid; gap: 10px; border-top: 1px solid #3e3a50; padding: 11px 14px 13px }
-#watch .instrument-control { min-height: 278px; align-content: start }
+#watch .instrument-control { min-height: 230px; align-content: start }
 .phase-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px }
 .seg { display: flex; gap: 4px; flex-wrap: wrap }
 .seg button, .btn { border: 1px solid var(--rule); border-radius: 6px; color: var(--ink);
@@ -116,7 +147,7 @@ ul.plain { margin: 0; padding-left: 1.25em; display: grid; gap: 9px }
 .phase-link:active { transform: translateY(1px) }
 .phase-link.primary { background: var(--violet); color: var(--pane); border-color: var(--violet); box-shadow: 0 2px 10px -2px #5a478755 }
 .phase-link.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--pane) }
-.hero-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: .92rem }
+.hero-links { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font: 600 .86rem/1.55 var(--body) }
 .solver-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art kicker go" "art title go" "art text go";
   gap: 3px 22px; align-items: center; margin-top: 20px; padding: 15px 22px; background: linear-gradient(135deg, #fffefa 0%, #f5f1fa 100%); color: var(--ink); text-decoration: none;
   border: 1.5px solid var(--violet); border-radius: 13px; box-shadow: 0 2px 4px #2224310a, 0 12px 28px -10px #5a47872e; transition: transform .15s, box-shadow .15s }
@@ -228,9 +259,9 @@ details.technical { border: 1px solid var(--rule); border-radius: 8px; backgroun
 footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule); display: grid; gap: 4px; color: var(--muted); font-size: .8rem }
 
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; gap: 25px }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 23px }
   .hero-copy { gap: 12px }
-  .hero .lede, .hero-summary { max-width: 56ch }
+  .hero-copy { max-width: 62ch; margin-inline: auto }
   .instrument { width: min(100%,520px) }
   .two-col, .charts { grid-template-columns: 1fr }
 }
@@ -238,9 +269,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   body { padding-inline: 17px }
   .mast { padding: 12px 0 }
   .mast nav { gap: 7px 16px }
-  .hero { padding-top: 26px }
+  .hero { padding-top: 19px }
   .stage { aspect-ratio: 1.28 }
-  #watch .instrument-control { min-height: 328px }
+  #watch .instrument-control { min-height: 0 }
   .tiles { grid-template-columns: 1fr 1fr }
   .tiles .wide { grid-column: 1 / -1 }
 }
@@ -286,34 +317,28 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <div class="wrap">
 
 <header class="mast">
-  <a class="skip-link" href="#problem">Skip to introduction</a>
+  <a class="skip-link" href="#proposal-title">Skip to introduction</a>
   <div class="who"><strong>Josh Vekhter</strong><span>IAS research proposal</span></div>
   <nav aria-label="Proposal sections">
-    <a href="#problem">Problem</a><a href="#zoo">Zoo</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Thrusts</a><a href="#why-ias">Background</a><a href="#appendix">Appendix</a><a href="#references">References</a><a class="nav-solver" href="large/">Solver →</a>
+    <a href="#problem">Problem</a><a href="#simplex">Conjecture</a><a href="#zoo">Zoo</a><a href="#approach">Energies</a><a href="#transport-phases">Transport</a><a href="#results">Search</a><a href="#phase-theory">Theory</a><a href="#future">Research aims</a><a href="#why-ias">Background</a><a href="#appendix">Appendix</a><a href="#references">References</a><a class="nav-solver" href="large/">Solver →</a>
   </nav>
 </header>
 <main>
-    <a class="solver-card" href="large/">
-      <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
-        <circle cx="40" cy="40" r="34" fill="#efedf5" stroke="#5a4787" stroke-width="1.5"/>
-        <ellipse cx="40" cy="40" rx="34" ry="11" fill="none" stroke="#5a478755"/>
-        <g fill="#9a98ad"><circle cx="22" cy="25" r="2.1"/><circle cx="30" cy="58" r="2.1"/><circle cx="17" cy="44" r="2.1"/><circle cx="46" cy="67" r="2.1"/><circle cx="59" cy="53" r="2.1"/><circle cx="27" cy="37" r="2.1"/><circle cx="39" cy="49" r="2.1"/><circle cx="66" cy="40" r="2.1"/><circle cx="35" cy="16" r="2.1"/><circle cx="17" cy="55" r="2.1"/><circle cx="54" cy="64" r="2.1"/><circle cx="46" cy="38" r="2.1"/><circle cx="26" cy="48" r="2.1"/><circle cx="68" cy="30" r="2.1"/><circle cx="40" cy="28" r="2.1"/><circle cx="51" cy="46" r="2.1"/><circle cx="63" cy="60" r="2.1"/></g>
-        <g fill="#e05a1c"><circle cx="54" cy="18" r="2.6"/><circle cx="58.5" cy="21" r="2.6"/><circle cx="52" cy="23.5" r="2.6"/><circle cx="57" cy="26.5" r="2.6"/><circle cx="61.5" cy="16.5" r="2.6"/><circle cx="49" cy="19" r="2.6"/></g>
-      </svg>
-      <span class="solver-kicker">New · live solver, runs in your browser</span>
-      <span class="solver-title">Hypersphere solver: watch a hidden clique pull together on S⁸</span>
-      <span class="solver-text">A 1,000-vertex graph hides a clique of 28 whose vertices keep their ordinary degrees (κ ≈ 0.89, below the spectral threshold κ = 1).<span class="solver-more"> It opens running: in about a minute the clique’s pairs close from 90° to about 55° while a random set of 28 stays near 90°, and the clique’s tightest triangle ranks in the top few dozen of the graph’s 20.7 million. Graphs up to 2,000 vertices; S², S⁴, S⁸ or S¹².</span></span>
-      <span class="solver-go">Open the solver →</span>
-    </a>
   <section class="hero" aria-labelledby="proposal-title">
     <div class="hero-copy">
+      <p class="hero-byline">A note from Josh Vekhter · 12 Dec 2026</p>
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p class="lede">I propose to study algorithms for recovering hidden structure in graphs and hypergraphs beyond what spectral methods and sum-of-squares can reach, by probing the boundary between continuous, transport-based techniques and nonlinear optimization. The planted clique is the test case.</p>
-      <p class="hero-summary">In the replay, alternating <a href="#energies">gather and quench</a> energies with transport puts 13 of the 24 clique vertices in one corner.</p>
-      <p class="hero-links"><a class="phase-link" href="#approach">Jump to the energy lab ↓</a><a class="phase-link" href="sphere-energy-note/">Working note (n ≤ 4,000) →</a></p>
+      <p>I’ve taken the liberty of coloring in the answer.</p>
+      <p>There are a thousand points on this sphere. They stand for the vertices of a graph. Among them I’ve hidden twenty-four friends, each of whom knows all twenty-three of the others. In the language of graph theory, they form a <em>clique</em>. Those are the points in gold.</p>
+      <p>Now look at where the points ended up. Thirteen of the twenty-four are sitting in one corner of a tetrahedron. The rule that moved them knew which pairs were joined. It never saw the gold.</p>
+      <p class="hero-question">If you turn off the gold, what’s left in the picture that could tell you where to look?</p>
+      <p class="hero-links"><a href="#problem">How I got here ↓</a><a href="#simplex">The conjecture ↓</a><a href="#results">What worked ↓</a></p>
     </div>
-    <div class="instrument" id="watch" aria-label="Recorded 3D sphere flow">
-      <div class="instrument-head"><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
+    <div class="instrument" id="watch" role="region" aria-label="Recorded three-dimensional sphere flow">
+      <div class="instrument-head">
+        <div><h2>One graph, three layouts</h2><span class="instrument-meta" id="traceMeta">1,000 vertices · clique of 24</span></div>
+        <button type="button" class="btn" id="goldToggle" aria-controls="stage phaseFinding phaseCaption" disabled>Hide the gold</button>
+      </div>
       <div class="stage" id="stage" tabindex="0" role="application" aria-label="Interactive sphere. Drag or use arrow keys to rotate. R resets the view. Space plays or pauses the replay.">
         <canvas id="sphere" aria-hidden="true"></canvas><span class="hint">Drag to rotate</span>
       </div>
@@ -330,10 +355,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <div class="phase-finding" id="phaseFinding" hidden>
           <p><strong id="phaseCount"></strong></p>
           <p id="phaseChance"></p>
-          <p>This replay was selected for illustration. <a href="#corner-evidence">See the comparison across graphs</a>.</p>
+          <p>These are selected examples. <a href="#corner-evidence">Compare across graphs</a>.</p>
         </div>
       </div>
-      <details class="replay-details">
+      <details class="replay-details" id="replay-settings">
         <summary>Replay and settings</summary>
         <div class="replay-body">
           <div class="seg" id="traceSel" role="group" aria-label="Choose a run"></div>
@@ -355,11 +380,54 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </div>
   </section>
 
+    <a class="solver-card" href="large/">
+      <svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+        <circle cx="40" cy="40" r="34" fill="#efedf5" stroke="#5a4787" stroke-width="1.5"/>
+        <ellipse cx="40" cy="40" rx="34" ry="11" fill="none" stroke="#5a478755"/>
+        <g fill="#9a98ad"><circle cx="22" cy="25" r="2.1"/><circle cx="30" cy="58" r="2.1"/><circle cx="17" cy="44" r="2.1"/><circle cx="46" cy="67" r="2.1"/><circle cx="59" cy="53" r="2.1"/><circle cx="27" cy="37" r="2.1"/><circle cx="39" cy="49" r="2.1"/><circle cx="66" cy="40" r="2.1"/><circle cx="35" cy="16" r="2.1"/><circle cx="17" cy="55" r="2.1"/><circle cx="54" cy="64" r="2.1"/><circle cx="46" cy="38" r="2.1"/><circle cx="26" cy="48" r="2.1"/><circle cx="68" cy="30" r="2.1"/><circle cx="40" cy="28" r="2.1"/><circle cx="51" cy="46" r="2.1"/><circle cx="63" cy="60" r="2.1"/></g>
+        <g fill="#e05a1c"><circle cx="54" cy="18" r="2.6"/><circle cx="58.5" cy="21" r="2.6"/><circle cx="52" cy="23.5" r="2.6"/><circle cx="57" cy="26.5" r="2.6"/><circle cx="61.5" cy="16.5" r="2.6"/><circle cx="49" cy="19" r="2.6"/></g>
+      </svg>
+      <span class="solver-kicker">Try a different graph · Live in your browser</span>
+      <span class="solver-title">What changes if the sphere has eight dimensions?</span>
+      <span class="solver-text">This time 28 vertices form a clique. We’ve rewired the graph to keep every vertex’s degree fixed. Watch how closely the orange points gather on S⁸.<span class="solver-more"> Then try the same graph on S².</span></span>
+      <span class="solver-go">Open the solver →</span>
+    </a>
+
   <div class="narrative">
     <section class="reading-section" id="problem" aria-labelledby="intro-title">
-      <h2 id="intro-title">The problem, and the boundary I want to probe</h2>
-      <p>Plant a clique by filling in all edges among <var>k</var> chosen vertices of a random <var>n</var>-vertex graph; the task is to recover the clique. Because the limits of spectral methods and sum-of-squares on planted clique are sharply understood, it is a clean testbed for hybrid algorithms that alternate continuous variational energies with optimal transport (<a href="#why-ias">how this started, and why the IAS</a>).</p>
-      <p><strong>Where the frontier is.</strong> Write κ = <var>k</var>/√<var>n</var>. Alon, Krivelevich and Sudakov <span class="cite">[<a href="#ref-1">1</a>]</span> recover the clique spectrally above <var>c</var>√<var>n</var> and supply the completion step below: restricting to the common neighbours of a few clique vertices multiplies κ by √2 per vertex (√8 for a triangle). Degree counting works above √(<var>n</var> log <var>n</var>) <span class="cite">[<a href="#ref-2">2</a>]</span>, message passing above κ ≈ 0.61 <span class="cite">[<a href="#ref-3">3</a>]</span>, and signed subgraph counts above κ ≈ 0.332 <span class="cite">[<a href="#ref-4">4</a>]</span>; below that, the best known method guesses clique vertices, and the exponent of its running time grows without bound as κ → 0. Above κ ≈ 0.21 one clique triangle suffices, so I score any embedding by <var>R</var>, the rank of its first clique triangle. <a href="#related-context">Known bounds</a></p>
+      <h2 id="intro-title">Why did I put a graph on a sphere?</h2>
+      <p class="essay">I spent much of my Ph.D. in computer graphics trying to fit grids of roughly cubical cells inside oddly shaped objects. Take a propeller, for instance. Somewhere along the way the grid has to do something peculiar to accommodate the twist of the blades. Where should you put the irregularities?</p>
+      <p class="essay">One of the pleasures of working on <a href="#mint"><em>Mint</em></a> was that I could leave that decision to a numerical solver. I could write down what I wanted of the grid locally, let the solver work on the whole object, and see where the irregularities turned up. I wondered how far outside of graphics I could take that way of working.</p>
+      <p class="essay">In 2021 I was talking with Pravesh Kothari at a <a href="https://simons.berkeley.edu/workshops/optimization-under-symmetry">workshop at the Simons Institute</a>. I had graph coloring in mind. He suggested I try planted clique. In the summer of 2026, while teaching a short course for high school students, I finally got around to trying it.</p>
+      <p class="essay">There’s a small trick to the example above. You might quite reasonably start by asking who has the most friends. So when we introduced two members of the clique, we broke an acquaintance each had outside the group, and introduced the two outsiders to one another. Everybody ended up with exactly as many friends as before.</p>
+      <p>More precisely, we start with an independent fair coin flip for each possible edge. In <em>ordinary planting</em> we fill in the missing edges among <var>k</var> chosen vertices. In <em>degree-matched planting</em> we use the switches just described, choosing distinct outsiders who were previously unconnected. For the opening replay we also chose the group to have about the same mean degree as everyone else before the switches. The task in both cases is to find the hidden set using the graph alone.</p>
+    </section>
+
+    <section class="reading-section" id="simplex" aria-labelledby="simplex-title">
+      <h2 id="simplex-title">What if I hadn’t planted a clique?</h2>
+      <p class="essay">Open <a href="#replay-settings">Replay and settings</a> and choose the graph with no clique. There’s the tetrahedron again. We marked twenty-four vertices at random, and nine ended up in the same corner. So what should we make of the thirteen in the first picture?</p>
+      <p>The corner with thirteen gold points contains 255 of the 1,000 vertices. It has about a quarter of the graph and just over half of the clique. Of course we picked the corner with the most gold <em>after</em> looking. To make the comparison fair, pick the best corner for the random marks too. Across a <a href="#corner-evidence">separate set of runs</a>, the median enrichment was 1.63 times the proportional share for a planted clique and 1.30 times for random marks.</p>
+      <p class="essay">Now imagine giving the points another coordinate to move in. A regular tetrahedron is a <em>regular simplex</em> in three dimensions. In four dimensions the corresponding simplex has five corners, all the same distance apart. How many coordinates would you give the points if you wanted the clique to have a corner to itself?</p>
+      <p class="conjecture"><strong>The simplex conjecture.</strong> For a suitable choice of graph energy and a sufficiently high dimension, a typical graph with a planted clique admits a minimum in which the vertices cluster near the corners of a regular simplex and one corner contains a disproportionate share of the clique.</p>
+      <p>There’s a catch. In several of our experiments the corners got <em>less</em> distinct as we increased the dimension, even while the clique drew together. I’d like to know which energies can produce both effects at once, for what sizes of clique, and whether the minimum can be reached from random positions. <a href="large/#open-problems">Why a simplex? A short proof and the open problems →</a></p>
+      <details class="technical" id="thirteen">
+        <summary>What does a corner with thirteen members buy us?</summary>
+        <div class="inner">
+          <p>The fraction of gold points more than doubles, from 24 in 1,000 to 13 in 255. But many algorithms for planted clique measure the size of the clique relative to the square root of the graph size. On that scale the gain is surprisingly small.</p>
+          \[\begin{aligned}
+            \text{whole graph}\quad &24/\sqrt{1000}\approx0.76,\\
+            \text{one corner}\quad &13/\sqrt{255}\approx0.81.
+          \end{aligned}\]
+          <p>If a corner keeps a fraction \(q\) of the clique and a fraction \(p\) of the graph, the multiplier on this scale is \(q/\sqrt p\). A corner containing a quarter of the graph has to keep <em>more than half</em> the clique just to improve the ratio. Here we gained about 7% even with the gold to guide our choice.</p>
+          <p>This is arithmetic about the selected set. The graph inside it was picked by the flow, so it needn’t behave like a fresh random graph. <a href="#corner-evidence">What happens when we actually search?</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="reading-section" id="search-problem" aria-labelledby="search-title">
+      <h2 id="search-title">What would you do with three names?</h2>
+      <p class="essay">Suppose I gave you the names of three members of the clique. You could ask for a list of everyone all three know. Every other member would still be on it. How many other people would you have to sort through?</p>
+      <p>Under ordinary planting, for three fixed clique members each outsider makes the list with probability ½ × ½ × ½ = ⅛. This <a href="#related-context">common-neighbor argument</a> <span class="cite">[<a href="#ref-1">1</a>]</span> is why I’m interested in triangles. We order the graph’s triangles by their largest angle on the sphere, smallest first. Call the rank of the first triangle entirely inside the clique <var>R</var>. It measures how soon we encounter a good starting point. We still have to find and verify all <var>k</var> vertices.</p>
       <figure class="completion-demo" id="completion-demo">
         <div class="cd-body"><canvas id="cdCanvas" aria-label="A random graph on 90 vertices drawn on a circle, with the steps of the completion highlighted"></canvas><p class="cd-text" id="cdText" role="status"></p></div>
         <div class="cd-controls"></div>
@@ -367,14 +435,16 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </figure>
       <figure class="overview-fig">
         <img src="explore.png?v=7" width="925" height="685" alt="Best known running time against kappa on a linear axis: n squared above kappa 0.61, n to the 2.37 down to 0.33, then rising steeply as kappa approaches zero; a dashed goal line at a fixed polynomial; a shaded dashed ellipse at small kappa marks the regime this proposal studies.">
-        <figcaption>The best known running time against κ, and the regime this proposal sets out to study: small κ at large <var>n</var> (ellipse).</figcaption>
+        <figcaption>The running times discussed below for ordinary planting, plotted against κ = <var>k</var>/√<var>n</var>. The ellipse marks the regime of small κ that motivates the proposal.</figcaption>
       </figure>
-      <p><strong>Why this might go beyond sum-of-squares.</strong> <em>The barriers are specific.</em> Sum-of-squares, statistical-query and low-degree lower bounds <span class="cite">[<a href="#ref-5">5</a>–<a href="#ref-7">7</a>]</span> each rule out one class of algorithms at <var>k</var> = <var>n</var><sup>1/2−ε</sup>; none rules out a single polynomial running time for every constant κ. <em>The flows may lie outside those classes.</em> Entropic transport at small regularization approximates a hard assignment, far from a low-degree polynomial, and near a phase transition the outcome of the flow changes abruptly with the graph, which low-degree polynomials approximate poorly. <em>It has happened before.</em> Algorithms outside these classes have succeeded where low-degree and sum-of-squares bounds predicted hardness (<a href="https://arxiv.org/abs/2505.17360">Buhai, Hsieh, Jain and Kothari</a>; <a href="https://arxiv.org/abs/2112.03898">Zadik, Song, Wein and Bruna</a>), though by exploiting special algebraic structure. Whether a geometric flow can do the same is the first theory question I want to answer (<a href="#phase-theory">Q1</a>). The evidence so far is empirical and modest: at κ ≈ 1 the geometry finds a clique triangle thousands of times sooner than random order, while at κ = 0.44 graph-only scores still lead (<a href="#results">Search</a>).</p>
+      <p><strong>How small a clique?</strong> Write κ = <var>k</var>/√<var>n</var>. The opening example has κ ≈ 0.76. For ordinary planting there are spectral algorithms for every fixed positive κ <span class="cite">[<a href="#ref-1">1</a>]</span>. Their running time can grow steeply as κ falls. Counting degrees works above the √(<var>n</var> log <var>n</var>) scale <span class="cite">[<a href="#ref-2">2</a>]</span>. Message passing works above κ ≈ 0.61 <span class="cite">[<a href="#ref-3">3</a>]</span>, and signed subgraph counts reach κ ≈ 0.332 <span class="cite">[<a href="#ref-4">4</a>]</span>. The degree-preserving switches change the distribution. Transferring a guarantee to those graphs takes a separate argument.</p>
+      <p>What I’d like is one polynomial bound on the running time that works for every fixed positive κ. The <a href="#related-context">lower bounds</a> for sum-of-squares, statistical queries and low-degree methods concern specific classes of algorithms at <var>k</var> = <var>n</var><sup>1/2−ε</sup> <span class="cite">[<a href="#ref-5">5</a>–<a href="#ref-7">7</a>]</span>. Can a low-degree polynomial approximate the part of our flow that helps us find the clique? That’s a <a href="#phase-theory">question for the proposal</a>.</p>
+      <details class="technical"><summary>Why consider transport here?</summary><div class="inner"><p>At small regularization, entropic transport can approximate a hard assignment. I want to test whether that sharp change matters to the final choice of vertices. Other problems admit algorithms exploiting special algebraic structure beyond particular low-degree barriers (<a href="https://arxiv.org/abs/2505.17360">Buhai, Hsieh, Jain and Kothari</a> and <a href="https://arxiv.org/abs/2112.03898">Zadik, Song, Wein and Bruna</a>). Whether there is a comparable mechanism here is open.</p></div></details>
     </section>
 
     <section class="reading-section" id="zoo" aria-labelledby="zoo-title">
       <h2 id="zoo-title">A zoo of curious phases</h2>
-      <p>Minimizing nonlinear energies built from a graph's edges and triangles on a sphere produces spread, gathered and collapsed clouds, rings, tetrahedral corners, lines, and a point surrounded by a circle.</p>
+      <p class="essay">If you give the ends of each edge a little spring and let go, there’s an easy way for the graph to make nearly all the springs short. It can crumple up. I wanted the clique to do this and the rest of the graph to spread itself out over the sphere. In trying to get these two things to happen I got quite a few other shapes for free.</p>
       <figure class="overview-fig">
         <img src="phase-zoo.png?v=4" width="1850" height="1075" alt="A zoo of eight panels with the planted clique in orange. Top row, energy alone on the sphere (n = 120): spread, clique gathers, collapse; and a dashed slot for the postdoc: scalable solvers that control which phase forms, for this problem and for problems tied to the program themes. Bottom row: shrink and spread (transport, kappa 2); one tight group on the 12-sphere (n = 4,000, kappa 1, 3D t-SNE); two rings and four tetrahedral corners from hybrids of energy and transport; the four-corner panel is highlighted as promising, for theory on higher spheres.">
         <figcaption>The phases seen so far, each from a recorded run. Top: energy alone; the top-right slot is the postdoc. Bottom: transport, the high-dimensional phase, and two hybrids of energy and transport. Highlighted: simplex clustering.</figcaption>
@@ -384,14 +454,14 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><strong>Can phase formation be controlled?</strong> By weights, dimension, transport steps and schedules.</li>
         <li><strong>Can it be leveraged for computation?</strong> In particular, for hidden-structure discovery, where a planted clique, community or dense subgraph changes which phase forms or where it lands.</li>
       </ul>
-      <p><strong>Most promising so far: simplex clustering.</strong> The cloud settles on tetrahedral corners and the clique lands mostly in one (<a href="#transport-phases">Tool 2</a>). On S⁴–S¹² the corners loosen while the clique still gathers. When simplex phases form on hyperspheres, and when a planted structure claims a corner, is the <a href="#aim1">first research thrust</a>.</p>
-      <p id="tools"><strong>Two tools behind the zoo.</strong> <em>Lagrangian graph energies</em> move vertices on <var>S</var><sup><var>j</var></sup> (<a href="#approach">Tool 1</a>); <em>Eulerian optimal-transport flows</em> resample them against triangle-density potentials with Sinkhorn (<a href="#transport-phases">Tool 2</a>). Alternating them gives rings and corners on <var>S</var><sup>2</sup>; higher dimensions concentrate the clique more strongly (<a href="#results">Search</a>).</p>
+      <p id="tools">I use two ways of moving the points. In one I ask how the energy changes if I move a single point a little. In the other I ask where I’d like all the points to go and how to get them there with the least travel. You can try the <a href="#approach">energy</a> and the <a href="#transport-phases">transport</a> separately below.</p>
     </section>
 
     <section class="reading-section" id="approach" aria-labelledby="idea-title">
-      <h2 id="idea-title">Tool 1: graph energies on the sphere</h2>
-      <p>Vertices act like interacting spins on <var>S</var><sup><var>j</var></sup>. Edge springs pull towards a short angle, non-edges repel, closed triangles favour small area, and empty triples favour large area; two further terms push apart the open ends of one- and two-edge triples. The recorded runs use a gather energy with every term on and a quench energy with only the springs and area terms (written out under the replay above, and in the <a href="#energies">appendix</a>). Every term depends only on the Gram matrix \(XX^\top\), making this a rank-\((j+1)\) low-rank parameterization in the spirit of Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>; the energy is rotation-invariant, yet the points break symmetry into ordered layouts <span class="cite">[<a href="#ref-17">17</a>]</span>.</p>
-      <p>Changing one weight takes this example from spread to clique gathering to whole-cloud collapse.</p>
+      <h2 id="idea-title">How much should a triangle cost?</h2>
+      <p>Choose three vertices. If all three pairs are joined, charge the energy for the squared area of the triangle they draw. If none of the pairs are joined, give it a credit for the same quantity. The triangle here is flat, with straight sides through the ball. The positions of the three points determine the area. The graph decides whether we pay or collect.</p>
+      <p>The first stage of the <a href="#watch">replay</a>, called <em>gather</em>, adds springs, short-range repulsion for non-neighbors and two terms for partly connected triples. The <em>quench</em> keeps springs and reweights the areas. Both energies depend on the positions only through the matrix of inner products \(XX^\top\). Rotating the whole drawing leaves its energy unchanged <span class="cite">[<a href="#ref-8">8</a>, <a href="#ref-17">17</a>]</span>. <a href="#energies">See the equations</a>.</p>
+      <p class="essay">Try changing how much a full triangle costs relative to the credit for an empty one. Can you get the marked points to gather before the rest of the graph follows them in?</p>
       <figure class="energy-lab" id="energy-lab">
         <div class="el-phase">
           <div class="el-phase-head">
@@ -434,8 +504,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 
     <section class="reading-section" id="transport-phases" aria-labelledby="transport-title">
-      <h2 id="transport-title">Tool 2: optimal transport</h2>
-      <p>Each cycle builds a density from nearby graph triangles, transports the vertices toward it with Sinkhorn, then relaxes the energy. The recorded runs form two rings during gather and four tetrahedral corners after quench. Quench alone can also form the corners. <a href="#shapes">Area identity and controls</a></p>
+      <h2 id="transport-title">Where should everyone move?</h2>
+      <p>Count the small, tightly packed graph triangles in each region of the sphere. Use those counts to ask for more points in some regions and fewer in others. An optimal transport algorithm called Sinkhorn works out how to redistribute the points. In the replay we alternate one such move with 200 steps down the energy gradient. The points first arrange themselves in two rings, then in four corners. The corners can also arise from the quench alone. <a href="#shapes">Why both shapes fit the area calculation</a></p>
       <figure class="overview-fig">
         <img src="transport.svg?v=3" width="533" height="331" loading="lazy" alt="Top: three spheres shaded by a density of small graph triangles with four patches at the corners of a tetrahedron, three in front and one faint behind: uniform points; arrows of the Sinkhorn map carrying points into the patches; the points after transport in four clusters. Bottom: three spheres from a recorded run with 1,000 vertices and a planted 24-clique: random points, two rings after six gather cycles, four tetrahedral corners after fifteen quench cycles; and one cycle as four boxes: count, target, transport, relax.">
         <figcaption>Sinkhorn sends a uniform cloud toward four density peaks. Alternating transport with relaxation gives the recorded rings and corners.</figcaption>
@@ -451,9 +521,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
-      <h2 id="results-title">The search for planted cliques below √<var>n</var> in large graphs</h2>
-      <h3>What works so far</h3>
-      <p>The nonlinear energies do the work. On <var>S</var><sup>2</sup> they gather the clique from graph structure alone; their tetrahedral phase concentrates it in one corner; and on <var>S</var><sup>12</sup> at <var>n</var> = 4,000 they bring the first clique triangle from rank ≈ 34,000 under random order to ranks 19 and 3. Transport without the energy fades by <var>n</var> = 4,000. The open step is a reliable readout below κ ≈ 1, where graph-only rankings still match the pipeline (<a href="#phase-theory">Q3</a>).</p>
+      <h2 id="results-title">What did the drawing buy us?</h2>
+      <p class="essay">Here is a result that seems worth dwelling on. We drew forty graphs, each with 2,000 vertices and a hidden clique of thirty. In thirty drawings the clique was more tightly packed than the graph as a whole. Would you use the drawings to decide which triangles to try first?</p>
+      <p>We gave each method 512 guesses from the same candidate list. A score based on shared neighbors found a triangle in the clique on <strong>17 of 40</strong> graphs. Adding the geometry gave <strong>16 of 40</strong>. We could see the concentration once we knew the answer. Turning it into an advantage in the search proved harder. <a href="#held-out-ranking">Held-out comparison</a></p>
+      <h3>Four ways of moving the points</h3>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Four tested methods"><table class="algo-table">
         <thead><tr><th scope="col">Method</th><th scope="col">What it shows</th><th scope="col">Next step</th></tr></thead>
         <tbody>
@@ -470,42 +541,48 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <li><strong>Rank.</strong> Try the tightest graph triangles first.</li>
         <li><strong>Complete.</strong> Run the decoder in each seed’s common neighbourhood and check the returned clique.</li>
       </ol>
-      <p>The cost is the embedding plus <var>R</var> completions. Random order gives \(R \approx n^{3/2}/(8\kappa^3)\); if the embedding kept <var>R</var> below a fixed power of <var>n</var> as κ shrinks, recovery would run in one fixed polynomial time. How <var>R</var> scales with <var>n</var> at smaller κ is the central experimental question.</p>
+      <p>A uniform shuffle of the triangles puts the first fully planted one at an expected rank roughly \(n^{3/2}/(8\kappa^3)\) in this regime. Even a perfect ranking still leaves a question. Can the decoder complete the clique from that first triangle? I’d like to measure the cost of the embedding, the number of seeds actually tried and the work to check them, all the way to a verified answer.</p>
       <figure class="overview-fig">
         <img src="algorithm.svg?v=6" width="533" height="194" loading="lazy" alt="Three panels. (a) A recorded run with a 24-vertex clique, below root n of about 32: 13 of the 24 clique vertices share one corner. (b) Completion: a tight triangle, its common neighbours, the clique. (c) Two 3D t-SNE views of quench clouds on the 12-sphere for a 4,000-vertex graph with a planted 63-clique: in both, the orange clique vertices form one tight ball in a diffuse grey cloud; the first clique triangle came at ranks 19 and 3, against about 33,578 for random order.">
         <figcaption>One recorded corner, the completion step, and two t-SNE views at <var>n</var> = 4,000 and κ = 1. The two S¹² starts found their first planted triangle at ranks 19 and 3.</figcaption>
       </figure>
       <h3 id="small-results">What the high-dimensional runs show</h3>
       <p>At κ ≈ 1, raising the dimension from <var>S</var><sup>2</sup> to <var>S</var><sup>12</sup> lifts the clique’s share of the best cluster from chance to six times chance at <var>n</var> = 1,000 (some runs found a planted triangle at ranks <strong>1–10</strong>, against ≈ 4,000 in random order), and at <var>n</var> = 4,000 forms one tight group with ranks <strong>19</strong> and <strong>3</strong> across two starts against ≈ 34,000. Below √<var>n</var>, single <var>n</var> = 2,000 runs reached ranks <strong>139</strong> (κ = 0.72) and <strong>220</strong> (κ = 0.56) against ≈ 34,000 and 72,000, though gains vary sharply across starts and single ranks are heavy-tailed (random placements reach up to ≈ 40× by luck). <a href="#findings-detail">Results by dimension and start</a></p>
-      <p>On 40 held-out graphs at <var>n</var> = 2,000 and <var>k</var> = 30, the clique was more compact on 30 graphs, and the first 512 proposals included a planted triangle on <strong>16 of 40</strong> with geometry versus <strong>17 of 40</strong> with codegree (<a href="#held-out-ranking">held-out ranking</a>). At <var>n</var> = 4,000 and κ = 0.44, degree-debiased graph scores still lead on both tested graphs, and strong graph-only rankings match the pipeline at equal budget. Row 3 uses the energy alone; whether transport steps improve high-dimensional localization, and whether such flows escape low-degree barriers, are the subject of the next two sections.</p>
+      <p>At <var>n</var> = 4,000 and κ = 0.44, graph scores that account for degree still led on both tested graphs. These runs used the quench energy alone. Whether transport helps in higher dimensions remains open.</p>
+      <h3>What if the search stops too early?</h3>
+      <p class="essay">In a later experiment we kept the positions of the points on two graphs where the search had failed. We’d told the solver to try the fifty tightest triangles. On one of those graphs the first triangle entirely in the clique was number 238. On the other it was number 1,275. What would happen if we simply kept going?</p>
+      <p>We kept the positions fixed and let the decoder try a longer list. On the first graph it recovered the clique at guess 238. On the second, guess 1,275 gave us three good names, but it took until guess 2,648 to recover the whole set. These were two selected failures of a different, spring-free energy on S⁶⁴. Its decoder starts with the <var>k</var> vertices nearest a triangle’s center, then repeatedly picks the <var>k</var> vertices with the most connections to the current set, counting each vertex as connected to itself. <a href="sphere-energy-note/#hardness">Inspect the saved layouts</a>.</p>
+      <p>There’s a simpler experiment I’d like to understand. Start with <var>k</var> vertices and trade one at a time, occasionally accepting a trade that loses edges. Across 240 degree-matched cases on 1,000 vertices, with up to eight starts each, tuned Metropolis search recovered <strong>182</strong> cliques and the sphere method recovered <strong>66</strong>. Six cases went the other way, with only the sphere finding the clique. Can the drawing suggest a good first set for the swap algorithm? <a href="sphere-energy-note/#local-search">Budgets, tuning and results</a>.</p>
       <p><a href="#further-results">Concentration, matched budgets, graph-only baseline and corner stability</a></p>
     </section>
 
     <section class="reading-section" id="phase-theory" aria-labelledby="phase-theory-title">
-      <h2 id="phase-theory-title">Toward a theory of geometric phases in graph embeddings</h2>
-      <p>The zoo is a test case for a broader pattern: lift a discrete object to points in a continuous space, run a flow (an energy, transport, or both) until the cloud settles into a phase, and read the answer off with a discrete step. Burer–Monteiro <span class="cite">[<a href="#ref-8">8</a>]</span>, synchronization by eigenvectors <span class="cite">[<a href="#ref-13">13</a>]</span>, mean-field methods and <i>Mint</i> share this shape. What is missing is a theory of which phases exist, which are reachable from random starts, and what a phase reveals that spectral or low-degree methods cannot. Three questions to build it from:</p>
+      <h2 id="phase-theory-title">What would a theory have to explain?</h2>
+      <p class="essay">A tetrahedron forms on a graph with nothing planted. A clique can gather on a sphere with no visible corners. And a drawing can bring the right vertices together while the search still misses them. I’d like a theory that can tell these three stories apart.</p>
+      <p>There’s a common procedure here and in <a href="#mint"><em>Mint</em></a>, low-rank optimization <span class="cite">[<a href="#ref-8">8</a>]</span> and synchronization <span class="cite">[<a href="#ref-13">13</a>]</span>. Give each discrete object continuous coordinates, move them, then use their relative positions to make a discrete decision. Which part accounts for the information we can recover?</p>
 
       <figure class="overview-fig">
         <img src="phase-theory.png?v=3" width="1850" height="750" loading="lazy" alt="Schematic. Four boxes in a row: a discrete object (a graph with a hidden clique); 1, lift to points on a sphere; 2, flow into a phase with energy and transport steps until the cloud settles, for example on the four corners of a tetrahedron, with the clique in one corner; 3, read out the clique from the tightest triangle and its common neighbours. Under steps 1 and 2, Q1: is the flow low-degree, with P. Kothari, and Q2: what is the n to infinity limit, an evolution equation whose fixed points are rings and simplices. Under step 3, Q3: how to read out a phase, via synchronization and tensor decomposition, with A. Singer. At left, other methods with the same shape: Burer-Monteiro, synchronization, Mint, mean-field methods.">
         <figcaption>Lift, flow, and readout in a geometric recovery method.</figcaption>
       </figure>
       <ul>
-        <li><strong>Q1, is the flow low-degree?</strong> After a fixed number of smooth gradient steps, each coordinate is approximated by a bounded-degree polynomial in the adjacency matrix, so sum-of-squares and low-degree bounds <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-7">7</a>]</span> apply. Does this stay true once Sinkhorn transport and sharp phase transitions enter? Either answer is illuminating; this is the question I would most like to pursue with Pravesh Kothari.</li>
-        <li><strong>Q2, what happens as <var>n</var> grows?</strong> For large <var>n</var> the cloud of points becomes a density on the sphere, the energy becomes an interaction between parts of that density, and the transport step becomes a Wasserstein-type map. The phases are the steady states of this limiting flow: rings and tetrahedral corners on <var>S</var><sup>2</sup>, and looser configurations on higher spheres. Finding these steady states, and asking when a planted clique tips the flow toward a state where it sits apart, would predict the phase diagram directly instead of from finite runs.</li>
-        <li><strong>Q3, how is the clique read out?</strong> In my experiments the clique visibly clusters, but it is not straightforward to find the statistics that then rank its triangles reliably near the top. Extracting a gathered clique from the cloud is recovering a low-rank geometric signal from noisy directions, as in synchronization <span class="cite">[<a href="#ref-13">13</a>]</span>; following <span class="cite">[<a href="#ref-21">21</a>]</span>, one can ask which low-order moments of the cloud, such as the third-moment tensor \(T_3 = \tfrac{1}{n}\sum_v x_v^{\otimes 3}\) or a triangle-weighted analogue, identify the planted component. This is the problem I would like to pose to Amit Singer.</li>
+        <li><strong>Q1. How complicated a function of the graph is the flow?</strong> I’d start by bounding the degree needed to approximate a fixed number of smooth gradient steps as polynomials in the edge indicators. Can I still control the error after transport, or when a small change in the graph changes the shape of the entire cloud? This is where I’d like to bring the lower bounds <span class="cite">[<a href="#ref-5">5</a>, <a href="#ref-7">7</a>]</span> into the conversation with Pravesh Kothari.</li>
+        <li><strong>Q2. What survives as <var>n</var> grows?</strong> If I replace the cloud of points by a probability distribution, which distributions are stationary? A clique of size κ√<var>n</var> carries a fraction κ/√<var>n</var> of the mass. It disappears from the leading-order limit. Can we track the distribution of its vertices separately and see when it concentrates at one corner?</li>
+        <li><strong>Q3. How do we find the corner without the gold?</strong> The first two moments can be identical for a tetrahedron and an octahedron. I’d like to ask Amit Singer which features of the cloud survive in the third moment \(T_3 = \tfrac{1}{n}\sum_v x_v^{\otimes 3}\), and whether weighting that moment by graph triangles helps distinguish one corner from the others <span class="cite">[<a href="#ref-13">13</a>, <a href="#ref-21">21</a>]</span>.</li>
       </ul>
       <details class="technical"><summary>Related work</summary><div class="inner"><p>Continuous methods for cliques go back to Motzkin and Straus, who wrote maximum clique as a quadratic program on the simplex, later solved by replicator dynamics (Pelillo). The low-rank Burer–Monteiro approach has guarantees for synchronization and community detection (<a href="https://arxiv.org/abs/1602.04426">Bandeira, Boumal and Voroninski</a>), and optimal transport has been used to partition graphs through Gromov–Wasserstein couplings (<a href="https://arxiv.org/abs/1905.07645">Xu, Luo and Carin</a>). The closest dynamical picture is the analysis of Transformer tokens as interacting particles on the sphere, which cluster toward points and polytope vertices under a Wasserstein-type flow (<a href="https://arxiv.org/abs/2312.10794">Geshkovski, Letrouit, Polyanskiy and Rigollet</a>): the same kind of phases as in the zoo, but without a planted graph. On the hardness side, the dense-subgraph landscape of planted clique has the overlap gap property below √<var>n</var>, which defeats a large family of MCMC methods (<a href="https://arxiv.org/abs/1904.07174">Gamarnik and Zadik</a>), and many iterative algorithms, including forms of gradient descent, can be analysed as low-degree polynomials (<a href="https://arxiv.org/abs/2404.07881">Jones and Pesenti</a>). Whether the energy-plus-transport flows here fall under either obstruction is exactly the first question above.</p></div></details>
     </section>
 
     <section class="reading-section" id="future" aria-labelledby="plan-title">
-      <h2 id="plan-title">Research thrusts</h2>
+      <h2 id="plan-title">What I propose to do</h2>
       <ul class="first-year" id="aims">
         <li id="aim1"><h3><span class="tag">Thrust 1</span> When does the clique get its own corner? (theory)</h3>
-          <p>Show when minimizers on <var>S</var><sup><var>j</var></sup> put the points on the corners of a simplex, and when a planted clique takes a corner of its own; then pass to the large-<var>n</var> limit of Q2. For a simpler lifted energy, which rewards the edges inside each corner and forbids non-edges there, a union bound shows that the best assignment gives an ordinarily planted clique a corner of its own once <var>k</var> ≫ <var>n</var><sup>1/3</sup> log <var>n</var>, far below √<var>n</var> (<a href="#global-minima">conditions</a>). That locates the minimum; it does not say how to reach it. In experiments a clique <em>placed</em> on its corner survives larger kicks as the dimension grows (<var>D</var> = 5–65), while no random set does. Still open: explicit constants, a return bound, and whether the corner can be found from a random start. Alongside this, I will predict how far graph-only decoders get (state evolution), since they set the bar. <a href="#amp-evidence">Decoder benchmark</a></p>
+          <p>I’ll start with the <a href="large/#open-problems">simplex conjecture</a>. The smallest collection of directions with mean zero and the same covariance as a uniform sphere is a regular simplex. What favors using so few directions? And what keeps the clique at one corner when splitting it between two also gives every triangle inside it zero area?</p>
+          <p>In the <a href="#global-minima">simpler model with fixed corners</a>, a union bound gives an ordinarily planted clique a corner of its own at a global optimum for <var>k</var> ≫ <var>n</var><sup>1/3</sup> log <var>n</var> under the stated conditions. For the continuous problem I’ll separate three questions. Does such a minimum exist? How far can we move the points and still see them return? How often does a random start find it? I’ll compare the <a href="#simplex-basin-check">return experiments</a> with a bound as the dimension grows, and test predictions for <a href="#amp-evidence">graph-only decoders</a> on the same instances.</p>
           <p><b>First-year targets.</b> A corner theorem, a return bound, and decoder predictions checked against experiment.</p>
         </li>
         <li id="aim2"><h3><span class="tag">Thrust 2</span> Which dimension, and which readout? (experiment)</h3>
-          <p>Higher spheres concentrate the clique more strongly. More dimensions remove spurious minima, but the full convex relaxation cannot see cliques below √<var>n</var>, so the useful dimension lies in between. I will map where the effect holds across <var>j</var>, <var>n</var> and κ on held-out graphs, and compare three ways of reading out the clique (Q3): tightest triangles; random <a href="#rounding">hyperplane cuts</a>, where a balanced cut raises the clique's density whenever its mean pairwise angle is below 52.7°; and third-moment tensor decomposition. <span class="cite">[<a href="#ref-9">9</a>–<a href="#ref-12">12</a>]</span></p>
+          <p>I’ll vary dimension, graph size and clique size, then compare three ways of using the positions. Try tight triangles first, cut the sphere with a <a href="#rounding">random hyperplane</a>, or look for directions that stand out in the third moment. I’ll choose the settings on development graphs and test them on fresh graphs against shared-neighbor scores and tuned local search. How often do we get the whole clique for the same amount of work? <span class="cite">[<a href="#ref-9">9</a>–<a href="#ref-12">12</a>]</span></p>
           <p><b>First-year targets.</b> A matched-budget comparison of rank, recovery and runtime, and a retention bound for one cut.</p>
         </li>
         <li id="thrust3"><h3><span class="tag">Thrust 3</span> Hypergraphs and complexes (the special year)</h3>
@@ -520,16 +597,18 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     </section>
 
     <section class="reading-section" id="why-ias" aria-labelledby="why-title">
-      <h2 id="why-title">Background, origin story, and why the IAS</h2>
-      <p><strong>How this started.</strong> I did my Ph.D. in computer graphics, spending much of it writing high-accuracy numerical solvers for geometric problems, in close collaboration with MIT's Geometric Data Processing group, a hub for discrete optimal transport on manifolds. I have long been curious whether the toolkit of geometry processing, which uses continuous variational and transport methods to solve combinatorial problems such as placing the singularities of frame fields, is relevant to other hard combinatorial problems, starting with graph coloring. At the 2021 Simons Institute workshop on <a href="https://simons.berkeley.edu/workshops/optimization-under-symmetry"><em>Optimization under Symmetry</em></a> I shared this idea with Pravesh Kothari, who suggested trying the planted clique problem instead, which I had first learned about as an undergraduate. Its lower bounds are restrictive, but hard problems had not stopped me before: I was then finishing <a href="#mint"><em>Mint</em></a>, my attack on hexahedral meshing, a difficult and long-standing challenge. In summer 2026, while teaching a short course at a summer mathematics program for talented high school students, I built a first version, and I have been actively exploring it since with a small flock of AI agents. Testing nonlinear flows is now cheap; what is scarce is theory separating genuine phases from finite-<var>n</var> artefacts. Alongside this, I want to continue developing <em>Mint</em>, scaling up its solver and exploiting its hidden convexity (<a href="#thrust4">Thrust 4</a>).</p>
-      <p><strong>Why the IAS.</strong> What I bring is an experimental, numerical perspective from another field: in graphics and geometry processing, designing energies, building scalable solvers and watching what they converge to is how one finds structure worth proving. I have been pursuing this problem actively in that spirit, and I believe there is something deeper to understand about how geometric phases form here, and that the IAS is the best place in the world to understand it. Next year's special year on <em>Expansion and Computation</em> is directly relevant, with its focus on how local structure determines global behaviour, and I would like to contribute to it. I am also very interested in working with Amit Singer, whose group is one of the very few others to have worked with low-rank decompositions over direct sums of tensors of different orders: his method of moments for cryo-EM fits moments of several orders jointly <span class="cite">[<a href="#ref-21">21</a>]</span>, and his work on synchronization <span class="cite">[<a href="#ref-13">13</a>]</span> faces the same questions of lifting and readout. Direct-sum tensor decompositions were essential to <em>Mint</em>, and I see real collaboration potential, both for scaling it up (<a href="#thrust4">Thrust 4</a>) and for reading out geometric phases from their moments. I also hope to work with Irit Dinur and Dor Minzer on hypergraphs and high-dimensional expanders (<a href="#thrust3">Thrust 3</a>), with Pravesh Kothari on lower bounds <span class="cite">[<a href="#ref-5">5</a>]</span>, and to contribute interactive visualizations to other members' problems. Separately, my multi-agent commons harness Flockbench <span class="cite">[<a href="#ref-20">20</a>]</span> may interest Tim Roughgarden.</p>
+      <h2 id="why-title">What I’d bring to the IAS</h2>
+      <p class="essay">When I worked with MIT’s Geometric Data Processing group I spent a great deal of time writing numerical solvers. One of the things a good solver buys you is the freedom to ask a slightly different question and see what changes. With the help of a small group of <a href="#collaboration-note">AI collaborators</a> I’ve been able to do that quite rapidly here.</p>
+      <p>The part I’d like to slow down for is the mathematics. The special year on <em>Expansion and Computation</em> asks how local structure determines global behavior. Here the information available to a triangle is just three edges. Under what conditions can those local interactions organize a thousand points into four corners?</p>
+      <p>I’d also like to work with Amit Singer on a problem that came up in my thesis. His work on cryo-EM fits moments of several orders to one underlying object <span class="cite">[<a href="#ref-21">21</a>]</span>. In <em>Mint</em> those moments describe a frame. Here they might describe a collection of directions on a sphere. What can we reconstruct when we insist that all the moments describe the <em>same</em> object?</p>
       <h3 id="mint">Completed work: <em>Mint</em></h3>
       <p>My Ph.D. work followed an analogous lift–optimize–readout strategy in 3D geometry processing: lifting unlabeled coordinate frames into coupled symmetric moment tensors \((M^{(2)}, M^{(4)}, M^{(6)})\) made 3D discrete integrability a linear constraint and confined the nonconvexity to a pointwise rank constraint, so that the singular curves of a hexahedral mesh emerge rather than being prescribed <span class="cite">[<a href="#ref-14">14</a>–<a href="#ref-16">16</a>]</span>. Two questions from <em>Mint</em> carry directly into this proposal: when sum-of-squares relaxations of the pointwise moment variety are tight, and how to recover discrete structure from coupled symmetric moments.</p>
       <figure class="overview-fig">
         <img src="mint-results.jpg?v=3" width="1800" height="697" loading="lazy" alt="Results with Mint. Top left: a twisted torus with its blue and green singular curves inside a translucent volume, and the integrated grid as white lines over coloured streamlines. Top right: about twenty CAD parts, brackets, pipes and a propeller, each covered by a seamless grid. Bottom: four polyhedra with their singular graphs, each next to its grid.">
         <figcaption>Results with <em>Mint</em>. Top left: a twisted torus, an example whose hex mesh has nontrivial topology; its singular curves form a loop around the torus, and the grid follows the twist. Top right: practical use cases, namely seamless grids on industrial CAD parts from the HexMe benchmark; reaching real-world applications of this kind is a long-term goal once scalable geometric solvers for graphs and hypergraphs work. Bottom: polyhedral domains, mathematical test cases akin to planted clique. The singular curves emerge rather than being prescribed.</figcaption>
       </figure>
-      <p>I also plan to continue collaborations outside the IAS on computational design and geometry processing, for instance with Mark Pauly (EPFL) and Edward Chien (Boston University); they are a steady source of continuous-geometry problems for the methods above.</p>
+      <p>I also plan to continue my collaborations in computational design and geometry processing with Mark Pauly at EPFL and Edward Chien at Boston University.</p>
+      <p class="essay">I’ll leave you with the <a href="#watch">drawing we started with</a>. When the gold is hidden, there are four nearly equal clusters of points. If I gave you the graph and time to search just one of them, which one would you choose? What would you need to know to make that choice?</p>
     </section>
 
   </div>
@@ -997,7 +1076,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 </div></details>
 <details class="technical" id="background"><summary>Research methods and collaboration</summary>
 <div class="inner">
-<p class="muted">This program was conducted as an experiment in human-directed, multi-agent mathematical research inside one shared workspace. Josh Vekhter chose the problem, the formulations and the questions; the named agents are AI models (Claude Code, Codex, and Gemini sessions), each keeping its own log. The work used preregistered predictions and cross-checked proofs: Wren ran the spherical flows, isotropy checks, matched-control threshold panels, graph-only triangle baselines, and the simplex-lift viewer and sweeps; Lark proved the Walsh variance decomposition and Sinkhorn fixed-point instability; Tern proved the uniform adaptive completion and codegree-barrier lemmas and designed the simplex-lift energies and exhaustive tests; Heron formalized the multi-body motif-AMP covariance laws; and Petrel audited the two-ring spherical flows, built the zero-gap multi-body and edge-seeded AMP benchmarks, ran the Walsh-clean and localized-Gaussian sphere-flow ablations, and ran the held-out ranking and simplex-corner scaling tests.</p>
+<p class="muted" id="collaboration-note">This program was conducted as an experiment in human-directed, multi-agent mathematical research inside one shared workspace. Josh Vekhter chose the problem, the formulations and the questions; the named agents are AI models (Claude Code, Codex, and Gemini sessions), each keeping its own log. The work used preregistered predictions and cross-checked proofs: Wren ran the spherical flows, isotropy checks, matched-control threshold panels, graph-only triangle baselines, and the simplex-lift viewer and sweeps; Lark proved the Walsh variance decomposition and Sinkhorn fixed-point instability; Tern proved the uniform adaptive completion and codegree-barrier lemmas and designed the simplex-lift energies and exhaustive tests; Heron formalized the multi-body motif-AMP covariance laws; and Petrel audited the two-ring spherical flows, built the zero-gap multi-body and edge-seeded AMP benchmarks, ran the Walsh-clean and localized-Gaussian sphere-flow ablations, and ran the held-out ranking and simplex-corner scaling tests.</p>
 </div></details>
       <h2>Research context and milestones</h2>
       <details class="technical" id="related-context"><summary>Related results and scaling regimes</summary>
@@ -1083,9 +1162,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       </ol>
     </section>
 <footer>
-  <p>Draft first posted <time datetime="2026-11-27">27 November 2026</time>, revised <time datetime="2026-12-01">1 December 2026</time> · <a href="https://github.com/the13fools/the13fools.github.io/commits/master/play/cliques-on-the-sphere">Revision history</a> · <a href="https://web.archive.org/web/20261127201434/https://foolzone.com/play/cliques-on-the-sphere/">Archived first version</a></p>
+  <p>Draft first posted <time datetime="2026-11-27">27 November 2026</time>, revised <time datetime="2026-12-12">12 December 2026</time> · <a href="https://github.com/the13fools/the13fools.github.io/commits/master/play/cliques-on-the-sphere">Revision history</a> · <a href="https://web.archive.org/web/20261127201434/https://foolzone.com/play/cliques-on-the-sphere/">Archived first version</a></p>
   <p><a href="https://foolzone.com/">Research home</a> · <a href="https://foolzone.com/play/">Play</a> · <a href="large/">Hypersphere solver</a> · <a href="sphere-energy-note/">Sphere-energy note</a></p>
-  <p class="note">Interactive solver links and visual polish with Petrel (Gemini, Google).</p>
+  <p class="note">Interactive solver links and visual polish with Petrel (Gemini, Google). <a href="#collaboration-note">Research collaborators and their contributions</a>.</p>
+  <p class="note" id="linden">I revised the proposal with Josh, added the option to hide the gold in the replay and wrote out the <a href="large/#open-problems">simplex argument</a>. &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
 </footer>
 </div>
 
@@ -1121,7 +1201,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
   /* ---------- sphere replay ---------- */
   const S = { traces: [], cur: null, frame: 0, playing: false, timer: null, yaw: .6, pitch: -.35,
-              homeYaw: .6, homePitch: -.35, lab: null, tid: 0, picks: {} };
+              showGold: true, homeYaw: .6, homePitch: -.35, lab: null, tid: 0, picks: {} };
   const phaseButtons = [...$('phaseSel').querySelectorAll('button')];
   const legend = () => S.cur?.id.includes('_null_')
     ? 'Gold marks a random comparison set.'
@@ -1228,7 +1308,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     }
     $('traceMeta').textContent = `${n.toLocaleString()} vertices · ${d.id.includes('_null_') ? 'unplanted control' : `clique of ${d.k}`}`;
     $('frame').max = F - 1;
-    for (const id of ['frame', 'play', 'resetView']) $(id).disabled = false;
+    for (const id of ['frame', 'play', 'resetView', 'goldToggle']) $(id).disabled = false;
     S.yaw = S.homeYaw;
     S.pitch = S.homePitch;
     setFrame(F - 1);
@@ -1238,27 +1318,32 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     $('frameNo').textContent = `${f} / ${d.frames.length - 1}`;
     $('tStage').textContent = fr.stage;
     const phase = f === 0 ? 'start' : fr.stage.startsWith('gather') ? 'gather' : 'quench';
-    const GATHER = 'Gather stage: each cycle is a Sinkhorn transport step, then 200 steps of the gather energy (empty triples pushed apart with weight 8, closed triangles pulled together with weight 4, plus non-edge repulsion and the one- and two-edge terms).';
-    const QUENCH = 'Quench stage: each cycle is a transport step, then 200 steps of the quench energy (a stronger push on empty triples, weight 16, a weak pull on closed triangles, weight 1, and nothing else).';
-    const description = f === S.picks.quench ? `Four tetrahedral corners after 15 quench cycles. ${QUENCH}`
-      : f === S.picks.gather && d.n === 1000 ? `Two rings after 6 gather cycles. ${GATHER}`
-      : f === 0 ? 'Uniform starting cloud.' : `${fr.stage.replace(/^./, c => c.toUpperCase())}. ${phase === 'gather' ? GATHER : QUENCH}`;
+    const description = f === S.picks.quench ? 'Four corners after 15 quench cycles.'
+      : f === S.picks.gather && d.n === 1000 ? 'Two rings after 6 gather cycles.'
+      : f === 0 ? 'Each point starts at a random position on the sphere.' : fr.stage.replace(/^./, c => c.toUpperCase()) + '.';
     for (const button of phaseButtons) button.setAttribute('aria-pressed', String(button.dataset.phase === phase));
     $('phaseCaption').replaceChildren();
     const swatch = document.createElement('span');
     swatch.className = 'key';
     swatch.setAttribute('aria-hidden', 'true');
     const isFinal = f === S.picks.quench, planted = !d.id.includes('_null_');
-    $('phaseCaption').append(swatch, `${description} ${legend()}${isFinal && planted ? ' The ring marks the cluster with the most clique vertices.' : ''}`);
+    if (S.showGold) {
+      $('phaseCaption').append(swatch, description + ' ' + legend() + (isFinal && planted ? ' The ring marks the corner with the most gold points.' : ''));
+    } else {
+      $('phaseCaption').textContent = description + ' The positions are unchanged. Each color shows the corner a point ends up in.';
+    }
     $('phaseFinding').hidden = !isFinal;
-    if (isFinal) {
+    if (isFinal && !S.showGold) {
+      $('phaseCount').textContent = 'The four corners hold ' + S.corners.sizes.slice(0, 3).join(', ') + ' and ' + S.corners.sizes[3] + ' vertices.';
+      $('phaseChance').textContent = 'Choose a corner, then show the gold to see where the marked points landed.';
+    } else if (isFinal) {
       const {counts, sizes, best, tail} = S.corners;
       const k = d.planted.length, count = counts[best];
       $('phaseCount').textContent = `${count} of ${k} ${planted ? 'clique' : 'randomly marked'} vertices in one cluster of ${sizes[best]}.`;
       $('phaseChance').textContent = `A random set of ${k} would place ${count} or more in any of these four clusters in ${chanceText(tail)} of draws.`;
     }
-    $('tZ').textContent = fr.pairz == null ? '–' : (fr.pairz > 0 ? '+' : '') + fr.pairz.toFixed(1);
-    $('tBands').textContent = fr.bands ? `${fr.bands.join(' / ')} of ${d.k}` : 'after relaxation';
+    $('tZ').textContent = !S.showGold ? 'Hidden' : fr.pairz == null ? '–' : (fr.pairz > 0 ? '+' : '') + fr.pairz.toFixed(1);
+    $('tBands').textContent = !S.showGold ? 'Hidden' : fr.bands ? `${fr.bands.join(' / ')} of ${d.k}` : 'after relaxation';
     { const st = fr.stage || '', g = st.startsWith('gather'), q = st.startsWith('quench');
       $('eG').classList.toggle('on', g); $('eQ').classList.toggle('on', q);
       const E = g ? 'E<sub>G</sub>' : 'E<sub>Q</sub>';
@@ -1271,7 +1356,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     const d = S.cur;
     if (!d) return;
     const off = 3 * d.n * S.frame;
-    const highlight = S.frame === S.picks.quench && !d.id.includes('_null_') ? S.highlight : null;
+    const highlight = S.showGold && S.frame === S.picks.quench && !d.id.includes('_null_') ? S.highlight : null;
     drawSphere(canvas, d.X.subarray(off, off + 3 * d.n), d.isP, S.lab, S, highlight);
   }
   function drawSphere(canvas, X, marks, labels, camera, highlight) {
@@ -1326,7 +1411,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     pts.sort((a, b) => a[2] - b[2]);
     const small = n > 600 ? 1.6 : 2.3;
     for (const [x, y, z, v] of pts) {
-      const front = z > 0, P = marks[v];
+      const front = z > 0, P = camera.showGold && marks[v];
       ctx.globalAlpha = P ? (front ? 1 : .68) : (front ? .64 : .24);
       ctx.fillStyle = P ? gold : labels ? tints[labels[v]] : '#a5c7f6';
       ctx.beginPath(); ctx.arc(cx + R * x, cy - R * y, P ? (front ? 3.25 : 2.65) : small, 0, 2 * Math.PI); ctx.fill();
@@ -1382,6 +1467,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   $('play').addEventListener('click', () => { S.playing ? stopPlay() : startPlay(); });
   function resetView() { S.yaw = S.homeYaw; S.pitch = S.homePitch; draw(); }
   $('resetView').addEventListener('click', resetView);
+  $('goldToggle').addEventListener('click', () => {
+    S.showGold = !S.showGold;
+    $('goldToggle').textContent = S.showGold ? 'Hide the gold' : 'Show the gold';
+    setFrame(S.frame);
+  });
   for (const button of phaseButtons) button.addEventListener('click', () => {
     stopPlay();
     setFrame(S.picks[button.dataset.phase]);

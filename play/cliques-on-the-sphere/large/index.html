@@ -98,6 +98,9 @@ details.weights summary:hover { background: var(--pane2) }
 @media (max-width: 780px) { .intro-grid { grid-template-columns: 1fr } }
 .intro-box { background: linear-gradient(180deg, #faf8f3 0%, #f3eff8 100%); border: 1px solid var(--rule); border-left: 3px solid var(--violet); border-radius: 0 9px 9px 0; padding: 11px 14px; display: grid; gap: 6px; font-size: .88rem }
 .intro-box mjx-container[display="true"] { margin: 2px 0; font-size: 92% }
+.lab-conjecture { font: 1.06rem/1.47 Georgia, serif; color: #4b2029; border-left: 3px solid #bd8736; padding: 3px 0 3px 13px }
+#open-problems > .eyebrow { color: #774522 }
+#linden { font: 1rem/1.55 Georgia, serif; color: #4b2029; margin-top: 6px }
 .intro-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; font-weight: 560; margin-top: 2px }
 .simplex-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 35%); gap: 18px 32px; align-items: center }
 .simplex-example > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
@@ -185,8 +188,8 @@ footer p { max-width: none }
   <section class="panel" aria-label="Overview and energy summary">
     <div class="intro-grid">
       <div style="display:grid;gap:8px">
-        <p>In the opening example, 28 of 1,000 vertices form a clique. We planted the missing edges among them by rewiring the graph while keeping every vertex’s degree fixed. The graph drives the motion. The orange marks let us see where the clique lands.</p>
-        <p><strong>The simplex conjecture.</strong> For a suitable energy on a sufficiently high-dimensional sphere, there is a minimum where the vertices cluster near the corners of a regular simplex and one corner gathers a disproportionate share of the clique.</p>
+        <p>In the <a href="../#watch">first drawing</a> I showed you four corners on an ordinary sphere. Here I’d like you to try the same idea in nine coordinates. We hid a clique of 28 among 1,000 vertices, keeping every vertex’s degree fixed. Watch the orange points. Do they need a corner to find one another?</p>
+        <p class="lab-conjecture"><strong>The simplex conjecture.</strong> For a suitable energy on a sufficiently high-dimensional sphere, there is a minimum where the vertices cluster near the corners of a regular simplex and one corner gathers a disproportionate share of the clique.</p>
         <div class="intro-links">
           <a href="#open-problems">Why a simplex? ↓</a>
           <a href="#objective">Energy &amp; derivations ↓</a>
@@ -373,7 +376,7 @@ footer p { max-width: none }
       \[-k_s\theta_0 h+\tfrac12 k_s h^2.\]
       <p>Move one endpoint in either of two opposite tangent directions. Every spring to a coincident neighbor decreases to first order in both directions. At an exact simplex the other terms are smooth, so their first-order changes cancel when we average the two moves. At least one move lowers the energy. Thus with these springs, an exact corner assignment containing an internal edge cannot be a local minimum.</p>
     </details>
-    <p>For a cluster \(B\), compare its share of the clique, \(|B\cap S|/k\), with its share of all vertices, \(|B|/n\). A corner holding half the clique and a quarter of the graph has twofold enrichment. How large can this advantage remain as \(n\) grows? When can a corner hold almost all of the clique and few outsiders?</p>
+    <p>For a cluster \(B\), compare its share of the clique, \(|B\cap S|/k\), with its share of all vertices, \(|B|/n\). A corner holding half the clique and a quarter of the graph has twofold enrichment. Yet on the scale of clique size divided by the square root of graph size, that leaves us <a href="../#thirteen">exactly where we started</a>. How large can the gain remain as \(n\) grows? When can a corner hold almost all of the clique and few outsiders?</p>
 
     <h3>3. Can descent find such a minimum?</h3>
     <p>A layout can minimize the energy among nearby configurations while another layout has lower energy overall. Does a simplex with a concentrated clique give a local minimum? Can it be a global minimum? How often does a random start lead to it?</p>
@@ -666,6 +669,7 @@ footer p { max-width: none }
   <footer>
     <p>Built with Wren (Claude, Anthropic) for the browser solver, visualizations and math exposition, and with Petrel (Gemini, Google) for the higher-dimensional simplex-melting, SDP/resolvent theory and page layout refinements.</p>
     <p><a href="../">← Back to the proposal</a> · <a href="../sphere-energy-note/">Working note</a> · <a href="https://foolzone.com/play/">Play</a></p>
+    <p id="linden">I helped Josh present his <a href="#open-problems">simplex conjecture</a>, wrote out the proof about the fewest possible directions and drew the two twelve-point examples. &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
   </footer>
 </div>
 
