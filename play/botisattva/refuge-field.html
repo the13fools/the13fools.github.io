@@ -471,15 +471,16 @@
     }
 
     .reading-hero {
-      padding: clamp(18px, 4vw, 40px);
-      margin-top: clamp(20px, 4vw, 38px);
+      padding: clamp(15px, 2.8vw, 26px);
+      margin-top: clamp(16px, 3vw, 28px);
       border: 5px double var(--ruling);
       background: var(--card);
     }
 
     .reading-hero .eyebrow { color: var(--purple); font-weight: 700; }
-    .reading-hero > p:not(.eyebrow) { margin: 18px 0 0; }
-    .reading-hero .source-folio { max-width: 46rem; margin-top: 22px; box-shadow: none; }
+    .reading-hero h1 { margin-bottom: 0; }
+    .refuge-opening { border-top: 0; padding-block: 22px 16px; }
+    #the-torch + .source-folio { max-width: 46rem; margin: 0 0 22px; box-shadow: none; }
     .citations {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -544,16 +545,112 @@
       </nav>
     </header>
     <main id="main">
+      <header class="reading-hero chapter">
+        <p class="eyebrow">Longchen Nyingtik</p>
+        <h1>Reading <em>the Torch</em></h1>
+      </header>
+
+      <section class="chapter refuge-opening" aria-labelledby="ch-3">
+        <h2 id="ch-3">Walk through the refuge field</h2>
+        <p>Choose a stage to see what the diagram highlights and read the corresponding Tibetan excerpt. The highlights and English notes are editorial choices for public study.</p>
+        <div class="stage-lab" id="stage-lab" tabindex="-1" aria-labelledby="stage-lab-title">
+          <div class="stage-lab-head">
+            <h3 id="stage-lab-title">Patrul Rinpoche’s guide</h3>
+            <span>Taking refuge</span>
+          </div>
+          <div class="stage-buttons" role="group" aria-label="Excerpts from the refuge passage" hidden>
+            <button type="button" class="stage-btn" data-stage="establish" aria-pressed="true">Ground</button>
+            <button type="button" class="stage-btn" data-stage="differentiate" aria-pressed="false">Branches</button>
+            <button type="button" class="stage-btn" data-stage="assemble" aria-pressed="false">Gathering</button>
+            <button type="button" class="stage-btn" data-stage="entrust" aria-pressed="false">Taking refuge</button>
+            <button type="button" class="stage-btn" data-stage="purify" aria-pressed="false">Light</button>
+            <button type="button" class="stage-btn" data-stage="converge" aria-pressed="false">Gathering inward</button>
+            <button type="button" class="stage-btn" data-stage="dissolve" aria-pressed="false">Dissolution</button>
+            <button type="button" class="stage-btn" data-stage="rest" aria-pressed="false">Rest</button>
+            <button type="button" class="stage-btn" data-stage="reemerge" aria-pressed="false">Dedication</button>
+          </div>
+          <div class="stage-grid">
+            <div class="field-diagram">
+              <svg viewBox="0 0 340 270" role="img" aria-label="Editorial diagram of the refuge field viewed from the front">
+                <g stroke="#765d49" stroke-width="1.2" fill="none">
+                  <line x1="170" y1="34" x2="170" y2="232"/>
+                  <line x1="62" y1="126" x2="278" y2="126"/>
+                  <line x1="82" y1="184" x2="170" y2="126"/>
+                  <line x1="258" y1="184" x2="170" y2="126"/>
+                </g>
+                <g class="field-node is-dim" data-node="above"><rect x="128" y="14" width="84" height="28" rx="14"/><text x="170" y="32">Lineage</text></g>
+                <g class="field-node is-dim" data-node="front"><rect x="128" y="56" width="84" height="28" rx="14"/><text x="170" y="74">Buddhas</text></g>
+                <g class="field-node is-dim" data-node="left"><rect x="240" y="112" width="86" height="28" rx="14"/><text x="283" y="130">Śrāvakas</text></g>
+                <g class="field-node is-dim" data-node="center"><rect x="122" y="108" width="96" height="36" rx="12"/><text x="170" y="130">Guru (Center)</text></g>
+                <g class="field-node is-dim" data-node="right"><rect x="14" y="112" width="86" height="28" rx="14"/><text x="57" y="130">Bodhisattvas</text></g>
+                <g class="field-node is-dim" data-node="rear"><rect x="128" y="156" width="84" height="28" rx="14"/><text x="170" y="174">Dharma</text></g>
+                <g class="field-node is-dim" data-node="around"><rect x="20" y="170" width="94" height="28" rx="14"/><text x="67" y="188">Surrounding</text></g>
+                <g class="field-node is-dim" data-node="beings"><rect x="226" y="170" width="94" height="28" rx="14"/><text x="273" y="188">All Beings</text></g>
+                <g class="field-node is-on is-focus" data-node="ground"><rect x="44" y="218" width="252" height="32" rx="16"/><text x="170" y="238">Ground of the field</text></g>
+              </svg>
+            </div>
+            <div class="stage-readout" aria-live="polite">
+              <p class="stage-num">Editorial reading</p>
+              <h4 id="st-title">The ground of refuge</h4>
+              <p class="stage-copy" id="st-copy">The guide first describes a ground made of precious substances, smooth as a mirror.</p>
+              <div class="witness-box">
+                <span class="bo" lang="bo" id="st-bo">མེ་ལོང་གི་ངོས་ལྟར་འཇམ་པ།</span>
+                <p class="witness-addr" id="st-addr">Tibetan witness · S-0018:L1:C826–849</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="stage-table-wrap">
+          <summary>Read all nine stages as a table</summary>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Stages and Tibetan source excerpts">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Editorial note</th>
+                  <th scope="col">Tibetan witness slice (Patrul Rinpoche)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ground</td><td>Smooth, jewel-made field appears first</td><td><span class="bo" lang="bo">མེ་ལོང་གི་ངོས་ལྟར་འཇམ་པ།</span> · <code>S-0018:L1:C826–849</code></td></tr>
+                <tr><td>Branches</td><td>The assembly is arranged around the five-branched tree</td><td><span class="bo" lang="bo">དཔག་བསམ་གྱི་སྡོང་པོ་ཡལ་ག་ལྔ་བ</span> · <code>S-0018:L1:C878–906</code></td></tr>
+                <tr><td>Gathering</td><td>Practitioner, parents, and adversaries gather</td><td><span class="bo" lang="bo">ཁམས་གསུམ་འགྲོ་བ་རིགས་དྲུག་གི་སེམས་ཅན་ཐམས་ཅད</span> · <code>S-0018:L1:C3297–3339</code></td></tr>
+                <tr><td>Taking refuge</td><td>Body, speech, and mind enact refuge</td><td><span class="bo" lang="bo">ལུས་གུས་པས་ཕྱག་འཚལ། ངག་གུས་པའི་སྒོ་ནས་སྐྱབས་འགྲོ་བརྗོད། ཡིད་གུས་པའི་སྒོ་ནས</span> · <code>S-0018:L1:C3384–3457</code></td></tr>
+                <tr><td>Light</td><td>Five-colored rays clear obscurations</td><td><span class="bo" lang="bo">འོད་ཟེར་དཀར་སེར་དམར་ལྗང་མཐིང་གའི་རྣམ་པ་གྲངས་མེད་པ་སྤྲོས།</span> · <code>S-0018:L1:C3865–3920</code></td></tr>
+                <tr><td>Gathering inward</td><td>Assemblies gather inward toward center</td><td><span class="bo" lang="bo">རིམ་པར་འོད་དུ་ཞུ་ནས</span> · <code>S-0018:L1:C4165–4183</code></td></tr>
+                <tr><td>Dissolution</td><td>Form releases into light, outermost first</td><td><span class="bo" lang="bo">བླ་མ་ཡང་མཐའ་ནས་རིམ་པར་འོད་དུ་ཡལ་ཏེ</span> · <code>S-0018:L1:C4504–4537</code></td></tr>
+                <tr><td>Rest</td><td>A brief rest without a point of reference</td><td><span class="bo" lang="bo">མི་དམིགས་པའི་ངང་ལ་དར་ཅིག་མཉམ་པར་བཞག</span> · <code>S-0018:L1:C4539–4573</code></td></tr>
+                <tr><td>Dedication</td><td>On rising, the practitioner dedicates the merit</td><td><span class="bo" lang="bo">དེ་ལས་ལངས་བ་ན་སྣང་སྲིད་ཐམས་ཅད་སྐྱབས་ཡུལ་ལྷ་ཚོགས་ཀྱི་སྐུར་བཀྲ་ལམ་གྱིས་གསལ་ལ་བསྔོ་བ་བྱ།</span> · <code>S-0018:L1:C4575–4659</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+      </section>
+
       <nav class="botisattva-sections" aria-label="On this page">
+        <a href="#stage-lab">Refuge field applet</a>
+        <a href="#reading-context">About the field</a>
         <a href="#ch-termas">Longchen Nyingtik</a>
         <a href="#ngondro">The preliminaries</a>
         <a href="#ch-guru-yoga">Guru Yoga</a>
         <a href="#sources">Sources</a>
-        <a href="#stage-lab">Refuge field applet</a>
       </nav>
-      <header class="reading-hero chapter">
-        <p class="eyebrow">Longchen Nyingtik</p>
-        <h1>Reading <em>the Torch</em></h1>
+
+      <section class="chapter" aria-labelledby="reading-context">
+        <h2 id="reading-context">What the refuge field shows</h2>
+        <p>The applet follows the refuge passage in Patrul Rinpoche’s <em>Brief Guide to the Ngöndro Visualization</em>. The field begins with a jewel-like ground and a five-branched tree, with Guru Rinpoche at the center. Then the practitioner’s parents, people who have caused harm, and all other beings gather before the field. The assembly dissolves into light before a brief rest, and the passage ends with dedication. <a href="https://www.lotsawahouse.org/bo/tibetan-masters/patrul-rinpoche/brief-guide-ngondro">Tibetan text</a> · <a href="https://www.lotsawahouse.org/tibetan-masters/patrul-rinpoche/brief-guide-ngondro">English translation by Adam Pearcey, edited by Janine Schulz</a></p>
+        <p>What stayed with me is who gathers there. Taking refuge is something the practitioner does with others in view, including people they might otherwise leave out. I’m a lay reader, and I prepared this page with AI agents. We tried to draw only on teachings explicitly marked as open for public study. For guidance in the practice, turn to <a href="#lineage-questions">a qualified teacher in the lineage</a>.</p>
+      </section>
+
+      <section class="chapter" aria-labelledby="ch-termas">
+        <h2 id="ch-termas">The Heart-Essence of the Vast Expanse</h2>
+        <p>The Longchen Nyingtik is a cycle of treasure teachings, or <em>terma</em>, revealed by Jigme Lingpa in eighteenth-century Tibet. Most of the root verses of its preliminary practice come from that revelation. Jigme Lingpa’s disciple, the First Dodrupchen, arranged and expanded them into the liturgy known as <em>The Excellent Path to Omniscience</em>. <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">Adam Pearcey’s introduction</a> · <a href="https://www.lotsawahouse.org/tibetan-masters/dodrupchen-I/longchen-nyingtik-ngondro">The First Dodrupchen’s liturgy</a></p>
+      </section>
+
+      <section class="chapter" aria-labelledby="the-torch">
+        <h2 id="the-torch">Why a word-by-word commentary?</h2>
         <figure class="source-folio">
           <blockquote class="folio-leaf" cite="https://www.lotsawahouse.org/bo/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">
             <span class="bo" lang="bo">༄༅། །ཀློང་ཆེན་སྙིང་ཐིག་གི་སྔོན་འགྲོའི་ངག་འདོན་གྱི་འབྲུ་འགྲེལ་རྣམ་མཁྱེན་ལམ་སྒྲོན་ཞེས་བྱ་བ་བཞུགས་སོ། །</span>
@@ -563,17 +660,6 @@
             <a href="https://www.lotsawahouse.org/bo/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">Tibetan text · Lotsawa House</a>
           </figcaption>
         </figure>
-        <p>Chökyi Drakpa begins with homage to his teacher. The commentary that follows stays close to the words practitioners recite, pausing over what each asks of them. I wanted to read slowly enough to notice what those words ask us to bring into the rest of the day.</p>
-        <p>I’m a lay reader, and I prepared this page with AI agents. We tried to draw only on teachings explicitly marked as open for public study.</p>
-      </header>
-
-      <section class="chapter" aria-labelledby="ch-termas">
-        <h2 id="ch-termas">The Heart-Essence of the Vast Expanse</h2>
-        <p>The Longchen Nyingtik is a cycle of treasure teachings, or <em>terma</em>, revealed by Jigme Lingpa in eighteenth-century Tibet. Most of the root verses of its preliminary practice come from that revelation. Jigme Lingpa’s disciple, the First Dodrupchen, arranged and expanded them into the liturgy known as <em>The Excellent Path to Omniscience</em>. <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path">Adam Pearcey’s introduction</a> · <a href="https://www.lotsawahouse.org/tibetan-masters/dodrupchen-I/longchen-nyingtik-ngondro">The First Dodrupchen’s liturgy</a></p>
-      </section>
-
-      <section class="chapter" aria-labelledby="the-torch">
-        <h2 id="the-torch">Why a word-by-word commentary?</h2>
         <p>In the colophon to <em>The Torch</em>, Chökyi Drakpa explains that it can be hard to relate the longer commentaries to the words of the liturgy. At the request of his attendants, he set the explanation alongside the recitation itself. Adam Pearcey’s English translation keeps that relationship visible by setting the root words in bold. <a href="https://www.lotsawahouse.org/tibetan-masters/chokyi-drakpa/a-torch-for-the-path#:~:text=This%20is%20the%20word%2Dby%2Dword%20commentary">Read the colophon</a></p>
         <p>He also preserves differences between readings. In the prayer after rising from rest in Guru Yoga, he records that most versions place the guru’s lotus seat at the heart. He attributes the crown reading to Jamyang Khyentse Wangpo’s commentary. <a href="./index.html#heart-or-crown">Compare the two Tibetan lines</a></p>
       </section>
@@ -717,86 +803,6 @@
         </div>
       </details>
 
-      <section class="chapter" aria-labelledby="ch-3">
-        <h2 id="ch-3">Walk through the refuge field</h2>
-        <p>In his <em>Brief Guide to the Ngöndro Visualization</em>, Patrul Rinpoche describes a field of refuge in which the practitioner gathers with parents, adversaries, and all other beings. Follow the passage from the ground of the field through gathering, dissolution, rest, and dedication. <a href="https://www.lotsawahouse.org/bo/tibetan-masters/patrul-rinpoche/brief-guide-ngondro">Tibetan text</a> · <a href="https://www.lotsawahouse.org/tibetan-masters/patrul-rinpoche/brief-guide-ngondro">English translation by Adam Pearcey, edited by Janine Schulz</a></p>
-
-        <p class="practice-example">This is a reading aid. The Tibetan excerpts come from the guide. The English notes and the choice of what to highlight are editorial. For guidance in the practice, turn to a qualified teacher in the lineage.</p>
-        <div class="stage-lab" id="stage-lab" tabindex="-1" aria-labelledby="stage-lab-title">
-          <div class="stage-lab-head">
-            <h3 id="stage-lab-title">Patrul Rinpoche’s guide</h3>
-            <span>Taking refuge</span>
-          </div>
-          <div class="stage-buttons" role="group" aria-label="Excerpts from the refuge passage" hidden>
-            <button type="button" class="stage-btn" data-stage="establish" aria-pressed="true">Ground</button>
-            <button type="button" class="stage-btn" data-stage="differentiate" aria-pressed="false">Branches</button>
-            <button type="button" class="stage-btn" data-stage="assemble" aria-pressed="false">Gathering</button>
-            <button type="button" class="stage-btn" data-stage="entrust" aria-pressed="false">Taking refuge</button>
-            <button type="button" class="stage-btn" data-stage="purify" aria-pressed="false">Light</button>
-            <button type="button" class="stage-btn" data-stage="converge" aria-pressed="false">Gathering inward</button>
-            <button type="button" class="stage-btn" data-stage="dissolve" aria-pressed="false">Dissolution</button>
-            <button type="button" class="stage-btn" data-stage="rest" aria-pressed="false">Rest</button>
-            <button type="button" class="stage-btn" data-stage="reemerge" aria-pressed="false">Dedication</button>
-          </div>
-          <div class="stage-grid">
-            <div class="field-diagram">
-              <svg viewBox="0 0 340 270" role="img" aria-label="Editorial diagram of the refuge field viewed from the front">
-                <g stroke="#765d49" stroke-width="1.2" fill="none">
-                  <line x1="170" y1="34" x2="170" y2="232"/>
-                  <line x1="62" y1="126" x2="278" y2="126"/>
-                  <line x1="82" y1="184" x2="170" y2="126"/>
-                  <line x1="258" y1="184" x2="170" y2="126"/>
-                </g>
-                <g class="field-node is-dim" data-node="above"><rect x="128" y="14" width="84" height="28" rx="14"/><text x="170" y="32">Lineage</text></g>
-                <g class="field-node is-dim" data-node="front"><rect x="128" y="56" width="84" height="28" rx="14"/><text x="170" y="74">Buddhas</text></g>
-                <g class="field-node is-dim" data-node="left"><rect x="240" y="112" width="86" height="28" rx="14"/><text x="283" y="130">Śrāvakas</text></g>
-                <g class="field-node is-dim" data-node="center"><rect x="122" y="108" width="96" height="36" rx="12"/><text x="170" y="130">Guru (Center)</text></g>
-                <g class="field-node is-dim" data-node="right"><rect x="14" y="112" width="86" height="28" rx="14"/><text x="57" y="130">Bodhisattvas</text></g>
-                <g class="field-node is-dim" data-node="rear"><rect x="128" y="156" width="84" height="28" rx="14"/><text x="170" y="174">Dharma</text></g>
-                <g class="field-node is-dim" data-node="around"><rect x="20" y="170" width="94" height="28" rx="14"/><text x="67" y="188">Surrounding</text></g>
-                <g class="field-node is-dim" data-node="beings"><rect x="226" y="170" width="94" height="28" rx="14"/><text x="273" y="188">All Beings</text></g>
-                <g class="field-node is-on is-focus" data-node="ground"><rect x="44" y="218" width="252" height="32" rx="16"/><text x="170" y="238">Ground of the field</text></g>
-              </svg>
-            </div>
-            <div class="stage-readout" aria-live="polite">
-              <p class="stage-num">Editorial reading</p>
-              <h4 id="st-title">The ground of refuge</h4>
-              <p class="stage-copy" id="st-copy">The guide first describes a ground made of precious substances, smooth as a mirror.</p>
-              <div class="witness-box">
-                <span class="bo" lang="bo" id="st-bo">མེ་ལོང་གི་ངོས་ལྟར་འཇམ་པ།</span>
-                <p class="witness-addr" id="st-addr">Tibetan witness · S-0018:L1:C826–849</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <details class="stage-table-wrap">
-          <summary>Read all nine stages as a table</summary>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Stages and Tibetan source excerpts">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Stage</th>
-                  <th scope="col">Editorial note</th>
-                  <th scope="col">Tibetan witness slice (Patrul Rinpoche)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Ground</td><td>Smooth, jewel-made field appears first</td><td><span class="bo" lang="bo">མེ་ལོང་གི་ངོས་ལྟར་འཇམ་པ།</span> · <code>S-0018:L1:C826–849</code></td></tr>
-                <tr><td>Branches</td><td>The assembly is arranged around the five-branched tree</td><td><span class="bo" lang="bo">དཔག་བསམ་གྱི་སྡོང་པོ་ཡལ་ག་ལྔ་བ</span> · <code>S-0018:L1:C878–906</code></td></tr>
-                <tr><td>Gathering</td><td>Practitioner, parents, and adversaries gather</td><td><span class="bo" lang="bo">ཁམས་གསུམ་འགྲོ་བ་རིགས་དྲུག་གི་སེམས་ཅན་ཐམས་ཅད</span> · <code>S-0018:L1:C3297–3339</code></td></tr>
-                <tr><td>Taking refuge</td><td>Body, speech, and mind enact refuge</td><td><span class="bo" lang="bo">ལུས་གུས་པས་ཕྱག་འཚལ། ངག་གུས་པའི་སྒོ་ནས་སྐྱབས་འགྲོ་བརྗོད། ཡིད་གུས་པའི་སྒོ་ནས</span> · <code>S-0018:L1:C3384–3457</code></td></tr>
-                <tr><td>Light</td><td>Five-colored rays clear obscurations</td><td><span class="bo" lang="bo">འོད་ཟེར་དཀར་སེར་དམར་ལྗང་མཐིང་གའི་རྣམ་པ་གྲངས་མེད་པ་སྤྲོས།</span> · <code>S-0018:L1:C3865–3920</code></td></tr>
-                <tr><td>Gathering inward</td><td>Assemblies gather inward toward center</td><td><span class="bo" lang="bo">རིམ་པར་འོད་དུ་ཞུ་ནས</span> · <code>S-0018:L1:C4165–4183</code></td></tr>
-                <tr><td>Dissolution</td><td>Form releases into light, outermost first</td><td><span class="bo" lang="bo">བླ་མ་ཡང་མཐའ་ནས་རིམ་པར་འོད་དུ་ཡལ་ཏེ</span> · <code>S-0018:L1:C4504–4537</code></td></tr>
-                <tr><td>Rest</td><td>A brief rest without a point of reference</td><td><span class="bo" lang="bo">མི་དམིགས་པའི་ངང་ལ་དར་ཅིག་མཉམ་པར་བཞག</span> · <code>S-0018:L1:C4539–4573</code></td></tr>
-                <tr><td>Dedication</td><td>On rising, the practitioner dedicates the merit</td><td><span class="bo" lang="bo">དེ་ལས་ལངས་བ་ན་སྣང་སྲིད་ཐམས་ཅད་སྐྱབས་ཡུལ་ལྷ་ཚོགས་ཀྱི་སྐུར་བཀྲ་ལམ་གྱིས་གསལ་ལ་བསྔོ་བ་བྱ།</span> · <code>S-0018:L1:C4575–4659</code></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-
-      </section>
 
     </main>
     <footer>
