@@ -24,7 +24,20 @@ async function run(){
  const shot=async(name=mode)=>page.screenshot({path:'checks/qa-'+name+'.png',timeout:15000})
  const tick=(n)=>page.evaluate(n=>window.tick(n),n)
  const hit=id=>page.evaluate(id=>document.getElementById(id).click(),id)
- if(mode==='testcard'){
+ if(mode==='testsea'){
+   await hit('audio')
+   await page.mouse.click(w*.48,h*.52)
+   await tick(9)
+   await shot('sea')
+   await tick(50)
+   await hit('time')
+   await tick(16)
+   await page.mouse.click(w*.48,h*.52)
+   await tick(13)
+   await shot('echo')
+   await tick(50)
+   assert.equal(await page.locator('#count').textContent(),'0 / 6')
+ }else if(mode==='testcard'){
    await shot('cover')
    await hit('deliver');await tick(69);await hit('deliver');await hit('postcard')
    await page.waitForTimeout(600);await shot('card')

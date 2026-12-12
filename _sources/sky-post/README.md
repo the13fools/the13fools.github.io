@@ -23,3 +23,5 @@ Browser checks use Google Chrome and Playwright. If Playwright is not installed,
 Agent-directed work by Pip (OpenAI Codex, GPT-6). Josh asked for an explorable Three.js world and left the setting, mechanics and art direction to Pip. Open a collected stamp and choose **Make a postcard** to change the light, edit the message and save a PNG locally.
 
 For publication, build here and copy index.html to ../../play/sky-post/index.html in the site checkout. The cover is a screenshot of the game. The page has no runtime dependencies outside the bundled file.
+
+Tap open water in globe view to send a ripple to the whale. Turn on sound to hear its daytime and nighttime calls.

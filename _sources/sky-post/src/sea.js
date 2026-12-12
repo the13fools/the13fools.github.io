@@ -122,11 +122,47 @@ export function whale(world){
     ball(ripple,i%2?0x59ddff:0xd4ffff,.86*cos(angle),-.05, .489*sin(angle),.092,.018,.049)
   }
   bake(ripple,false)
-  return (t,jump)=>{
+  // A wavefront at angular distance a is a small circle on the sphere.
+  const waves=[]
+  let leap=10
+  function ping(origin){
+    if(waves.length>=5)return
+    const wave=group(world)
+    wave.quaternion.setFromUnitVectors(V(0,0,1),origin)
+    const glow=new T.MeshBasicMaterial({color:0xe3ffff,transparent:true,depthWrite:false,side:T.DoubleSide})
+    for(let i=0;i<2;i++)wave.add(new T.Mesh(new T.RingGeometry(.99,1,128),glow))
+    waves.push({wave,origin,glow,age:0,heard:false})
+  }
+  function update(t,jump,dt,answer){
+    leap+=dt
+    const location=body.position.clone().applyQuaternion(home.quaternion).normalize()
+    for(const pulse of [...waves]){
+      const {wave,origin,glow}=pulse
+      const a=(pulse.age+=dt)*1.16
+      if(!pulse.heard&&origin.angleTo(location)<=a){
+        pulse.heard=true
+        if(leap>1.6){leap=0;answer()}
+      }
+      glow.opacity=.94*(1-a/3.25)
+      wave.children.forEach((m,i)=>{
+        const angle=a-i*.074
+        m.visible=angle>0&&angle<PI
+        m.position.z=(R+.048)*cos(angle)
+        m.scale.setScalar((R+.048)*sin(angle))
+      })
+      if(a>PI+.074){
+        world.remove(wave)
+        wave.children.forEach(m=>m.geometry.dispose())
+        glow.dispose()
+        waves.splice(waves.indexOf(pulse),1)
+      }
+    }
+    const u=Math.min(1,leap/1.35)
+    if(u<1)jump=2.05*4*u*(1-u)
     home.rotation.y=(10+5.8*sin(t*.22))*PI/180
     home.rotation.x=(102+2.4*sin(t*.31))*PI/180
     body.position.y=R+.064+.055*sin(t*2.23)+jump*.72
-    body.rotation.z=.11*sin(t*2.04)+jump*.47
+    body.rotation.z=.11*sin(t*2.04)+jump*.47*(u<1?1-2*u:1)
     body.rotation.x=-.56-.12*cos(t*.85)
     fin.position.set(-.742,body.position.y+.121-.108*sin(t*2.23)-jump*.28,0)
     fin.rotation.z=.48*sin(t*2.23)-.47
@@ -134,12 +170,13 @@ export function whale(world){
     ripple.position.y=R+.035
     ripple.scale.setScalar(1+sin(t*2.23)*.058+jump*.3)
     drops.forEach((d,i)=>{
-      const u=((t*.8+4.72-i*.03)%4)
-      d.visible=u<1
+      const u=leap<1.55?(leap-i*.021)/1.15:((t*.8+4.72-i*.03)%4)
+      d.visible=u>=0&&u<1
       if(!d.visible)return
       d.position.set(.193+u*.43*(i%2===0?1:-1),.34+2.5*u*(1-u)-u*.26,sin(i*15)*u*.28)
       d.rotation.z=(i%2?1:-1)*u*2.8
       d.scale.setScalar(1-u*.47)
     })
   }
+  return {update,ping}
 }

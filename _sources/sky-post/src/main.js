@@ -191,12 +191,29 @@ function markers(){
     }
   }
 }
-let gap=0
+let gap=0,tap=null
+const picker=new T.Raycaster()
+function callWhale(x,y){
+  picker.setFromCamera({x:x/w*2-1,y:1-y/h*2},camera)
+  const point=picker.ray.intersectSphere(new T.Sphere(V(),R),V())
+  if(!point)return
+  const local=world.worldToLocal(point).normalize()
+  for(const s of stops){
+    const v=local.clone().applyQuaternion(s.frame.quaternion.clone().invert())
+    if(v.y>0&&s.radius(v.x*R/v.y,v.z*R/v.y)<1.15)return
+  }
+  swim.ping(local)
+  play([523,784])
+}
+function whaleReply(){
+  play(nightTarget?[196,294,392,330,247]:[262,392,523,659,523])
+}
 canvas.onpointerdown=e=>{
   if(flight)return
   if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur()
   canvas.setPointerCapture(e.pointerId)
   pointer.set(e.pointerId,[e.clientX,e.clientY])
+  tap=!free&&pointer.size===1?[e.clientX,e.clientY]:null
   if(pointer.size===2)gap=distance()
   if(free)steer=clamp((e.clientX-w*.5)/(.32*w),-1,1)
   velocityX=velocityY=0
@@ -207,6 +224,7 @@ function distance(){
 }
 canvas.onpointermove=e=>{
   if(!pointer.has(e.pointerId)||flight)return
+  if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>6)tap=null
   const [x,y]=pointer.get(e.pointerId)
   pointer.set(e.pointerId,[e.clientX,e.clientY])
   if(free){
@@ -224,6 +242,8 @@ canvas.onpointermove=e=>{
   }
 }
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
+  if(tap&&e.type==='pointerup'&&!flight&&!free)callWhale(...tap)
+  tap=null
   pointer.delete(e.pointerId)
   if(!pointer.size)steer=0
 }
@@ -435,7 +455,7 @@ function frame(now){
     }
     if(free)pilot(dt,elapsed)
     else mapFrame(dt,elapsed)
-    land(elapsed);sea(elapsed);engine(elapsed);swim(elapsed,Math.max(0,sin(elapsed*.92))**12)
+    land(elapsed);sea(elapsed);engine(elapsed);swim.update(elapsed,Math.max(0,sin(elapsed*.92))**12,dt,whaleReply)
     trail(elapsed,free?0:flight?Math.max(0,1-flight.time):clamp(1-night*.44,0,1))
     camera.updateMatrixWorld()
     markers()
