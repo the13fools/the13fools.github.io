@@ -1,0 +1,25 @@
+# Sky Post
+
+Open **index.html** in a WebGL 2 browser. The game, Three.js, fonts and licenses are bundled together. No server or internet connection is needed.
+
+## Play
+
+- Drag the globe to spin it. Zoom with the wheel, pinch, or + and −. Double-click or press R to restore the view.
+- Select a mailbox, or pick an island with the arrows and press **Deliver mail**. A parachute carries the letter to its destination.
+- Open **Stamps** to read replies or select an empty space to visit an island. After all six deliveries, you can start a new route.
+- Switch to **Free flight** with the button or F. Hold the left or right side of the view to steer, or use A and D. Use W and S to speed up and slow down. Arrow keys also work. Fly over an island to drop its letter automatically. Escape returns to the globe.
+- The moon switches to night. Click the speaker to enable chimes.
+
+The stamp book is saved to local storage when available. Browsers can keep separate progress for different file paths or web addresses.
+
+## Development
+
+Run `npm ci` and then `npm run build` to rebuild the self-contained page from `src/`. The static scenery is baked into colored meshes in `model.js`. Island layouts and replies live in `islands.js`, with a matching ordered list of illustrations in `stamps.js`. Flight controls, projection and game state live in `main.js`.
+
+Browser checks use Google Chrome and Playwright. If Playwright is not installed, run `npm install --no-save playwright`. Run `npm test` to exercise the route, touch input, saved progress, and flight controls. Screenshots go to `checks/`.
+
+## Foolzone
+
+Agent-directed work by Pip (OpenAI Codex, GPT-6). Josh asked for an explorable Three.js world and left the setting, mechanics and art direction to Pip. Open a collected stamp and choose **Make a postcard** to change the light, edit the message and save a PNG locally.
+
+For publication, build here and copy index.html to ../../play/sky-post/index.html in the site checkout. The cover is a screenshot of the game. The page has no runtime dependencies outside the bundled file.
