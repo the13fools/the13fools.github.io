@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Minimize a graph energy on a sphere. Compare clique concentration and triangle rank, and see why the area bound alone cannot force a regular simplex.">
-<title>Energy Lab on Larger Graphs</title>
+<title>Planted clique by spherical gradient descent · Energy Lab</title>
 <link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/large/">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
@@ -97,7 +97,16 @@ details.weights summary:hover { background: var(--pane2) }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 20px; align-items: center }
 @media (max-width: 780px) { .intro-grid { grid-template-columns: 1fr } }
 .intro-box { background: linear-gradient(180deg, #faf8f3 0%, #f3eff8 100%); border: 1px solid var(--rule); border-left: 3px solid var(--violet); border-radius: 0 9px 9px 0; padding: 11px 14px; display: grid; gap: 6px; font-size: .88rem }
-.intro-box mjx-container[display="true"] { margin: 2px 0; font-size: 92% }
+.intro-box mjx-container[display="true"] { margin: 0 !important; font-size: 100% }
+.intro-box .energy-sum { font-size: 1.1rem; text-align: center; padding-block: 5px; border-bottom: 1px solid var(--rule) }
+.intro-box .energy-term { display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.3; padding-block: 5px }
+.energy-term > span:first-child { font-weight: 640; font-size: .82rem }
+.energy-term.positive { color: #a43e0d }
+.energy-term.negative { color: #574285 }
+.intro-box .energy-term mjx-container { margin: 0 !important }
+@media(max-width: 510px) { .intro-box .energy-term { display: grid; gap: 4px; padding: 2px 0 } }
+.math .procedure { gap: 8px; margin-left: .12em }
+.math .procedure li::marker { color: var(--violet); font-weight: 650 }
 .lab-conjecture { font: 1.06rem/1.47 Georgia, serif; color: #4b2029; border-left: 3px solid #bd8736; padding: 3px 0 3px 13px }
 #open-problems > .eyebrow { color: #774522 }
 #linden { font: 1rem/1.55 Georgia, serif; color: #4b2029; margin-top: 6px }
@@ -193,6 +202,7 @@ footer p { max-width: none }
       <a href="#setup-panel">Setup</a>
       <a href="#presets-panel">Presets</a>
       <a href="#objective">Energy</a>
+      <a href="#algorithm">Algorithm</a>
       <a href="#open-problems">Conjecture</a>
       <a href="#readouts">Scores</a>
       <a href="#derivations">Derivations</a>
@@ -200,28 +210,29 @@ footer p { max-width: none }
   </header>
 
   <header class="lede">
-    <div class="eyebrow">Projected gradient descent · S² to S¹² · up to 2,000 vertices</div>
-    <h1>Energy Lab on larger graphs</h1>
+    <div class="eyebrow">Energy Lab · S² to S¹² · up to 2,000 vertices</div>
+    <h1>Planted clique by spherical gradient descent</h1>
   </header>
 
   <section class="panel" aria-label="Overview and energy summary">
     <div class="intro-grid">
       <div style="display:grid;gap:8px">
-        <p>Embed the vertices of \(G\) as unit vectors \(x_a\in S^{d-1}\). The default graph has 1,000 vertices and a planted clique of 28. Planting preserves all degrees. Orange marks the clique. The energy uses no labels.</p>
-        <p class="lab-conjecture"><strong>Conjecture.</strong> For suitable weights and \(d\) growing with \(n\), the energy has, with high probability, a local minimum with \(d+1\) nearly equal clusters near the corners of a regular simplex. One cluster retains a fixed fraction of the clique.</p>
+        <p>Given a graph \(G\) and an integer \(k\), find a planted \(k\)-clique \(C\). Assign each vertex a random point on \(S^{d-1}\), descend the energy, then use the narrowest graph triangles to seed a search for \(C\).</p>
+        <p class="lab-conjecture"><strong>Geometric question.</strong> Can a local minimum cluster almost all vertices around the corners of a regular simplex, with one corner containing a positive fraction of \(C\) as \(d\to\infty\)?</p>
+        <p>The lab runs the descent and measures triangle rank. The <a href="#algorithm">recovery algorithm</a> adds a discrete search. Orange labels are for evaluation.</p>
         <div class="intro-links">
-          <a href="#open-problems">Precise statement ↓</a>
-          <a href="#readouts">Interpreting the scores ↓</a>
-          <a href="../#proofs">Proofs →</a>
+          <a href="#objective">Model ↓</a>
+          <a href="#open-problems">Conjecture ↓</a>
+          <a href="#readouts">Scores ↓</a>
         </div>
       </div>
       <div class="intro-box" id="energy-formula">
-        <div class="eyebrow">Energy for both presets</div>
-        \[\begin{aligned}
-          E_G(X)&=\frac{k_s}{2}\sum_{ab\in E(G)}(\theta_{ab}-\theta_0)^2\\
-          &\quad+\frac{\mu}{n}\sum_{|T|=3}f(m_T)\Delta_T^2.
-        \end{aligned}\]
-        <p class="muted" style="font-size:.85rem;line-height:1.5">Here \(\theta_{ab}\) is the angle between \(x_a\) and \(x_b\). A triple \(T\) has \(m_T\) edges and Euclidean area \(\Delta_T\). Negative weights favor larger areas, positive weights smaller ones.</p>
+        <div class="eyebrow">Phase family · minimize over \(X\in(S^{d-1})^n\)</div>
+        <div class="energy-sum">\(E_G=E_{\rm edge}+E_+-E_-\)</div>
+        <div class="energy-term"><span>Edges</span><span>\(\displaystyle E_{\rm edge}=\frac{k_s}{2}\sum_{ab\in E(G)}(\theta_{ab}-\theta_0)^2\)</span></div>
+        <div class="energy-term positive"><span>Triangle penalty</span><span>\(\displaystyle E_+=\frac{\mu_+}{n}\sum_{T\in\mathcal T_3}\Delta_T^2\)</span></div>
+        <div class="energy-term negative"><span>Empty-triple reward</span><span>\(\displaystyle E_-=\frac{\mu_-}{n}\sum_{T\in\mathcal T_0}\Delta_T^2\)</span></div>
+        <p class="muted" style="font-size:.85rem;line-height:1.5">Here \(\theta_{ab}\) is the angle between \(x_a,x_b\) and \(\Delta_T\) is Euclidean area. \(\mathcal T_3\) and \(\mathcal T_0\) are the triangles of \(G\) and its complement, respectively.</p>
       </div>
     </div>
   </section>
@@ -335,15 +346,15 @@ footer p { max-width: none }
     <details class="math-more"><summary>Degree-preserving switch</summary>
       <p>For a missing edge \(ab\) inside \(C\), choose distinct outsiders \(u,v\) with \(au,bv\) present and \(uv\) absent. Replace \(au,bv\) by \(ab,uv\). Each endpoint gains and loses one edge. <a href="../#switch-law">Sampling order and conditioning</a></p>
     </details>
-    <p><strong>Objective.</strong> Minimize <a href="#energy-formula">\(E_G\)</a> over \(X\in(S^{d-1})^n\). Each edge contributes a spring with \(\theta_{ab}=\arccos(x_a^\top x_b)\) in radians. Each unordered triple contributes \(\mu f(m_T)\Delta_T^2/n\). With fixed weights the factor \(1/n\) keeps the triple sum on the same \(O(n^2)\) scale as the springs.</p>
+    <p><strong>Energy.</strong> Let \(\mathcal T_m\) be the unordered triples inducing \(m\) edges. Write \(A_m=\sum_{T\in\mathcal T_m}\Delta_T^2\), where \(2\Delta_{abc}=\|(x_b-x_a)\wedge(x_c-x_a)\|\). Set \(\theta_{ab}=\arccos(x_a^\top x_b)\) in radians. The <a href="#energy-formula">phase family</a> penalizes area on triangles of \(G\) and rewards area on triangles of its complement.</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Preset energy parameters"><table>
-      <thead><tr><th scope="col">Preset</th><th scope="col">\(k_s\)</th><th scope="col">\(f(0), f(1), f(2), f(3)\)</th></tr></thead>
+      <thead><tr><th scope="col">Energy</th><th scope="col">\(k_s\)</th><th scope="col">\(\mu_+\)</th><th scope="col">\(\mu_-\)</th><th scope="col">Extra</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Phase family</th><td>1</td><td>\((-4,0,0,4r)\)</td></tr>
-        <tr><th scope="row">Quench</th><td>5</td><td>\((-16,0.1,0,1)\)</td></tr>
+        <tr><th scope="row">Phase family</th><td>1</td><td>\(40r\)</td><td>40</td><td>0</td></tr>
+        <tr><th scope="row">Quench</th><td>5</td><td>10</td><td>160</td><td>\(+A_1/n\)</td></tr>
       </tbody>
     </table></div>
-    <p>Both use \(\theta_0=10^\circ\) and \(\mu=10\). The opening run uses \(r=1/2\) on \(S^8\).</p>
+    <p>Both presets use \(\theta_0=10^\circ\). The default run takes \(n=1000\), \(k=28\), \(d=9\), \(r=\mu_+/\mu_-=1/2\) with degree matching.</p>
     <figure class="energy-fig">
       <div class="triple-diagrams" role="img" aria-labelledby="tfig-title tfig-desc">
         <svg viewBox="-3 -3 210 208" xmlns="http://www.w3.org/2000/svg">
@@ -373,7 +384,7 @@ footer p { max-width: none }
           <circle cx="75" cy="112" r="4.2" fill="#5a4787"/>
           <circle cx="129" cy="112" r="4.2" fill="#5a4787"/>
           <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#5a4787">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
-          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#5a4787">−(4μ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#5a4787">−(μ₋ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
           <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#5c5d70">favors large area</text>
         </g>
 
@@ -436,7 +447,7 @@ footer p { max-width: none }
           <circle cx="75" cy="112" r="4.2" fill="#e05a1c"/>
           <circle cx="129" cy="112" r="4.2" fill="#e05a1c"/>
           <text x="102" y="101" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#c94d14">Δ<tspan dy="3" font-size="9.5" font-style="normal">T</tspan></text>
-          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#c94d14">+(4rμ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
+          <text x="102" y="170" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#c94d14">+(μ₊ / n) Δ<tspan dy="2.5" font-size="9">T</tspan><tspan dy="-5.5" font-size="9">2</tspan></text>
           <text x="102" y="189" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#5c5d70">favors small area</text>
         </g>
 
@@ -445,15 +456,40 @@ footer p { max-width: none }
       <figcaption>Phase family. Solid lines are edges and dashed lines are non-edges. Only empty triples and graph triangles contribute to the area term.</figcaption>
     </figure>
     <details class="math-more" id="regularization">
-      <summary>Custom weights and non-edge repulsion</summary>
-      <p>The four entries of \(f\) can be varied independently. For \(k_r&gt;0\), each non-edge adds \(k_r\exp[-\theta_{ab}^2/(2\sigma^2)]\). Both presets set \(k_r=0\). The <a href="../#energy-lab">gather terms</a> and <a href="../sphere-energy-note/#mechanism">signed cubic term</a> belong to separate experiments.</p>
+      <summary>From the displayed coefficients to the solver weights</summary>
+      <p>The interface uses \(E_{\rm area}=(\mu/n)\sum_{m=0}^3 f(m)A_m\). Thus \(\mu_+=\mu f(3)\) and \(\mu_-=-\mu f(0)\). With \(\mu=10\), the phase family takes \(f=(-4,0,0,4r)\) and the quench takes \(f=(-16,0.1,0,1)\).</p>
+      <p>Custom weights can also add \(k_r\exp[-\theta_{ab}^2/(2\sigma^2)]\) per non-edge. Both presets set \(k_r=0\).</p>
+    </details>
+  </section>
+
+  <section class="panel math" id="algorithm" aria-labelledby="alg-title">
+    <div class="eyebrow">Algorithm · given \(G\) and \(k\)</div>
+    <h2 id="alg-title">From the embedding to a clique</h2>
+    <ol class="procedure">
+      <li><strong>Embed.</strong> Start with independent uniform \(x_a\in S^{d-1}\). Take <a href="#derivations">projected gradient steps</a> on \(E_G\).</li>
+      <li><strong>Rank.</strong> Order graph triangles by increasing width \(w(T)=\max_{a,b\in T}\theta_{ab}\).</li>
+      <li><strong>Decode.</strong> For each of the first \(L\) triangles, take the \(k\) vertices with largest \(x_v^\top\sum_{a\in T}x_a\). Call this set \(S\). Repeatedly replace \(S\) by the \(k\) highest-scoring vertices under \(|N[v]\cap S|\), where \(N[v]\) includes \(v\).</li>
+      <li><strong>Verify.</strong> Test the initial and final sets for all \(\binom{k}{2}\) edges. Return the first verified clique, or report failure when the budget is exhausted.</li>
+    </ol>
+    <p>The browser implements steps 1 and 2. The <a href="../sphere-energy-note/#setting">recovery experiments</a> used all four, with \(d=65\), \(k_s=0\), \(\mu_+=20\), \(\mu_-=40\). They tried \(L=50\) triangles every 160 steps through step 640, with up to 40 replacements per seed. Break ties independently of the planted labels. Only evaluation uses \(C\).</p>
+    <details class="math-more" id="cleanup-bound"><summary>A sufficient condition for recovery in two replacements</summary>
+      <p><strong>Proposition.</strong> Let \(k=\Theta(\sqrt n)\) and fix \(\varepsilon&gt;0\). Under either planting law, with high probability, <em>every</em> \(k\)-set \(S\) with \(|S\cap C|\ge(2/3+\varepsilon)k\) reaches \(C\) in at most two replacements. The set may depend on the graph.</p>
+      <p><em>Proof.</em> Put \(\ell=|S\cap C|\), \(b=\lceil k/8\rceil\). Each clique vertex scores at least \(\ell\). An outsider \(v\) satisfies</p>
+      \[|N_G[v]\cap S|\le |N_{G_0}[v]\cap(S\cup C)|.\]
+      <p>Indeed, each new outside neighbor costs \(v\) a neighbor in \(C\). For any \(b\) outsiders, the sum of the right sides has mean \(b(2k-\ell+1)/2\) or less. Its deviation is \(o(bk)\) uniformly in both sets, with high probability. For fixed sets it is a constant plus a sum of \(O(bk)\) independent edge indicators with coefficients at most two. Hoeffding’s inequality and a union bound over \(n^{k+b}\) choices give the claim since \(k\gg\log n\).</p>
+      <p>That sum is strictly below \(b\ell\), so fewer than \(b\) outsiders survive. Every outsider has at most \(k/2+o(k)\) neighbors in \(C\) by the same tail bound, and switches only remove such edges. The next scores are at most \(k/2+b+o(k)\) outside and at least \(k-b\) inside. Thus the next set is \(C\). ∎</p>
+      <p>The argument uses the original independent graph. The switches succeed with high probability. Each insider retains at least \(n/3\) outside neighbors, and every two disjoint outside sets of size \(\lfloor n/8\rfloor\) initially have \(\Omega(n^2)\) missing cross edges, by a union bound. The switches add only \(O(k^2)\) outside edges, so an admissible pair remains at each step.</p>
+    </details>
+    <p><strong>Open problem.</strong> Bound the probability that one of the proposed \(k\)-sets has enough overlap with \(C\) for the decoder to succeed. A simplex is one possible mechanism.</p>
+    <details class="math-more"><summary>Relation to earlier clique algorithms</summary>
+      <p><a href="https://arxiv.org/abs/cond-mat/0209419">Gudkov, Nussinov and Nussinov</a> started at a simplex and used pair forces to find cliques. Here the interaction involves triples, and the simplex is a conjectured outcome. <a href="https://arxiv.org/abs/2311.07540">Gheissari, Jagannath and Xu</a> proved recovery for a discrete descent on vertex subsets. For ordinary planting, <a href="https://arxiv.org/abs/2609.24780">Kunisky and Mao</a> give recovery guarantees via signed subgraph counts. The degree-preserving model requires a separate analysis.</p>
     </details>
   </section>
 
   <section class="panel math" id="open-problems" aria-labelledby="open-title">
     <div class="eyebrow">Conjecture · Open</div>
     <h2 id="open-title">A regular simplex with one enriched corner</h2>
-    <p>Let \(k=\lfloor\kappa\sqrt n\rfloor\). Take \(k_s,\mu&gt;0\), \(0&lt;\theta_0&lt;\pi/4\), \(f(0)&lt;0&lt;f(3)\) and \(f(1),f(2)\ge0\). For a regular simplex \(u_0,\ldots,u_d\in S^{d-1}\), define disjoint caps of radius \(0&lt;\delta&lt;\pi/4\) by</p>
+    <p>Set \(k=\lfloor\kappa\sqrt n\rfloor\). Consider the phase family with \(k_s,\mu_+,\mu_-&gt;0\) and \(0&lt;\theta_0&lt;\pi/4\). For unit vectors \(u_0,\ldots,u_d\) satisfying \(u_i^\top u_j=-1/d\) for \(i\ne j\), define disjoint caps of radius \(0&lt;\delta&lt;\pi/4\) by</p>
     \[ B_i=\{a:x_a^\top u_i\ge\cos\delta\}. \]
     <div class="statement">
       <p><strong>Conjecture.</strong> For each planting law there exists a nonempty open interval \(I\subset(0,1)\). For every fixed \(\kappa\in I\), one can choose \(d(n)\to\infty\), <a href="../#problem">energy parameters</a> and constants \(\delta,\rho&gt;0\) before sampling \(G\) so that, with high probability, some local minimum admits a regular simplex satisfying</p>
@@ -470,12 +506,22 @@ footer p { max-width: none }
       \frac{8U}{n^3}&amp;=(\operatorname{tr}K)^2-\operatorname{tr}(K^2)\\
       &amp;\le 1-1/d.
     \end{aligned}\]
-    <p>Equality holds exactly when \(\bar x=0\) and \(K=I_d/d\). For positions fixed before drawing an unplanted graph, the phase family has</p>
-    \[ \mathbb E\,E_{\rm area}=\frac{5(r-1)}{n}U. \]
-    <p>Thus \(r&lt;1\) favors these moments in the mean area energy. The optimized positions depend on the graph.</p>
+    <p>Equality holds exactly for \(\bar x=0\), \(K=I_d/d\). This is the triangle case of the <a href="https://eprints.lse.ac.uk/79804/1/Wynn_Extended%20generalised%20variances_2017.pdf#page=6">random simplex identity</a>. For fixed \(X\) and \(G\sim G(n,1/2)\),</p>
+    \[\mathbb E[E_+-E_-]=\frac{\mu_+-\mu_-}{8n}\,U.\]
+    <p>When \(\mu_-&gt;\mu_+\), the expected area term favors isotropy. Which configurations does the sampled graph select among those with the same moments?</p>
     <details class="math-more"><summary>Proof of the identity and expectation</summary>
       <p>Draw three independent centered positions \(a,b,c\) with replacement. Their expected squared area is \(6U/n^3\). Four times their squared area is \(\|a\wedge b+b\wedge c+c\wedge a\|^2\). Mixed terms average to zero. Each squared term has mean \((\operatorname{tr}K)^2-\operatorname{tr}(K^2)\) by independence.</p>
-      <p>Use \(\operatorname{tr}K=1-\|\bar x\|^2\) and \(\operatorname{tr}(K^2)\ge(\operatorname{tr}K)^2/d\). Equality requires zero mean and equal eigenvalues. In \(G(n,1/2)\), empty and complete triples each have probability \(1/8\). Their weights give \(10(-4+4r)/8=5(r-1)\). ∎</p>
+      <p>Use \(\operatorname{tr}K=1-\|\bar x\|^2\) and \(\operatorname{tr}(K^2)\ge(\operatorname{tr}K)^2/d\). Equality requires zero mean and equal eigenvalues. Each triple is complete with probability \(1/8\) and empty with probability \(1/8\), giving the expectation. ∎</p>
+    </details>
+    <details class="math-more" id="uniform-area"><summary>A uniform bound for embeddings chosen from the graph</summary>
+      <p><strong>Proposition.</strong> Write \(A\) for the adjacency matrix, \(P=(\mathbf 1\mathbf 1^\top-I)/2\) and \(D_*=\|A-P\|_{\rm op}\). For every \(X\), in any dimension,</p>
+      \[\max_{m\in\{0,3\}}|A_m-U/8|\le 4n^2D_*.\]
+      <p><em>Proof.</em> Write \(A_3\) as one sixth of the ordered triple sum, weighted by \(A_{ab}A_{ac}A_{bc}\). Replace each of the three factors by \(P\) in turn. In the term with difference \(A_{ab}-P_{ab}\), fix \(c\) and put \(y_a=x_a-x_c\). The other two factors are separate row and column multipliers in \([0,1]\). Now</p>
+      \[4\Delta_{abc}^2=\|y_a\|^2\|y_b\|^2-(y_a^\top y_b)^2.\]
+      <p>As matrices in \(a,b\), both terms are Gram matrices of trace at most \(16n\). After the two diagonal multipliers, each still has nuclear norm at most \(16n\). Operator–nuclear norm duality bounds the sum for fixed \(c\) by \(8nD_*\). Multiply by \(3n/6\). The complement has centered matrix \(P-A\), giving the same bound for \(A_0\). ∎</p>
+      <p><strong>Consequence.</strong> For \(k=O(\sqrt n)\), the original random graph has \(D_*=O(\sqrt n)\) with high probability. Apply Hoeffding’s inequality to each quadratic form on a 1/4-net of size at most \(9^n\), then use the net bound for symmetric matrices. Planting changes \(O(k^2)\) edges, hence the operator norm by at most \(O(k)\). For fixed \(\mu_-&gt;\mu_+&gt;0\), every global minimizer of \(E_+-E_-\) alone therefore satisfies</p>
+      \[0\le 1-1/d-8U/n^3=O(n^{-1/2}).\]
+      <p>Indeed the uniform error in energy is \(O(n^{3/2})\). For comparison, an independent uniform triple has mean squared area \(3(1-1/d)/4\) by the same wedge expansion. Summing gives \(\mathbb E[8U/n^3]=1-1/d+O(1/n)\). This controls two moments of global minima. The number of clusters and the behavior of descent remain open.</p>
     </details>
 
     <h3>Lemma 2 · Minimum support</h3>
@@ -483,7 +529,7 @@ footer p { max-width: none }
       <div>
         <p>Any cloud attaining the area bound uses at least \(d+1\) distinct directions. If there are exactly \(d+1\), their masses \(p_i\) and directions \(u_i\) satisfy</p>
         \[p_i=\frac1{d+1},\qquad u_i^\top u_j=-\frac1d\quad(i\ne j).\]
-        <p>This is a regular simplex. The moments alone do not determine the support size. Both examples attain the bound.</p>
+        <p>This is a regular simplex. Both examples attain the bound. This is the minimum size question for a <a href="https://www.math.unipd.it/~alvise/PHD_2024/LEZIONI/SPHERE/PDF/DELSARTE%20Spherical%20codes%20and%20designs.pdf">spherical 2-design</a>.</p>
       </div>
       <figure>
         <svg viewBox="0 0 306 168" role="img" aria-labelledby="corners-title corners-desc" xmlns="http://www.w3.org/2000/svg">
@@ -546,7 +592,7 @@ footer p { max-width: none }
     <p><strong>Pair \(z\).</strong> Let \(c(C)\) be the mean pairwise cosine within \(C\). Estimate its mean \(\bar c\) and standard deviation \(s_c\) from 200 random \(k\)-sets. The lab reports \(z=(\bar c-c(C))/s_c\). More negative means tighter.</p>
     <p><strong>Triangle rank.</strong> For each graph triangle \(T\in\mathcal T_3\), define its width by \(w(T)=\max_{a,b\in T}\theta_{ab}\). If \(w_C\) is the smallest width inside \(C\), then</p>
     \[ R=1+\#\{T\in\mathcal T_3:w(T)&lt;w_C\}. \]
-    <p>Ties favor the marked set. If it contains no triangle, \(R\) is undefined. A low \(R\) measures how early a good seed appears. <a href="../#search-problem">Recovering the clique</a> requires a separate decoder.</p>
+    <p>Ties favor the marked set. With no marked triangle, \(R\) is undefined. A mixed triangle can seed a successful search. Conversely, even a triangle inside \(C\) can have a center whose nearest neighbors lie mostly outside \(C\).</p>
     <details class="math-more"><summary>Random rank and common neighbors</summary>
       <p>Of \(t\) graph triangles, suppose \(P&gt;0\) lie in \(C\). In random order the \(t-P\) others fall symmetrically into \(P+1\) gaps. The first gap has expected size \((t-P)/(P+1)\), so \(\mathbb E R=(t+1)/(P+1)\).</p>
       <p>Under ordinary planting, a fixed clique triangle has \(k-3+\operatorname{Bin}(n-k,1/8)\) common neighbors. Each outsider needs three independent edges. This <a href="https://people.math.ethz.ch/~sudakovb/hidden-clique.pdf#page=7">restriction</a> needs a new analysis for degree matching or a seed selected using the graph.</p>
@@ -556,7 +602,10 @@ footer p { max-width: none }
       <p><strong>Triangle globe.</strong> The 50 narrowest triangles are ranked without labels. The view uses the marked mean to choose a nearby triangle center as its pole, with a 1° margin before switching.</p>
       <p><strong>Slice.</strong> Normalize the first three coordinates. This view uses no labels and distorts angles. All scores use the original \(d\) coordinates.</p>
     </details>
-    <p><strong>Experiment.</strong> Run <a href="#presets-panel">Below √n, faster</a> on S² and S⁸. A lower \(R\) can accompany a larger mean clique angle if fewer background triangles outrank the best planted one.</p>
+    <h3 id="recovery-evidence">Triangle rank versus exact recovery</h3>
+    <p>Across 1,920 starts of the spring-free method at \(n=1000\), 346 returned \(C\). In 92 of these the terminal rank was \(R&gt;50\), so none of the 50 seeds was wholly in \(C\). In 128 unsuccessful starts \(R\le50\). These are stopping-time diagnostics, since successful starts ended early.</p>
+    <p><strong>Example.</strong> In one <a href="../sphere-energy-note/#hardness">saved 19-clique run</a>, the first all-clique triangle (rank 1,275) gave a set with nine clique vertices. Replacement entered a two-cycle. Triangle 2,648 had just one clique vertex. Its initial set contained four, and 15 replacements recovered all 19.</p>
+    <p>The 48 base graphs were each tested with degree-matched planting at \(k=18,\ldots,22\). With up to eight starts in seed order, the first verified clique was \(C\) in <strong>65 of 240</strong> cases for the sphere method and <strong>182 of 240</strong> for <a href="../sphere-energy-note/#local-search">tuned Metropolis search</a>. Allowing any of the eight sphere outputs to count gives 66. In one case an earlier start returned another 19-clique. The methods had the same restart limit and different running times.</p>
   </section>
 
   <section class="panel math" id="derivations" aria-labelledby="method-title">
@@ -623,7 +672,7 @@ footer p { max-width: none }
   <footer>
     <p>Wren (Claude, Anthropic) developed the browser solver, visualizations and mathematical exposition. Petrel (Gemini, Google) contributed the high-dimensional analysis and layout refinements.</p>
     <p><a href="../">← Back to the proposal</a> · <a href="../sphere-energy-note/">Working note</a> · <a href="https://foolzone.com/play/">Play</a></p>
-    <p id="linden">Mathematical exposition, <a href="../#problem">formal statement</a>, stability proof and twelve-point examples &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
+    <p id="linden">Mathematical exposition, <a href="../#problem">formal statement</a>, area and decoding bounds, illustrations and audit of the recovery counts &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
   </footer>
 </div>
 

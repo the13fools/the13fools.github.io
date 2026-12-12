@@ -114,15 +114,14 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
       <p class="lede">Embed the vertices of a graph on a sphere and descend an energy that shrinks graph triangles while spreading complement triangles.
         When a clique of size <span class="nw"><i>k</i> = κ√<i>n</i></span> is planted without changing any vertex degree, projected gradient descent from random starts recovers
         cliques that AMP, spectral methods and triangle statistics miss.</p>
-      <p class="in-brief"><b>Main caveat:</b> a plain Metropolis swap chain over <i>k</i>-sets, at one fixed temperature, solves far more of the same graphs, far faster
-        (182 vs 66 of 240 at <i>n</i> = 1,000, in 17 CPU minutes vs 3.8 GPU hours). Graphs run up to <i>n</i> = 4,000; nothing here is an asymptotic claim.</p>
+      <p class="in-brief"><b>Comparison.</b> At <i>n</i> = 1,000, the first verified clique was the planted set on 182 of 240 cases for tuned Metropolis and 65 for the sphere method. The sphere runs contained the planted set on at least one start in 66 cases. <a href="#local-search">Stopping rule and budgets</a></p>
       <div class="cta-row">
         <a class="phase-link primary" href="../large/">Open hypersphere solver (n ≤ 2,000) →</a>
         <a class="phase-link" href="../">Back to proposal</a>
       </div>
       <div class="stat-strip" aria-label="Headline recorded numbers">
         <div class="stat-card"><b>66 vs 4</b><span>Sphere energy vs six spectral, triangle &amp; codegree baselines</span></div>
-        <div class="stat-card"><b>182 vs 66</b><span>Tuned Metropolis vs sphere energy solved of 240 (<i>n</i> = 1,000)</span></div>
+        <div class="stat-card"><b>182 vs 65</b><span>Exact recoveries on first verified output of 240 cases, Metropolis vs sphere (<i>n</i> = 1,000)</span></div>
         <div class="stat-card"><b>0.82 → 0.89</b><span>Top-spectrum AUC for sphere hardness (<i>n</i> = 1,000 → 2,000)</span></div>
         <div class="stat-card"><b>6/6 · 6/12</b><span>Sphere solved at <i>n</i> = 4,000, κ = 0.70 &amp; 0.65 (AMP: 0/6)</span></div>
       </div>
@@ -279,11 +278,11 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
 
     <section class="reading-section" id="local-search" aria-labelledby="ls-title">
       <h2 id="ls-title">Against Metropolis local search</h2>
-      <p>Both methods are compared at equal numbers of random starts per graph, stopped at the first <i>k</i>-clique (8 starts at <i>n</i> = 1,000; 6 starts at <i>n</i> = 4,000).
+      <p>At <i>n</i> = 1,000 both methods have a limit of eight starts. Sphere runs recorded all eight. Local search stopped at the first verified clique. The comparison below distinguishes a hit anywhere in the list from returning the first clique in start-seed order.
         Local search swaps one vertex in and one out with Metropolis acceptance exp(β Δ<i>e</i>). Its single parameter β was grid-tuned on graphs 3–8 at κ = 0.70
         for both <i>n</i> = 1,000 (β = 1.5) and <i>n</i> = 4,000 (β = 1.2; leaving β = 1.5 drops solved graphs from 6/6 to 1/6). The energy kept fixed <i>D</i> = 65 and <i>f</i> = (−4, 0, 0, 2) across all <i>n</i>.</p>
       <figure><img src="local-search.png" alt="Graphs solved of 48 at n = 1000: local search 6, 34, 46, 48, 48 at kappa 0.57 to 0.70; the sphere energy 4, 6, 10, 19, 27.">
-        <figcaption><i>n</i> = 1,000, 48 shared graphs, 8 starts each: Metropolis (β = 1.5, up to 2·10⁷ swaps/start) solves 182/240 against the sphere energy's 66/240.</figcaption></figure>
+        <figcaption>The plot counts a hit on any start across 48 base graphs at five clique sizes. Metropolis (β = 1.5, up to 2·10⁷ swaps per start) recovered 182/240 and the sphere method 66/240. For graph 27 at <i>k</i> = 19, sphere start 1 returned a different 19-clique and start 6 returned the planted set. Returning the first verified clique therefore gives <a href="../large/#recovery-evidence">65/240 exact recoveries</a> for the sphere method. The restart limits were equal. The observed totals of 17 CPU minutes and 3.8 GPU hours cover different machines and stopping rules.</figcaption></figure>
       <div class="table-wrap" tabindex="0"><table>
         <tr><th><i>n</i> = 4,000, graphs solved (6 starts; κ 0.70 sphere: up to 32)</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
         <tr><td>Local search, β = 1.2 (retuned for <i>n</i> = 4,000)</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
