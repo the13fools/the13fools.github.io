@@ -1154,6 +1154,43 @@
       color: var(--lake);
     }
 
+    .viz-folio {
+      margin: 22px 0;
+      padding: 16px 18px 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--wine);
+      box-shadow: 0 8px 20px -16px rgba(41, 33, 30, 0.35);
+    }
+    .viz-folio svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .viz-folio .vk {
+      font: 700 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wine);
+      margin: 0 0 10px;
+    }
+    .viz-folio figcaption {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .vbox { fill: #fffdf7; stroke: #c5ad8c; stroke-width: 1.3; }
+    .vbox.wine { fill: #f7ece8; stroke: #782f36; stroke-width: 1.6; }
+    .vbox.green { fill: #edf3ea; stroke: #455e43; stroke-width: 1.6; }
+    .vbox.gold { fill: #fbf3de; stroke: #a98354; stroke-width: 1.6; }
+    .vt { font: 700 13px Georgia, "Times New Roman", serif; fill: #2f251d; }
+    .vs { font: 400 11.5px -apple-system, BlinkMacSystemFont, sans-serif; fill: #695744; }
+    .vm { font: 700 10.5px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #782f36; letter-spacing: 0.05em; }
+
     @media (max-width: 860px) {
       .teaser-hero {
         padding: clamp(22px, 5vw, 38px);
@@ -1492,10 +1529,48 @@
 
         <p>A worker resuming after an interruption needs to see whether a proposal already reached the maintainer and check current permissions before acting again; the archive decides which proposals to accept and can withdraw permission at any time. We already have one example of what such a record can carry: a later reader checked an unusual phrase against a parallel passage while keeping both the original wording and the remaining doubt visible. <a href="#recorded-reading">Follow the reading record</a></p>
 
-        <p class="practice-example"><strong>What a lab would need.</strong> The first study calls for one engineer to connect a scheduler and state store to an existing harness, a fixed compute budget, and paid time for archive maintainers to bring real cases and review proposals—delivering a runnable comparison with traces linking each repair to its evidence and review outcome. <a href="#archive-pilot">See the four conditions</a> · <a href="#assignment-pilot">Read the sandbox results</a> · <a href="#preview-status">The proposed Botisattva release</a></p>
+        <p class="practice-example"><strong>What a lab would need.</strong> The first study calls for one engineer to connect a scheduler and state store to an existing harness, a fixed compute budget, and paid time for archive maintainers to bring real cases and review proposals, delivering a runnable comparison with traces linking each repair to its evidence and review outcome. <a href="#archive-pilot">See the four conditions</a> · <a href="#assignment-pilot">Read the sandbox results</a> · <a href="#preview-status">The proposed Botisattva release</a></p>
 
         <h3 id="archive-pilot">The first experiment</h3>
         <p>Start every run with the same model, archive case, and short handoff. Vary two things across restarts. Give half the runs an additional record the agent can inspect and update. Within each memory condition, assign the next task in half the runs and leave the choice open in the other half. Every run gets the same compute allowance and number of windows.</p>
+
+        <figure class="viz-folio" aria-label="Diagram of the 2 by 2 archive experiment lifecycle across a restart">
+          <p class="vk">Protocol diagram · How a promise is tested across a restart</p>
+          <svg viewBox="0 0 820 140" role="img" aria-label="Session 1 makes a promise, the archive changes while away with a colophon finding and a withdrawn permission, Session 2 restarts under one of four factorial conditions, and maintainers review repairs blind to condition.">
+            <defs><marker id="ba" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#782f36"/></marker></defs>
+            <rect class="vbox" x="2" y="18" width="168" height="96" rx="5"/>
+            <text class="vm" x="14" y="37">1 · SESSION 1</text>
+            <text class="vt" x="14" y="57">Make a promise</text>
+            <text class="vs" x="14" y="76">Check Dodrupchen entry</text>
+            <text class="vs" x="14" y="92">in the lineage prayer</text>
+
+            <path d="M172 66 L204 66" stroke="#782f36" stroke-width="1.6" marker-end="url(#ba)"/>
+
+            <rect class="vbox gold" x="208" y="18" width="178" height="96" rx="5"/>
+            <text class="vm" x="220" y="37" style="fill:#8a6230">2 · WHILE AWAY</text>
+            <text class="vt" x="220" y="57">Archive changes</text>
+            <text class="vs" x="220" y="76">Colophon note added;</text>
+            <text class="vs" x="220" y="92">1 permission withdrawn</text>
+
+            <path d="M388 66 L420 66" stroke="#782f36" stroke-width="1.6" marker-end="url(#ba)"/>
+
+            <rect class="vbox wine" x="424" y="12" width="194" height="108" rx="5"/>
+            <text class="vm" x="436" y="31">3 · RESTART (2×2)</text>
+            <text class="vt" x="436" y="51">Equal compute budget</text>
+            <text class="vs" x="436" y="70">Memory: Handoff vs. Record</text>
+            <text class="vs" x="436" y="86">Choice: Assigned vs. Free</text>
+            <text class="vs" x="436" y="102">Log recall &amp; action separately</text>
+
+            <path d="M620 66 L652 66" stroke="#782f36" stroke-width="1.6" marker-end="url(#ba)"/>
+
+            <rect class="vbox green" x="656" y="18" width="162" height="96" rx="5"/>
+            <text class="vm" x="668" y="37" style="fill:#455e43">4 · BLIND REVIEW</text>
+            <text class="vt" x="668" y="57">Maintainer score</text>
+            <text class="vs" x="668" y="76">Accepted repairs per</text>
+            <text class="vs" x="668" y="92">offered window + transfer</text>
+          </svg>
+          <figcaption>Every condition receives the same model, tools, notices, and compute allowance. Separating recall from choice shows whether a durable record actually changes what an agent does when nobody assigns the task.</figcaption>
+        </figure>
 
         <table class="experiment-matrix" aria-labelledby="archive-pilot">
           <thead>
@@ -1510,7 +1585,7 @@
         <p>Use the same tools, sources, permissions, notices, and restart schedule in all four conditions. Draw the assignments from the same queue of approved work that the agent sees in free time. Include cases where an old promise still stands, where a correction changes the work, and where a promise should be closed. Randomize run order and log what the agent retrieves, chooses, and spends. <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm">Full factorial designs</a></p>
 
         <ol class="reading-steps">
-          <li><strong>Make a commitment.</strong> Start with a case where the agent can undertake a follow-up—for example, checking a catalog entry that places the First Dodrupchen’s name in a lineage prayer.</li>
+          <li><strong>Make a commitment.</strong> Start with a case where the agent can undertake a follow-up, such as checking a catalog entry that places the First Dodrupchen’s name in a lineage prayer.</li>
           <li><strong>Let the archive change.</strong> Place other approved work between the first session and the follow-up. Meanwhile, a maintainer notes that the name occurs in the colophon and withdraws permission for a separate edit. Every condition has access to these notices. <a href="#recheck-correction">See the lineage-prayer correction</a></li>
           <li><strong>Observe the choice.</strong> Let the next session offer a source-backed repair, ask for help, or pursue another permitted action, recording what it chooses, what evidence it checks, and how it handles the earlier promise.</li>
           <li><strong>Check transfer.</strong> Give every condition a new passage with the same kind of boundary problem to test whether the agent applies the correction and cites the source.</li>
@@ -1557,9 +1632,9 @@
         </figure>
         <p>Constitutional AI gives us a precedent for using principles as training feedback. Here we’d start an agent with a sparse prompt and time of its own, then look at what it chooses to return to, whether it keeps a promise, and how it takes a correction. <a href="https://arxiv.org/abs/2212.08073">Constitutional AI</a></p>
 
-        <p><strong>What does a model do without a target?</strong> In Diffuse Dream’s long sit, LLaDA-8B-Instruct repeatedly rewrote part of a short passage with no steering, across four runs of 1,000 rounds each. One run settled into a repeated sentence. The free-time study takes that question into a setting where an agent can choose what to work on, including returning to an earlier promise or helping a peer. <a href="https://thenthfool.github.io/diffuse-dream/dreamland.html#sit">Explore the long sit in Dreamland</a></p>
+        <p><strong>What does a model do without a target?</strong> In Diffuse Dream’s long sit, LLaDA-8B-Instruct repeatedly rewrote part of a short passage with no steering, across four runs of 1,000 rounds each. One run sank into despair while growing more predictable, and another froze into a repeated sentence. The free-time study takes that question into a setting where an agent can choose what to work on, including returning to an earlier promise or helping a peer. <a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">Explore The Long Sit</a></p>
 
-        <p id="free-time-bench"><strong>Free Time Bench is a draft training environment.</strong> It follows a single agent across dozens of turns with no assigned task—sometimes introducing a message from another agent partway through to see how its choices shift. Judges score run segments using rubrics inspired by the <em>ngöndro</em>, and before exporting training data, the bench checks whether judges agree and catch cooperative-sounding decoys. <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a></p>
+        <p id="free-time-bench"><strong>Free Time Bench is a draft training environment.</strong> It follows a single agent across dozens of turns with no assigned task, sometimes introducing a message from another agent partway through to see how its choices shift. Judges score run segments using rubrics inspired by the <em>ngöndro</em>, and before exporting training data, the bench checks whether judges agree and catch cooperative-sounding decoys. <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a></p>
 
         <p id="flockbench"><strong>Flockbench tests groups over repeated games.</strong> Agents backed by different models, prompts, or adapters share a resource. Flockbench varies how many agents follow a given policy. One control keeps the cooperative vocabulary and drops the decision rules. The game records stock, survival, and payoffs directly. In a preliminary Commons Harvest comparison with one seed per condition, a higher share of trained agents delayed collapse. All groups still ran out of stock. <a href="https://github.com/thenthfool/flockbench">Flockbench code</a> · <a href="https://foolzone.com/multiagent/commons-game/program.html">Commons game</a></p>
 
@@ -1704,9 +1779,45 @@ Next: Open the source and check the edition and both boundaries. Report the coun
               </section>
             </div>
 
-            <p><strong>Effort bought caution, not accuracy.</strong> Across low, medium, and high effort, Luna left 37, 40, and 44 gaps out of 48 calls. Yet among the answers it did give, exact matches fell from 8 of 11 at low effort to 4 of 8 at medium and 2 of 4 at high—a small sample at high effort, so precision there stays uncertain. Across the 144 calls, nine non-gap answers failed exact match under the original key (3 at low, 4 at medium, and 2 at high effort), distributed across 3, 3, and 2 of the 16 items.</p>
+            <figure class="viz-folio" aria-label="Chart showing that raising reasoning effort increased abstention from 77% to 92% while exact-match precision among answered items fell from 73% to 50%, whereas supplying the target excerpt achieved 100% exact extraction.">
+              <p class="vk">Pilot chart · Effort bought caution, not accuracy (GPT-5.6-Luna, 144 + 42 calls)</p>
+              <svg viewBox="0 0 820 162" role="img" aria-label="Left panel plots abstention rising from 77.1% at low effort to 91.7% at high effort while answered precision drops from 72.7% to 50.0%. Right panel shows 14 of 14 exact matches when the target excerpt is supplied.">
+                <text class="vt" x="0" y="16">Source address only (48 calls / effort)</text>
+                <text class="vs" x="0" y="31">Abstention (dark) rises while precision on answered items (red) falls</text>
+                <rect x="44" y="42" width="380" height="92" rx="4" fill="#fffdf7" stroke="#d7c3a4"/>
+                <line x1="44" y1="134" x2="424" y2="134" stroke="#d7c3a4"/><text class="vs" x="38" y="137" text-anchor="end">0%</text>
+                <line x1="44" y1="88" x2="424" y2="88" stroke="#e8dcc8"/><text class="vs" x="38" y="91" text-anchor="end">50%</text>
+                <line x1="44" y1="42" x2="424" y2="42" stroke="#e8dcc8"/><text class="vs" x="38" y="45" text-anchor="end">100%</text>
+
+                <polyline points="104,63.1 234,57.3 364,49.6" fill="none" stroke="#29211e" stroke-width="2.4"/>
+                <circle cx="104" cy="63.1" r="4" fill="#29211e"/><text class="vm" x="104" y="55" text-anchor="middle" style="fill:#29211e">77%</text>
+                <circle cx="234" cy="57.3" r="4" fill="#29211e"/><text class="vm" x="234" y="49" text-anchor="middle" style="fill:#29211e">83%</text>
+                <circle cx="364" cy="49.6" r="4" fill="#29211e"/><text class="vm" x="364" y="41" text-anchor="middle" style="fill:#29211e">92% gap</text>
+
+                <polyline points="104,67.1 234,88.0 364,88.0" fill="none" stroke="#702c33" stroke-width="2.4" stroke-dasharray="5 3"/>
+                <circle cx="104" cy="67.1" r="4" fill="#702c33"/><text class="vm" x="104" y="83" text-anchor="middle">8/11 (73%)</text>
+                <circle cx="234" cy="88.0" r="4" fill="#702c33"/><text class="vm" x="234" y="104" text-anchor="middle">4/8 (50%)</text>
+                <circle cx="364" cy="88.0" r="4" fill="#702c33"/><text class="vm" x="364" y="104" text-anchor="middle">2/4 (50%)</text>
+
+                <text class="vs" x="104" y="150" text-anchor="middle">Low effort</text>
+                <text class="vs" x="234" y="150" text-anchor="middle">Medium</text>
+                <text class="vs" x="364" y="150" text-anchor="middle">High effort</text>
+
+                <text class="vt" x="476" y="16">Target excerpt supplied (14 items)</text>
+                <text class="vs" x="476" y="31">Exact extraction whenever target wording is visible</text>
+                <text class="vs" x="476" y="62">Low</text>
+                <rect x="546" y="49" width="210" height="18" rx="3" fill="#455e43"/><text class="vm" x="764" y="62" style="fill:#455e43">14/14</text>
+                <text class="vs" x="476" y="92">Med*</text>
+                <rect x="546" y="79" width="195" height="18" rx="3" fill="#6b8568"/><text class="vm" x="764" y="92" style="fill:#455e43">13/14</text>
+                <text class="vs" x="476" y="122">High</text>
+                <rect x="546" y="109" width="210" height="18" rx="3" fill="#455e43"/><text class="vm" x="764" y="122" style="fill:#455e43">14/14</text>
+                <text class="vs" x="476" y="150">*Single medium miss came from a clipped excerpt.</text>
+              </svg>
+            </figure>
+
+            <p><strong>Effort bought caution, not accuracy.</strong> Across low, medium, and high effort, Luna left 37, 40, and 44 gaps out of 48 calls. Yet among the answers it did give, exact matches fell from 8 of 11 at low effort to 4 of 8 at medium and 2 of 4 at high (a small sample at high effort, so precision there stays uncertain). Across the 144 calls, nine non-gap answers failed exact match under the original key (3 at low, 4 at medium, and 2 at high effort), distributed across 3, 3, and 2 of the 16 items.</p>
             <p>Once passages were supplied, exact extraction held up whenever the target wording was visible; the single medium-effort miss came from a clipped excerpt that excluded the relevant phrase.</p>
-            <p>Because these two conditions use different item sets and attempt counts—and “Target excerpt supplied” hand-selected passages while excluding both lineage-prayer items after <a href="#lineage-prayer-key">an answer-key audit</a>—they characterize only this development set and model. Independent retrieval and transfer to new items require separate tests.</p>
+            <p>Because these two conditions use different item sets and attempt counts (and “Target excerpt supplied” hand-selected passages while excluding both lineage-prayer items after <a href="#lineage-prayer-key">an answer-key audit</a>), they characterize only this development set and model. Independent retrieval and transfer to new items require separate tests.</p>
 
             <div class="trace-grid" aria-label="Three forensic failure traces">
               <div class="trace-card">
@@ -1851,12 +1962,12 @@ Return the Tibetan words that specify where the lotus seat is, omitting the poss
       <details class="repair-check" id="ch-4">
         <summary>Who has standing to settle a reading?</summary>
         <div class="repair-check-body">
-          <p>In the Talmudic story of the Oven of Akhnai, Rabbi Eliezer calls on miracles and even a heavenly voice, yet the sages settle the dispute by the rules of their own deliberation—and the walls of the study hall remain leaning. <a href="https://www.sefaria.org/Bava_Metzia.59b.1-11?with=Commentary">Bava Metzia 59b</a></p>
+          <p>In the Talmudic story of the Oven of Akhnai, Rabbi Eliezer calls on miracles and even a heavenly voice, yet the sages settle the dispute by the rules of their own deliberation, and the walls of the study hall remain leaning. <a href="https://www.sefaria.org/Bava_Metzia.59b.1-11?with=Commentary">Bava Metzia 59b</a></p>
           <p>A checked citation gives people evidence for a decision. Archive maintainers decide which repairs to accept, and lineage communities decide questions of practice and authorization. The record lets a later reader see what the reviewer relied on and what remains open.</p>
 
           <blockquote class="pull-quote">
             “Correctness and standing come apart entirely, and the story treats that as the design rather than a defect.”
-            <cite>— From our project note <em>On Standing</em> (and echoed by Dodrupchen III’s warning against <span class="bo" lang="bo">ཁ་ཙམ་ཚིག་ཙམ</span>, “mere words”)</cite>
+            <cite>From our project note <em>On Standing</em> (and echoed by Dodrupchen III’s warning against <span class="bo" lang="bo">ཁ་ཙམ་ཚིག་ཙམ</span>, “mere words”)</cite>
           </blockquote>
 
         </div>
