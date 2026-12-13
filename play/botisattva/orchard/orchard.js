@@ -80,7 +80,7 @@ function drawSweep() {
   const y = v => T + (H - T - B) * (1 - v / AGENT_COUNT);
   const selected = Number(mix.value);
   const tip = enough();
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Agents left on day 30 for each number of botisattvas">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Agents left on day 30 for each number of botisattvas">`;
   for (const v of [0, 6, 12]) {
     svg += `<line class="sw-grid" x1="${L}" x2="${W - Rt}" y1="${y(v)}" y2="${y(v)}"/><text class="sw-ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
@@ -93,7 +93,7 @@ function drawSweep() {
     const h = Math.max(2, (H - T - B) * r.left / AGENT_COUNT);
     const cls = r.left === AGENT_COUNT ? "sw-ok" : "sw-bad";
     const tipText = `${r.bots} botisattva${r.bots === 1 ? "" : "s"}: ${r.left} of 12 agents left on day 30, ${r.fruit} fruit`;
-    svg += `<g class="sw-bar${r.bots === selected ? " sel" : ""}" data-mix="${r.bots}" tabindex="0" role="button" aria-label="${tipText}">`
+    svg += `<g class="sw-bar${r.bots === selected ? " sel" : ""}" data-mix="${r.bots}" tabindex="0" role="button" aria-label="${tipText}" aria-pressed="${r.bots === selected}">`
       + `<title>${tipText}</title><rect class="sw-hit" x="${L + r.bots * bw}" y="${T - 10}" width="${bw}" height="${H - B - T + 30}"/>`
       + `<rect class="${cls}" x="${x}" y="${y(r.left) + (r.left ? 0 : -2)}" width="${w}" height="${h}" rx="3"/>`
       + `<text class="sw-x" x="${x + w / 2}" y="${H - B + 16}" text-anchor="middle">${r.bots}</text></g>`;
@@ -101,7 +101,11 @@ function drawSweep() {
   svg += `<text class="sw-ax" x="${L + (W - L - Rt) / 2}" y="${H - 2}" text-anchor="middle">botisattvas (of 12)</text></svg>`;
   sweep.innerHTML = svg;
   sweep.querySelectorAll(".sw-bar").forEach(g => {
-    const pick = () => { mix.value = g.dataset.mix; resetFromControls(); };
+    const pick = () => {
+      mix.value = g.dataset.mix;
+      resetFromControls();
+      run.focus();
+    };
     g.addEventListener("click", pick);
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
   });

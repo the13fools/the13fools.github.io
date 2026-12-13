@@ -7,8 +7,8 @@
   <meta name="description" content="Twelve agents share one orchard through a dry spell. How many of them have to spend their free time tending it before everyone makes it?">
   <meta name="theme-color" content="#263b30">
   <link rel="canonical" href="https://foolzone.com/play/botisattva/orchard/">
-  <link rel="stylesheet" href="orchard.css?v=7">
-  <script type="module" src="orchard.js?v=10"></script>
+  <link rel="stylesheet" href="orchard.css?v=8">
+  <script type="module" src="orchard.js?v=11"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to the game</a>
@@ -19,27 +19,11 @@
         <a href="https://foolzone.com/multiagent/commons-game/program.html">Flockbench</a>
       </nav>
       <h1>The Common Orchard</h1>
-      <p>Twelve agents live off one orchard for 30 days, with a dry spell in the middle. Some of them are <b>botisattvas</b>: agents that spend their spare time on the orchard and on each other. How many does it take to get everyone through?</p>
+      <p>Twelve agents share an orchard through a 30-day season. Botisattvas harvest more sparingly and can spend their free time feeding a neighbour or tending the trees. How many does it take to get everyone through the dry spell?</p>
     </div>
   </header>
 
   <main class="shell" id="play" tabindex="-1">
-    <section class="explain" aria-label="How a day works">
-      <div><span class="step-n">1</span><p><b>Everyone eats.</b> Each day every agent harvests fruit into its own store and eats one ration. Two days without a full meal and it leaves.</p></div>
-      <div><span class="step-n">2</span><p><b>Botisattvas hold back.</b> They keep smaller stores and harvest less when the orchard is low.</p></div>
-      <div><span class="step-n">3</span><p><b>Then they help.</b> With free time after the harvest, a botisattva gives a ration to the hungriest neighbour, or spends one to tend the orchard, which grows 3 fruit.</p></div>
-    </section>
-
-    <section class="game-card sweep-card" aria-labelledby="sweep-heading">
-      <div class="card-heading">
-        <h2 id="sweep-heading">Every mix at a glance</h2>
-        <span id="sweep-mode">Free time on</span>
-      </div>
-      <p class="sweep-lede" id="sweep-lede">How many agents are still there on day 30, for each number of botisattvas. Click a bar to play that season.</p>
-      <div id="sweep" class="sweep"></div>
-      <p class="sweep-note" id="sweep-note"></p>
-    </section>
-
     <fieldset id="controls" class="controls" disabled aria-label="Season controls">
       <div class="mix">
         <div class="mix-label">
@@ -60,11 +44,11 @@
         <button id="step" type="button">Next day</button>
         <button id="reset" type="button">Reset</button>
       </div>
-      <p class="setup-note" id="setup-note">Changing either setting starts a new season. Weather and starting stores never change, so the mix is the only difference between seasons.</p>
+      <p class="setup-note" id="setup-note">Choose a mix and play, or step through one day at a time. Changing either setting restarts the same season with the same weather and starting stores.</p>
     </fieldset>
     <noscript><p class="setup-note">Enable JavaScript to play. The rules are below.</p></noscript>
 
-    <p class="result" id="result">Goal: get all twelve agents to day 30.</p>
+    <p class="result" id="result">Can all twelve agents make it to day 30?</p>
 
     <div class="game-grid">
       <section class="game-card" aria-labelledby="stock-heading">
@@ -102,11 +86,18 @@
 
     <p id="announcement" class="sr-only" role="status"></p>
 
-    <section class="game-card budget" aria-labelledby="budget-heading">
+    <section class="game-card sweep-card" aria-labelledby="sweep-heading">
       <div class="card-heading">
-        <h2 id="budget-heading">Where the fruit comes from</h2>
-        <span>The arithmetic behind the tipping point</span>
+        <h2 id="sweep-heading">Compare every mix</h2>
+        <span id="sweep-mode">Free time on</span>
       </div>
+      <p class="sweep-lede">Each bar shows how many agents make it to day 30. Select a bar to load that mix in the game.</p>
+      <div id="sweep" class="sweep"></div>
+      <p class="sweep-note" id="sweep-note"></p>
+    </section>
+
+    <details class="game-card budget" id="fruit-budget">
+      <summary>Fruit ledger and tending assumptions</summary>
       <div class="budget-tiles" id="budget-tiles"></div>
       <h3 class="budget-sub">This season's ledger</h3>
       <p class="sweep-lede">Every fruit that came into the season, and where it went. The two bars always balance.</p>
@@ -116,16 +107,12 @@
       <p class="sweep-lede">Agents still on day 30, for each number of botisattvas (free time on), if one ration of tending grew 2, 3 or 4 fruit. This page's rules use 3.</p>
       <div class="return-grid" id="return-grid"></div>
       <p class="sweep-note" id="return-note"></p>
-    </section>
+    </details>
 
     <section class="why" aria-labelledby="why-heading">
-      <h2 id="why-heading">What the orchard shows</h2>
-      <ul>
-        <li><b>There is a tipping point.</b> With these rules, three botisattvas hold off the first departure from day 15 to day 26 but still lose nine of the twelve agents. Four save everyone. Beyond that, more botisattvas change little.</li>
-        <li><b>Holding back is not enough.</b> Switch off free time and botisattvas can only harvest less. Then no mix saves anyone, and their small stores make them the first to go hungry. What saves the orchard is spare effort put into regrowing it.</li>
-        <li><b>Tending prevents; sharing rescues.</b> In seasons that work, almost no rations are shared, because nobody runs short. Sharing climbs only in seasons that are already failing.</li>
-      </ul>
-      <p>The same lesson came out of <a href="https://foolzone.com/multiagent/commons-game/program.html">Flockbench</a>, where language-model agents trained to take less from a shared stock delayed its collapse but never prevented it. Restraint is not coordination.</p>
+      <h2 id="why-heading">What changes when agents have free time?</h2>
+      <p>Try the same mix with free time off. Botisattvas still harvest sparingly, but they give up the two actions that help others. Sharing can get a hungry neighbour through a day. Tending adds fruit to the shared stock before anyone goes hungry.</p>
+      <p>The orchard uses scripted behaviour. For a companion experiment with language models, <a href="https://thenthfool.github.io/diffuse-dream/pdd.html#cg">replay the recorded Commons Game</a> and see how training changed what agents took from a shared stock.</p>
     </section>
 
     <details class="rules">
@@ -136,7 +123,7 @@
         <li><b>Botisattvas.</b> They aim for a smaller store, and when the orchard drops below 48 fruit they ask for at most 2. With free time, each in turn either gives one ration to the neighbour with the least food (if that neighbour is hungry or below 4 rations, and the botisattva has at least 3), or else spends one ration to tend the orchard, which grows 3 fruit (if the orchard is below 84 and the botisattva has at least 5 rations, or 4 when the orchard is below 48).</li>
         <li><b>Regrowth.</b> Each night the trees grow new fruit, depending on how much is already there: 2 if under 20, 5 if 20–39, 8 if 40–79, 5 if 80–99, 2 if 100 or more, up to a limit of 120. Bare trees grow nothing. During the dry spell (days 10–19) they grow just 1 a night.</li>
       </ul>
-      <p>These behaviours are written by hand, not learned. The exact threshold belongs to these particular numbers; the shape is the point.</p>
+      <p>These are scripted policies. The survival threshold depends on the starting stores, weather, and how much fruit tending adds.</p>
     </details>
   </main>
 </body>
