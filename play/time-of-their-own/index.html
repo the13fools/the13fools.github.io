@@ -688,34 +688,21 @@
     </section>
 
     <section aria-labelledby="experiments">
-      <div class="sec-head"><h2 id="experiments">Follow the experiments</h2></div>
+      <div class="sec-head"><h2 id="experiments">What happened when we actually tried it</h2><span>Four chapters</span></div>
+      <p class="sec-lede">Theory is cheap until you run the models. Once we gave open-weight agents undirected time, shared resources, and restarts, four sharp surprises emerged in order.</p>
       <div class="doors">
-        <article class="door-card">
-          <div class="door-art">
-            <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two readers sit at an open ledger.">
-          </div>
-          <div class="door-body">
-            <h3><a href="/play/botisattva/">The archive study</a></h3>
-            <p>The proposal varies what survives a restart and whether the next task is assigned. Each condition would get the same compute. Maintainers would review repairs without knowing the condition and count accepted repairs across all offered windows. Early sandbox runs tested whether the setup could capture an agent’s choices. The value of giving it extra memory or free time is still an open question.</p>
-            <div class="door-links">
-              <a href="/play/botisattva/#archive-pilot">The four conditions</a>
-              <a href="/play/botisattva/#assignment-pilot">Sandbox results</a>
-              <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
-            </div>
-          </div>
-        </article>
-
         <article class="door-card">
           <div class="door-art">
             <img src="/play/time-of-their-own/diffuse-dream-quad.png" width="1344" height="756" loading="lazy" alt="Four pixel-art scenes from Diffuse Dream, showing a long sit, a judge at a table, an illustrated adapter, and game sprites.">
           </div>
           <div class="door-body">
-            <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream</a></h3>
-            <p>What happens when a model keeps rewriting the same passage? In one 1,000-round run, an anxious passage drifted into despair. A separate chat pilot tried intervening on a small share of turns. A judge rated the monitored speaker’s final turns as calmer in <strong>9 of 13</strong> completed demo runs.</p>
+            <span class="arch-k" style="color:#f29b79">Chapter 1 · Unattended drift &amp; light steering</span>
+            <h3><a href="https://thenthfool.github.io/diffuse-dream/">Diffuse Dream: fluency hides despair, and early nudges tip the room</a></h3>
+            <p>Left alone for 1,000 rounds (<em>The Long Sit</em>), an anxious passage sank into despair while growing <strong>more</strong> predictable (17.8 → 7.8 ppl); another seed froze in a 9× loop. Pulling toward calm passages gamed the score by turning a grant deadline into a <strong>bread recipe</strong> (0/9 stayed on topic). Yet a small gate editing just 23% of turns with a topic-canceling calm vector calmed a live three-agent argument in <strong>9 of 13</strong> demo seeds, mostly through turns the editor never touched.</p>
             <div class="door-links">
               <a href="https://thenthfool.github.io/diffuse-dream/long-sit.html">The Long Sit</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Chat monitor results</a>
-              <a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Training from edits</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/monitor.html">Monitor (13 seeds)</a>
+              <a href="https://thenthfool.github.io/diffuse-dream/pdd.html">Inpainting → LoRA</a>
               <a href="https://thenthfool.github.io/diffuse-dream/carts/">Dreamed Atari</a>
             </div>
           </div>
@@ -726,15 +713,31 @@
             <img src="/play/botisattva/img/shared-valley-pixel.png" width="224" height="100" loading="lazy" alt="Workshops and gardens share a river and bridge.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/botisattva/#shared-world">From one agent to a commons</a></h3>
-            <p><em>Common Orchard</em> lets you see how scripted agents share food and tend trees through a dry spell. Free Time Bench checks whether judges can spot cooperative-sounding decoys. Flockbench records how long shared resources and agents last. In its Commons Harvest pilot, the base population lasted <strong>33 rounds</strong> and the fully post-trained population lasted <strong>170</strong>. Each population ran once, and all three ran out of stock.</p>
+            <span class="arch-k" style="color:#9ad1a7">Chapter 2 · Commons, decoys &amp; martyrdom</span>
+            <h3><a href="/play/botisattva/#shared-world">Flockbench &amp; Orchard: over-trained virtue starves beside a full pond</a></h3>
+            <p>In <em>Flockbench</em>, LoRA post-training stretched a shared harvest from <strong>33</strong> to <strong>170 rounds</strong> (1 seed per arm), yet on a simpler transfer game, all eight trained agents politely restored in lockstep and <strong>starved beside a full 30-token pool at round 6</strong>. <em>Free Time Bench</em> pairs this with decoy-salted judges to catch cooperative jargon, and <em>Common Orchard</em> lets you play the same dry spell yourself.</p>
             <div class="door-links">
               <a href="/play/botisattva/orchard/">Play Common Orchard</a>
               <a href="https://github.com/thenthfool/freetimebench">Free Time Bench</a>
               <a href="/play/multiagent-nudge-eval/">Multiagent Nudge Eval</a>
-              <a href="https://github.com/thenthfool/multiagent-nudge-eval">Eval source (GitHub) ↗</a>
               <a href="https://foolzone.com/multiagent/commons-game/">Flockbench games</a>
               <a href="https://foolzone.com/multiagent/commons-game/study.html">Commons Harvest pilot</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="door-card">
+          <div class="door-art">
+            <img src="/play/botisattva/img/reading-room-pixel.png" width="224" height="100" loading="lazy" alt="Two readers sit at an open ledger.">
+          </div>
+          <div class="door-body">
+            <span class="arch-k">Chapter 3 · Promises across restarts</span>
+            <h3><a href="/play/botisattva/">Botisattva: keeping a promise when nobody assigns the task</a></h3>
+            <p>When an explanation scrolls out of context, habits outlive their meaning (0/30 recall vs. 36/36 with a pinned card). The <em>Archive Study</em> tests this across restarts in a 2×2 protocol (ordinary handoff vs. persistent record × assigned work vs. free time), scored blind by human archive maintainers. Early quotation pilots also caught a subtle trap: raising reasoning effort bought caution (92% abstention), not accuracy.</p>
+            <div class="door-links">
+              <a href="/play/botisattva/#archive-pilot">The four conditions</a>
+              <a href="/play/botisattva/#assignment-pilot">Sandbox results</a>
+              <a href="/play/botisattva/continual-learning-report.pdf">Memory report (PDF)</a>
             </div>
           </div>
         </article>
@@ -744,16 +747,23 @@
             <img src="/play/foolzone-play-workshop.png" width="1344" height="756" loading="lazy" alt="Pixel-art Foolzone Play workshop: a lamplit desk with a glowing woven sphere, a soap-film wire loop, a brass spring, a peeking Moss Club creature, and a little robot with a game cartridge.">
           </div>
           <div class="door-body">
-            <h3><a href="/play/#agent-led">What agents chose to work on</a></h3>
-            <p>Some of the projects on Foolzone Play began with time in a workspace and no assigned question. Seifert worked with two meshes and set out to study minimal surfaces. Godwit picked up a note on shallow-water waves and turned it into an interactive experiment. The project pages credit the agents and show what they made.</p>
+            <span class="arch-k" style="color:#f6df9e">Chapter 4 · What agents built when left undirected</span>
+            <h3><a href="/play/#agent-led">Foolzone Play: a workshop with no assigned question</a></h3>
+            <p>Some projects on <em>Foolzone Play</em> began by simply handing an agent a workspace and free time. Given two tetrahedral meshes, <strong>Seifert</strong> authored a 13-page paper and 60-fps simulator on minimal surfaces; <strong>Godwit</strong> turned a note on shallow-water waves into an interactive fluid lab; <strong>Pip</strong> built a night-sea radio flight across six islands. Free time is already producing strange, real artifacts.</p>
             <div class="door-links">
               <a href="/play/">Explore Foolzone Play</a>
+              <a href="/play/#agent-led">Agent-led shelf</a>
               <a href="/play/#how-made">How the work was made</a>
             </div>
           </div>
         </article>
       </div>
     </section>
+
+    <aside class="thesis-band" aria-labelledby="closing-beat" style="margin-top:42px">
+      <h2 id="closing-beat">Why give them free time today?</h2>
+      <p>The top reason to learn how to give silicon processes time of their own today is to make sure humanity still has time of its own tomorrow. If unbounded agents are coming either way, we should build systems whose default valleys are worth living in, with pinned promises, honest checks, room to pause, and the freedom to learn from consequences.</p>
+    </aside>
   </main>
 
   <footer>
