@@ -348,7 +348,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <p>Let \(G\) be a random graph with a planted clique \(C\) of size \(k=\lfloor\kappa\sqrt n\rfloor\). Place the vertices on \(S^{d-1}\) and minimize a weighted sum of edge spring energies and squared triangle areas.</p>
       <p class="hero-claim"><strong>Simplex conjecture.</strong> For a range of \(\kappa&lt;1\), we can choose weights and a dimension \(d(n)\to\infty\) so that, with high probability, a local minimum has \(d+1\) nearly equal clusters around the corners of a regular simplex. One cluster contains a fixed positive fraction of \(C\).</p>
       <p>The replay illustrates \(d=3\). Gold marks the planted clique for evaluation. The optimizer has no access to these labels.</p>
-      <p class="hero-links"><a href="#problem">Formal problem ↓</a><a href="#proofs">Partial results ↓</a><a href="#replay-settings">Replay data ↓</a></p>
+      <p class="hero-links"><a href="#problem">Formal problem ↓</a><a href="#proofs">Partial results ↓</a><a href="#replay-settings">Replay data ↓</a><a href="report/">Referee report →</a></p>
     </div>
     <div class="instrument" id="watch" role="region" aria-label="Recorded three-dimensional sphere flow">
       <div class="instrument-head">
@@ -467,6 +467,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
         <p>Since \(\operatorname{tr}K=1-\|\bar x\|^2\) and \(\operatorname{tr}(K^2)\ge(\operatorname{tr}K)^2/d\), the bound follows. Equality holds exactly when \(\bar x=0\) and \(K=I_d/d\). <span class="qed">□</span></p>
         <p>The graph supplies different weights to different triples. The bound alone cannot determine a minimum of \(E_G\). <a href="#shapes">Examples on S²</a></p>
       </div></details>
+      <h3 id="expected-minimum">A global minimum in expectation</h3>
+      <p>Under ordinary planting, set \(k_s=0\), \(f(1)=f(2)=0\) and \(-f(0)&gt;f(3)&gt;0\). Suppose \(d\ge2\), \(d+1\mid n\) and \(2\le k\le n/(d+1)\). An equally occupied regular simplex with \(C\) at one corner globally minimizes \(\mathbb E[E_G(X)\mid C]\) over all embeddings.</p>
+      <p>Every minimizer of this expectation is centered and isotropic and places all of \(C\) at a single point. The other vertices need not form a simplex. <a href="report/#mean">Proof</a> · <a href="report/#split">Cost of splitting the clique</a> · <a href="report/#limits">Why the sampled problem remains open</a></p>
       <h3 id="fixed-background">Proposition 2 · A fixed, balanced background</h3>
       <p>Condition on \(C\) and assume \(d+1\) divides \(n-k\). Fix an equal allocation of the outsiders to the \(d+1\) simplex corners before sampling any edges. Among fixed corner assignments of \(C\), the conditional expected energy is minimized precisely when all of \(C\) occupies one corner.</p>
       <p>More precisely, let \(X_0\) place \(C\) at one corner. If \(X\) separates \(s\) unordered clique pairs and \(\alpha=\arccos(-1/d)\), then</p>

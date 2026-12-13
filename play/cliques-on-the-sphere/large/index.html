@@ -219,7 +219,7 @@ footer p { max-width: none }
       <div style="display:grid;gap:8px">
         <p>Given a graph \(G\) and an integer \(k\), find a planted \(k\)-clique \(C\). Assign each vertex a random point on \(S^{d-1}\), descend the energy, then use the narrowest graph triangles to seed a search for \(C\).</p>
         <p class="lab-conjecture"><strong>Geometric question.</strong> Can a local minimum cluster almost all vertices around the corners of a regular simplex, with one corner containing a positive fraction of \(C\) as \(d\to\infty\)?</p>
-        <p>The lab runs the descent and measures triangle rank. The <a href="#algorithm">recovery algorithm</a> adds a discrete search. Orange labels are for evaluation.</p>
+        <p>The lab runs the descent and measures triangle rank. The <a href="#algorithm">recovery algorithm</a> adds a discrete search. Orange labels are for evaluation. <a href="../report/">Referee report and proofs →</a></p>
         <div class="intro-links">
           <a href="#objective">Model ↓</a>
           <a href="#open-problems">Conjecture ↓</a>
@@ -577,8 +577,9 @@ footer p { max-width: none }
       <p>The hypothesis concerns the weighted directions themselves. It leaves open whether the solver produces \(d+1\) narrow clusters.</p>
     </details>
 
-    <h3>Why a single corner remains open</h3>
-    <p>A clique split between two exact corners has zero internal triangle area, just as a clique at one corner does. With equal numbers of outsiders fixed at each corner and these weight signs, <a href="../#fixed-background">the expected energy favors one corner</a>. Does that preference survive when the outsiders adapt to the graph?</p>
+    <h3 id="expected-minimum">What the expected energy selects</h3>
+    <p>Under ordinary planting, take \(k_s=0\) and \(0&lt;\mu_+&lt;\mu_-\). If \(d\ge2\), \(d+1\mid n\) and \(2\le k\le n/(d+1)\), the conditional expectation of \(E_+-E_-\) has a global minimum at an equally occupied simplex with the whole clique at one corner. <a href="../report/#mean">Theorem and proof</a></p>
+    <p>Splitting the clique between two corners leaves every internal triangle degenerate. The <a href="../report/#split">penalty for the split</a> comes from triples with two clique members and one outsider. The background still has <a href="../report/#limits">flat directions</a>. Does a local minimum with simplex geometry persist on a sampled graph?</p>
     <details class="math-more"><summary>Why the caps need positive width</summary>
       <p>At an exact simplex assignment, move a vertex with \(s\ge1\) coincident neighbors an angle \(h\) in either of two opposite tangent directions. Each internal spring changes by \(-k_s\theta_0h+O(h^2)\). The other terms are smooth, so their linear changes cancel on averaging. For \(k_s\theta_0&gt;0\) one move decreases energy. ∎</p>
     </details>

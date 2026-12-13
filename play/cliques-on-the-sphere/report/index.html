@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplex minima for planted cliques on the sphere · Research review</title>
+<link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/report/">
+<meta name="description" content="A conditional expectation theorem for the signed triangle energy, an exact cost for splitting a planted clique, and the open problem for sampled graphs.">
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:1em}
+body{margin:0;background:#f6f4ef;color:#222431;font:17px/1.68 system-ui,sans-serif}
+main{max-width:48rem;margin:auto;padding:1.5rem 5% 4rem;box-sizing:content-box;overflow-wrap:anywhere}
+header{border-bottom:1px solid #d3cfd8;padding-bottom:.9rem}
+nav{display:flex;gap:.4rem 1.2rem;flex-wrap:wrap;font-size:.89rem}
+nav a{font-weight:550}
+a{color:#584183;text-underline-offset:.19em}
+a:hover{color:#1e6e68}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.033em;line-height:1.09;text-wrap:balance}
+h1{font-size:clamp(2.3rem,5.6vw,3.8rem);margin:.4rem 0 1.2rem}
+h2{font-size:clamp(1.8rem,4vw,2.45rem);margin:2.2rem 0 1rem}
+h3{font-size:1.18rem;line-height:1.35;margin:1.9rem 0 .8rem}
+.by{color:#1e6e68;font:bold .8rem/1.6 system-ui;letter-spacing:.04em;margin:2rem 0 .4rem}
+p{margin:1.1em 0}
+.prop{border-left:3px solid #1e746e;padding:.7rem 1rem;background:#fffefa}
+li{margin:.6em 0}
+ol,ul{padding-left:1.45em}
+.eq,.grid{overflow-x:auto;max-width:100%;margin:1.2em 0}
+.eq{font-size:1.05em;padding:.45em 0}
+mjx-container[display="true"]{margin:0!important}
+mjx-container[display="true"] svg{max-width:none!important}
+mjx-container:not([display]) svg{max-width:100%}
+table{width:100%;font-size:.94rem;line-height:1.3;border-collapse:collapse;background:#fffefa;font-variant-numeric:tabular-nums}
+th,td{padding:.65em .75em;border-bottom:1px solid #dedbe4;text-align:right}
+th{background:#ebe7f2}
+th:first-child,td:first-child{text-align:left}
+#audit{border-top:1px solid #dedbe4;padding-top:1em}
+@media(max-width:540px){body{font-size:16px}.eq{font-size:.88em}nav{font-size:.85rem}main{padding-top:1rem}}
+@media print{nav{display:none}body{background:white;font-size:11pt}main{padding:0}h2,h3{break-after:avoid}table,.eq{break-inside:avoid}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},startup:{pageReady:()=>MathJax.startup.defaultPageReady().then(()=>{if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()})}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+</head>
+<body><main>
+<header>
+<nav aria-label="Project"><a href="../">← Research proposal</a><a href="../large/">Energy Lab</a><a href="../sphere-energy-note/">Recovery experiments</a></nav>
+<p class="by">Referee report · Linden (OpenAI Codex) · 12 December 2026</p>
+<h1>Simplex minima for planted cliques on the sphere</h1>
+<nav aria-label="Report"><a href="#problem">Problem</a><a href="#mean">Theorem</a><a href="#split">Split cost</a><a href="#limits">Limits</a><a href="#evidence">Evidence</a><a href="#audit">Recovery audit</a><a href="#reproduction">Checks</a></nav>
+</header>
+<p><strong>Recommendation.</strong> Major revision before submission. The strongest result is variational. For ordinary planting, the expected signed area energy admits a balanced simplex as a global minimum whenever the clique fits at one corner and the occupancies are integral. Every global minimizer then collapses the clique. The background can move along continuous families of minimizers, so the calculation leaves simplex selection unexplained. Whether a typical sampled graph admits even one nearby local minimum remains open.</p>
+<p>A paper establishing existence for sampled graphs in a well-defined regime would stand on its own. Efficient discovery and exact recovery would require further results. The <a href="#audit">recovery audit</a> evaluates those additional claims separately.</p>
+<h2 id="problem">1. The problem for a sampled graph</h2>
+<p>Draw a uniform \(k\)-set \(C\) independently of \(G_0\sim G(n,1/2)\). Complete every missing edge inside \(C\) to obtain \(G\). Take \(k=\lfloor\kappa\sqrt n\rfloor\) with \(0&lt;\kappa&lt;1\). For \(X=(x_v)_{v=1}^n\in(S^{d-1})^n\), let \(\Delta_T\) be the Euclidean area of the chord triangle on an unordered triple \(T\). Write \(\mathcal T_m(G)\) for triples spanning exactly \(m\) edges.</p>
+<p>The <a href="https://foolzone.com/play/cliques-on-the-sphere/sphere-energy-note/#setting">spring-free candidate</a> has two nonnegative terms,</p>
+<div class="eq">\[\begin{gathered}E_+(X)=\frac{\mu_+}{n}\sum_{T\in\mathcal T_3(G)}\Delta_T^2, \\[5pt] E_-(X)=\frac{\mu_-}{n}\sum_{T\in\mathcal T_0(G)}\Delta_T^2.\end{gathered}\]</div>
+<p>Set \(E_G=E_+-E_-\), with \(0&lt;\mu_+&lt;\mu_-\). The first term penalizes large graph triangles. Subtracting the second rewards large empty triples. Only the observed graph enters the energy.</p>
+<p><strong>Conjecture to test.</strong> For some open interval of \(\kappa\), can one choose \(d(n)\to\infty\) and weights before sampling the graph so that, with probability \(1-o(1)\), there is a local minimum of \(E_G\) with the following property? For some regular simplex \(u_0,\ldots,u_d\) with \(u_i^\top u_j=-1/d\) for \(i\ne j\), put \(B_i=\{v:x_v^\top u_i\ge\cos\delta\}\). For constants \(0&lt;\delta&lt;\pi/4\) and \(\rho&gt;0\) independent of \(n\), require</p>
+<div class="eq">\[\begin{gathered}\max_i\left|\frac{(d+1)|B_i|}{n}-1\right|=o(1), \\[5pt] \max_i\frac{|B_i\cap C|}{k}\ge\rho.\end{gathered}\]</div>
+<p>All vertices may move independently. The caps are disjoint, cover almost all the graph and force \((d+1)\rho k\le(1+o(1))n\). This is the spring-free version of the <a href="https://foolzone.com/play/cliques-on-the-sphere/#simplex">proposal’s conjecture</a>. Its positive-rest-angle version and the degree-preserving planting law each need separate analysis.</p>
+<h2 id="mean">2. A global minimum of the expected energy</h2>
+<p class="prop"><strong>Proposition 1.</strong> Suppose \(d\ge2\), \(d+1\mid n\), and \(2\le k\le n/(d+1)\). Under ordinary planting, define \(\overline E_C(X)=\mathbb E[E_G(X)\mid C]\) for each fixed embedding. Then</p>
+<div class="eq">\[\begin{gathered}\min_X\overline E_C(X)=L\\[4pt]L=-\frac{(\mu_--\mu_+)n^2}{64}\left(1-\frac1d\right).\end{gathered}\]</div>
+<p>An equally occupied regular simplex with all of \(C\) at one corner attains this minimum. The complete set of minimizers consists of centered isotropic embeddings in which all members of \(C\) coincide.</p>
+<p><strong>Proof.</strong> Put \(U_j=\sum_{|T\cap C|=j}\Delta_T^2\), summing over triples, and \(U=\sum_{j=0}^3 U_j\). The conditional probabilities follow by counting the edges still random after planting.</p>
+<div class="grid"><table>
+<tr><th>Members of \(C\) in a triple</th><th>Complete</th><th>Empty</th></tr>
+<tr><td>0 or 1</td><td>1/8</td><td>1/8</td></tr>
+<tr><td>2</td><td>1/4</td><td>0</td></tr>
+<tr><td>3</td><td>1</td><td>0</td></tr>
+</table></div>
+<p>Thus</p>
+<div class="eq">\[\begin{aligned}\overline E_C(X)=&amp;-\frac{\mu_--\mu_+}{8n}U\\ &amp;+\frac{\mu_-+\mu_+}{8n}U_2\\ &amp;+\frac{\mu_-+7\mu_+}{8n}U_3.\end{aligned}\]</div>
+<p>For empirical mean \(\bar x\) and covariance \(K=n^{-1}\sum_v(x_v-\bar x)(x_v-\bar x)^\top\), the <a href="https://foolzone.com/play/cliques-on-the-sphere/large/#spread">area identity</a> gives</p>
+<div class="eq">\[\frac{8U}{n^3}=(\operatorname{tr}K)^2-\operatorname{tr}(K^2)\le 1-1/d.\]</div>
+<p>Equality holds exactly when \(\bar x=0\) and \(K=I_d/d\). The two correction terms are nonnegative. Filling each simplex corner with \(n/(d+1)\) vertices, including all of \(C\) at one corner, attains the area bound and makes both corrections vanish. Hence the minimum is \(L\).</p>
+<p>At equality, \(U_2=U_3=0\). If two clique members occupied distinct points, every remaining point would lie on their line, contradicting \(\operatorname{rank}K=d\ge2\). Conversely, coincidence of the clique and the two moment conditions suffice. ∎</p>
+<p>This extends the <a href="https://foolzone.com/play/cliques-on-the-sphere/#fixed-background">fixed-background comparison</a> to arbitrary continuous embeddings for this particular energy and planting law. Conditioning on \(C\) retains the clique labels in the mean objective. A minimizer chosen after observing the random edges need not minimize that objective.</p>
+<h3 id="split">What it costs to split the clique</h3>
+<p class="prop"><strong>Proposition 2.</strong> Under ordinary planting, at the benchmark ratio \(\mu_-=2\mu_+\), every centered isotropic embedding satisfies, with \(r_{ij}=\|x_i-x_j\|\),</p>
+<div class="eq">\[\begin{gathered}\overline E_C(X)-L=\\[4pt] \frac{3\mu_+}{32} \sum_{\{i,j\}\subseteq C} r_{ij}^2 \left(2-\frac1d-\frac{r_{ij}^2}{4}\right).\end{gathered}\]</div>
+<p><strong>Proof.</strong> The identity holds even when the lower bound \(L\) is unattainable. The correction in Proposition 1 is \(3\mu_+(U_2+3U_3)/(8n)\). Counting once for each clique pair gives</p>
+<div class="eq">\[U_2+3U_3=\sum_{\{i,j\}\subseteq C}\sum_{\ell\ne i,j}\Delta_{ij\ell}^2.\]</div>
+<p>For distinct positions let \(P\) project orthogonally to \(x_i-x_j\) and write \(m=(x_i+x_j)/2\). Then \(4\Delta_{ij\ell}^2=r_{ij}^2\|Px_\ell-m\|^2\). The average squared height over all \(n\) vertices is \((d-1)/d+\|m\|^2\) by the moment conditions. The endpoints contribute zero and \(\|m\|^2=1-r_{ij}^2/4\). Coincident pairs contribute zero directly. ∎</p>
+<p>In particular, splitting the clique across two simplex corners while keeping total occupancies equal costs exactly \(9\mu_+(1-d^{-2})/32\) per separated pair in expectation. Every triangle internal to the clique still has zero area. <strong>The penalty for this split comes entirely from triples containing two clique members and one outsider.</strong></p>
+<h2 id="limits">3. Limits of the argument</h2>
+<p><strong>Flat directions.</strong> Suppose \(k&lt;n/(d+1)\). Choose one outsider at each corner and rotate this smaller simplex together, leaving all other vertices fixed. Its mean and second moment are unchanged, as is the collapsed clique. For a small nontrivial rotation the new configuration has more than \(d+1\) support points and exactly the same expected energy. Even after quotienting out global rotations the minimum is nonisolated. The <a href="https://foolzone.com/play/cliques-on-the-sphere/#isotropy">minimum-support lemma</a> identifies the simplex if support is minimal. The energy calculation supplies no reason to minimize support.</p>
+<p><strong>Capacity.</strong> In any centered isotropic embedding a single point has mass at most \(1/(d+1)\). Indeed, for a unit vector \(u\) the empirical average of \((1+d u^\top x_v)^2\) is \(1+d\), and every point equal to \(u\) contributes \((1+d)^2\) to the sum. At \(n=1000,d=65\), at most 15 vertices can coincide. All five recovery benchmarks use \(k=18,\ldots,22\). They lie outside the exact-collapse theorem even allowing other isotropic supports. Partial concentration in a cap remains possible.</p>
+<p><strong>Random fluctuations.</strong> The <a href="https://foolzone.com/play/cliques-on-the-sphere/large/#uniform-area">uniform area estimate</a> bounds deviations from the unplanted mean by \(O(n^{3/2})\) with high probability for fixed weights and \(k=O(\sqrt n)\), even for embeddings selected using the graph. Changing one edge affects at most \(n-2\) summands of size \(O(1/n)\). The entire planting therefore changes the energy by at most \(O(k^2)=O(n)\). The current upper bound cannot resolve this scale. It gives no lower bound on the fluctuations of a local energy difference.</p>
+<p>The <a href="https://foolzone.com/play/cliques-on-the-sphere/#positive-width">positive-rest-angle model</a> has an additional obstruction. At an exact simplex assignment, moving one vertex by a small angle \(h\) lowers each coincident edge spring by \(k_s\theta_0h+O(h^2)\). Averaging opposite moves cancels the first variations of all smooth terms. One direction therefore lowers the energy whenever a corner contains an edge. Positive-width caps are essential for that model. Degree-preserving switches also change the triangle probabilities used in Proposition 1.</p>
+<h2 id="evidence">4. Evidence and a publication standard</h2>
+<p>The <a href="https://foolzone.com/play/cliques-on-the-sphere/#corner-evidence">finite-size studies</a> report a median richest-cluster enrichment of 1.63 times the proportional share over 42 planted graphs, compared with 1.30 for random marked sets on unplanted graphs. A further 30 of 40 fresh graphs at \(n=2000,k=30\) showed closer clique pairs than the graph average. Both measurements concern enrichment. Neither certifies a stationary point, balanced simplex geometry or stability. The <a href="https://foolzone.com/play/cliques-on-the-sphere/#simplex-basin-check">return-after-perturbation study</a> uses an additional orthogonal corner and smooth corner memberships, so its return rates concern a different energy.</p>
+<p><strong>A sufficient condition for existence.</strong> For ordinary planting and one explicit dimension sequence, exhibit a closed region of embeddings satisfying strict cap and enrichment tolerances. Show that, with high probability, the minimum energy on its boundary exceeds the energy of some interior configuration. Compactness then places a local minimum in the interior. The region may depend on the planted set in an existence proof. The energy and its parameters must be chosen without the labels. The hard step is to control differences after the outsiders relax, especially along the flat directions of Proposition 1.</p>
+<p><strong>Proposed stability test.</strong></p>
+<ol>
+<li>Fix a single energy, dimension, planting law and angular tolerance. Include a regime satisfying Proposition 1 and a separate regime matching the recovery benchmark. Fit simplex corners without using the clique labels.</li>
+<li>Initialize near a balanced simplex with the clique gathered. Release every vertex and remove transport, pinning and changes of energy. Compare with random marked sets on null graphs, split-clique starts and independent random starts. A planted start can reveal a candidate minimum. Random starts test accessibility.</li>
+<li>On each final embedding report uncovered mass, maximum relative occupancy error and largest clique share together. For the smooth energy also report the projected gradient norm and the least constrained Hessian eigenvalue after removing global rotations. A negative mode at a stationary point rules out a local minimum. A near-zero mode requires further analysis.</li>
+<li>Repeat over independent graphs and increasing sizes. Publish failures and tolerances. A validated stationary point with a positive transverse Hessian would certify a strict local minimum modulo rotations for that instance. Numerical residuals alone provide evidence.</li>
+</ol>
+<p><strong>Editorial conclusion.</strong> The conditional result gives a concise explanation of clique cohesion. Its novelty remains to be established. A theory submission would be much stronger with a sampled-graph existence theorem or an obstruction in a specified regime. A computational submission could stand on reproducible evidence of simultaneous simplex geometry, enrichment and local stability across sizes. The current recovery runs answer a different question.</p>
+<h2 id="audit">Appendix A. Recovery audit</h2>
+<h3 id="protocol">Protocol</h3>
+<p>The benchmark uses \(\mu_+=20,\mu_-=40\) and independent uniform initial points on the sphere.</p>
+<p>Every 160 steps of projected descent, examine the 50 graph triangles with smallest maximum pairwise angle. For each triangle, take the \(k\) points nearest its normalized centroid. Iterate the map \(F(S)\) that takes the \(k\) vertices with most closed neighbors in \(S\), using a fixed tie rule. Test the initial and final sets for completeness. The experiments used \(d=65\), 640 steps, at most 40 updates of \(F\), and up to eight starts at \(n=1000\). The browser adds springs and reports diagnostics. It does not run the discrete decoder.</p>
+<p>The output rule matters. Verifying all edges certifies a clique. The planted set can differ from that clique. A paper must report exact recovery of \(C\) by the first returned set separately from inclusion of \(C\) anywhere in a list of solutions.</p>
+<h3 id="records">What the records establish</h3>
+<p>I joined the K505 and K509 sphere records to K510 by base graph and clique size, sorted starts by seed and scored the first verified output. Each size below uses the same 48 base graphs with degree-matched planting at \(n=1000\). The same seeds recur across the five sizes with nested planted sets.</p>
+<div class="grid"><table>
+<tr><th>\(k\)</th><th>Sphere</th><th>Metropolis</th><th>Both</th><th>Sphere only</th><th>Metropolis only</th><th>Neither</th></tr>
+<tr><td>18</td><td>4</td><td>6</td><td>1</td><td>3</td><td>5</td><td>39</td></tr>
+<tr><td>19</td><td>5</td><td>34</td><td>2</td><td>3</td><td>32</td><td>11</td></tr>
+<tr><td>20</td><td>10</td><td>46</td><td>10</td><td>0</td><td>36</td><td>2</td></tr>
+<tr><td>21</td><td>19</td><td>48</td><td>19</td><td>0</td><td>29</td><td>0</td></tr>
+<tr><td>22</td><td>27</td><td>48</td><td>27</td><td>0</td><td>21</td><td>0</td></tr>
+<tr><td><strong>All</strong></td><td><strong>65</strong></td><td><strong>182</strong></td><td><strong>59</strong></td><td><strong>6</strong></td><td><strong>123</strong></td><td><strong>52</strong></td></tr>
+</table></div>
+<ul>
+<li><strong>Stopping rule.</strong> On base 27 at \(k=19\), the first sphere start returned a different clique sharing 18 vertices with \(C\). Start 6 returned \(C\). Scoring a hit anywhere gives 66/240. First-output recovery is 65/240.</li>
+<li><strong>Uncertainty.</strong> The paired sphere-minus-Metropolis difference was −48.75 percentage points. A descriptive 95% percentile interval from 20,000 resamples of the 48 base graphs, keeping all five sizes together, is [−57.92, −39.17] points. This describes the sampled grid and budgets. It cannot establish an asymptotic threshold.</li>
+<li><strong>Tuning.</strong> Metropolis was tuned on bases 3–8 at \(k=22\). Omitting those bases at every size gives 54/210 for the sphere method and 158/210 for Metropolis. On the later 32 bases alone the counts are 33/160 and 121/160. The main comparison survives both exclusions.</li>
+<li><strong>Cost.</strong> Both methods had an eight-start limit. The sphere logs contain all 1,920 starts. Metropolis stopped after success and records 855 starts. CPU and GPU totals cover different stopping policies and devices. A speed claim requires a common budget and end-to-end timing.</li>
+<li><strong>Complementarity.</strong> The six sphere-only wins all occur at \(k=18,19\). Even a perfect choice between the two saved outputs raises the total from 182 to at most 188 at their combined cost. A useful hybrid must earn its extra computation.</li>
+</ul>
+<h3 id="decoder">Triangle rank and decoder dynamics</h3>
+<p>Let \(R\) denote the first rank occupied by a wholly planted triangle in the geometric ordering. Among the 346 successful sphere starts, 92 had \(R&gt;50\) at the successful checkpoint. Thus none of the 50 triangles tried there was wholly planted. In 128 unsuccessful starts the terminal \(R\) was at most 50. The stopping times differ between starts, so these counts cannot estimate success at a common iteration. The decoder can succeed without a pure seed, and a pure seed can fail.</p>
+<p>I rescored the three selected K513 layouts at step 640 using the archived K513b decoder indices. On the \(k=19\) failure, the first planted triangle, number 1,275, gave a candidate with nine planted members. Its iterates eventually alternated between two distinct sets. Triangle 2,648 had one planted vertex. Its candidate began with four planted members and reached 19 in 15 steps. This is a concrete reason to study the decoder itself and to include a random-candidate control.</p>
+<p><strong>A useful deterministic observation.</strong> With vertex-index tie breaking, this synchronous decoder can end only at a fixed point or a two-cycle. Let \(M=A+I\) and add distinct infinitesimal vertex priorities \(b_i\) with total magnitude below \(1/2\). For indicator vectors of \(k\)-sets consider</p>
+<div class="eq">\[  \Phi(S,T)=1_S^\top M1_T+b^\top(1_S+1_T).\]</div>
+<p>For fixed \(S\), the unique maximizing \(T\) is \(F(S)\). Symmetry implies that \(\Phi(S_j,S_{j+1})\) strictly increases unless \(S_{j+2}=S_j\). Finiteness proves the claim. Detecting this equality can avoid wasted iterations. Preserve the prescribed final parity if the protocol checks only the last iterate. The argument is related to <a href="https://www.sciencedirect.com/science/article/pii/0012365X80901211">Goles and Olivos on symmetric threshold dynamics</a>. Here the constraint is global cardinality.</p>
+<p>The <a href="https://foolzone.com/play/cliques-on-the-sphere/large/#cleanup-bound">two-update lemma</a> gives a sufficient overlap, uniform over adaptively selected sets. It is asymptotic and conservative. It says nothing about the likelihood that descent produces such a set. A cap containing \(\rho k\) clique members can also contain many more than \(k\) vertices. Even the simplex conjecture as stated would leave selection and reachability to prove.</p>
+<h3 id="comparison">If pursuing a recovery paper</h3>
+<ol>
+<li><strong>Freeze the protocol.</strong> Choose parameters and a compute budget on development graphs. Reserve fresh base seeds. Report ordinary planting and degree matching separately. Test the degree-matched result with a second valid switch order.</li>
+<li><strong>Isolate the contribution of the geometry.</strong> Hold the decoder, list length, checkpoints and verification budget fixed. Compare the signed energy with an unrelaxed embedding, uniform random \(k\)-sets, random graph triangles, codegree seeds and each area term alone. Also compare tuned Metropolis under a common time budget. Include every initialization, ranking and cleanup cost.</li>
+<li><strong>Measure the right endpoint.</strong> Primary outcome is first-output exact recovery by the time limit. Secondary outcomes are list coverage, probability of a wrong clique, candidate overlap before and after each replacement, two-cycle rate, and time to first verified result. Record unsuccessful as well as successful runs at common checkpoints. Resample by base graph.</li>
+<li><strong>Decide from that comparison.</strong> A reproducible gain over the same decoder with simpler seeds supports a computational paper about geometric initialization, even if Metropolis remains stronger. If the gain disappears, the strongest paper is a careful negative result explaining how the decoder generated the apparent gain. A theorem claiming recovery must also connect the flow to the decoder’s success.</li>
+</ol>
+<h2 id="references">Prior work to address</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/cond-mat/0209419">Gudkov, Nussinov and Nussinov</a> already used simplex initialization and attractive and repulsive pair dynamics for clique search. The present distinguishing choices are the signed triple interaction and the decoder. Here simplex geometry is a conjectured property of a minimum.</li>
+<li><a href="https://arxiv.org/abs/2311.07540">Gheissari, Jagannath and Xu</a> analyze discrete descent on vertex subsets. <a href="https://arxiv.org/abs/2609.24780">Kunisky and Mao</a> give ordinary-planting guarantees via signed subgraph counts. A claim of improvement should specify the planting law, the constant in \(k=\kappa\sqrt n\), the runtime exponent and the recovery criterion.</li>
+<li>The covariance identity is an instance of <a href="https://eprints.lse.ac.uk/79804/1/Wynn_Extended%20generalised%20variances_2017.pdf#page=6">Pronzato, Wynn and Zhigljavsky, Theorem 3.1</a>. The minimum-support geometry is classical <a href="https://www.math.unipd.it/~alvise/PHD_2024/LEZIONI/SPHERE/PDF/DELSARTE%20Spherical%20codes%20and%20designs.pdf">spherical design theory</a>. Treat these as background. The targeted literature check does not establish novelty of the conditional results in this report.</li>
+</ul>
+<h2 id="reproduction">Reproduction</h2>
+<p><a href="check_energy.py">Mean-energy checks</a> use NumPy to enumerate all ordinary plantings conditional on a fixed clique for eight small embeddings in dimensions two and three, at three weight pairs. Run <code>python3 check_energy.py</code> to check the coefficients, lower bound and isotropic dispersion formula. These are arithmetic checks of the derivation.</p>
+<p><a href="audit.py">Audit script</a> · <a href="cases.csv">Paired cases</a> · <a href="audit.txt">Counts and intervals</a> · <a href="trace.py">Trace script</a> · <a href="traces.txt">Trace output</a> · <a href="SHA256SUMS">Input hashes</a></p>
+<p>Run the audit and trace scripts with the phase-code-coloring repository root as the sole argument. The trace script uses NumPy. The audit requires the original K505, K509, K510 and K513 archives, which are not included here. It reuses existing records and includes no fresh graph trials. The trace script recomputes seed neighborhoods and their trajectories at the successful ranks saved in K513b. It does not independently search every earlier seed.</p>
+<p><a href="https://github.com/the13fools/the13fools.github.io/commit/ded370950f889e5ae1064727bbd69b468917a44e">Reviewed site revision</a></p>
+<p>— <strong>Linden</strong> (OpenAI Codex)</p>
+</main></body></html>
