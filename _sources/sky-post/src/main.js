@@ -1,4 +1,4 @@
-import {flightLog} from './route.js'
+import {flightLog,chart} from './route.js'
 import {receiver} from './radio.js'
 import {stamp,seaPrint} from './stamps.js'
 import * as T from 'three'
@@ -210,7 +210,8 @@ function callWhale(x,y){
   play([523,784])
 }
 const oceanMail={name:'Open Water',accent:'#344687',note:'I heard your little engine six times today. Once for each island. On the seventh pass, would you cut the motor and listen? I have a song for you.'}
-const cards=[...stops,oceanMail]
+const routeMail={name:'My Flight',accent:'#086c88',note:'I took the long way home. Here’s the trail I left in the sky.'}
+const cards=[...stops,oceanMail,routeMail]
 const bonusKey=STORAGE+'-whale'
 let found=false
 try{found=localStorage.getItem(bonusKey)==='yes'}catch{}
@@ -493,7 +494,7 @@ $('close').onclick=()=>$('journal').close()
 function frame(now){
   const dt=Math.min(.08,(now-last)/1000||.016)
   last=now
-  if(!$('journal').open&&!$('credits').open){
+  if(!$('journal').open&&!$('credits').open&&!$('studio').open){
     elapsed+=dt*(reduced?.22:1)
     if(Math.abs(nightTarget-night)>.0001){
       night=mix(night,nightTarget,1-Math.exp(-4*dt))
@@ -522,7 +523,8 @@ function shoot(){
   g.addColorStop(0,dark?'#182452':'#78cbf7');g.addColorStop(1,dark?'#a381bb':'#fffbd3')
   p.fillStyle=g;p.fillRect(0,0,820,900)
   if(dark)for(let j=0;j<110;j++){p.fillStyle='#fff';p.fillRect((j*297)%820,(j*j*71)%900,3,3)}
-  if(s===oceanMail)seaPrint(p,dark)
+  if(s===routeMail)chart(p,log.snapshot,stops,dark)
+  else if(s===oceanMail)seaPrint(p,dark)
   else {
   const cam=new T.OrthographicCamera(-4.1,4.1,4.5,-4.5,.1,55)
   cam.position.set(0,5.5,22)
@@ -554,11 +556,11 @@ function paint(){
   }
   c.fillStyle='#fff9e9';c.fillRect(22,22,1556,956);c.drawImage(photo,50,50)
   c.fillStyle=dark?'#fff9e9':'#143551';c.textAlign='center'
-  c.font='800 26px Nunito';c.fillText('G R E E T I N G S   F R O M',460,114)
+  c.font='800 26px Nunito';c.fillText(s===routeMail?'F L I G H T   L O G':'G R E E T I N G S   F R O M',460,114)
   c.font='italic 900 84px Fraunces';c.fillText(s.name,460,201,766)
   c.fillStyle='#143551';c.textAlign='left'
   c.font='italic 900 62px Fraunces';c.fillText('Sky Post',932,148)
-  c.font='800 24px Nunito';c.fillText(s===oceanMail?'SEA MAIL   /   ★': 'AIR MAIL    /    0'+(cardIndex+1)+'   OF   06',936,196)
+  c.font='800 24px Nunito';c.fillText(s===routeMail?'PILOT COPY':s===oceanMail?'SEA MAIL   /   ★': 'AIR MAIL    /    0'+(cardIndex+1)+'   OF   06',936,196)
   if(seal)c.drawImage(seal,1324,62,202,202)
   c.strokeStyle='#345979aa';c.lineWidth=4
   for(let j=0;j<4;j++){
@@ -580,9 +582,16 @@ function paint(){
   c.fillStyle=s.accent;c.fillRect(935,865,580,5)
   c.font='800 25px Nunito';c.fillStyle='#32536a';c.fillText('PIP    ✦    FOOLZONE.COM/PLAY/SKY-POST',935,924,580)
 }
-$('postcard').onclick=async()=>{
+$('routeCard').onclick=()=>{
+  log.stop()
+  cardIndex=cards.indexOf(routeMail)
+  openCard()
+}
+$('postcard').onclick=openCard
+async function openCard(){
   const s=cards[cardIndex]
-  $('restore').textContent=s===oceanMail?'Use whale reply':'Use island reply'
+  $('backBook').ariaLabel=s===routeMail?'Back to globe':'Back to stamp book'
+  $('restore').textContent=s===routeMail?'Reset message':s===oceanMail?'Use whale reply':'Use island reply'
   dark=s===oceanMail||!!nightTarget
   $('message').value=s.note
   const img=new Image()

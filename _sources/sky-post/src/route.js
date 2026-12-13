@@ -101,5 +101,96 @@ export function flightLog(world){
       build()
     }
   }catch{}
-  return {path,center,begin,record,finish,update,stop,get playing(){return playing}}
+  return {path,center,begin,record,finish,update,stop,get playing(){return playing},get snapshot(){return {points,distance,seconds}}}
+}
+
+// Unroll the sphere at the meridian opposite the flight's midpoint.
+// Draw wrapped copies so crossing the chart edge never adds a false chord.
+export function chart(c,log,stops,dark){
+  const {points,distance,seconds}=log
+  const mid=points[Math.floor(points.length/2)]
+  const origin=Math.atan2(mid.x,mid.z)
+  const ink=dark?'#fff6df':'#143551',paper='#fff9e9'
+  function project(v){
+    const lon=Math.atan2(v.x,v.z)-origin
+    return [410+760*Math.atan2(Math.sin(lon),Math.cos(lon))/TAU,410-760*Math.asin(clamp(v.y,-1,1))/TAU]
+  }
+  function line(vectors){
+    const path=new Path2D()
+    let last
+    for(const v of vectors){
+      let [x,y]=project(v)
+      if(last!==undefined)x+=760*Math.round((last-x)/760)
+      if(last===undefined)path.moveTo(x,y)
+      else path.lineTo(x,y)
+      last=x
+    }
+    return path
+  }
+  function circle(x,y,r,color){
+    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()
+  }
+  c.save()
+  c.textAlign='center';c.fillStyle=ink;c.font='800 28px Nunito'
+  const t=Math.round(seconds)
+  c.fillText(Math.round(distance*360/TAU)+'° flown     ✦     '+Math.floor(t/60)+'m '+t%60+'s',410,205)
+  c.save()
+  c.beginPath();c.rect(30,220,760,380);c.clip()
+  c.fillStyle=dark?'#152f54':'#caece8';c.fillRect(30,220,760,380)
+  c.fillStyle=dark?'#90dbff42':'#27708e42'
+  for(let i=0;i<=12;i++){
+    c.fillRect(30+i*760/12,220,2,380)
+    if(i<=6)c.fillRect(30,220+i*380/6,760,2)
+  }
+  const coasts=stops.map(s=>line(Array.from({length:121},(_,j)=>{
+    const a=j*TAU/120,x=Math.cos(a),z=Math.sin(a),r=1/s.radius(x,z)
+    return V(x*r,R,z*r).normalize().applyQuaternion(s.frame.quaternion)
+  })))
+  const track=line(points)
+  c.lineCap=c.lineJoin='round'
+  // Repeat only over the horizontal extent of the recorded path.
+  const copies=Math.min(points.length,Math.ceil(distance/TAU))+2
+  for(let k=-1;k<=1;k++){
+    c.save();c.translate(k*760,0)
+    coasts.forEach((p,i)=>{
+      c.strokeStyle=paper;c.lineWidth=6;c.stroke(p)
+      c.fillStyle=stops[i].accent;c.fill(p)
+    })
+    c.restore()
+  }
+  for(let k=-copies;k<=copies;k++){
+    c.save();c.translate(k*760,0)
+    c.strokeStyle='#102d4a';c.lineWidth=10;c.stroke(track)
+    c.setLineDash([5,13]);c.strokeStyle='#ffed87';c.lineWidth=6;c.stroke(track)
+    c.restore()
+  }
+  stops.forEach((s,i)=>{
+    const [x,y]=project(V(0,1,0).applyQuaternion(s.frame.quaternion))
+    for(const dx of [-760,0,760]){
+      circle(x+dx,y,15,paper);c.fillStyle='#143551';c.font='800 22px Nunito';c.fillText(i+1,x+dx,y+8)
+    }
+  })
+  const colors=['#008565','#e73429']
+  ;[points[0],points.at(-1)].forEach((v,i)=>{
+    const [x,y]=project(v)
+    for(const dx of [-760,0,760]){
+      circle(x+dx,y,16-i*5,paper);circle(x+dx,y,13-i*5,colors[i])
+    }
+  })
+  c.restore()
+  c.strokeStyle=ink;c.lineWidth=3;c.strokeRect(30,220,760,380)
+  c.textAlign='left'
+  stops.forEach((s,i)=>{
+    const x=68+368*(i%2),y=659+54*Math.floor(i/2)
+    circle(x,y-9,19,s.accent)
+    c.fillStyle=paper;c.font='800 23px Nunito';c.fillText(i+1,x-7,y)
+    c.fillStyle=ink;c.font='900 29px Fraunces';c.fillText(s.name,x+32,y)
+  })
+  c.font='800 27px Nunito'
+  for(const [i,label] of ['Takeoff','Landing'].entries()){
+    const x=226+i*235
+    circle(x,836,15,paper);circle(x,836,11,colors[i])
+    c.fillStyle=ink;c.fillText(label,x+24,846)
+  }
+  c.restore()
 }

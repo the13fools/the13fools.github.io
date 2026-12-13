@@ -35,6 +35,16 @@ async function run(){
    await tick(15)
    assert.equal(await page.locator('#trace').getAttribute('aria-pressed'),'true')
    await shot('trail'+w)
+   await hit('routeCard')
+   await page.waitForTimeout(450)
+   assert.equal(await page.locator('#studio').isVisible(),true)
+   await shot('map'+w)
+   await hit('cardTime')
+   await shot('nightmap'+w)
+   const png=page.waitForEvent('download',{timeout:4000})
+   await hit('download')
+   assert.equal((await png).suggestedFilename(),'sky-post-my-flight.png')
+   await hit('backBook')
    await hit('replay')
    await tick(24)
    await shot('replay'+w)
@@ -50,6 +60,20 @@ async function run(){
    await tick(8)
    await hit('nextStop')
    assert.equal(await page.locator('#replay').textContent(),'Replay')
+   if(+w>800){
+     // More than one turn, with a narrow gap between the endpoints.
+     await page.evaluate(()=>{
+       const arc=400*Math.PI/180
+       const points=Array.from({length:201},(_,j)=>[Math.sin(j*arc/200),0,Math.cos(j*arc/200)])
+       localStorage.setItem('sky-post-last-route-v1',JSON.stringify([arc,30,points]))
+     })
+     await page.reload()
+     await tick(2)
+     await hit('routeCard')
+     await page.waitForTimeout(450)
+     await shot('wrap')
+     assert.equal(await page.locator('#trace').textContent(),'Trail · 400°')
+   }
  }else if(mode==='testradio'){
    await hit('fly')
    await tick(4)

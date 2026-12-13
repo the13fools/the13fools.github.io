@@ -80,3 +80,7 @@ export function seaPrint(c,dark){
   c.strokeStyle='#de4432';c.lineWidth=6;c.stroke(new Path2D('M-51 -31L0 8L51 -31'))
   oval(0,6,11,11,'#de4432');c.restore()
 }
+art.push(`<circle cx="67" cy="28" r="11" fill="#ffc956"/>
+<path fill="currentColor" d="M14 58 72 18 55 66 43 50 32 62 33 46Z"/>
+<path d="m33 46 39-28-29 32-11 12Z" fill="#ffb64c"/>
+<path d="M13 72Q28 61 43 70T87 61" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/>`)
