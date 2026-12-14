@@ -1,0 +1,64 @@
+:root{--ink:#182f2e;--link:#006d6c;--copy:#485957;--paper:#faf9f5;--line:#d5dbd3;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(90%,1230px);background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--link);text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,input:focus-visible,video:focus-visible{outline:3px solid #da683c;outline-offset:5px}
+header,nav,.actions,footer,.alt,h3,.home,#spacing{display:flex;align-items:center}
+header,footer,h3{justify-content:space-between}
+header{height:72px;border-bottom:1px solid var(--line)}
+.home{gap:11px;font-weight:620;letter-spacing:-.025em}.home span{font-size:21px}
+nav{gap:32px;font-size:14px}
+h1,h2,h3,p,figure{margin:0}
+.hero{display:grid;grid-template-columns:1.23fr 1fr;align-items:center;padding:22px 0 32px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.09}
+h1{font-size:clamp(48px,6.45vw,94px);letter-spacing:-.055em}
+h1 i{color:#d95c34;font-weight:400}
+.intro p{max-width:52ch;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:var(--copy);margin:18px 0 27px}
+.actions{gap:24px;color:var(--link);font-size:15px;font-weight:520}
+.actions span{margin-left:5px}
+.primary{background:var(--ink);color:white;border-radius:10px;padding:13px 19px;transition:background .2s}
+.primary:hover{background:var(--link);text-decoration:none;color:white}
+figure{position:relative}
+#slices{display:block;width:100%;height:clamp(280px,24vw,365px);overflow:visible;cursor:ew-resize;touch-action:pan-y}
+#spacing[hidden]{display:none}
+#spacing{justify-content:center;gap:12px;font-size:13px;color:var(--copy)}
+#gap{cursor:ew-resize;width:135px;accent-color:var(--link);height:16px}
+section{border-top:1px solid var(--line);padding:26px 0 42px;scroll-margin-top:8px}
+h2{font-size:clamp(30px,3vw,43px);letter-spacing:-.05em;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.1%}
+.art{background:#f1f3ec;border-radius:15px;display:flex;align-items:center;justify-content:center;aspect-ratio:1.89;overflow:hidden}
+.art img{width:94%;height:100%;object-fit:contain;display:block;filter:brightness(1.035);mix-blend-mode:multiply;transition:transform .3s}
+article:nth-child(2) .art{background:#f7f0e7}
+article:nth-child(3) .art{background:#edf1f3}
+article>a{display:block}
+article>a:hover{text-decoration:none}
+article>a:hover img{transform:scale(1.045)}
+h3{font-size:clamp(23px,2.05vw,30px);letter-spacing:-.035em;margin:18px 0 9px;gap:6px}
+h3 span{font:20px -apple-system,sans-serif;color:var(--link)}
+article p{color:var(--copy);font-size:16px;line-height:1.48}
+.alt{gap:18px;font-size:14px;flex-wrap:wrap;font-weight:520;color:var(--link);margin-top:12px}
+#films .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+video{width:100%;display:block;aspect-ratio:16/9;background:#e4ece9;border-radius:13px;border:1px solid var(--line)}
+small{font:14px ui-monospace,monospace;color:var(--copy)}
+footer{border-top:1px solid var(--line);padding:24px 0 34px;gap:12px;font-size:14px;color:var(--link)}
+footer span{color:var(--copy)}
+@media(max-width:960px){
+ body{width:93%}.intro p{font-size:16px}.actions{gap:15px;font-size:14px}
+ .primary{padding:12px 14px}.hero{padding:22px 0 30px}
+ .grid{gap:20px}article p{font-size:15px}
+}
+@media(max-width:765px){
+ body{width:90%}header{height:58px}nav{gap:16px;font-size:13px}.home{gap:5px;font-size:14px}
+ .hero{display:flex;flex-direction:column;text-align:center;padding:32px 0 24px}
+ .intro p{margin:12px auto 20px}.actions{justify-content:center}
+ #slices{height:235px}figure{width:100%;margin-top:16px}
+ .grid,#films .grid{grid-template-columns:1fr;gap:32px}
+ h1{font-size:clamp(42px,11vw,68px)}
+ h3{font-size:26px;margin:14px 0 7px}
+ .art{max-height:280px}.art img{max-height:265px}
+ section{padding:22px 0 32px}h2{margin-bottom:19px}
+ footer{flex-wrap:wrap}footer span{order:1;width:100%}
+}
+@media(max-width:400px){.home span{display:none}nav{gap:11px}.actions{font-size:13px;gap:11px}.primary{padding:12px 10px}h3{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.art img{transition:none}}

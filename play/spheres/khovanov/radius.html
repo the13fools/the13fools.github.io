@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 3-ball and 3-sphere · Radius movie</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="radius.css">
+<link rel="stylesheet" href="../back.css">
+</head>
+<body>
+<main>
+<a class="spheres-back" href="../">← Spheres &amp; knots</a>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#006e70" stroke-width="1.7" aria-hidden="true">
+   <g transform="rotate(-28 24 24)"><circle cx="24" cy="24" r="21"/><ellipse cx="24" cy="24" rx="21" ry="10"/><ellipse cx="24" cy="24" rx="10" ry="21"/><path d="M3 24h42M24 3v42"/></g>
+  </svg>
+  <h1>The 3-ball &amp; 3-sphere</h1>
+ </div>
+ <div class="tools"><div class="seg" role="group" aria-label="Movie">
+   <button id="grow" aria-pressed="true">Grow radius</button><button id="slice" aria-pressed="false">Slice S³</button>
+ </div>
+ <a href="../four-sphere/index.html">Explore S⁴ ↗</a>
+ <a href="index.html" id="return">Khovanov homology ↗</a></div>
+</header>
+<section class="transport" aria-label="Movie controls">
+ <button id="playback"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor"/></svg><span></span></button>
+ <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+ <div id="timeline">
+   <input type="range" id="scrub" min="0" max="1" step=".0001" aria-label="Radius">
+   <div id="ticks"></div>
+ </div>
+ <div id="numbers"><span id="height" hidden><i>w</i> <output id="w"></output></span><span><i>r</i> <output id="radius"></output></span></div>
+</section>
+<section class="scenes">
+ <article class="solid">
+   <h2><em>B³</em> <span id="ballTitle">Growing ball</span></h2>
+   <div id="solid" class="stage" role="img" aria-label="Rotatable cutaway of a solid 3-ball"></div>
+   <div class="caption" id="solidInfo"><i>V = 4πr³/3</i> &nbsp; <span id="volume"></span></div>
+ </article>
+ <article class="pair">
+   <h2><em>S³</em> <span id="sphereTitle">Two hemispheres</span></h2>
+   <div class="twins">
+    <div><div id="positive" class="stage" role="img" aria-label="Positive hemisphere"></div><div class="caption"><b class="dot"></b> Positive half &nbsp;<i>w ≥ 0</i></div></div>
+    <div><div id="negative" class="stage" role="img" aria-label="Negative hemisphere"></div><div class="caption"><b class="dot"></b> Negative half &nbsp;<i>w ≤ 0</i></div></div>
+   </div>
+ </article>
+</section>
+<div class="settings">
+ <div>
+  <label><input type="checkbox" id="cut" checked>Cutaway</label>
+  <label><input type="checkbox" id="grid" checked>Grid</label>
+  <label><input type="checkbox" id="spin">Spin</label>
+  <button id="reset" title="Reset the orientation of all three views"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8 8 0 1 1 2 8"/></svg>Reset view</button>
+ </div>
+ <div>
+  <label><input type="checkbox" id="showLink" checked>Show link</label>
+  <select id="link" aria-label="Knot or link"></select>
+  <span id="readout"></span>
+ </div>
+</div>
+<div class="explain">
+ <div><h2 id="ballFormula"></h2><p id="ballText"></p></div>
+ <div><h2 id="sphereFormula"></h2><p id="sphereText"></p></div>
+</div>
+</main>
+<script src="three.min.js"></script>
+<script src="complex.js"></script>
+<script src="geometry.js"></script>
+<script src="radius.js"></script>
+</body>
+</html>

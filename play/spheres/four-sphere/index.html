@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The 4-sphere · Round sections and exotic constructions</title>
+<link rel="stylesheet" href="../khovanov/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../back.css">
+</head>
+<body>
+<main>
+<a class="spheres-back" href="../">← Spheres &amp; knots</a>
+<header>
+ <div class="brand"><svg viewBox="-24 -24 48 48" width="46" height="46" fill="none" stroke="#096d6b" stroke-width="1.55" aria-hidden="true">
+ <circle r="21"/><ellipse rx="21" ry="9" transform="rotate(30)"/><ellipse rx="21" ry="9" transform="rotate(-30)"/><ellipse rx="9" ry="21"/><circle r="3.2" cx="18.5" cy="-10" fill="#e46836" stroke="#faf9f5"/></svg><h1>The 4-sphere</h1></div>
+ <nav class="seg" aria-label="Views"><button id="round">Standard S⁴</button><button id="knots">Knot inputs</button><button id="assembly">Exotic construction</button><button id="detector">Torus pairs</button></nav>
+ <a href="../khovanov/radius.html">3-ball movie ↗</a>
+</header>
+<section id="standard">
+ <div class="controls">
+   <button class="dark" id="play"></button>
+   <select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+   <select id="mode" aria-label="Motion"><option value="outer">Sweep S⁴</option><option value="inner">Sweep S³</option><option value="orbit">Great circle</option></select>
+   <div class="track"><input id="time" type="range" aria-label="Sweep position" min="-1" max="1" step=".0001"><div id="ticks"></div></div>
+   <span class="math">x² + y² + z² + w² + v² = 1</span>
+ </div>
+ <div class="panes">
+  <article class="disk">
+   <h2><em>S⁴</em> Height map</h2>
+   <div class="plot"><canvas id="map" aria-label="Drag to choose the fifth and fourth coordinates, v and w"></canvas></div>
+   <div class="values"><span><i>v</i> <output id="v"></output></span><span><i>w</i> <output id="w"></output></span></div>
+  </article>
+  <article>
+   <h2><em class="warm">S³</em> Positive half <i>w ≥ 0</i></h2>
+   <div class="stage" id="positive" role="img" aria-label="Positive w hemisphere of this 3-sphere"></div>
+   <div class="values"><span><i>R</i> <output id="R"></output></span><span class="desc">3-sphere radius</span></div>
+  </article>
+  <article>
+   <h2><em class="cool">S³</em> Negative half <i>w ≤ 0</i></h2>
+   <div class="stage" id="negative" role="img" aria-label="Negative w hemisphere of this 3-sphere"></div>
+   <div class="values"><span><i>r</i> <output id="r"></output></span><span class="desc">2-sphere radius</span></div>
+  </article>
+ </div>
+ <div class="settings">
+  <div><button id="south">South pole</button><button id="equator">Equator</button><button id="north">North pole</button></div>
+  <div><label><input type="checkbox" id="leaf" checked>S² leaf</label><label><input type="checkbox" id="mass" checked>Mass</label><label><input type="checkbox" id="cut" checked>Cutaway</label><label><input type="checkbox" id="grid" checked>Grid</label><label><input type="checkbox" id="spin">Spin</label><button id="reset">Reset view</button></div>
+ </div>
+ <p id="hint"></p>
+ <div class="notes">
+   <article><h2>S⁴ → S³</h2><p>Fix the fifth coordinate <i>v</i>. The remaining four coordinates form a 3-sphere of radius <i>R = √(1 − v²)</i>. Each pole is a single point. The largest slice lies at <i>v = 0</i>.</p></article>
+   <article><h2>S³ → S²</h2><p>The two balls share their outer boundary at <i>w = 0</i>. Fixing <i>w</i> leaves a 2-sphere of radius <i>r = √(R² − w²)</i>. Each point inside the height map represents one such sphere.</p></article>
+   <article><h2>Two 4-balls</h2><p>The levels from each pole to the equator form a 4-ball. Joining their S³ boundaries by the identity gives the standard smooth S⁴. <a href="#assembly">Explore a different construction →</a></p></article>
+ </div>
+</section>
+<section id="inputs" hidden>
+ <div class="intro"><h2>Two satellite knots</h2><p>The knot-bar construction uses a common pattern with two companion inputs. Change the primes to draw the companion curves used in the two knot exteriors.</p></div>
+ <div class="construction inputViews">
+  <article>
+   <h3>Pattern link D(0) ∪ J</h3>
+   <svg id="plat" viewBox="0 0 360 330" aria-label="Four-plat diagram of the pattern with a crossing circle" role="img"></svg>
+   <p>The orange crossing circle J surrounds strands 1 and 2. The middle strands carry two full twists. Removing J leaves the unknot D(0).</p>
+  </article>
+  <article><h3>Bar 03 · first companion</h3><div id="knot0" class="stage"></div><div class="pick"><label for="prime0">p₁</label><select id="prime0"></select><span id="name0"></span></div></article>
+  <article><h3>Bar 12 · second companion</h3><div id="knot1" class="stage"></div><div class="pick"><label for="prime1">p₂</label><select id="prime1"></select><span id="name1"></span></div></article>
+ </div>
+ <div class="notes">
+   <article><h2>Swap the slopes</h2><p>For each companion T, remove a neighborhood of J and glue in the exterior of T. Match the meridian of J to the longitude of T, and its longitude to the meridian of T. The image of D(0) is the satellite K(p).</p></article>
+   <article><h2 id="candidate"></h2><p>Drag a companion to rotate it. The two satellites enter as long knots, each with two parallel strands. Their exteriors, crossed with a circle, form the two knot bars. <a href="#assembly">Trace the boundary maps →</a></p></article>
+   <article><h2>Scope of the examples</h2><p>These primes illustrate §3.1 of the preprint. Theorem 1.1 uses a sequence subject to additional exclusions in Proposition 3.3. The applet makes no exoticity claim for the selected pair.</p></article>
+ </div>
+</section>
+<section id="exotic" hidden>
+ <div class="intro"><h2>Knot-bar spheres <i>X(K₀, K₁)</i></h2><p>Explore the boundary gluing in the December 2026 preprint. A seam is a three-dimensional piece. Each line joins two seams along a torus.</p></div>
+ <div class="construction">
+  <article>
+   <h3>Eight seams · Eleven tori</h3>
+   <svg id="graph4" viewBox="0 0 414 338" aria-label="Torus interfaces of the eight seams"></svg>
+   <p>Double circles mark cable seams. Select a line to trace its circuit. The diagonals cross without joining.</p>
+  </article>
+  <article>
+   <h3>Boundary circuit</h3>
+   <div id="caps" class="seg" role="group" aria-label="Choose cap"></div>
+   <div id="sequence"></div>
+   <div class="stepper"><button id="prev" aria-label="Previous step">←</button><button id="advance" class="dark">Next step</button><button id="next" aria-label="Next step">→</button></div>
+   <div id="stepInfo"></div>
+   <div class="product"><span>Transport</span><span id="matrix"></span></div>
+   <p id="interpret"></p>
+  </article>
+  <article>
+   <h3>Transport on the torus</h3>
+   <div id="torus" class="stage" role="img" aria-label="Winding curves on the torus"></div>
+   <div id="basis"></div>
+   <p>Drag to rotate. Each curve winds according to one column of the transport matrix. Moving dots show direction.</p>
+  </article>
+ </div>
+ <div class="notes">
+  <article><h2>Choose the pieces</h2><p>Bars pair seams 03, 12, 45 and 67. The first two use knots K₀ and K₁. Each contributes a circle times the exterior of two parallel strands of a long knot. The other bars are a product and a cable piece. <a href="#knots">See knot inputs →</a></p></article>
+  <article><h2>Fill four boundaries</h2><p>In each circuit, the torus basis returns to itself. With the paper’s trivializations the boundary components are T² × S¹. Attach T² × D² to each, filling the S¹ direction by a disk.</p></article>
+  <article><h2>What is exotic?</h2><p>The preprint constructs homotopy spheres for arbitrary knot inputs. Its exoticity theorem uses specially selected satellite knots K(p₁), K(p₂). This shared gluing diagram alone cannot distinguish them. <a href="#detector">See the torus test →</a></p></article>
+ </div>
+</section>
+<section id="pairs" hidden>
+ <div class="intro"><h2>Parallel copies of the core torus</h2><p>Look inside the cap T² × D² on circuit 0. A point in its normal disk picks out an entire torus. Each pair carries opposite orientations.</p></div>
+ <div class="pairControls"><label for="copies">Pairs <i>j</i></label><input type="range" id="copies" min="0" max="5" step="1" value="2"><output id="j"></output><button id="cycle">Play pairs</button><button id="pairReset">Reset view</button></div>
+ <div class="pairViews">
+   <article><h3>Normal disk D²</h3><svg id="normal" viewBox="0 0 350 310" role="img" aria-label="Signed points in a normal disk"></svg><p id="diskDetail"></p></article>
+   <article><h3 id="copiesTitle"></h3><div class="stage" id="family" role="img" aria-label="Local projection of parallel tori"></div><p>Drag to rotate this local projection. Hover over a disk point to isolate its torus.</p></article>
+ </div>
+ <div class="notes pairNotes">
+  <article><h2>Standard S⁴</h2><p>In the rational skein lasagna module, the empty surface spans the space. Adding more pairs cannot produce a second independent class.</p></article>
+  <article><h2>Selected knot-bar examples</h2><p>The preprint’s Theorem 1.1 gives linearly independent classes for all <i>j ≥ 0</i>. <span id="spanCount"></span> The local tori look the same. The distinction comes from how they sit in the whole four-manifold.</p></article>
+ </div>
+</section>
+<footer><details id="sources"><summary>Mathematical scope and sources</summary>
+ <p>The standard view uses the exact round equation in ℝ⁵. The great circle is A cos θ + B sin θ with A = (0.6, 0, 0, 0, 0.8) and B = (0, 0.48, 0.36, 0.8, 0). The two ball images are projections onto (x, y, z).</p>
+ <p>The construction views implement selected data from <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf" target="_blank" rel="noopener">Exotic four-spheres detected by Khovanov homology</a>, especially §2, Tables 1–2, equation (2.3), Theorem 1.1 and the torus detection argument. The diagrams show the shared boundary maps and a local model. They omit the knot interiors and do not compute the skein lasagna invariant.</p>
+ <p>An exotic sphere is homeomorphic to the standard sphere but has no diffeomorphism to it. <a href="https://math.mit.edu/~drew/exotic4sphere/" target="_blank" rel="noopener">Andrew Sutherland’s verification files</a> describe separate Lean existence proofs. That check does not establish every claim of the Khovanov preprint.</p>
+ </details><a href="../khovanov/index.html">Khovanov homology ↗</a></footer>
+</main>
+<script src="../khovanov/three.min.js"></script>
+<script src="../khovanov/geometry.js"></script>
+<script src="model.js"></script>
+<script src="standard.js"></script>
+<script src="construction.js"></script>
+</body></html>

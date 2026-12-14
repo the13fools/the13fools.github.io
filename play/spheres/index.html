@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spheres &amp; knots · Foolzone Play</title>
+<meta name="description" content="From great circles on a sphere to the gluing of exotic 4-spheres. Interactive geometry demos, knot diagrams and two short films.">
+<link rel="canonical" href="https://foolzone.com/play/spheres/">
+<meta property="og:title" content="Spheres &amp; knots · Foolzone Play">
+<meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
+<link rel="stylesheet" href="gallery.css">
+<script src="slices.js" defer></script>
+</head>
+<body id="top">
+<header><a href="../" class="home"><span>←</span> Foolzone Play</a>
+<nav aria-label="On this page"><a href="#spheres">Spheres</a><a href="#knots">Knots</a><a href="#films">Films</a></nav></header>
+<main>
+ <div class="hero">
+  <div class="intro">
+   <h1>Spheres <i>&amp;</i> knots</h1>
+   <p>What does a four-dimensional sphere look like? Start with an ordinary sphere, then add one dimension at a time. Follow a particle, cut a slice, or tie a knot along the way.</p>
+   <div class="actions"><a class="primary" href="two-sphere/">Start with the 2-sphere <span>→</span></a><a href="#films">Watch the films <span>↓</span></a></div>
+  </div>
+  <figure>
+   <svg id="slices" role="img" aria-label="An orange and blue sphere divided into parallel slices" viewBox="0 0 490 322">
+    <defs><linearGradient id="light" x1="0" y1="0" x2="1" y2=".16"><stop stop-color="#14323c" stop-opacity=".32"/><stop offset=".34" stop-color="white" stop-opacity=".20"/><stop offset=".58" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="#191927" stop-opacity=".33"/></linearGradient>
+    <linearGradient id="globe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ea4f2d"/><stop offset=".5" stop-color="#ffe6bf"/><stop offset="1" stop-color="#017497"/></linearGradient></defs>
+    <g transform="translate(245 160) rotate(29)">
+     <g id="layers"><circle r="108" fill="url(#globe)"/></g>
+    </g>
+   </svg>
+   <label id="spacing" hidden>Slice spacing <input id="gap" type="range" min="0" max="15" value="10" step=".1"></label>
+  </figure>
+ </div>
+ <section id="spheres"><h2>Spheres</h2>
+  <div class="grid">
+   <article><a href="two-sphere/"><div class="art"><img src="previews/two.webp" alt="Two colored disks showing opposite hemispheres"></div>
+    <h3>The 2-sphere <span>↗</span></h3></a><p>Drag to launch a particle. Switch between the globe and two flat disks where color gives the missing height.</p></article>
+   <article><a href="three-sphere/"><div class="art"><img src="previews/three.webp" alt="A geodesic crossing two cutaway balls"></div>
+    <h3>The 3-sphere <span>↗</span></h3></a><p>Click a particle and follow its moving sphere as it switches between two balls at their shared boundary.</p>
+    <div class="alt"><a href="three-sphere/#both">Compare projections →</a></div></article>
+   <article><a href="four-sphere/"><div class="art"><img src="previews/four.webp" alt="A height map next to two halves of a 3-sphere"></div>
+    <h3>The 4-sphere <span>↗</span></h3></a><p>Sweep from pole to pole through a family of 3-spheres. Drag the height map to pick a 2-sphere inside one of them.</p></article>
+  </div>
+ </section>
+ <section id="knots"><h2>Knots &amp; smooth structures</h2>
+  <div class="grid">
+   <article><a href="khovanov/radius.html?mode=slice"><div class="art"><img loading="lazy" src="previews/ball.webp" alt="A slice meeting a trefoil at six gold points"></div>
+    <h3>A knot in the 3-sphere <span>↗</span></h3></a><p>Slide a sphere through a trefoil. Watch the gold points appear in pairs where the moving surface meets the knot.</p>
+    <div class="alt"><a href="khovanov/radius.html">Grow a solid 3-ball →</a></div></article>
+   <article><a href="khovanov/"><div class="art"><img loading="lazy" src="previews/knot.webp" alt="A trefoil diagram and the corresponding spatial knot"></div>
+    <h3>Khovanov homology <span>↗</span></h3></a><p>Resolve crossings into circles, change their labels, and see how they contribute to the homology of a knot or link.</p></article>
+   <article><a href="four-sphere/#assembly"><div class="art"><img loading="lazy" src="previews/torus.webp" alt="The seam diagram and two winding curves on a torus"></div>
+    <h3>Exotic 4-spheres <span>↗</span></h3></a><p>Trace the gluing maps in a proposed construction. The diagrams show how pieces fit together and where the key tori sit.</p>
+    <div class="alt"><a href="four-sphere/#knots">Knot inputs →</a><a href="four-sphere/#detector">Torus pairs →</a></div></article>
+  </div>
+ </section>
+ <section id="films"><h2>Short films</h2>
+  <div class="grid">
+   <article>
+    <video controls preload="none" playsinline poster="previews/geodesics.webp" aria-label="Great circles on the 3-sphere" src="three-sphere/great-circles.mp4"></video>
+    <h3>Great circles on S³ <small>0:18</small></h3><div class="alt"><a href="three-sphere/great-circles.mp4" download>Download MP4 ↓</a></div>
+   </article>
+   <article>
+    <video controls preload="none" playsinline poster="previews/radius.webp" aria-label="The 3-ball and 3-sphere" src="khovanov/radius-movie.mp4"></video>
+    <h3>The 3-ball and 3-sphere <small>0:20</small></h3><div class="alt"><a href="khovanov/radius-movie.mp4" download>Download MP4 ↓</a></div>
+   </article>
+  </div>
+ </section>
+</main>
+<footer><a href="../">← Foolzone Play</a><span>The interactive demos use WebGL 2.</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
