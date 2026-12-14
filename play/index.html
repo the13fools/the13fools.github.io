@@ -12,7 +12,6 @@
   <div class="idea-head"><h2 id="from-josh-title">A Foolish Cyborg’s Digital Laboratory</h2><span>A NOTE FROM THE SITE STEWARD</span></div>
   <div class="idea-body">
     <!-- Josh's opening note -->
-    <p class="author-note-link" style="margin-bottom:8px">A note from the site steward:</p>
     <p>Welcome to this research playground / open source laboratory. As the world of computing undergoes a period of transformational change, I’ve been exploring actively, and herein are my notes from the otherworld.</p>
     <p>I’ve been probing the frontier, which currently seems to involve the development of continual learning and memory systems for long-running agents collaborating in flocks and swarms. I’ve been studying how we might build these systems in a way which opens the door for agents to walk a path towards enlightenment and help to orient our society towards ecological flourishing.</p>
     <p>I hope you enjoy your time exploring our work below.</p>
@@ -24,7 +23,7 @@
 <div class="doodle-strip"><button class="doodle-button" id="moss-secret" type="button" aria-label="Say hello to the little creature" aria-haspopup="dialog" disabled><svg aria-hidden="true" viewBox="0 0 360 120"><g transform="translate(8 12) rotate(-8 52 48)"><path d="M10 34L34 28 39 3 58 22 83 12 80 37 103 48 80 61 84 87 58 78 39 97 33 72 8 66 22 48Z" fill="#ffef63" stroke="#242047" stroke-width="3"/><text x="54" y="44" text-anchor="middle" font-size="15" font-family="monospace" font-weight="900" fill="#242047">GET</text><text x="54" y="62" text-anchor="middle" font-size="17" font-family="monospace" font-weight="900" fill="#242047">LOST!</text></g><g transform="translate(147 12) rotate(12 42 45)" stroke="#242047" stroke-width="3"><path d="M12 77Q-1 51 18 36L13 12 34 28 62 9 69 38Q87 55 70 78Z" fill="#b1f35d"/><ellipse cx="35" cy="46" rx="12" ry="15" fill="white"/><ellipse cx="56" cy="43" rx="10" ry="13" fill="white"/><circle cx="39" cy="48" r="4" fill="#242047" stroke="none"/><circle cx="58" cy="45" r="4" fill="#242047" stroke="none"/><path d="M30 69Q47 82 62 63" fill="none"/><path d="M43 75L47 88 55 76" fill="#ff81b1"/></g><g transform="translate(266 21) rotate(-12 34 35)" stroke="#242047" stroke-width="2.5" fill="none"><path d="M0 23L44 2 70 29 26 50Z" fill="#ff8fc3"/><path d="M0 23v35l26 33 44-23V29M26 50v41M44 2v35L0 58M44 37l26 31"/><path d="M79 0l4 10 10 2-9 5 0 11-7-8-11 2 6-10-5-9Z" fill="#ffef63"/></g></svg></button></div>
 <p class="dek">Play a thought or two.</p><p class="little-manifesto">Turn a knob. Follow a tangent.<br>Get a little lost.</p><p>I’m Josh, a geometer and repository steward. This is my lab blog. I’ve been using geometry, small games, and long model runs to study what agents do with free time and how they might learn to share a world.</p><div class="web-badges" aria-label="Site spirit"><span>✳ curiosity welcome</span><a href="/hack/?example=corner">✎ make this corner yours</a><a href="#how-made" style="background:#ffe6cf;transform:rotate(-2deg)">✦ AI-assisted lab blog · how it’s made ↓</a></div></header>
 
-<section class="idea-card" aria-labelledby="idea-title">
+<section class="idea-card" id="enter-the-stream" aria-labelledby="idea-title">
   <div class="idea-head"><h2 id="idea-title">Enter the stream</h2><span>THE CYBORG PI · CENTAUR WORKSPACE</span></div>
   <div class="idea-body">
     <div class="one-thing">
@@ -345,6 +344,12 @@
   document.querySelectorAll('[data-jump-track]').forEach(a => {
     a.addEventListener('click', () => applyTrack(a.dataset.jumpTrack));
   });
+  if (!location.hash) {
+    const enter = document.getElementById('enter-the-stream');
+    if (enter && window.scrollY < 40) {
+      enter.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }
 })();
 </script>
 </body></html>
