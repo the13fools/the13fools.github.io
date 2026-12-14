@@ -223,8 +223,9 @@ footer p { max-width: none }
       <a href="../sphere-energy-note/">Working note</a>
       <a href="../report/">Report</a>
       <a href="#objective">Energy</a>
-      <a href="#algorithm">Algorithm</a>
       <a href="#open-problems">Conjecture</a>
+      <a href="#partial-results">Partial results</a>
+      <a href="#algorithm">Algorithm</a>
       <a href="#readouts">Scores</a>
       <a href="#derivations">Derivations</a>
     </nav>
@@ -281,6 +282,7 @@ footer p { max-width: none }
           <a href="#setup-panel">Setup ↓</a>
           <a href="#objective">Model ↓</a>
           <a href="#open-problems">Conjecture ↓</a>
+          <a href="#partial-results">Partial results ↓</a>
           <a href="#readouts">Scores ↓</a>
         </div>
       </div>
@@ -529,30 +531,6 @@ footer p { max-width: none }
     </details>
   </section>
 
-  <section class="panel math" id="algorithm" aria-labelledby="alg-title">
-    <div class="eyebrow">Algorithm · given \(G\) and \(k\)</div>
-    <h2 id="alg-title">From the embedding to a clique</h2>
-    <ol class="procedure">
-      <li><strong>Embed.</strong> Draw independent uniform points \(x_a\in S^{d-1}\) and run <a href="#derivations">projected gradient descent</a> on \(E_G\).</li>
-      <li><strong>Rank.</strong> Order the triangles of \(G\) by increasing angular width \(w(T)=\max_{a,b\in T}\theta_{ab}\).</li>
-      <li><strong>Decode.</strong> For each of the first \(L\) triangles, form an initial \(k\)-set \(S\) by taking the \(k\) vertices maximizing \(x_v^\top\sum_{a\in T}x_a\). Then repeatedly replace \(S\) with the \(k\) vertices that maximize \(|N[v]\cap S|\), where the closed neighborhood \(N[v]\) includes \(v\).</li>
-      <li><strong>Verify.</strong> Check whether the initial or cleaned set contains all \(\binom{k}{2}\) edges. Return the first verified \(k\)-clique, or report failure once the budget runs out.</li>
-    </ol>
-    <p>The live browser tool runs steps 1 and 2 so you can watch the geometry evolve. The full <a href="../sphere-energy-note/#setting">recovery experiments</a> ran all four steps in a spring-free setting (\(d=65\), \(k_s=0\), \(\mu_+=20\), \(\mu_-=40\)). Every 160 steps through step 640, they tested the \(L=50\) tightest triangles with up to 40 cleanup replacements per seed, breaking ties independently of \(C\) and using the planted labels only to score results.</p>
-    <details class="math-more" id="cleanup-bound"><summary>A sufficient condition for recovery in two replacements</summary>
-      <p><strong>Proposition.</strong> Let \(k=\Theta(\sqrt n)\) and fix \(\varepsilon&gt;0\). Under either planting law, with high probability, <em>every</em> \(k\)-set \(S\) satisfying \(|S\cap C|\ge(2/3+\varepsilon)k\) reaches \(C\) in at most two replacement steps, even when \(S\) is chosen adaptively from the graph.</p>
-      <p><em>Proof.</em> Write \(\ell=|S\cap C|\) and \(b=\lceil k/8\rceil\). Every vertex inside \(C\) scores at least \(\ell\), while every outside vertex \(v\notin C\) satisfies</p>
-      \[|N_G[v]\cap S|\le |N_{G_0}[v]\cap(S\cup C)|.\]
-      <p>This holds because each new outside edge created by a degree-preserving switch costs \(v\) a neighbor inside \(C\). Summing the right-hand side over any \(b\) outsiders gives a random variable whose expectation is at most \(b(2k-\ell+1)/2\) and whose deviation is \(o(bk)\) uniformly over all choices of \(S\) and the \(b\) outsiders, with high probability: for fixed sets it is a constant plus a sum of \(O(bk)\) independent edge indicators with coefficients at most \(2\), so Hoeffding’s inequality and a union bound over \(n^{k+b}\) choices finish the estimate since \(k\gg\log n\).</p>
-      <p>For \(\ell\ge(2/3+\varepsilon)k\) this upper bound sits strictly below \(b\ell\), which forces fewer than \(b\) outsiders to survive the first replacement. By the same tail bound, every outsider has at most \(k/2+o(k)\) neighbors in \(C\) in \(G_0\), and switches only remove edges to \(C\). On the second step, outsiders therefore score at most \(k/2+b+o(k)\) while clique vertices score at least \(k-b\), so the second replacement returns \(C\) exactly. ∎</p>
-      <p>Notice that the entire tail estimate lives on the original independent graph \(G_0\). The degree-preserving switches themselves succeed with high probability: every insider retains at least \(n/3\) outside neighbors, and by a union bound every two disjoint outside sets of size \(\lfloor n/8\rfloor\) start with \(\Omega(n^2)\) missing cross edges, whereas all switches together add only \(O(k^2)\) outside edges, leaving an admissible pair available at every step.</p>
-    </details>
-    <p><strong>Open problem.</strong> Bound the probability that at least one proposed \(k\)-set lands inside the decoder’s basin of attraction (for instance, with enough overlap with \(C\) for greedy cleanup to finish). Clustering onto a regular simplex is one candidate mechanism for getting there.</p>
-    <details class="math-more"><summary>Relation to earlier clique algorithms</summary>
-      <p><a href="https://arxiv.org/abs/cond-mat/0209419">Gudkov, Nussinov and Nussinov</a> initialize vertices on a simplex and evolve them under pairwise forces; here the energy acts on triples and a simplex is a conjectured emergent phase rather than the starting layout. <a href="https://arxiv.org/abs/2311.07540">Gheissari, Jagannath and Xu</a> prove recovery for a discrete local descent over vertex subsets. For ordinary planting, <a href="https://arxiv.org/abs/2609.24780">Kunisky and Mao</a> establish recovery guarantees via signed subgraph counts; the degree-matched model remains open for a comparable analysis.</p>
-    </details>
-  </section>
-
   <section class="panel math" id="open-problems" aria-labelledby="open-title">
     <div class="eyebrow">Conjecture · Open</div>
     <h2 id="open-title">A regular simplex with one enriched corner</h2>
@@ -760,14 +738,22 @@ footer p { max-width: none }
         \max_i\frac{|B_i\cap C|}{k}&amp;\ge\rho.
       \end{aligned}\]
     </div>
-    <div class="callout">
-      <p><strong>What is proved vs. still open</strong></p>
-      <ul>
-        <li><strong>Proved:</strong> Isotropic clouds uniquely maximize the unweighted area sum (Lemma 1), the smallest isotropic support is a regular simplex (Lemma 2), and under ordinary planting with \(k_s=0\) the expected energy is minimized by a simplex with all of \(C\) at one corner.</li>
-        <li><strong>Still open:</strong> Why a sampled graph would select minimal support over continuous flat directions, and whether a simplex local minimum persists once all vertices relax freely.</li>
-      </ul>
-    </div>
     <p><strong>Necessary dimension bound.</strong> Because the enriched cap must fit \(\rho k\) clique vertices inside a share of size roughly \(n/(d+1)\), we need \(d+1\le (1+o(1))n/(\rho k)\). <a href="../#simplex">Full statement</a></p>
+    <p><strong>Status.</strong> Open under both planting laws. The <a href="#partial-results">partial results</a> below settle pieces of it.</p>
+  </section>
+
+  <section class="panel math" id="partial-results" aria-labelledby="partial-title">
+    <div class="eyebrow">Partial results</div>
+    <h2 id="partial-title">What is proved so far</h2>
+    <p>Each result settles one piece of the conjecture. None yet handles a sampled graph with every vertex free to move.</p>
+    <ul>
+      <li><strong><a href="#spread">Isotropy.</a></strong> When \(\mu_-&gt;\mu_+\), on average over the graph, the area terms favour a centred, isotropic cloud.</li>
+      <li><strong><a href="#minimum-support">Minimum support.</a></strong> The smallest isotropic cloud is a regular simplex with equal weights.</li>
+      <li><strong><a href="#expected-minimum">One corner, in expectation.</a></strong> Under ordinary planting without springs, a balanced simplex with all of \(C\) at one corner minimizes the expected energy.</li>
+      <li><strong><a href="#fixed-background">Fixed background.</a></strong> With the outside vertices held in equal shares, keeping \(C\) at one corner is strictly best.</li>
+      <li><strong><a href="#positive-width">Positive width.</a></strong> With springs, the caps cannot be single points.</li>
+      <li><strong><a href="#cleanup-bound">Cleanup.</a></strong> A \(k\)-set holding \((2/3+\varepsilon)k\) of \(C\) reaches \(C\) in two replacement steps.</li>
+    </ul>
 
     <h3 id="spread">Lemma 1 · The area bound</h3>
     <p>Write \(\bar x\) and \(K\) for the empirical mean and covariance of the vertex positions on \(S^{d-1}\). Summing squared triangle area over <em>all</em> unordered triples, \(U=\sum_{|T|=3}\Delta_T^2\), gives an exact moment identity:</p>
@@ -793,7 +779,7 @@ footer p { max-width: none }
       <p>For reference, an independent uniform cloud already has \(\mathbb E[8U/n^3]=1-1/d+O(1/n)\), because an independent uniform triple has mean squared area \(3(1-1/d)/4\) by the same wedge expansion. This bound locks down the first two moments of global minima, while leaving open how many clusters form and where gradient descent settles.</p>
     </details>
 
-    <h3>Lemma 2 · Minimum support</h3>
+    <h3 id="minimum-support">Lemma 2 · Minimum support</h3>
     <div class="simplex-example">
       <div>
         <p>Any point cloud achieving equality in the area bound must use at least \(d+1\) distinct directions. When it uses exactly \(d+1\), their weights \(p_i\) and unit directions \(u_i\) are uniquely forced to satisfy</p>
@@ -848,7 +834,22 @@ footer p { max-width: none }
 
     <h3 id="expected-minimum">What the expected energy selects</h3>
     <p>Under ordinary planting with \(k_s=0\) and \(0&lt;\mu_+&lt;\mu_-\), suppose \(d\ge2\), \(d+1\mid n\), and \(2\le k\le n/(d+1)\). Then the conditional expected energy \(\mathbb E[E_+-E_-\mid C]\) attains its global minimum at an equally occupied regular simplex with all of \(C\) collapsed onto one corner (<a href="../report/#mean">theorem and proof</a>).</p>
-    <p>There is a neat geometric reason why splitting the clique hurts. Even though splitting \(C\) across two simplex corners leaves every internal clique triangle with zero area, it still pays a strict <a href="../report/#split">split penalty</a> coming entirely from triples with two clique vertices and one outsider. Even so, the expected energy has continuous <a href="../report/#limits">flat directions</a> in the background, so whether a sampled graph preserves a nearby local minimum remains open.</p>
+    <p>There is a neat geometric reason why splitting the clique hurts. Even though splitting \(C\) across two simplex corners leaves every internal clique triangle with zero area, it still pays a strict <a href="../report/#split">split penalty</a> coming entirely from triples with two clique vertices and one outsider. Every minimizer of the expectation is centred and isotropic and puts all of \(C\) at one point, but the other vertices need not form a simplex.</p>
+
+    <h3 id="fixed-background">Proposition · A fixed, balanced background</h3>
+    <p>Condition on \(C\), assume \(d+1\) divides \(n-k\), and fix an equal split of the outside vertices across the \(d+1\) corners before sampling the graph. Under either planting law, with \(k_s&gt;0\), the conditional expected energy is strictly smallest when all of \(C\) sits at one corner, \(X_0\). If an assignment \(X\) separates \(s\) clique pairs and \(\alpha=\arccos(-1/d)\) is the simplex angle, then</p>
+    \[\mathbb E[E_G(X)-E_G(X_0)\mid C]\ge s\,\frac{k_s}{2}\,\alpha(\alpha-2\theta_0).\]
+    <details class="math-more"><summary>Proof</summary>
+      <p>Terms involving only outsiders do not change. For each clique vertex, the expected sum of terms pairing it only with outsiders is the same at every corner, since any permutation of corners can be realized by relabeling the equal outside groups and both planting laws are invariant under such relabelings. Every triple with at least two clique vertices carries an edge, so its area weight is nonnegative, and its area vanishes in \(X_0\). Each separated clique pair adds \(k_s\alpha(\alpha-2\theta_0)/2\) in spring energy, which is positive because \(\alpha&gt;\pi/2&gt;2\theta_0\). ∎</p>
+      <p>This compares expectations for frozen assignments. At a real local minimum the background adapts to the same edges as the clique.</p>
+    </details>
+
+    <h3 id="positive-width">Proposition · Caps need positive width</h3>
+    <p>When \(k_s\theta_0&gt;0\), an exact simplex assignment with an edge inside a corner is never a local minimum of \(E_G\). So the caps in the conjecture need a positive radius \(\delta\).</p>
+    <details class="math-more"><summary>Proof</summary>
+      <p>At an exact simplex assignment, pick any vertex with \(r\ge1\) coincident neighbors and perturb it by a small angle \(h\) in either of two opposite tangent directions. Each of its \(r\) internal edge springs changes by \(-k_s\theta_0h+O(h^2)\), whereas every other term is smooth (distinct corners are never antipodal and squared area is polynomial), so their first-order changes cancel when we average the two opposite moves. Whenever \(k_s\theta_0&gt;0\), the average energy drops for small \(h&gt;0\), so at least one direction strictly decreases \(E_G\). ∎</p>
+    </details>
+
     <div class="callout">
       <p><strong>Separating the two regimes on these pages.</strong></p>
       <ul>
@@ -856,10 +857,37 @@ footer p { max-width: none }
         <li><strong>Spring-free recovery runs (\(k_s=0, d=65, n=1000\)):</strong> Exact coincidence in an isotropic cloud is capped at \(n/(d+1)\approx 15\) vertices (<a href="../report/#limits">capacity bound</a>), below the benchmark \(k=18\text{–}22\). Those runs operate in a smooth, high-rank regime rather than discrete corners (see the <a href="#spectral-model">spectral approximation</a> below).</li>
       </ul>
     </div>
-    <details class="math-more"><summary>Why the caps need positive width</summary>
-      <p>At an exact simplex assignment, pick any vertex with \(s\ge1\) coincident neighbors and perturb it by a small angle \(h\) in either of two opposite tangent directions. Each of its \(s\) internal edge springs changes by \(-k_s\theta_0h+O(h^2)\), whereas every other term is smooth (distinct corners are never antipodal and squared area is polynomial), so their first-order changes cancel when we average the two opposite moves. Whenever \(k_s\theta_0&gt;0\), the average energy drops for small \(h&gt;0\), so at least one direction strictly decreases \(E_G\). ∎</p>
+
+    <h3 id="still-open">Still open</h3>
+    <ul>
+      <li>A sampled graph, not its expectation: the expected energy has continuous <a href="../report/#limits">flat directions</a> in the background, so it is open whether a nearby local minimum survives sampling and free relaxation of every vertex.</li>
+      <li>Why a sampled graph would prefer the smallest isotropic support, the simplex, over others such as the octahedron.</li>
+      <li><strong>Search.</strong> Even if such a local minimum exists, how often does gradient descent from a uniform random start reach its basin, and can a label-blind decoder pick out the enriched corner? <a href="../#simplex-basin-check">Perturbation tests</a> · <a href="../#limits">Random starts</a></li>
+    </ul>
+  </section>
+
+  <section class="panel math" id="algorithm" aria-labelledby="alg-title">
+    <div class="eyebrow">Algorithm · given \(G\) and \(k\)</div>
+    <h2 id="alg-title">From the embedding to a clique</h2>
+    <ol class="procedure">
+      <li><strong>Embed.</strong> Draw independent uniform points \(x_a\in S^{d-1}\) and run <a href="#derivations">projected gradient descent</a> on \(E_G\).</li>
+      <li><strong>Rank.</strong> Order the triangles of \(G\) by increasing angular width \(w(T)=\max_{a,b\in T}\theta_{ab}\).</li>
+      <li><strong>Decode.</strong> For each of the first \(L\) triangles, form an initial \(k\)-set \(S\) by taking the \(k\) vertices maximizing \(x_v^\top\sum_{a\in T}x_a\). Then repeatedly replace \(S\) with the \(k\) vertices that maximize \(|N[v]\cap S|\), where the closed neighborhood \(N[v]\) includes \(v\).</li>
+      <li><strong>Verify.</strong> Check whether the initial or cleaned set contains all \(\binom{k}{2}\) edges. Return the first verified \(k\)-clique, or report failure once the budget runs out.</li>
+    </ol>
+    <p>The live browser tool runs steps 1 and 2 so you can watch the geometry evolve. The full <a href="../sphere-energy-note/#setting">recovery experiments</a> ran all four steps in a spring-free setting (\(d=65\), \(k_s=0\), \(\mu_+=20\), \(\mu_-=40\)). Every 160 steps through step 640, they tested the \(L=50\) tightest triangles with up to 40 cleanup replacements per seed, breaking ties independently of \(C\) and using the planted labels only to score results.</p>
+    <details class="math-more" id="cleanup-bound"><summary>A sufficient condition for recovery in two replacements</summary>
+      <p><strong>Proposition.</strong> Let \(k=\Theta(\sqrt n)\) and fix \(\varepsilon&gt;0\). Under either planting law, with high probability, <em>every</em> \(k\)-set \(S\) satisfying \(|S\cap C|\ge(2/3+\varepsilon)k\) reaches \(C\) in at most two replacement steps, even when \(S\) is chosen adaptively from the graph.</p>
+      <p><em>Proof.</em> Write \(\ell=|S\cap C|\) and \(b=\lceil k/8\rceil\). Every vertex inside \(C\) scores at least \(\ell\), while every outside vertex \(v\notin C\) satisfies</p>
+      \[|N_G[v]\cap S|\le |N_{G_0}[v]\cap(S\cup C)|.\]
+      <p>This holds because each new outside edge created by a degree-preserving switch costs \(v\) a neighbor inside \(C\). Summing the right-hand side over any \(b\) outsiders gives a random variable whose expectation is at most \(b(2k-\ell+1)/2\) and whose deviation is \(o(bk)\) uniformly over all choices of \(S\) and the \(b\) outsiders, with high probability: for fixed sets it is a constant plus a sum of \(O(bk)\) independent edge indicators with coefficients at most \(2\), so Hoeffding’s inequality and a union bound over \(n^{k+b}\) choices finish the estimate since \(k\gg\log n\).</p>
+      <p>For \(\ell\ge(2/3+\varepsilon)k\) this upper bound sits strictly below \(b\ell\), which forces fewer than \(b\) outsiders to survive the first replacement. By the same tail bound, every outsider has at most \(k/2+o(k)\) neighbors in \(C\) in \(G_0\), and switches only remove edges to \(C\). On the second step, outsiders therefore score at most \(k/2+b+o(k)\) while clique vertices score at least \(k-b\), so the second replacement returns \(C\) exactly. ∎</p>
+      <p>Notice that the entire tail estimate lives on the original independent graph \(G_0\). The degree-preserving switches themselves succeed with high probability: every insider retains at least \(n/3\) outside neighbors, and by a union bound every two disjoint outside sets of size \(\lfloor n/8\rfloor\) start with \(\Omega(n^2)\) missing cross edges, whereas all switches together add only \(O(k^2)\) outside edges, leaving an admissible pair available at every step.</p>
     </details>
-    <p><strong>Search problem.</strong> Even if such a local minimum exists, how often does gradient descent from a uniform random start reach its basin, and can a label-blind decoder pick out the enriched corner? <a href="../#simplex-basin-check">Perturbation tests</a> · <a href="../#limits">Random starts</a></p>
+    <p><strong>Open problem.</strong> Bound the probability that at least one proposed \(k\)-set lands inside the decoder’s basin of attraction (for instance, with enough overlap with \(C\) for greedy cleanup to finish). Clustering onto a regular simplex is one candidate mechanism for getting there.</p>
+    <details class="math-more"><summary>Relation to earlier clique algorithms</summary>
+      <p><a href="https://arxiv.org/abs/cond-mat/0209419">Gudkov, Nussinov and Nussinov</a> initialize vertices on a simplex and evolve them under pairwise forces; here the energy acts on triples and a simplex is a conjectured emergent phase rather than the starting layout. <a href="https://arxiv.org/abs/2311.07540">Gheissari, Jagannath and Xu</a> prove recovery for a discrete local descent over vertex subsets. For ordinary planting, <a href="https://arxiv.org/abs/2609.24780">Kunisky and Mao</a> establish recovery guarantees via signed subgraph counts; the degree-matched model remains open for a comparable analysis.</p>
+    </details>
   </section>
 
   <section class="panel math" id="readouts" aria-labelledby="scores-title">
