@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What survives the filling?</title>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<header>
+  <div><a href="../../" style="display:inline-block;margin-bottom:6px;text-decoration:none">← Spheres &amp; knots</a><br><small>Four-spheres &nbsp; / &nbsp; Film study</small>
+  <h1>What survives the filling?</h1></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap"><a href="../index.html">4-sphere applet ↗</a><a href="../film-plan.html">Read the film plan ↗</a></div>
+</header>
+<main>
+  <aside>
+    <label for="jump">Chapters</label>
+    <select id="jump"></select>
+    <nav id="list" aria-label="Chapters"></nav>
+    <p class="legend">Solid dots mark playable scenes. Open circles mark storyboards.</p>
+  </aside>
+  <section>
+    <div class="bar"><h2 id="chapter"></h2><span id="kind"></span></div>
+    <div id="stage">
+      <canvas id="screen" role="img" aria-label="An orange thread on a green washer"></canvas>
+      <div id="overlay"></div>
+      <div id="board" hidden><small>Storyboard</small><p id="task"></p></div>
+      <output id="detail"></output>
+    </div>
+    <p id="caption"></p>
+    <div class="transport">
+      <button id="replay" title="Replay chapter" aria-label="Replay chapter">↺</button>
+      <button id="play">Play</button>
+      <input type="range" id="time" min="0" step="0.01" aria-label="Chapter position">
+      <output id="stamp"></output>
+      <button id="next" aria-label="Next chapter">Next →</button>
+    </div>
+    <div id="explore" hidden>
+      <div class="bar"><h3>Explore this frame</h3><button id="restore" disabled>Reset changes</button></div>
+      <div id="controls"></div>
+    </div>
+    <p id="hint"></p>
+  </section>
+</main>
+<script src="../../khovanov/three.min.js"></script>
+<script src="../model.js"></script>
+<script src="film.js"></script>
+<script src="washer.js"></script>
+<script src="scenes/01-washer.js"></script>
+<script src="scenes/02-height.js"></script>
+<script src="scenes/03-compass.js"></script>
+<script src="scenes/04-clay.js"></script>
+<script src="scenes/05-clock.js"></script>
+<script src="scenes/06-seam.js"></script>
+<script src="scenes/07-caps.js"></script>
+<script src="scenes/08-pairs.js"></script>
+<script src="scenes/09-gluing.js"></script>
+<script src="player.js"></script>
+</body></html>

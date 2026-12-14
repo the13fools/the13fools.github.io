@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What survives the filling? • An interactive film plan</title>
+<style>
+:root{--ink:#193434;--sea:#006c65;--rust:#b64423;--line:#c6d5cc;--cream:#faf9f4}
+*{box-sizing:border-box}
+body{background:var(--cream);font:17px/1.55 system-ui,sans-serif;color:var(--ink);margin:0}
+main{width:min(94%,980px);margin:auto;padding:42px 0}
+small,time{font:650 13px/1.5 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--sea)}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.14;margin:.28em 0}
+h1{font-size:clamp(40px,6vw,70px)}h2{font-size:clamp(30px,4vw,41px)}h3{font-size:26px}
+p{margin:10px 0;max-width:75ch}header p{font:22px/1.46 Georgia,serif;max-width:64ch}a,strong{color:var(--sea)}
+a{text-underline-offset:3px}
+section,footer{border-top:1px solid var(--line);margin-top:32px;padding-top:22px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0;font-size:15px}
+figure{margin:18px 0;display:grid;grid-template-columns:1.15fr 1fr;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;align-items:center}
+figure svg{display:block;width:100%;max-height:408px}
+figcaption{padding:22px 22px 22px 0}
+figcaption p,details{font-size:16px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input{accent-color:var(--sea);width:100%}
+button{font:600 15px system-ui;background:white;border-radius:7px;border:1px solid var(--line);color:var(--sea);padding:9px 13px;cursor:pointer}
+button[aria-pressed=true],#fill{color:white;background:var(--sea)}
+#fill{margin-top:10px}
+#read{font:normal 21px/1.5 Georgia,serif;padding:8px 0}
+#note{min-height:5em}
+#rows{padding-top:4px}
+article{display:grid;grid-template-columns:115px auto;gap:14px;border-bottom:1px solid var(--line);padding:21px 0}
+article:last-child{border:0;padding-bottom:0}
+article time{margin-top:7px;letter-spacing:0}
+article h3{margin:0 0 10px}
+blockquote{font:italic 21px/1.35 Georgia,serif;color:var(--rust);margin:12px 0}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;color:var(--sea);font-weight:600}
+ol,ul{padding-left:22px}
+li{margin:9px 0}
+footer{font-size:15px}
+@media(max-width:750px){main{padding:20px 0;width:91%}body{font-size:16px}figure,article{grid-template-columns:1fr}figcaption{padding:0 14px 16px}article{gap:6px}#note{min-height:0}}
+@media print{figure,article,details{break-inside:avoid}body{background:white;font-size:13px}nav{display:none}main{width:100%}}
+</style>
+<main>
+<header><small>Film treatment　 /　 Three.js implementation plan</small>
+<h1>What survives the filling?</h1>
+<p>Give the viewer a loop of thread. Change the space around the thread. Ask them to predict what the thread can do now. Only introduce a fourth dimension once the viewer has seen the experiment succeed and fail in three.</p>
+<nav><a href="#pilot">Try the experiment</a><a href="#film">Scene plan</a><a href="#proof">Proof notes</a><a href="#build">Build order</a></nav></header>
+<section id="pilot"><small>First experiment　 /　 Working storyboard</small>
+<h2>Can the thread shrink to a point?</h2>
+<p>The thread must stay in the shaded material. Pull it tight, fill the hole, then pull again. The dashed circle remembers where the hole was.</p>
+<figure>
+<svg viewBox="0 0 420 365" role="img" aria-label="Top view of a loop in an annulus. Adding the central disk lets the loop shrink past the old boundary.">
+<circle cx="210" cy="169" r="144" fill="#dcefe7" stroke="#73a594" stroke-width="2"/>
+<circle id="hole" cx="210" cy="169" r="74" fill="white" stroke="#357363" stroke-width="2"/>
+<g id="threads"></g>
+<g transform="translate(367 49)"><circle r="30" fill="white" stroke="#a7bcb4"/><path d="M0 -29V-23 M29 0H23 M0 29V23 M-29 0H-23" stroke="#69837a" stroke-width="2"/><path id="needle" d="M0 -23L-5 5L0 2L5 5Z" fill="#006c65"/><circle r="2.5" fill="#183432"/></g>
+<text x="210" y="344" text-anchor="middle" font-size="16" fill="#183432" id="state"></text>
+</svg>
+<figcaption>
+<label for="pull">Pull the thread <output id="amount"></output></label><input id="pull" type="range" min="0" max="100" value="12">
+<button id="fill">Fill the hole</button>
+<p><b>Now try the 3D test</b></p>
+<p>Thicken the shaded sheet slightly. Put an imaginary compass on the thread. Set how far its needle turns in one positive trip around the hole.</p>
+<label for="angle">Turn per trip <output id="degrees"></output></label>
+<input id="angle" type="range" min="0" max="180" value="120" step="5">
+<div id="copies"><button aria-pressed="false">0 loops</button> <button aria-pressed="true">1 loop</button> <button aria-pressed="false">2 loops</button></div>
+<div id="read"></div>
+<p id="note"></p>
+<button id="reset">Start over</button>
+</figcaption></figure>
+<p><strong>What the compass measures.</strong> We choose its rule freely. It is a mathematical assignment to trips, independent of the curvature or the direction the camera faces. Trips that can deform into one another must turn the needle by the same amount. A trip that shrinks to a point must therefore turn it by zero, modulo a full turn.</p>
+<p>The picture is a top view. Thickening the annulus gives a solid torus. Adding the central plug gives a ball. In the three-dimensional test the thread carries a score z = −2 cos θ. Each extra parallel copy multiplies the score by z. The empty collection scores 1. After filling, the only allowed turn is zero and z is fixed at −2.</p>
+<p><strong>Watch what disappears.</strong> The thread can be drawn in exactly the same place before and after the filling. What disappears is the freedom to vary its score. This is the obstacle the four-dimensional proof has to overcome.</p>
+</section>
+<section id="film"><small>Proposed running time　 /　 12 minutes plus exploration</small>
+<h2>One question at a time</h2>
+<p>Take the storytelling cue from <a href="https://www.cs.ubc.ca/~tmm/gc/supplements/NotKnotSupplement.pdf">the Geometry Center’s supplement to <i>Not Knot</i></a>. Let the viewer see an object from outside, move into the space around it, then pull back to understand the trip they just made. Use original shots. Keep a small locator map during each inside view.</p>
+<p>The orange thread is the thing we test. The green material is where it may travel. The gold mark always identifies the same starting point. At each change of dimension, freeze the previous image and add one coordinate. Offer <b>Play</b>, <b>Explore</b> and <b>Replay this step</b>. Hold the camera still whenever the mathematics changes.</p>
+<div id="rows">
+<article><time>0:00 – 0:55<br>2D</time><div><h3>A missing disk</h3>
+<blockquote>“Can you get this loop down to a point without leaving the green?”</blockquote>
+<p>Start straight above a washer. Try the pull twice, before and after replacing the center. A transparent ghost marks the former rim. Replay sideways to show that the thread never passed through the missing material.</p>
+<p><strong>Reason.</strong> Mark a radial cut. A trip around the hole crosses once with sign. A constant path has winding zero. The signed count cannot change continuously on the annulus. When the center is restored the angle is undefined there, and a radial contraction is legal.</p></div></article>
+<article><time>0:55 – 2:10<br>2D → 3D</time><div><h3>Fly through the material</h3>
+<blockquote>“If you could climb above the sheet, would that help?”</blockquote>
+<p>Extrude the washer into a short tube. Give the viewer a camera inside the green region, looking along the orange route. Rise to the top and look back down. Flatten the height of every point to zero to show why the new freedom does not undo the winding. Then restore the height and insert the plug all the way through.</p>
+<p><strong>Checkpoint.</strong> Ask the viewer to point to the forbidden region. The available space is the thickened washer itself. The viewer cannot step into the surrounding room.</p></div></article>
+<article><time>2:10 – 3:55<br>3D proof</time><div><h3>A measurement that makes a prediction</h3>
+<blockquote>“If two collections of loops were interchangeable, could this dial tell them apart?”</blockquote>
+<p>Drive one lap. Turn the compass through θ as the route advances. Reverse the route and see the opposite turn. Show a second, parallel thread. Only now display 1, z, z². Plot the three readings as θ varies. Use a magnified crossing to explain the local rule in the proof notes.</p>
+<p>Let the viewer propose that two loops equal four times the empty collection. At θ = 0 the two readings agree. At θ = 90° they are 0 and 4. One failed test disproves the proposed equality. Reinsert the plug and watch the whole graph collapse to its value at θ = 0.</p></div></article>
+<article><time>3:55 – 5:05<br>3D knots</time><div><h3>Turn the camera around</h3>
+<blockquote>“Keep the clay. Take away the strands.”</blockquote>
+<p>Begin inside a block with one straight tunnel. A transverse cut is our washer. Reveal a second parallel tunnel. Switch to a separately prepared knotted block, and fly through the material along a path just outside the tunnel wall. Trace the same trip from above. The tube interiors are excluded.</p>
+<p>Use a cutaway to show one long knot doubled with zero framing. Keep an exterior inset at each crossing. A straight tunnel cannot simply become a knotted one by dragging through itself. Use a deliberate cut between the two examples.</p></div></article>
+<article><time>5:05 – 6:15<br>3D → 4D</time><div><h3>A fourth coordinate you can control</h3>
+<blockquote>“You know where you are in the clay. What time does your clock show?”</blockquote>
+<p>At one clock angle show all of the three-dimensional knot exterior H(K). Hold a point fixed and spin the clock. It returns to its start after one turn. Let the camera move while the clock stays fixed. These are independent controls on S¹ × H(K), one knot bar.</p>
+<p>Compare the clock to the earlier compass before introducing it. The clock gives a location. The compass described a rule for trips. Keep their controls visually distinct. Do not animate the clay rotating in ordinary space.</p></div></article>
+<article><time>6:15 – 7:50<br>4D assembly</time><div><h3>Follow one seam all the way back</h3>
+<blockquote>“When the traveler comes back, do the two directions on the torus come back too?”</blockquote>
+<p>Build a map of the central piece O, two knot bars and two fixed bars. Follow the boundary circuit 03 → 06 → 57 → 05 → 03. Paint two oriented curves on the same torus. At every change of chart carry the marked point and both directions through the specified map. Replay the other circuits in fast motion.</p>
+<p>Freeze one torus point. Its trip around the circuit is now a familiar rim. Fill it with a disk. Then reveal the same disk at every torus point. That is T² × D². Its boundary T² × S¹ is three-dimensional. The paper supplies the boundary trivializations.</p></div></article>
+<article><time>7:50 – 8:45<br>Topology</time><div><h3>Take away all the winding</h3>
+<blockquote>“Which trips are left after we insert all four caps?”</blockquote>
+<p>Show four tokens a, b, c, d for passages through bars 03, 12, 45, 67. The paper’s group calculation gives rim words da, b⁻¹, d⁻¹, c⁻¹. Attach caps in the order 1, 2, 3, 0. Cancel b, d, c, then a. Turn every ordinary compass to zero.</p>
+<p>Pause for the remaining topology argument. The Euler characteristic is 2. In this closed simply connected case, duality and the homology calculation give the homology of S⁴. With the homotopy argument and Freedman’s theorem this gives the topological sphere. Show this conclusion separately from the smoothness question.</p></div></article>
+<article><time>8:45 – 10:05<br>Surfaces</time><div><h3>Trade the thread for a surface</h3>
+<blockquote>“What if we test the space with something two-dimensional?”</blockquote>
+<p>Zoom into just cap 0. Pin one point in its disk. Let the viewer move through the two circular coordinates of the torus above it. Pick another disk point and reverse one orientation. One pair is the first test. Duplicate pairs to see the sequence F₀, F₁, F₂. Keep the total number of caps fixed.</p>
+<p>Show a surface intersecting the boundary of a little four-ball in a link. Replace the patch inside by its Khovanov label. For standard S⁴, remove a point away from the entire configuration. Ordinary smooth four-space then fits the compact configuration in one large ball with empty boundary link. One evaluation gives a number times the empty class.</p></div></article>
+<article><time>10:05 – 12:00<br>Proof</time><div><h3>What survives the last gluing?</h3>
+<blockquote>“We lost every global winding number. Where could a variable still live?”</blockquote>
+<p>Rearrange the map into two sides. Keep the bars and caps together as Z. Hold O apart across boundary Y. On the cut side the selected satellite knot data allow compatible traces that vary. A pair contributes t = tr(G) tr(G⁻¹). The first few configurations give 1, t, t².</p>
+<p>Show two distinct theorem steps. First the calculation on Z retains the trace powers. Then the estimate for attaching O keeps their images independent in a comparison space. Surface evaluation respects the local rules. Fade the cut away while retaining the labels. Only now reuse the polynomial argument from the compass experiment.</p>
+<p><strong>Final shot.</strong> Two identical close-ups of a cap. Pull back to the two calculations. Standard S⁴ gives one independent class. The selected examples give infinitely many. A diffeomorphism would preserve that dimension.</p></div></article>
+</div></section>
+<section id="proof"><small>Optional mathematical layer</small>
+<h2>Which pieces are proofs?</h2>
+<details open><summary>A real lower-dimensional calculation</summary>
+<p>Use the Kauffman bracket skein module at A = −1 over the reals. Its objects are collections of framed loops. A trivial isolated circle multiplies the value by −2. At a crossing the two smoothings enter with coefficient −1 each. Let viewers see the three little pictures before the equation.</p>
+<p>For a loop with signed winding n in the solid torus, use the score f(n) = −2 cos(nθ). Reverse direction and the score stays the same. A trivial loop scores −2. Multiply scores for separate components. For windings m and n the two possible reconnections have windings m+n and m−n up to sign. The cosine addition formula gives</p>
+<p><b>f(m) f(n) + f(m+n) + f(m−n) = 0.</b></p>
+<p>These are the three pairings of the four ends, in some order. Thus the score respects the local rules. This is the real rotation-matrix example of the <a href="https://ems.press/content/serial-article-files/42777#page=2">negative trace construction</a>.</p>
+<p>So j parallel core loops score zʲ with z = −2 cos θ. If a finite linear combination of those configurations vanished, the associated polynomial would vanish on the entire interval [−2,2]. It must be the zero polynomial. That proves independence. After filling to a ball, resolving all crossings in a planar diagram and removing trivial circles gives a scalar multiple of the empty configuration. The compass stops distinguishing the powers.</p>
+</details>
+<details open><summary>The point where the analogy stops</summary>
+<p>The solid torus and ball already differ topologically. The four-dimensional examples are homeomorphic to S⁴. There is no proposed lower-dimensional exotic sphere here. The reusable idea is to build a test, prove that it respects local replacements, then see whether it keeps distinguishing classes when the surrounding space changes.</p>
+<p>Every loop in X contracts. The freely adjustable global compass is gone. In the <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-head.tex">four-dimensional proof</a> the varying data belong to cut pieces. The actual detector uses Khovanov theory, a comparison map and two injections. The plot of t is explanatory. It does not simulate the matched representations or compute the invariant for user-chosen knots.</p>
+<p>Mark a panel <b>Calculated</b> when its numbers come from the model, <b>Analogy</b> for the compass and lower-dimensional bridge, and <b>Theorem</b> for statements imported from the paper. Each theorem should have an expandable statement, hypotheses and source.</p>
+</details></section>
+<section id="build"><small>Implementation</small>
+<h2>Keep Three.js. Use two kinds of geometry.</h2>
+<p><b>Implicit solids for drilling.</b> Use a signed field for the clay. With negative values inside, subtract the tubes by taking max(block, −min(tube₁, tube₂)). Evaluate tube distance to a sampled centerline with a spatial index. Use exact analytic intersections for the washer. Extract the static tunnel surface once in a worker and clip it with a plane while scrubbing. Keep sharp Boolean boundaries for the model. Test the tunnels for separation and check the cut at every crossing.</p>
+<p><b>Explicit coordinates for gluing.</b> Use parametric curves and meshes for travelers and tori. A state contains a piece ID, local coordinates and a chart transition. For a torus use two periodic coordinates. Apply the integer basis map with a declared direction and the prescribed coordinate conventions. A matrix on homology alone does not specify every pointwise identification. Mark a linear representative as illustrative wherever full coordinates have not been implemented.</p>
+<p><b>Display strategy.</b> Use one WebGL renderer, a main view, a small map and HTML or SVG annotations. Avoid layers of nearly transparent shells. Use opaque sections, cut faces and dashed hidden lines. In a crossing, the camera and highlighted path must agree about depth. Explicitly test the seams at edge-on angles. Offer a fixed camera and reduced motion.</p>
+<p><b>Story engine.</b> Each shot defines geometry, camera, caption, optional exercise, and a state as a pure function of its local time. Play, scrub and reverse must reconstruct the same frame. Pause on drag. Keep the route visible while switching between outside and traveler views. Start with caption timing. Record narration only after the shots make sense without it.</p>
+<h3>Build in this order</h3>
+<ol>
+<li><b>First playable cut, 130 seconds.</b> Create a new local film page with the flat washer, extrusion, tracked lap, plug and contraction. Stop here for a comprehension test. Can a viewer predict the two outcomes and explain why adding height alone changes nothing?</li>
+<li><b>Finish the 3D proof.</b> Add the compass, a crossing and its smoothings, copies and the polynomial graph. Verify the cosine identity for varied windings, the zero-loop value 1 and the fixed −2 value of a trivial loop. The viewer should be able to refute one proposed relation before seeing an equation.</li>
+<li><b>Make the transition to four dimensions.</b> Build one knotted block first. Implement a continuous normal frame with a verified preferred closing longitude for the parallel copy. Add the independent angle control. Check that the section and traveler agree after a full turn and that the camera stays in the permitted material.</li>
+<li><b>Trace a whole circuit.</b> Reuse the four circuits and transport in <code>four-sphere/model.js</code> and the torus basis display in <code>construction.js</code>. Begin with circuit 0. Verify inverse transitions, closed routes, and both basis directions after the complete trip. Test all four rim words against §2. Keep the existing applet available for exploration.</li>
+<li><b>Connect the proof.</b> Pair the disk picker with a synchronized Khovanov patch example. Add the standard sphere comparison, two gluing results and final polynomial argument. Check that adding pairs never changes the cap count, that a local slider is never presented as global holonomy, and that unverified knot choices carry no exoticity claim.</li>
+<li><b>Release check.</b> Test direct chapter links, keyboard and touch controls, frame-rate independence, exact seek, contrast and captions. Export the film from the same timeline as the interactive version. Review the topology and smoothness arguments separately before linking from the gallery.</li>
+</ol>
+<p><strong>First decision point.</strong> If viewers still say the loop can escape by going up, spend the next iteration on the inside view and the projection back to the washer. Delay the fourth coordinate until the viewer can explain the allowed space.</p>
+</section>
+<footer><b>Study material</b>
+<p>The <a href="https://www.youtube.com/watch?v=QcLfb0PhfO0">original film</a> and its <a href="https://www.cs.ubc.ca/~tmm/gc/supplements/NotKnotSupplement.pdf">illustrated script</a> inform the exposition. The mathematical construction follows <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-geometry.tex">§2 of the knot-bar preprint</a> and the <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf">full paper</a>. The <a href="film/index.html">interactive film study</a> and <a href="index.html#assembly">existing assembly demo</a> are local companion views.</p></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let filled=false,n=1,lastAngle=120;
+const fmt=x=>Math.abs(x)<1e-8?'0':String(+x.toFixed(3));
+function render(){
+ const p=+el('pull').value/100,theta=filled?0:+el('angle').value;
+ const r=Math.max(filled?0:78,124*(1-p));
+ const z=-2*Math.cos(theta*Math.PI/180);
+ el('hole').setAttribute('fill',filled?'#c6e5d7':'white');
+ el('hole').setAttribute('stroke-dasharray',filled?'5 6':'none');
+ el('threads').innerHTML=Array.from({length:n},(_,i)=>{
+  const a=r*(1+i*.105);
+  return '<circle cx="210" cy="169" r="'+a+'" fill="none" stroke="#b64423" stroke-width="4"/><circle cx="'+(210+a)+'" cy="169" r="5" fill="#faca55" stroke="#442908" stroke-width="1.5"/>';
+ }).join('');
+ el('state').textContent=!n?'Empty collection':r<.01?'Contraction to a point':!filled&&r===78?'Blocked by the rim':filled?'Disk in place':'Hole open';
+ el('amount').textContent=Math.round(p*100)+'%';
+ el('fill').textContent=filled?'Reopen the hole':'Fill the hole';
+ el('pull').disabled=n===0;
+ el('angle').disabled=filled;
+ el('degrees').textContent=theta+'°';el('needle').setAttribute('transform','rotate('+theta+')');
+ el('read').textContent=['Empty collection = 1','One loop, z = '+fmt(z),'Two loops, z² = '+fmt(z**2)][n];
+ el('note').textContent=filled&&n&&r===0?'The point is the end of a continuous contraction. The score refers to the loops just before collapse. A point itself is not a link.':filled?'All trips now contract. A consistent compass has to return unchanged. Pull to 100% to see the contraction.':n===0?'No loops means an empty product. Its score is 1 for every angle.':'Change the angle to see the score vary. Then fill the hole and see which angle remains possible.';
+ Array.from(el('copies').children).forEach((b,i)=>b.setAttribute('aria-pressed',n===i));
+}
+el('pull').oninput=el('angle').oninput=render;
+el('fill').onclick=()=>{
+ filled=!filled;
+ if(filled){lastAngle=el('angle').value;el('angle').value=0}
+ else{el('angle').value=lastAngle;el('pull').value=12}
+ render()
+};
+Array.from(el('copies').children).forEach((b,i)=>b.onclick=()=>{n=i;render()});
+el('reset').onclick=()=>{n=1;filled=false;el('pull').value=12;el('angle').value=120;render()};
+render();
+</script></html>
