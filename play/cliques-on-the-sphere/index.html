@@ -52,12 +52,12 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .hero {
   --brass: #e8b85b; --paper: #f5ebd6; --night: #141c2e;
   display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); align-items: center;
-  gap: clamp(22px, 3.1vw, 40px); margin-top: 24px; padding: clamp(22px, 3.1vw, 36px);
+  gap: clamp(20px, 2.8vw, 36px); margin-top: 18px; padding: clamp(18px, 2.5vw, 30px);
   color: var(--paper); background: linear-gradient(145deg, #212e46, var(--night) 68%);
   border: 1px solid #977a4b; border-left: 5px solid var(--brass); border-radius: 7px;
   box-shadow: 4px 4px #101728, 0 19px 32px -24px #1d1c32a6;
 }
-.hero-copy { display: grid; gap: 16px; min-width: 0; font: 1.14rem/1.57 Georgia, serif }
+.hero-copy { display: grid; gap: 13px; min-width: 0; font: 1.12rem/1.55 Georgia, serif }
 .hero-copy h1 { font-size: clamp(2rem, 3.5vw, 2.82rem); line-height: 1.05; color: #fff8ea }
 .hero-byline { font: 600 .71rem/1.45 var(--mono); color: var(--brass); text-transform: uppercase; letter-spacing: .09em }
 .hero-claim { color: #fff0ce; border-left: 2px solid var(--brass); padding-left: 16px }
@@ -121,7 +121,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   background: var(--pane); font: 620 .81rem/1.35 var(--body); padding: 6px 10px; transition: background .15s, border-color .15s, color .15s }
 .seg button:hover:not(:disabled), .btn:hover:not(:disabled) { background: var(--pane2); border-color: #c8c0d8 }
 .seg button[aria-pressed="true"], .btn.primary { background: #e5deef; border-color: #cebede }
-.instrument .seg button, .instrument .btn { color: #e8e2ed; background: #252539; border-color: #514960 }
+.instrument .seg button, .instrument .btn { color: #e8e2ed; background: #252539; border-color: #514960; padding: 5px 8px; font-size: .78rem }
 .instrument .seg button:hover, .instrument .btn:hover { background: #343148 }
 .instrument .seg button[aria-pressed="true"], .instrument .btn.primary { background: #e2d7f4; color: #251d35; border-color: #e2d7f4 }
 button:disabled, input:disabled { opacity: .52; cursor: default }
@@ -318,10 +318,11 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 .cd-text { font-size: .93rem; min-height: 6em; margin: 0 }
 .cd-controls { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font-size: .85rem; min-height: 36px }
 .cd-show { display: inline-flex; gap: 4px; align-items: center; color: var(--muted) }
-.rt-frame { width: 100%; height: clamp(960px, 148vw, 1140px); border: 1px solid var(--rule); border-radius: 8px; background: #fff; display: block }
+.rt-frame { width: 100%; height: 505px; border: 1px solid var(--rule); border-radius: 10px; background: var(--pane); display: block; box-shadow: 0 1px 2px #2224310a, 0 10px 26px -18px #28223522 }
+@media (max-width: 620px) { .rt-frame { height: 860px } }
 .sinkhorn-demo { margin: 8px 0 22px; background: var(--pane); border: 1px solid var(--rule); border-radius: 11px; padding: 14px 16px; box-shadow: 0 1px 2px #2224310a, 0 10px 26px -18px #28223522 }
 #skCanvas { width: 100%; display: block; cursor: crosshair }
-.sk-controls { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 8px; font-size: .85rem }
+.sk-controls { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: .82rem }
 .sk-controls label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); white-space: nowrap }
 .sk-info { font-size: .82rem; color: var(--muted); margin: 6px 0 0; font-variant-numeric: tabular-nums; min-height: 1.3em }
 .algo-table { font-size: .82rem; border-collapse: collapse; width: 100% } .algo-table th, .algo-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule) } .table-wrap { overflow-x: auto }
@@ -345,9 +346,9 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
     <div class="hero-copy">
       <p class="hero-byline">Research proposal · 12 December 2026</p>
       <h1 id="proposal-title">Planted clique recovery through geometric optimization</h1>
-      <p>Let \(G\) be a random graph with a planted clique \(C\) of size \(k=\lfloor\kappa\sqrt n\rfloor\). Place the vertices on \(S^{d-1}\) and minimize a weighted sum of edge spring energies and squared triangle areas.</p>
-      <p class="hero-claim"><strong>Simplex conjecture.</strong> For a range of \(\kappa&lt;1\), we can choose weights and a dimension \(d(n)\to\infty\) so that, with high probability, a local minimum has \(d+1\) nearly equal clusters around the corners of a regular simplex. One cluster contains a fixed positive fraction of \(C\).</p>
-      <p>The replay illustrates \(d=3\). Gold marks the planted clique for evaluation. The optimizer has no access to these labels.</p>
+      <p>Start with a random graph \(G\) containing a planted clique \(C\) of size \(k=\lfloor\kappa\sqrt n\rfloor\). Place the vertices on the sphere \(S^{d-1}\) and minimize a geometric energy built from edge springs and squared triangle areas.</p>
+      <p class="hero-claim"><strong>Simplex conjecture.</strong> For a range of \(\kappa&lt;1\), we can choose weights and a dimension \(d(n)\to\infty\) so that, with high probability, \(E_G\) has a local minimum with \(d+1\) nearly equal clusters around the corners of a regular simplex, with one cluster holding a fixed positive fraction of \(C\).</p>
+      <p>The replay on the right shows a recorded transport-and-relaxation run in \(d=3\). Gold marks the planted clique for evaluation only; the optimizer never sees these labels.</p>
       <p class="hero-links"><a href="#problem">Formal problem ↓</a><a href="#proofs">Partial results ↓</a><a href="#replay-settings">Replay data ↓</a><a href="report/">Referee report →</a></p>
     </div>
     <div class="instrument" id="watch" role="region" aria-label="Recorded three-dimensional sphere flow">
@@ -412,94 +413,94 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
   <div class="narrative">
     <section class="reading-section formal" id="problem" aria-labelledby="intro-title">
       <h2 id="intro-title">The formal problem</h2>
-      <p><strong>Input.</strong> Draw \(G_0\sim G(n,1/2)\) and independently choose a uniform \(k\)-set \(C\subset[n]\). Under <em>ordinary planting</em>, add all missing edges within \(C\). Under <em>degree-matched planting</em>, add them by switches preserving every degree. The recovery problem is to reconstruct \(C\) from the resulting graph \(G\) and \(k\).</p>
+      <p><strong>Input.</strong> Draw an Erdős–Rényi graph \(G_0\sim G(n,1/2)\) and independently choose a uniform \(k\)-set \(C\subset[n]\). Under <em>ordinary planting</em>, we simply add every missing edge inside \(C\). Under <em>degree-matched planting</em>, we insert those same edges via degree-preserving switches so that every vertex keeps its exact degree from \(G_0\). The recovery task is to reconstruct \(C\) given only the resulting graph \(G\) and the integer \(k\).</p>
       <details class="technical" id="switch-law"><summary>Degree-matched probability law</summary><div class="inner">
-        <p>Uniformly order \(C\) and its complement independently. Visit missing pairs \(ab\) in lexicographic order on \(C\). For each pair, start the outside order at a fresh uniform cyclic offset. Take the first ordered pair of distinct outsiders \(u,v\) in the resulting lexicographic order with \(au,bv\) present and \(uv\) absent. Replace \(au,bv\) by \(ab,uv\). Condition on completing the switches.</p>
-        <p>This is the probability model for the <a href="large/lab-core.js">lab generator</a>. The <a href="#replay-settings">opening replay</a> used a marked set whose initial mean degree was also close to the graph average.</p>
+        <p>Independently draw uniform orderings of \(C\) and its complement, and visit missing pairs \(ab\) inside \(C\) in lexicographic order. For each pair, start the outside order at a fresh uniform cyclic offset, take the first ordered pair of distinct outsiders \(u,v\) with \(au,bv\) present and \(uv\) absent, and replace \(au,bv\) by \(ab,uv\). We condition on completing all switches.</p>
+        <p>This defines the exact law implemented in the <a href="large/lab-core.js">lab generator</a>. The <a href="#replay-settings">opening replay</a> additionally drew a marked set whose initial mean degree lay close to the graph average.</p>
       </div></details>
-      <p><strong>Energy.</strong> Write \(X=(x_v)_{v=1}^n\in(S^{d-1})^n\) with \(d\ge2\). Let \(\theta_{ij}=\arccos\langle x_i,x_j\rangle\). For each unordered triple \(T\), let \(m_T\) count its edges and \(\Delta_T\) denote its Euclidean triangle area. Set</p>
+      <p><strong>Energy.</strong> Embed the vertices as \(X=(x_v)_{v=1}^n\in(S^{d-1})^n\) with \(d\ge2\), and let \(\theta_{ij}=\arccos\langle x_i,x_j\rangle\) be the geodesic angle between \(x_i\) and \(x_j\). For each unordered triple \(T\), write \(m_T\in\{0,1,2,3\}\) for the number of edges it induces and \(\Delta_T\) for its Euclidean triangle area. Consider the energy</p>
       <div class="equations">
         <div>\[ E_G(X)=E_s(X)+E_a(X), \]</div>
         <div>\[ E_s=\frac{k_s}{2}\sum_{ij\in E(G)}(\theta_{ij}-\theta_0)^2, \]</div>
         <div>\[ E_a=\frac{\mu}{n}\sum_{|T|=3} f(m_T)\,\Delta_T^2. \]</div>
       </div>
-      <p>Take \(k_s,\mu&gt;0\), \(0&lt;\theta_0&lt;\pi/4\), \(f(0)&lt;0&lt;f(3)\) and \(f(1),f(2)\ge0\). Empty triples favor large areas. Graph triangles favor small areas. The <a href="large/#objective">lab</a> uses \(f(1)=f(2)=0\) in its basic model.</p>
-      <p><strong>Variational problem.</strong> Choose \(d\) and the parameters of \(E_G\) using only \(n,k\). With high probability, is there a local minimum with both simplex clustering and clique concentration? Locality here allows all \(n\) points to move independently on the sphere.</p>
+      <p>We take \(k_s,\mu&gt;0\), \(0&lt;\theta_0&lt;\pi/4\), \(f(0)&lt;0&lt;f(3)\), and \(f(1),f(2)\ge0\). With these signs, empty triples push vertices apart toward large areas while graph triangles pull them together toward small areas; the <a href="large/#objective">browser lab</a> sets \(f(1)=f(2)=0\) in its basic phase family.</p>
+      <p><strong>Variational problem.</strong> Choosing \(d\) and the energy weights using only \(n\) and \(k\), does \(E_G\) admit with high probability a local minimum combining simplex clustering with clique concentration? Here locality is over the full product manifold \((S^{d-1})^n\), allowing all \(n\) points to move independently on the sphere.</p>
     </section>
 
     <section class="reading-section formal" id="simplex" aria-labelledby="simplex-title">
       <h2 id="simplex-title">The simplex conjecture</h2>
-      <p>Let \(u_0,\ldots,u_d\in S^{d-1}\) be the corners of a regular simplex, so \(\langle u_i,u_j\rangle=-1/d\) for \(i\ne j\). Fix an angular radius \(0&lt;\delta&lt;\pi/4\). The caps are disjoint. Write</p>
+      <p>Let \(u_0,\ldots,u_d\in S^{d-1}\) be the corners of a regular simplex, so \(\langle u_i,u_j\rangle=-1/d\) for all \(i\ne j\). Fix an angular radius \(0&lt;\delta&lt;\pi/4\), ensuring that the spherical caps around the corners are disjoint, and define</p>
       <div class="equations">
         <div>\[ B_i=\{v:\langle x_v,u_i\rangle\ge\cos\delta\}, \]</div>
         <div>\[ p_i=\frac{|B_i|}{n},\qquad q_i=\frac{|C\cap B_i|}{k}. \]</div>
       </div>
       <div class="conjecture" id="conjecture">
         <h3>Conjecture 1 · A quantitative version</h3>
-        <p>For each planting law there is a nonempty open interval \(I\subset(0,1)\) with the following property. Fix \(\kappa\in I\) and set \(k=\lfloor\kappa\sqrt n\rfloor\). Choose a dimension \(d(n)\to\infty\), energy parameters, constants \(0&lt;\delta&lt;\pi/4\) and \(\rho&gt;0\), and a tolerance \(\varepsilon_n\to0\). These choices can be made so that, with probability \(1-o(1)\) over \((G,C)\), there exist a local minimum \(X^\star\) of \(E_G\) and a regular simplex satisfying</p>
+        <p>For each planting law there exists a nonempty open interval \(I\subset(0,1)\) with the following property. Fix \(\kappa\in I\) and set \(k=\lfloor\kappa\sqrt n\rfloor\). We can choose a dimension \(d(n)\to\infty\), energy parameters, constants \(0&lt;\delta&lt;\pi/4\) and \(\rho&gt;0\), and a tolerance \(\varepsilon_n\to0\) (before observing \(G\)) so that, with probability \(1-o(1)\) over \((G,C)\), there exist a local minimum \(X^\star\) of \(E_G\) and a regular simplex satisfying</p>
         <div class="equations">
           <div>\[ \max_i |(d+1)p_i-1|\le\varepsilon_n, \]</div>
           <div>\[ \max_i q_i\ge\rho. \]</div>
         </div>
-        <p>Thus the caps cover at least \(1-\varepsilon_n\) of the graph. One cap retains a fixed fraction of the clique while its share of the graph tends to zero.</p>
+        <p>In words, the caps capture at least \(1-\varepsilon_n\) of the whole graph in nearly equal shares, while one cap retains a fixed positive fraction of the clique even as its share of the graph vanishes.</p>
       </div>
-      <p><strong>Necessary dimension bound.</strong> In the richest cap, \(\rho k\le |B_i|\le (1+\varepsilon_n)n/(d+1)\). Hence \(d+1\le (1+\varepsilon_n)n/(\rho k)\). At the proposed scale, the dimension can grow at most as fast as \(\sqrt n\).</p>
-      <p><strong>Status.</strong> Open for both models. Compactness gives a global minimizer for every finite graph. Its geometry, the probability of reaching a suitable minimum from a random start, and exact recovery from that minimum are separate questions.</p>
+      <p><strong>Necessary dimension bound.</strong> Because the richest cap must fit at least \(\rho k\) vertices inside a share of at most \((1+\varepsilon_n)n/(d+1)\), we need \(d+1\le (1+\varepsilon_n)n/(\rho k)\). At the \(k=\Theta(\sqrt n)\) scale, the dimension can therefore grow at most on the order of \(\sqrt n\).</p>
+      <p><strong>Status.</strong> This conjecture is open under both planting models. Compactness guarantees a global minimizer on every finite graph, but its geometry, whether gradient descent from a random start reaches a good local minimum, and how to turn that minimum into exact recovery all remain open questions.</p>
     </section>
 
     <section class="reading-section formal" id="proofs" aria-labelledby="proofs-title">
       <h2 id="proofs-title">Partial results</h2>
       <h3 id="isotropy">Lemma 1 · Minimum support</h3>
-      <p>A probability measure on \(S^{d-1}\) with mean zero and second moment \(I_d/d\) has at least \(d+1\) support points. Equality forces the uniform measure on a regular simplex.</p>
-      <p class="proof"><em>Proof.</em> For finite support \(u_i\) with masses \(w_i\), form the matrix \(B\) with columns \(b_i=\sqrt{w_i}\,(1,\sqrt d\,u_i)^\top\). The moment conditions give \(BB^\top=I_{d+1}\). Thus \(B\) has at least \(d+1\) columns. At equality it is orthogonal. Unit column norms give \(w_i=1/(d+1)\), and orthogonality gives \(1+d\langle u_i,u_j\rangle=0\) for \(i\ne j\). <span class="qed">□</span></p>
-      <p>These moments maximize the unweighted sum of squared areas. The <a href="large/#open-problems">regular octahedron</a> in three dimensions has the same moments as the tetrahedron. The missing step is to explain why the energy would favor the smallest support.</p>
+      <p>Any probability measure on \(S^{d-1}\) with mean zero and second moment \(I_d/d\) must be supported on at least \(d+1\) points, and equality holds if and only if it is the uniform measure on the corners of a regular simplex.</p>
+      <p class="proof"><em>Proof.</em> For a finite support \(\{u_i\}\) with weights \(w_i\), form the matrix \(B\) whose columns are \(b_i=\sqrt{w_i}\,(1,\sqrt d\,u_i)^\top\). The moment conditions translate directly to \(BB^\top=I_{d+1}\), so \(B\) must have at least \(d+1\) columns. When it has exactly \(d+1\), \(B\) is square and orthogonal: unit column norms force \(w_i=1/(d+1)\), and orthogonality gives \(1+d\langle u_i,u_j\rangle=0\) for all \(i\ne j\). <span class="qed">□</span></p>
+      <p>These exact moments maximize the unweighted sum of squared triangle areas, yet they do not select the simplex on their own: in three dimensions, for instance, the <a href="large/#open-problems">regular octahedron</a> has the exact same first two moments as the tetrahedron. The missing piece is understanding why the graph energy would prefer the smallest possible support.</p>
       <details class="technical" id="area-identity"><summary>Proof of the area bound in dimension <var>d</var></summary><div class="inner">
-        <p>Let \(K\) be the covariance of a uniformly sampled point and \(A=\sum_T\Delta_T^2\). Then</p>
+        <p>Let \(K\) be the covariance matrix of a uniformly sampled vertex position, and write \(A=\sum_T\Delta_T^2\) for the unweighted sum over all unordered triples. Then</p>
         <div class="equations">
           <div>\[ \frac{8A}{n^3}=(\operatorname{tr}K)^2-\operatorname{tr}(K^2) \]</div>
           <div>\[ \hspace{2em}\le 1-1/d. \]</div>
         </div>
-        <p><em>Proof.</em> Sample three centered points \(a,b,c\) independently with replacement. Their expected squared area is \(6A/n^3\), since repeated indices contribute zero. Four times their squared area is \(\|a\wedge b+b\wedge c+c\wedge a\|^2\). The cross terms have mean zero by centering and independence. For each squared norm, use</p>
+        <p><em>Proof.</em> Draw three centered points \(a,b,c\) independently with replacement. Because triples with repeated vertices have zero area, their expected squared area is \(6A/n^3\). Expanding four times the squared area gives \(\|a\wedge b+b\wedge c+c\wedge a\|^2\), where every cross term averages to zero by centering and independence. For each of the three squared norms, Lagrange’s identity gives</p>
         <div class="equations">
-          <div>\[ \|a\wedge b\|^2=\|a\|^2\|b\|^2-\langle a,b\rangle^2. \]</div>
+          <div>\[ \|a\wedge b\|^2=\|a\|^2\|b\|^2-\langle a,b\rangle^2, \]</div>
         </div>
-        <p>The two terms on the right have expectations \((\operatorname{tr}K)^2\) and \(\operatorname{tr}(K^2)\). Adding three copies proves the identity.</p>
-        <p>Since \(\operatorname{tr}K=1-\|\bar x\|^2\) and \(\operatorname{tr}(K^2)\ge(\operatorname{tr}K)^2/d\), the bound follows. Equality holds exactly when \(\bar x=0\) and \(K=I_d/d\). <span class="qed">□</span></p>
-        <p>The graph supplies different weights to different triples. The bound alone cannot determine a minimum of \(E_G\). <a href="#shapes">Examples on S²</a></p>
+        <p>whose two terms have expectations \((\operatorname{tr}K)^2\) and \(\operatorname{tr}(K^2)\). Summing the three identical contributions proves the exact identity.</p>
+        <p>Finally, \(\operatorname{tr}K=1-\|\bar x\|^2\le 1\) and \(\operatorname{tr}(K^2)\ge(\operatorname{tr}K)^2/d\) give the upper bound, with equality precisely when \(\bar x=0\) and \(K=I_d/d\). <span class="qed">□</span></p>
+        <p>Because the graph assigns different weights to different triple classes, this unweighted bound alone cannot pin down the minimizers of \(E_G\). <a href="#shapes">Examples on S²</a></p>
       </div></details>
       <h3 id="expected-minimum">A global minimum in expectation</h3>
       <p>Under ordinary planting, set \(k_s=0\), \(f(1)=f(2)=0\) and \(-f(0)&gt;f(3)&gt;0\). Suppose \(d\ge2\), \(d+1\mid n\) and \(2\le k\le n/(d+1)\). An equally occupied regular simplex with \(C\) at one corner globally minimizes \(\mathbb E[E_G(X)\mid C]\) over all embeddings.</p>
       <p>Every minimizer of this expectation is centered and isotropic and places all of \(C\) at a single point. The other vertices need not form a simplex. <a href="report/#mean">Proof</a> · <a href="report/#split">Cost of splitting the clique</a> · <a href="report/#limits">Why the sampled problem remains open</a></p>
       <h3 id="fixed-background">Proposition 2 · A fixed, balanced background</h3>
-      <p>Condition on \(C\) and assume \(d+1\) divides \(n-k\). Fix an equal allocation of the outsiders to the \(d+1\) simplex corners before sampling any edges. Among fixed corner assignments of \(C\), the conditional expected energy is minimized precisely when all of \(C\) occupies one corner.</p>
-      <p>More precisely, let \(X_0\) place \(C\) at one corner. If \(X\) separates \(s\) unordered clique pairs and \(\alpha=\arccos(-1/d)\), then</p>
+      <p>Condition on \(C\), assume \(d+1\) divides \(n-k\), and fix an equal allocation of the outside vertices across the \(d+1\) simplex corners before sampling the graph. Among all fixed assignments of \(C\) to those corners, the conditional expected energy is strictly minimized when all of \(C\) sits at a single corner.</p>
+      <p>More quantitatively, let \(X_0\) place all of \(C\) at one corner. If another corner assignment \(X\) separates \(s\) unordered clique pairs and \(\alpha=\arccos(-1/d)\) is the simplex angle, then</p>
       <div class="equations">
         <div>\[ \mathbb E[E_G(X)-E_G(X_0)\mid C] \]</div>
         <div>\[ \qquad\ge s\,\frac{k_s}{2}\,\alpha(\alpha-2\theta_0). \]</div>
       </div>
-      <p class="proof"><em>Proof.</em> Terms with no clique vertex are unchanged. For each clique vertex, the expected sum of terms involving it and only outsiders is the same at every corner. Indeed, any permutation of corners can be realized by relabeling the equally sized outside groups, and both planting laws are invariant under such relabelings. Every triple with at least two clique vertices has an edge, so its area term is nonnegative and vanishes in \(X_0\). Each separated clique pair adds \(k_s\alpha(\alpha-2\theta_0)/2\) in spring energy. This is positive since \(\alpha&gt;\pi/2&gt;2\theta_0\). <span class="qed">□</span></p>
+      <p class="proof"><em>Proof.</em> Terms involving only outsiders do not change. For each clique vertex, the expected sum of terms pairing it solely with outsiders is identical at every corner, since any permutation of corners can be realized by relabeling the equally sized outside groups and both planting laws are invariant under such relabelings. Every triple containing at least two clique vertices carries an edge, so its area weight is nonnegative and its contribution vanishes in \(X_0\). Meanwhile, each separated clique pair adds \(k_s\alpha(\alpha-2\theta_0)/2\) in spring energy, which is strictly positive because \(\alpha&gt;\pi/2&gt;2\theta_0\). <span class="qed">□</span></p>
       <h3 id="positive-width">Proposition 3 · Positive cluster width</h3>
-      <p>An exact simplex assignment with an edge inside a corner cannot be a local minimum of the continuous energy.</p>
-      <p class="proof"><em>Proof.</em> Move a vertex with \(r\ge1\) coincident neighbors a distance \(h\) along each of two opposite geodesic directions. Its \(r\) internal springs each change by \(-k_s\theta_0h+O(h^2)\). All other terms are smooth since distinct corners are never antipodal and squared area is polynomial. Their linear changes cancel on averaging. The average change is negative for small \(h&gt;0\), so one move decreases the energy. <span class="qed">□</span></p>
-      <p><strong>Remaining step.</strong> Proposition 2 compares expectations for fixed assignments. In a local minimum the background depends on the same edges as the clique. A proof must control that dependence and the effect of allowing all vertices to move within and between caps.</p>
+      <p>An exact simplex assignment that contains even one edge inside a corner cannot be a local minimum of the continuous energy.</p>
+      <p class="proof"><em>Proof.</em> Take a vertex with \(r\ge1\) coincident neighbors and shift it by a small angle \(h\) along two opposite geodesic directions. Its \(r\) internal edge springs each change by \(-k_s\theta_0h+O(h^2)\). Every other term is smooth at the simplex (distinct corners are never antipodal and squared triangle area is polynomial), so their first-order changes cancel when we average the two opposite moves. The average change is therefore negative for small \(h&gt;0\), meaning one of the two moves strictly lowers the energy. <span class="qed">□</span></p>
+      <p><strong>What remains.</strong> Proposition 2 compares expectations for frozen assignments, whereas at a true local minimum the background adapts to the very same edges as the clique. A full proof will need to control that dependence as well as the freedom of vertices to spread within and migrate between caps.</p>
     </section>
 
     <section class="reading-section formal" id="search-problem" aria-labelledby="search-title">
       <h2 id="search-title">From concentration to recovery</h2>
-      <p><strong>Restriction criterion.</strong> A subset retaining fractions \(p&gt;0\) of the graph and \(q\) of the clique increases clique density if \(q&gt;p\). It increases \(k/\sqrt n\) if and only if \(q&gt;\sqrt p\).</p>
-      <p class="proof"><em>Proof.</em> The two ratios are multiplied by \(q/p\) and \(q/\sqrt p\), respectively. <span class="qed">□</span></p>
+      <p><strong>Restriction criterion.</strong> Passing to a subset that keeps a fraction \(p&gt;0\) of all vertices and a fraction \(q\) of the clique raises clique density whenever \(q&gt;p\), and raises the signal ratio \(k/\sqrt n\) if and only if \(q&gt;\sqrt p\).</p>
+      <p class="proof"><em>Proof.</em> Restricting multiplies the two ratios by \(q/p\) and \(q/\sqrt p\), respectively. <span class="qed">□</span></p>
       <details class="technical" id="thirteen">
         <summary>Example · 13 of 24 clique vertices in one corner</summary>
         <div class="inner">
-          <p>The four clusters of the <a href="#watch">degree-matched replay</a> have sizes \(255,249,247,249\) and clique counts \(13,4,4,3\). In the first, \(q=13/24\) and \(p=255/1000\). Density increases by \(2.12\times\), but \(k/\sqrt n\) increases by only \(1.073\times\).</p>
+          <p>In the <a href="#watch">degree-matched replay</a>, spherical \(k\)-means produces four clusters of sizes \(255,249,247,249\) holding \(13,4,4,3\) clique vertices. In the richest cluster, \(q=13/24\) and \(p=255/1000\): clique density rises by \(2.12\times\), while \(k/\sqrt n\) edges up by \(1.073\times\),</p>
           \[ \frac{24}{\sqrt{1000}}\approx0.759,\; \frac{13}{\sqrt{255}}\approx0.814. \]
-          <p>These clusters come from spherical \(k\)-means. The labels identify the richest cluster after the run. The unplanted <a href="#replay-settings">control</a> puts 9 of 24 random marks in its richest cluster. <a href="#corner-evidence">Comparison across graphs</a></p>
+          <p>Here the labels are used after the run to pick out the richest cluster; by comparison, the unplanted <a href="#replay-settings">control</a> puts 9 of 24 random marks into its richest cluster. <a href="#corner-evidence">Comparison across graphs</a></p>
         </div>
       </details>
-      <p><strong>Triangle search.</strong> Order graph triangles by increasing largest pairwise angle. Let \(R\) be the rank of the first triangle contained in \(C\). For a fixed planted triangle under ordinary planting, the number of common neighbors has law</p>
+      <p><strong>Triangle search.</strong> Rank all graph triangles by increasing largest pairwise angle, and let \(R\) be the rank of the first triangle completely inside \(C\). For a fixed planted triangle under ordinary planting, the number of common neighbors follows</p>
       \[ k-3+\operatorname{Bin}(n-k,1/8). \]
-      <p class="proof"><em>Proof.</em> Every other clique vertex qualifies. Each outsider must have three independent edges, with success probability \(2^{-3}\), independently across outsiders. <span class="qed">□</span></p>
-      <p>Degree-preserving switches and adaptive seed selection require separate analyses. The decoder must still recover and verify all \(k\) vertices. <a href="#related-context">Common-neighbor reductions</a> <span class="cite">[<a href="#ref-1">1</a>]</span></p>
+      <p class="proof"><em>Proof.</em> Every remaining clique vertex is adjacent to all three vertices, while each outside vertex needs three independent edges, each present with probability \(1/2\), independently across outsiders. <span class="qed">□</span></p>
+      <p>Both degree-preserving switches and graph-adaptive seed selection break that clean independence and call for a separate analysis; we also still have to turn a good seed into a verified \(k\)-clique. <a href="#related-context">Common-neighbor reductions</a> <span class="cite">[<a href="#ref-1">1</a>]</span></p>
       <figure class="completion-demo" id="completion-demo">
         <div class="cd-body"><canvas id="cdCanvas" aria-label="A random graph on 90 vertices drawn on a circle, with the steps of the completion highlighted"></canvas><p class="cd-text" id="cdText" role="status"></p></div>
         <div class="cd-controls"></div>
@@ -516,9 +517,10 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">Experimental results</h2>
-      <p><strong>Enrichment.</strong> On 42 planted graphs, the median enrichment of the richest cluster was <strong>1.63×</strong>, versus <strong>1.30×</strong> for random marks on six unplanted graphs. The labels were used to score the clusters. <a href="#corner-evidence">Matched controls</a></p>
-      <p><strong>Ranking.</strong> On 30 of 40 degree-matched graphs with \(n=2000\) and \(k=30\), the clique had higher mean pairwise cosine than the full graph. Among the first 512 candidates, a codegree score found a planted triangle on <strong>17 of 40</strong> graphs. Adding geometry gave <strong>16 of 40</strong>. <a href="#held-out-ranking">Held-out comparison</a></p>
-      <p><strong>Recovery.</strong> On 240 degree-matched instances (48 base graphs, five clique sizes), tuned Metropolis recovered the planted set in <strong>182</strong> cases and the spring-free sphere method in <strong>65</strong> when returning the first verified clique. In six cases only the sphere method succeeded. Counting a hit in any of eight starts raises its total to 66. <a href="large/#recovery-evidence">Stopping rule</a> · <a href="sphere-energy-note/#local-search">Budgets and tuning</a></p>
+      <p class="muted">We have tested three distinct questions across different dimensions and regimes: whether \(S^2\) quench corners concentrate the clique, whether geometric triangle rankings beat graph-only scores on held-out graphs, and how often a spring-free \(S^{64}\) energy recovers the exact clique compared with Metropolis local search.</p>
+      <p><strong>Corner enrichment (\(S^2\) quench).</strong> Across 42 planted graphs, the richest cluster held a median <strong>1.63×</strong> its proportional share of the clique, compared with <strong>1.30×</strong> for random marks on six unplanted controls (using the labels only to score the final clusters). <a href="#corner-evidence">Matched controls</a></p>
+      <p><strong>Triangle ranking (\(S^2\) held-out test).</strong> On 30 of 40 fresh degree-matched graphs (\(n=2000, k=30\)), the clique settled at a higher mean pairwise cosine than the graph as a whole. Yet when ranking triangles among the first 512 proposals, signed codegree alone found a planted triangle on <strong>17 of 40</strong> graphs, whereas adding geometry found <strong>16 of 40</strong>. <a href="#held-out-ranking">Held-out comparison</a></p>
+      <p><strong>Exact recovery (\(S^{64}\) spring-free energy vs. Metropolis).</strong> Across 240 degree-matched instances (48 base graphs at five clique sizes), returning the first verified clique gave <strong>182</strong> exact recoveries for tuned Metropolis search and <strong>65</strong> for the spring-free sphere method (including six instances where only the sphere method succeeded). Counting a hit on any of the eight sphere starts brings its total to 66. <a href="large/#recovery-evidence">Stopping rule</a> · <a href="sphere-energy-note/#local-search">Budgets and tuning</a></p>
       <details class="technical" id="method-comparison"><summary>Methods, dimensions and triangle ranks</summary><div class="inner">
       <div class="table-wrap" tabindex="0" role="region" aria-label="Four tested methods"><table class="algo-table">
         <thead><tr><th scope="col">Method</th><th scope="col">What it shows</th><th scope="col">Next step</th></tr></thead>
@@ -526,7 +528,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <tr><th scope="row">1. Gather energy on S²</th><td>Mean clique angle 20° against 87° for random vertices (<var>n</var> = 600, κ = 1.4)</td><td>Measure separation below κ = 1</td></tr>
           <tr><th scope="row">2. Four corners after quench</th><td>Median enrichment 1.63× on 42 planted graphs and 1.30× on six controls</td><td>Identify the richest corner without labels</td></tr>
           <tr><th scope="row">3. Quench and triangle ranking</th><td>First planted triangle at rank 3 or 19 in two runs (<var>n</var> = 4,000, κ = 1)</td><td>Test recovery at lower κ under a fixed budget</td></tr>
-          <tr><th scope="row">4. Shrink and spread (transport, no energy)</th><td>gathers down to κ ≈ 0.8 (<var>n</var> = 1,000)</td><td>fades by <var>n</var> = 4,000 without the energy</td></tr>
+          <tr><th scope="row">4. Shrink and spread (transport, no energy)</th><td>Gathers down to κ ≈ 0.8 (<var>n</var> = 1,000)</td><td>Fades by <var>n</var> = 4,000 without the energy</td></tr>
         </tbody>
       </table></div>
       <p class="scroll-hint">Scroll horizontally to view the full table.</p>
@@ -538,7 +540,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h3 id="small-results">Dependence on the initial positions</h3>
       <p>At \(n=2000\), individual runs reached \(R=139\) for \(\kappa=0.72\) and \(R=220\) for \(\kappa=0.56\). Ranks varied sharply across starts. Degree-adjusted graph scores led on both tested graphs at \(n=4000,\ \kappa=0.44\). <a href="#findings-detail">Results by dimension and start</a></p>
       </div></details>
-      <p><strong>Rank versus recovery.</strong> Two selected failures of a spring-free energy on S⁶⁴ had \(R=238\) and \(R=1275\). Extending the search on the same layouts gave the first exact recoveries at guesses 238 and 2648, respectively. <a href="sphere-energy-note/#hardness">Saved layouts and decoder</a></p>
+      <p><strong>Rank versus recovery.</strong> Two saved failure runs of the spring-free energy on S⁶⁴ had their first all-clique triangles at \(R=238\) and \(R=1275\). Extending the search window on those same layouts recovered the clique at guesses 238 and 2,648, respectively. <a href="sphere-energy-note/#hardness">Saved layouts and decoder</a></p>
       <p><a href="#further-results">Concentration, matched budgets, graph-only baseline and corner stability</a></p>
     </section>
 
@@ -561,23 +563,23 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       <h2 id="plan-title">Research aims</h2>
       <ul class="first-year" id="aims">
         <li id="aim1"><h3>1. Existence and local stability</h3>
-          <p>Prove or refute <a href="#simplex">Conjecture 1</a>. First bound the random fluctuations in <a href="#fixed-background">Proposition 2</a> under changes of assignment. Then allow the background to relax and estimate the radius of a <a href="#simplex-basin-check">basin of attraction</a>. Compare with the <a href="#global-minima">discrete model with a different objective</a>.</p>
+          <p>Prove or refute <a href="#simplex">Conjecture 1</a>. A natural first step is to bound the random fluctuations around <a href="#fixed-background">Proposition 2</a> across corner assignments, then let the background relax and estimate the radius of a <a href="#simplex-basin-check">basin of attraction</a>, comparing against our <a href="#global-minima">discrete lifted objective</a>.</p>
         </li>
         <li id="aim2"><h3>2. Recovery at fixed computational cost</h3>
-          <p>Compare triangle ranking, <a href="#rounding">random hyperplane cuts</a> and moment-based estimates against codegree and tuned local search on fresh graphs. Measure \(R\), exact recovery and total runtime, including restarts. Bound the clique fraction retained by one cut.</p>
+          <p>Compare triangle ranking, <a href="#rounding">random hyperplane cuts</a>, and moment-based readouts against codegree and tuned local search on fresh graphs, tracking \(R\), exact recovery, and total runtime including restarts, and prove a retention bound for a single balanced cut.</p>
         </li>
         <li id="thrust3"><h3>3. Hypergraphs and complexes</h3>
-          <p>Replace squared triangle area by squared \((r-1)\)-dimensional simplex volume, weighted by the faces present. Test planted 3-uniform hypergraphs against tensor PCA and study how link expansion predicts concentration <span class="cite">[<a href="#ref-18">18</a>, <a href="#ref-19">19</a>]</span>.</p>
+          <p>Generalize squared triangle area to squared \((r-1)\)-dimensional simplex volume weighted by present faces, testing planted 3-uniform hypergraphs against tensor PCA and asking whether link expansion predicts the resulting geometric phase <span class="cite">[<a href="#ref-18">18</a>, <a href="#ref-19">19</a>]</span>.</p>
         </li>
         <li id="thrust4"><h3>4. Moment relaxations for <em>Mint</em></h3>
-          <p>Characterize exactness of the sum-of-squares relaxation of the pointwise rank constraint on surfaces. Exploit the linear integrability constraints to scale the mesh solver.</p>
+          <p>Characterize when the sum-of-squares relaxation of the pointwise rank constraint is exact on surfaces, and use the linear integrability constraints to scale the mesh solver.</p>
         </li>
       </ul>
     </section>
 
     <section class="reading-section" id="zoo" aria-labelledby="zoo-title">
       <h2 id="zoo-title">Numerical experiments</h2>
-      <p id="tools">Compare <a href="#approach">energy minimization</a> with <a href="#transport-phases">alternating transport and relaxation</a>. The two procedures need not have the same stationary points.</p>
+      <p id="tools">Below we compare <a href="#approach">pure energy minimization</a> with <a href="#transport-phases">alternating transport and relaxation</a>; because the transport step does not descend the same objective, the two procedures need not share the same stationary points.</p>
       <figure class="overview-fig">
         <img src="phase-zoo.png?v=4" width="1850" height="1075" alt="A zoo of eight panels with the planted clique in orange. Top row, energy alone on the sphere (n = 120): spread, clique gathers, collapse; and a dashed slot for the postdoc: scalable solvers that control which phase forms, for this problem and for problems tied to the program themes. Bottom row: shrink and spread (transport, kappa 2); one tight group on the 12-sphere (n = 4,000, kappa 1, 3D t-SNE); two rings and four tetrahedral corners from hybrids of energy and transport; the four-corner panel is highlighted as promising, for theory on higher spheres.">
         <figcaption>Recorded configurations. A tetrahedron can form without planting. Conversely, a planted clique can concentrate in higher dimensions without visible simplex corners.</figcaption>
@@ -586,7 +588,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="approach" aria-labelledby="idea-title">
       <h2 id="idea-title">Dependence on the area weights</h2>
-      <p>Vary \(f(3)/|f(0)|\) with the graph and starting positions fixed. The <a href="#watch">opening replay</a> uses a gather stage with additional repulsion and two extra triple terms. Its quench stage uses \(E_G\) with \(k_s=5\), \(\theta_0=10^\circ\), \(\mu=10\) and \(f=(-16,0.1,0,1)\). <a href="#energies">Full equations</a></p>
+      <p>Here we sweep the weight ratio \(f(3)/|f(0)|\) while keeping both the graph and starting positions fixed. By comparison, the <a href="#watch">opening replay</a> begins with a gather stage that adds pairwise repulsion and two extra triple terms, then switches to a quench stage using \(E_G\) with \(k_s=5\), \(\theta_0=10^\circ\), \(\mu=10\), and \(f=(-16,0.1,0,1)\). <a href="#energies">Full equations</a></p>
       <figure class="energy-lab" id="energy-lab">
         <div class="el-phase">
           <div class="el-phase-head">
@@ -630,16 +632,17 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 
     <section class="reading-section" id="transport-phases" aria-labelledby="transport-title">
       <h2 id="transport-title">Alternating transport and relaxation</h2>
-      <p>The density of narrow graph triangles defines a target distribution. The replay alternates a Sinkhorn transport step toward that target with 200 gradient steps. The resulting sequence gives no certificate of local minimality for the final energy.</p>
+      <p>Using the smoothed density of narrow graph triangles as a target distribution, the replay alternates one Sinkhorn transport step with 200 gradient steps on the energy. Because these two updates optimize different objectives, the resulting sequence does not certify local minimality for the final energy.</p>
       <figure class="overview-fig">
         <img src="transport.svg?v=3" width="533" height="331" loading="lazy" alt="Top: three spheres shaded by a density of small graph triangles with four patches at the corners of a tetrahedron, three in front and one faint behind: uniform points; arrows of the Sinkhorn map carrying points into the patches; the points after transport in four clusters. Bottom: three spheres from a recorded run with 1,000 vertices and a planted 24-clique: random points, two rings after six gather cycles, four tetrahedral corners after fifteen quench cycles; and one cycle as four boxes: count, target, transport, relax.">
         <figcaption>Sinkhorn sends a uniform cloud toward four density peaks. Alternating transport with relaxation gives the recorded rings and corners.</figcaption>
       </figure>
-      <p><a href="#simplex-clustering">Try the transport step</a></p>
-      <p><strong>Transport alone.</strong> Without the energy, the shared target failed to separate the clique in these tests. Moving each vertex toward the centroid of its excess triangles before transporting toward uniformity gave a signal down to κ ≈ 0.8 on S³ at 1,000 vertices. The signal weakened by 4,000 vertices. <a href="#recursive-transport">Controls and scaling</a></p>
+      <p><a href="#simplex-clustering">Try the Sinkhorn transport step on its own ↓</a></p>
+      <h3>Transport alone: shrink and spread</h3>
+      <p>What happens if we drop the energy altogether? Transporting vertices toward a single shared triangle density failed to separate the clique: the entire cloud collapses together while pair \(z\) stays near zero. Pulling each vertex toward the centroid of its own excess triangles and then applying Sinkhorn back toward uniformity does separate the clique down to \(\kappa\approx0.8\) on \(S^3\) at 1,000 vertices, though the signal weakens by 4,000 vertices. Use the quick buttons below to compare shrink-and-spread, the unplanted control, and the failed density-only flow. <a href="#recursive-transport">Controls and scaling</a></p>
       <figure class="overview-fig" id="shrink-spread-live">
-        <iframe id="rtFrame" class="rt-frame" src="recursive-transport/?embed=1" title="Interactive replay of shrink-and-spread flows on the sphere: drag to rotate; choose a run and play the cycles" loading="lazy"></iframe>
-        <figcaption>Recorded transport runs on 1,000 vertices, including an unplanted control. <a href="recursive-transport/">Open full screen</a></figcaption>
+        <iframe id="rtFrame" class="rt-frame" src="recursive-transport/?embed=1" title="Interactive replay of transport-only flows on the sphere: drag to rotate; compare shrink-and-spread, the unplanted control, and density-only transport" loading="lazy"></iframe>
+        <figcaption>Recorded transport-only runs on 1,000 vertices (K476–K478). Click or drag on the pair-\(z\) plot to scrub cycles, or switch runs to compare clustering against collapse. <a href="recursive-transport/">Open full screen (with S³ slice and enrichment charts) →</a></figcaption>
       </figure>
     </section>
 
@@ -875,7 +878,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
           <tr><td>n = 2,000 · k = 30</td><td class="num">0.67</td><td class="num">3/4 (1,007 s)</td><td class="num">2/4</td><td class="num">3/4 (2.7 s)</td><td class="num"><b>4/4 (12.0 s)</b></td><td class="num"><b>4/4 (0.40 s)</b></td></tr>
           <tr><td>n = 2,000 · k = 35</td><td class="num">0.78</td><td class="num">4/4 (1,163 s)</td><td class="num">4/4</td><td class="num">4/4 (2.9 s)</td><td class="num"><b>4/4 (17.6 s)</b></td><td class="num"><b>4/4 (0.35 s)</b></td></tr>
           <tr><td>n = 2,000 · k = 40</td><td class="num">0.89</td><td class="num">3/4 (497 s)</td><td class="num">4/4</td><td class="num">4/4 (1.3 s)</td><td class="num"><b>4/4 (2.6 s)</b></td><td class="num"><b>4/4 (0.43 s)</b></td></tr>
-          <tr class="total-row"><td>Total planted (36) · Nulls (4)</td><td class="num">—</td><td class="num">17/36 · 0/4</td><td class="num">28/36 · 0/4</td><td class="num">31/36 · 0/4</td><td class="num">35/36 · 0/4</td><td class="num">35/36 · 0/4</td></tr>
+          <tr class="total-row"><td>Total planted (36) · Nulls (4)</td><td class="num">–</td><td class="num">17/36 · 0/4</td><td class="num">28/36 · 0/4</td><td class="num">31/36 · 0/4</td><td class="num">35/36 · 0/4</td><td class="num">35/36 · 0/4</td></tr>
         </tbody>
       </table></div>
       <div class="pill-row" aria-label="Sub-1/sqrt(e) zero-gap recovery across n = 1,000 to 8,000">
@@ -1208,8 +1211,8 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <footer>
   <p>Draft first posted <time datetime="2026-11-27">27 November 2026</time>, revised <time datetime="2026-12-12">12 December 2026</time> · <a href="https://github.com/the13fools/the13fools.github.io/commits/master/play/cliques-on-the-sphere">Revision history</a> · <a href="https://web.archive.org/web/20261127201434/https://foolzone.com/play/cliques-on-the-sphere/">Archived first version</a></p>
   <p><a href="https://foolzone.com/">Research home</a> · <a href="https://foolzone.com/play/">Play</a> · <a href="large/">Hypersphere solver</a> · <a href="sphere-energy-note/">Sphere-energy note</a></p>
-  <p class="note">Interactive solver links and visual polish with Petrel (Gemini, Google). <a href="#collaboration-note">Research collaborators and their contributions</a>.</p>
-  <p class="note" id="linden">Formal statement, <a href="#proofs">partial results and proofs</a>, <a href="large/#open-problems">simplex illustration</a> and replay label control &mdash; <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time></p>
+  <p class="note">Interactive solver links, visual polish, bug fixes and prose pass with Petrel (Gemini, Google). <a href="#collaboration-note">Research collaborators and their contributions</a>.</p>
+  <p class="note" id="linden">Formal statement, <a href="#proofs">partial results and proofs</a>, <a href="large/#open-problems">simplex illustration</a> and replay label control by <strong>Linden</strong> (OpenAI Codex), <time datetime="2026-12-12">12 December 2026</time>.</p>
 </footer>
 </div>
 
@@ -1393,7 +1396,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
       const E = g ? 'E<sub>G</sub>' : 'E<sub>Q</sub>';
       $('eStep').innerHTML = st === 'start' ? 'Uniform random start; no energy applied yet.'
         : st.endsWith('transported') ? `This frame: one optimal-transport move. Every point jumped toward regions dense in small complete triangles (the ${g ? 'gather' : 'quench'} transport settings above). The energy was not minimized in this move.`
-        : st.endsWith('relaxed') ? `This frame: 200 gradient steps lowering ${E} (each step moves the point with the largest force 1°).` + (g ? ' At n = 1,000 the cloud settles onto two circles at ±54.7°, the shape the empty-triple push and the springs agree on (see <a href="#shapes">“Why the gather forms two circles”</a>).' : ' The cloud settles into four tetrahedral corners.') : ''; }
+        : st.endsWith('relaxed') ? `This frame: 200 gradient steps lowering ${E} (each step moves the point with the largest force 1°).` + (g ? ' At n = 1,000 the cloud settles onto two circles at ±54.7°, the shape the empty-triple push and the springs agree on (see <a href="#shapes">“Moment conditions for the rings and tetrahedron on S²”</a>).' : ' The cloud settles into four tetrahedral corners.') : ''; }
     draw();
   }
   function draw() {

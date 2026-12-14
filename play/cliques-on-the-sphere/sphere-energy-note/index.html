@@ -114,7 +114,7 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
       <p class="lede">Embed the vertices of a graph on a sphere and descend an energy that shrinks graph triangles while spreading complement triangles.
         When a clique of size <span class="nw"><i>k</i> = κ√<i>n</i></span> is planted without changing any vertex degree, projected gradient descent from random starts recovers
         cliques that AMP, spectral methods and triangle statistics miss.</p>
-      <p class="in-brief"><b>Comparison.</b> At <i>n</i> = 1,000, the first verified clique was the planted set on 182 of 240 cases for tuned Metropolis and 65 for the sphere method. The sphere runs contained the planted set on at least one start in 66 cases. <a href="#local-search">Stopping rule and budgets</a></p>
+      <p class="in-brief"><b>Comparison.</b> Across 240 degree-matched cases at <i>n</i> = 1,000, returning the first verified clique recovered the planted set on 182 cases for tuned Metropolis search and 65 for the sphere method (with the planted set appearing on at least one of the eight sphere starts in 66 cases). <a href="#local-search">Stopping rule and budgets</a></p>
       <div class="cta-row">
         <a class="phase-link primary" href="../large/">Open hypersphere solver (n ≤ 2,000) →</a>
         <a class="phase-link" href="../">Back to proposal</a>
@@ -278,11 +278,11 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
 
     <section class="reading-section" id="local-search" aria-labelledby="ls-title">
       <h2 id="ls-title">Against Metropolis local search</h2>
-      <p>At <i>n</i> = 1,000 both methods have a limit of eight starts. Sphere runs recorded all eight. Local search stopped at the first verified clique. The comparison below distinguishes a hit anywhere in the list from returning the first clique in start-seed order.
+      <p>At <i>n</i> = 1,000 both methods were given up to eight starts: the sphere runs recorded all eight starts, whereas local search stopped as soon as it verified a clique. To keep the comparison honest, the caption below separates finding the planted clique on any start from returning the first verified clique in start-seed order.
         Local search swaps one vertex in and one out with Metropolis acceptance exp(β Δ<i>e</i>). Its single parameter β was grid-tuned on graphs 3–8 at κ = 0.70
         for both <i>n</i> = 1,000 (β = 1.5) and <i>n</i> = 4,000 (β = 1.2; leaving β = 1.5 drops solved graphs from 6/6 to 1/6). The energy kept fixed <i>D</i> = 65 and <i>f</i> = (−4, 0, 0, 2) across all <i>n</i>.</p>
       <figure><img src="local-search.png" alt="Graphs solved of 48 at n = 1000: local search 6, 34, 46, 48, 48 at kappa 0.57 to 0.70; the sphere energy 4, 6, 10, 19, 27.">
-        <figcaption>The plot counts a hit on any start across 48 base graphs at five clique sizes. Metropolis (β = 1.5, up to 2·10⁷ swaps per start) recovered 182/240 and the sphere method 66/240. For graph 27 at <i>k</i> = 19, sphere start 1 returned a different 19-clique and start 6 returned the planted set. Returning the first verified clique therefore gives <a href="../large/#recovery-evidence">65/240 exact recoveries</a> for the sphere method. The restart limits were equal. The observed totals of 17 CPU minutes and 3.8 GPU hours cover different machines and stopping rules.</figcaption></figure>
+        <figcaption>Hits on any start across 48 base graphs at five clique sizes: Metropolis (β = 1.5, up to 2·10⁷ swaps per start) recovered 182/240 and the sphere method 66/240. On graph 27 at <i>k</i> = 19, sphere start 1 returned a different 19-clique while start 6 returned the planted set, so returning the first verified clique gives <a href="../large/#recovery-evidence">65/240 exact recoveries</a> for the sphere method. Both methods shared the same restart limit, while their observed wall-clock totals (17 CPU minutes versus 3.8 GPU hours) reflect different hardware and stopping rules.</figcaption></figure>
       <div class="table-wrap" tabindex="0"><table>
         <tr><th><i>n</i> = 4,000, graphs solved (6 starts; κ 0.70 sphere: up to 32)</th><th class="n">κ 0.60</th><th class="n">0.65</th><th class="n">0.70</th></tr>
         <tr><td>Local search, β = 1.2 (retuned for <i>n</i> = 4,000)</td><td class="n">7 / 12</td><td class="n">12 / 12</td><td class="n">6 / 6</td></tr>
@@ -375,8 +375,8 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule); padding-top: 20px;
 
     <footer>
       <p>Core experiments, figures and the working note were made with Wren (Claude, Anthropic) as a research assistant. The relaxation
-        analysis, signed-cubic and rank runs, spectral hardness statistics, local-search cost table, page distillation and styling were made
-        with Petrel (Gemini, Google). Every number comes from a recorded run; K-numbers refer to the experiment log.</p>
+        analysis, signed-cubic and rank runs, spectral hardness statistics, local-search cost table, page distillation, styling and prose pass were made
+        with Petrel (Gemini, Google). Recovery-count auditing and stopping-rule notes were added by Linden (OpenAI Codex). Every number comes from a recorded run; K-numbers refer to the experiment log.</p>
       <p><a href="../large/">Hypersphere solver</a> · <a href="../">Back to the proposal</a> · <a href="https://foolzone.com/play/">Play</a></p>
     </footer>
   </main>

@@ -29,33 +29,51 @@ header p{margin:.35rem 0 0;color:var(--muted);max-width:72ch}
 canvas#view{width:100%;aspect-ratio:1;max-width:100%;display:block;touch-action:none;cursor:grab;border-radius:6px}
 .side{display:grid;gap:14px;min-width:0}
 .box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:grid;gap:10px;min-width:0}
-label{font-size:.8rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+label{font-size:.76rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
 select,button,input[type=range]{font:inherit;color:var(--ink)}
-select{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%}
-button{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:5px 10px;cursor:pointer}
+select{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:5px 8px;width:100%;font-size:.86rem}
+button{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:.82rem;font-weight:500}
+button:hover{border-color:var(--muted)}
 button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--clique);outline-offset:2px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row input[type=range]{flex:1;min-width:120px;accent-color:var(--clique)}
-.num{font:500 .85rem var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);min-width:5.5ch;text-align:right}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row input[type=range]{flex:1;min-width:90px;accent-color:var(--clique)}
+.quick{display:flex;gap:5px;flex-wrap:wrap}
+.quick button{font-size:.76rem;padding:4px 8px}
+.num{font:500 .83rem var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);min-width:4.8ch;text-align:right}
 .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.readout div{display:grid;gap:1px}
-.readout b{font:500 1.1rem var(--mono);font-variant-numeric:tabular-nums}
-.readout span{font-size:.75rem;color:var(--muted)}
+.readout div{display:grid;gap:2px;padding:6px 8px;background:var(--bg);border:1px solid var(--rule);border-radius:7px}
+.readout b{font:600 1.05rem var(--mono);font-variant-numeric:tabular-nums;line-height:1.15}
+.readout span{font-size:.72rem;color:var(--muted);line-height:1.25}
+.readout .hi b{color:var(--clique)}
 .chart svg{width:100%;height:auto;display:block;overflow:visible}
-.chart text{fill:var(--muted);font:11px var(--mono)}
+.chart text{fill:var(--muted);font:10.5px var(--mono)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
-.note{font-size:.85rem;color:var(--muted);max-width:75ch}
+.note{font-size:.83rem;color:var(--muted);max-width:75ch;margin:0;line-height:1.48}
 .note b{color:var(--ink);font-weight:600}
 .s3only[hidden]{display:none!important}
-.key{display:flex;gap:14px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.key{display:flex;gap:8px 12px;font-size:.76rem;color:var(--muted);flex-wrap:wrap;align-items:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.swatch-line{display:inline-block;width:12px;height:0;border-top:2px solid var(--clique);margin-right:4px;vertical-align:3px}
 </style>
 
 <div class="wrap">
 <script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed")</script>
-<style>.embed header,.embed .backlink,.embed .note:not(#caption),.embed label[for=alpha],.embed .row:has(#alpha),.embed #alphaPresets,.embed #s3box,.embed .chart,.embed #elegend,.embed .readout>div:nth-child(1),.embed .readout>div:nth-child(3){display:none!important}</style>
+<style>
+.embed{--bg:#f6f4ef;--panel:#fffefa;--ink:#222431;--muted:#5c5d70;--rule:#dedbe4;--ghost:#9aa0b4;--clique:#e05a1c;--clique-soft:rgba(224,90,28,.16);--bulk:#8c93a8;--edge:rgba(92,93,112,.14);--sphere:#fffefa;--body:system-ui,-apple-system,"Segoe UI",sans-serif;--display:Georgia,"Times New Roman",serif;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;color-scheme:light}
+.embed body{margin:0;padding:12px 14px;background:#fffefa;font-size:14px}
+.embed .wrap{gap:10px}
+.embed .main{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:580px){.embed .main{grid-template-columns:1fr}}
+.embed .stage{padding:8px;background:#f6f4ef;border-radius:9px}
+.embed .side{gap:9px}
+.embed .box{padding:10px 11px;gap:7px;background:#f6f4ef;border-radius:9px}
+.embed .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.embed .readout>div:nth-child(3),.embed #echart,.embed #elegend,.embed header,.embed .backlink,.embed .note:not(#caption),.embed #s3box{display:none!important}
+.embed .note#caption{font-size:.8rem;line-height:1.45;color:var(--muted)}
+.embed button[aria-pressed="true"]{background:#5a4787;color:#fffefa;border-color:#5a4787}
+</style>
 <p class="backlink" style="margin:12px 0 0;font-size:.9rem"><a href="../#recursive-transport">← Back to the proposal</a></p>
 <header>
   <h1>Clique flows on spheres</h1>
@@ -65,16 +83,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="main">
   <div class="stage">
     <canvas id="view" width="900" height="900" aria-label="Points on the sphere for the selected run and cycle"></canvas>
-    <div class="key"><span><i class="dot" style="background:var(--clique)"></i>marked (clique)</span><span><i class="dot" style="background:var(--bulk)"></i>other vertices</span><span>drag to rotate · faint = far side</span></div>
+    <div class="key"><span><i class="dot" style="background:var(--clique)"></i><span id="markLab">clique</span></span><span><i class="dot" style="background:var(--bulk)"></i>bulk</span><span id="edgeKey"><i class="swatch-line"></i>edges &lt; <span id="edgeKeyA">17°</span></span><span>drag to rotate</span></div>
   </div>
 
   <div class="side">
     <div class="box">
-      <label for="run">Run</label>
+      <div class="quick" id="quickPicks" role="group" aria-label="Quick run comparisons">
+        <button type="button" data-pick="0" aria-pressed="true">Shrink &amp; spread</button>
+        <button type="button" data-pick="4" aria-pressed="false">No clique</button>
+        <button type="button" data-pick="10" aria-pressed="false">Density only</button>
+      </div>
+      <label for="run">Recorded run</label>
       <select id="run"></select>
-      <div class="row"><button id="play" aria-pressed="false">Play</button><input id="cyc" type="range" min="0" max="0" value="0" aria-label="Cycle"><span class="num" id="cycv">0</span></div>
-      <label for="alpha">Draw edges shorter than <span style="text-transform:none">α</span></label>
-      <div class="row"><input id="alpha" type="range" min="0" max="30" step="0.5" value="17"><span class="num" id="alv">17°</span></div>
+      <div class="row"><button id="play" type="button" aria-pressed="false">Play</button><input id="cyc" type="range" min="0" max="0" value="0" aria-label="Cycle"><span class="num" id="cycv">0</span></div>
+      <div class="row"><label for="alpha" style="margin-right:2px">Edges &lt; <span style="text-transform:none">α</span></label><input id="alpha" type="range" min="0" max="30" step="1" value="17"><span class="num" id="alv">17°</span></div>
       <div class="row" id="alphaPresets"></div>
       <div class="s3only" id="s3box" hidden>
         <label for="slice">S³ slice: keep points with 4th coordinate w near</label>
@@ -88,29 +110,30 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
     <div class="box">
       <div class="readout">
-        <div><b id="rz">–</b><span>pair z (clique vs random sets)</span></div>
-        <div><b id="ra">–</b><span>clique mean pair angle</span></div>
+        <div id="rzBox"><b id="rz">–</b><span>pair z (neg = tighter)</span></div>
+        <div><b id="ra">–</b><span id="raLab">clique mean angle</span></div>
         <div><b id="re">–</b><span>short-edge enrichment at α</span></div>
       </div>
       <div class="chart" id="zchart"></div>
       <div class="chart" id="echart"></div>
       <div class="legend" id="elegend"></div>
+      <p class="note" id="caption"></p>
     </div>
   </div>
 </div>
 
-<p class="note" id="caption"></p>
-<p class="note"><b>Reading the numbers.</b> Pair z compares the marked set's mean pairwise angle with random sets of the same size; below about −3 the marked set is clustered. Enrichment at α is the share of clique edges among graph edges shorter than α, divided by their share among all edges: 1 means short edges are no more likely to be clique edges than any other. Click or drag on a chart to jump to a cycle. On S³ the ball shows the first three coordinates; the slice keeps points whose fourth coordinate lies in the window, and the turn slider rotates the fourth axis into view.</p>
+<p class="note"><b>Reading the numbers.</b> Pair z compares the marked set's mean pairwise angle with random sets of the same size; values below about −3 mean the marked set is clustered beyond chance (whereas whole-cloud collapse lowers the mean angle while leaving pair z near 0). Enrichment at α is the share of clique edges among graph edges shorter than α, divided by their share among all edges. Click or drag on a chart to jump to a cycle. On S³ the ball shows the first three coordinates; the slice keeps points whose fourth coordinate lies in the window, and the turn slider rotates the fourth axis into view.</p>
 </div>
 
 <script>
 (function(){
 const $=id=>document.getElementById(id), cv=$('view'), ctx=cv.getContext('2d');
-let D=null, run=null, frames=null, edges=null, cyc=0, playing=false, R=[[1,0,0],[0,1,0],[0,0,1]];
+const isEmbed=document.documentElement.classList.contains('embed');
+let D=null, run=null, frames=null, edges=null, cyc=0, playing=false, R=[[0.86,0,0.51],[0.15,0.95,-0.26],[-0.49,0.3,0.82]];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const CAP={
- 'K478':'Per-vertex shrink with Sinkhorn spread (K478): each vertex moves 30% of the way toward the centroid of the graph triangles it shares with nearby vertices (within 104°), weighted by how far each edge’s local common-neighbour count exceeds chance; then Sinkhorn moves the cloud halfway back toward a uniform layout so it cannot collapse. Planted clique of k on 1,000 vertices, start 1.',
- 'K476':'Density transport only (K476): count small graph triangles around each point, smooth into a target density with a 20% uniform share, move every point halfway to its Sinkhorn target, repeat. No energy. The density cannot tell points apart, so the whole cloud contracts and the clique does not separate.'};
+ 'K478':'Shrink and spread (K478): each vertex moves 30% toward the centroid of its excess local triangles, then Sinkhorn spreads the cloud back toward uniform. Orange clique vertices pull together (pair z drops strongly negative) while the bulk stays spread.',
+ 'K476':'Density transport only (K476): smooth small-triangle counts into one shared target density and apply Sinkhorn repeatedly with no energy. Because every vertex sees the same density, the whole cloud collapses together and pair z stays near 0 (no separation).'};
 function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 const graphCache={};
 function graphEdges(key,n){
@@ -119,13 +142,23 @@ function graphEdges(key,n){
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++,t++){if(bits[t>>3]&(128>>(t&7))){I.push(i);J.push(j)}}
   return graphCache[key]={I:Int32Array.from(I),J:Int32Array.from(J)};
 }
-function load(idx){
+function syncQuick(idx){
+  document.querySelectorAll('#quickPicks button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pick===idx)));
+}
+function load(idx,toEnd){
   run=D.runs[idx]; const raw=new Int8Array(b64(run.pos).buffer); const n=run.n,d=run.dim;
   frames=[];for(let f=0;f<run.frames;f++){const a=new Float32Array(n*d);for(let i=0;i<n*d;i++)a[i]=raw[f*n*d+i]/127;for(let i=0;i<n;i++){let s=0;for(let c=0;c<d;c++)s+=a[i*d+c]**2;s=Math.sqrt(s)||1;for(let c=0;c<d;c++)a[i*d+c]/=s}frames.push(a)}
   edges=graphEdges(run.graph,n); run.mark=new Uint8Array(n); run.members.forEach(v=>run.mark[v]=1);
   run.cqE=0;for(let e=0;e<edges.I.length;e++)if(run.mark[edges.I[e]]&&run.mark[edges.J[e]])run.cqE++;
-  $('cyc').max=run.frames-1; cyc=Math.min(cyc,run.frames-1); $('cyc').value=cyc;
-  $('s3box').hidden=run.dim!==4; $('caption').textContent=CAP[run.exp]+(run.kind==='null'?' This graph has no planted clique; orange marks a random set of the same size.':'');
+  $('cyc').max=run.frames-1; cyc=toEnd?run.frames-1:Math.min(cyc,run.frames-1); $('cyc').value=cyc;
+  if(run.exp==='K476'&&+$('alpha').value>10&&toEnd){$('alpha').value=0}
+  else if(run.exp==='K478'&&+$('alpha').value===0&&toEnd){$('alpha').value=17}
+  $('s3box').hidden=run.dim!==4;
+  const isNull=run.kind==='null';
+  $('markLab').textContent=isNull?'random set':'clique';
+  $('raLab').textContent=isNull?'random set mean angle':'clique mean angle';
+  $('caption').textContent=isNull?'Unplanted control (K478): same shrink-and-spread flow on G(1,000, 1/2) with no planted clique. Orange marks a random set of the same size; it stays scattered and pair z stays near 0.':CAP[run.exp];
+  syncQuick(idx);
   drawCharts(); render();
 }
 function rotate(dx,dy){const a=dx*0.01,b=dy*0.01;const ry=[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]],rx=[[1,0,0],[0,Math.cos(b),-Math.sin(b)],[0,Math.sin(b),Math.cos(b)]];R=mul(rx,mul(ry,R))}
@@ -139,25 +172,43 @@ function project(){ // returns arrays sx, sy, depth, visible weight
     out.x[i]=q[0];out.y[i]=q[1];out.z[i]=q[2];out.w[i]=vis}
   return out;
 }
+function drawGraticule(c,s){
+  const rule=css('--rule');
+  const circles=[t=>[Math.cos(t),0,Math.sin(t)],t=>[Math.cos(t),Math.sin(t),0],t=>[0,Math.cos(t),Math.sin(t)]];
+  ctx.lineWidth=1;
+  for(const fn of circles){
+    let prev=null;
+    for(let k=0;k<=72;k++){
+      const p=fn(2*Math.PI*k/72);
+      const q=[R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2],R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2],R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2]];
+      if(prev){ctx.strokeStyle=rule;ctx.globalAlpha=(prev[2]+q[2]>0)?0.85:0.28;ctx.beginPath();ctx.moveTo(c+s*prev[0],c-s*prev[1]);ctx.lineTo(c+s*q[0],c-s*q[1]);ctx.stroke()}
+      prev=q;
+    }
+  }
+  ctx.globalAlpha=1;
+}
 function render(){
   if(!run)return; const W=cv.width,c=W/2,s=W*0.44,P=project(),X=frames[cyc],d=run.dim,n=run.n;
   ctx.clearRect(0,0,W,W); ctx.fillStyle=css('--sphere'); ctx.beginPath(); ctx.arc(c,c,s,0,7); ctx.fill();
-  ctx.strokeStyle=css('--rule'); ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle=css('--ink'); ctx.globalAlpha=0.35; ctx.lineWidth=1.5; ctx.stroke(); ctx.globalAlpha=1;
+  drawGraticule(c,s);
   const al=+$('alpha').value, ca=Math.cos(al*Math.PI/180); let nS=0,nC=0;
   if(al>0){const bulk=[],cq=[];
     for(let e=0;e<edges.I.length;e++){const i=edges.I[e],j=edges.J[e];let dot=0;for(let k=0;k<d;k++)dot+=X[i*d+k]*X[j*d+k];
       if(dot>ca){nS++;const isC=run.mark[i]&&run.mark[j];if(isC)nC++;if(P.w[i]&&P.w[j])(isC?cq:bulk).push(e)}}
-    ctx.lineWidth=1; ctx.strokeStyle=css('--edge'); ctx.beginPath(); const lim=Math.min(bulk.length,25000), step=bulk.length/lim||1;
+    ctx.lineWidth=1; ctx.strokeStyle=css('--edge'); ctx.beginPath(); const lim=Math.min(bulk.length,12000), step=bulk.length/lim||1;
     for(let t=0;t<lim;t++){const e=bulk[Math.floor(t*step)],i=edges.I[e],j=edges.J[e];ctx.moveTo(c+s*P.x[i],c-s*P.y[i]);ctx.lineTo(c+s*P.x[j],c-s*P.y[j])} ctx.stroke();
-    ctx.strokeStyle=css('--clique'); ctx.lineWidth=1.6; ctx.beginPath();
-    for(const e of cq){const i=edges.I[e],j=edges.J[e];ctx.moveTo(c+s*P.x[i],c-s*P.y[i]);ctx.lineTo(c+s*P.x[j],c-s*P.y[j])} ctx.stroke();}
+    ctx.strokeStyle=css('--clique'); ctx.globalAlpha=0.78; ctx.lineWidth=1.6; ctx.beginPath();
+    for(const e of cq){const i=edges.I[e],j=edges.J[e];ctx.moveTo(c+s*P.x[i],c-s*P.y[i]);ctx.lineTo(c+s*P.x[j],c-s*P.y[j])} ctx.stroke(); ctx.globalAlpha=1;}
   const ord=[...Array(n).keys()].sort((a,b)=>P.z[a]-P.z[b]); const bulkC=css('--bulk'),cqC=css('--clique'),pan=css('--panel');
   for(const i of ord){if(!P.w[i])continue;const front=P.z[i]>=0||d===4;const m=run.mark[i];
-    ctx.globalAlpha=front?(m?1:.55):(m?.35:.12); ctx.fillStyle=m?cqC:bulkC; ctx.beginPath(); ctx.arc(c+s*P.x[i],c-s*P.y[i],m?6.5:3.2,0,7); ctx.fill();
+    ctx.globalAlpha=front?(m?1:.52):(m?.32:.14); ctx.fillStyle=m?cqC:bulkC; ctx.beginPath(); ctx.arc(c+s*P.x[i],c-s*P.y[i],m?6.5:3.1,0,7); ctx.fill();
     if(m&&front){ctx.lineWidth=1.5;ctx.strokeStyle=pan;ctx.stroke()}}
   ctx.globalAlpha=1;
-  $('cycv').textContent=cyc; $('alv').textContent=al+'°';
-  $('rz').textContent=run.z[cyc].toFixed(1); $('ra').textContent=run.clique_angle[cyc].toFixed(0)+'°';
+  $('cycv').textContent=cyc+'/'+(run.frames-1); $('alv').textContent=al>0?(al+'°'):'off';
+  $('edgeKey').hidden=al===0; $('edgeKeyA').textContent=al+'°';
+  const zv=run.z[cyc]; $('rz').textContent=zv.toFixed(1); $('rzBox').classList.toggle('hi',zv<-3);
+  $('ra').textContent=run.clique_angle[cyc].toFixed(0)+'°';
   $('re').textContent=nS>=5?((nC/nS)/(run.cqE/edges.I.length)).toFixed(2)+'×':'–';
   $('slv').textContent=(+$('slice').value).toFixed(2); $('thv').textContent=+$('thick').value>=2?'all':(+$('thick').value).toFixed(2); $('twv').textContent=$('tw').value+'°';
   moveCursor();
@@ -165,14 +216,14 @@ function render(){
 // charts
 const CW=420;
 function chart(el,series,yr,log,ylab){
-  const H=130,L=38,B=22,T=8,Wd=CW-L-6,Ht=H-B-T,N=run.frames-1;
+  const H=isEmbed?92:130,L=36,B=20,T=12,Wd=CW-L-8,Ht=H-B-T,N=run.frames-1;
   const y=v=>log?T+Ht*(1-(Math.log(v)-Math.log(yr[0]))/(Math.log(yr[1])-Math.log(yr[0]))):T+Ht*(1-(v-yr[0])/(yr[1]-yr[0]));
   const x=t=>L+Wd*t/N; let g=`<svg viewBox="0 0 ${CW} ${H}" role="img" aria-label="${ylab} by cycle">`;
   const ticks=log?[0.5,1,2,5,10,20,50].filter(v=>v>=yr[0]&&v<=yr[1]):niceTicks(yr);
-  for(const v of ticks)g+=`<line x1="${L}" x2="${L+Wd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  for(const t of [0,Math.round(N/2),N])g+=`<text x="${x(t)}" y="${H-5}" text-anchor="middle">${t}</text>`;
-  g+=`<text x="${L}" y="${T-0}" dy="-1" text-anchor="start">${ylab}</text>`;
-  for(const sr of series){let p='';sr.v.forEach((v,t)=>{if(v==null)return;const yy=y(Math.min(Math.max(v,yr[0]),yr[1]));p+=(p?'L':'M')+x(t).toFixed(1)+' '+yy.toFixed(1)});g+=`<path d="${p}" fill="none" stroke="${sr.c}" stroke-width="2" stroke-linejoin="round"/>`}
+  for(const v of ticks){const z0=!log&&v===0;g+=`<line x1="${L}" x2="${L+Wd}" y1="${y(v)}" y2="${y(v)}" stroke="${z0?'var(--muted)':'var(--rule)'}" stroke-dasharray="${z0?'3 3':''}" stroke-width="1"/><text x="${L-5}" y="${y(v)+3.5}" text-anchor="end">${v}</text>`}
+  for(const t of [0,Math.round(N/2),N])g+=`<text x="${x(t)}" y="${H-4}" text-anchor="middle">${t}</text>`;
+  g+=`<text x="${L}" y="${T-3}" text-anchor="start">${ylab}</text>`;
+  for(const sr of series){let p='';sr.v.forEach((v,t)=>{if(v==null)return;const yy=y(Math.min(Math.max(v,yr[0]),yr[1]));p+=(p?'L':'M')+x(t).toFixed(1)+' '+yy.toFixed(1)});g+=`<path d="${p}" fill="none" stroke="${sr.c}" stroke-width="2.2" stroke-linejoin="round"/>`}
   g+=`<line class="cur" x1="0" x2="0" y1="${T}" y2="${T+Ht}" stroke="var(--clique)" stroke-width="1.5"/><rect class="hit" x="${L}" y="0" width="${Wd}" height="${H}" fill="transparent" style="cursor:col-resize"/></svg>`;
   el.innerHTML=g; el.dataset.L=L; el.dataset.W=Wd; el.dataset.N=N;
   const hit=el.querySelector('.hit'); const go=ev=>{const r=el.querySelector('svg').getBoundingClientRect();const px=(ev.clientX-r.left)*CW/r.width;cyc=Math.round(Math.min(Math.max((px-L)/Wd,0),1)*N);$('cyc').value=cyc;render()};
@@ -181,7 +232,7 @@ function chart(el,series,yr,log,ylab){
 function niceTicks([a,b]){const st=(b-a)>60?20:(b-a)>25?10:5;const o=[];for(let v=Math.ceil(a/st)*st;v<=b;v+=st)o.push(v);return o}
 function drawCharts(){
   const zmin=Math.min(-5,...run.z),zmax=Math.max(3,...run.z);
-  chart($('zchart'),[{v:run.z,c:css('--clique')}],[Math.floor(zmin/5)*5,Math.ceil(zmax/5)*5],false,'pair z');
+  chart($('zchart'),[{v:run.z,c:css('--clique')}],[Math.floor(zmin/5)*5,Math.ceil(zmax/5)*5],false,'pair z by cycle (dashed = chance)');
   const cols=['--a1','--a2','--a3','--a4'].map(css); const all=D.alphas.flatMap(a=>run.enrich[a].filter(v=>v!=null));
   chart($('echart'),D.alphas.map((a,i)=>({v:run.enrich[a],c:cols[i]})),[0.5,Math.max(5,Math.min(60,Math.max(...all)*1.2))],true,'short-edge enrichment (log)');
   $('elegend').innerHTML=D.alphas.map((a,i)=>`<span><i style="background:${cols[i]}"></i>α ${a}°</span>`).join('');
@@ -193,14 +244,15 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;rotate(e.clientX-drag[0],e
 cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
 $('cyc').addEventListener('input',e=>{cyc=+e.target.value;render()});
 for(const id of ['alpha','slice','thick','tw'])$(id).addEventListener('input',render);
-$('run').addEventListener('change',e=>{try{localStorage.setItem('k478run',e.target.value)}catch(_){};load(+e.target.value)});
+$('run').addEventListener('change',e=>{if(!isEmbed){try{localStorage.setItem('k478run',e.target.value)}catch(_){}}load(+e.target.value,true)});
+$('quickPicks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const idx=+b.dataset.pick;if(!D||!D.runs[idx])return;$('run').value=idx;if(!isEmbed){try{localStorage.setItem('k478run',String(idx))}catch(_){}}load(idx,true)});
 $('play').addEventListener('click',()=>{playing=!playing;$('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Pause':'Play';if(playing&&cyc>=run.frames-1){cyc=0}tick()});
 let last=0;function tick(t){if(!playing)return;if(!t||t-last>110){last=t||0;cyc++;if(cyc>=run.frames){cyc=run.frames-1;playing=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='Play'}$('cyc').value=cyc;render()}requestAnimationFrame(tick)}
-for(const a of [3,6,12,17,24]){const b=document.createElement('button');b.textContent=a+'°';b.addEventListener('click',()=>{$('alpha').value=a;render()});$('alphaPresets').appendChild(b)}
+for(const a of (isEmbed?[0,12,17]:[0,3,6,12,17,24])){const b=document.createElement('button');b.type='button';b.textContent=a===0?'Off':(a+'°');b.addEventListener('click',()=>{$('alpha').value=a;render()});$('alphaPresets').appendChild(b)}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(run){drawCharts();render()}});
 new MutationObserver(()=>{if(run){drawCharts();render()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 fetch('flows.json').then(r=>r.json()).then(j=>{D=j;$('run').innerHTML=D.runs.map((r,i)=>`<option value="${i}">${r.label}</option>`).join('');
-  let i0=0;try{const s=localStorage.getItem('k478run');if(s!=null&&D.runs[+s])i0=+s}catch(_){}; $('run').value=i0; cyc=D.runs[i0].frames-1; load(i0)})
+  let i0=0;if(!isEmbed){try{const s=localStorage.getItem('k478run');if(s!=null&&D.runs[+s])i0=+s}catch(_){}} $('run').value=i0; load(i0,true)})
  .catch(()=>{$('caption').textContent='Could not load the recorded runs (flows.json).'});
 })();
 </script>
