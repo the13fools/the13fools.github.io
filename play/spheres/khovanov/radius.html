@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The 3-ball and 3-sphere · Radius movie</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="radius.css">
+<link rel="stylesheet" href="radius.css?v=2">
 <link rel="stylesheet" href="../back.css">
 </head>
 <body>
@@ -29,6 +29,7 @@
  <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
  <div id="timeline">
    <input type="range" id="scrub" min="0" max="1" step=".0001" aria-label="Radius">
+   <div id="bands" aria-hidden="true"></div>
    <div id="ticks"></div>
  </div>
  <div id="numbers"><span id="height" hidden><i>w</i> <output id="w"></output></span><span><i>r</i> <output id="radius"></output></span></div>
@@ -40,13 +41,25 @@
    <div class="caption" id="solidInfo"><i>V = 4πr³/3</i> &nbsp; <span id="volume"></span></div>
  </article>
  <article class="pair">
-   <h2><em>S³</em> <span id="sphereTitle">Two hemispheres</span></h2>
+   <div class="projection">
+    <h2><em>S³</em> <span id="sphereTitle">Two hemispheres</span></h2>
+    <div class="seg" role="group" aria-label="Projection">
+     <button id="halves" aria-pressed="true">Two halves</button>
+     <button id="whole" aria-pressed="false">Whole knot</button>
+    </div>
+   </div>
    <div class="twins">
-    <div><div id="positive" class="stage" role="img" aria-label="Positive hemisphere"></div><div class="caption"><b class="dot"></b> Positive half &nbsp;<i>w ≥ 0</i></div></div>
-    <div><div id="negative" class="stage" role="img" aria-label="Negative hemisphere"></div><div class="caption"><b class="dot"></b> Negative half &nbsp;<i>w ≤ 0</i></div></div>
+    <div><div id="positive" class="stage" role="img" aria-label="Positive hemisphere"></div><div class="caption" id="positiveLabel"><b class="dot"></b> Positive half &nbsp;<i>w ≥ 0</i></div><div class="caption" id="wholeLabel" hidden>Stereographic projection into ℝ³</div></div>
+    <div id="negativePanel"><div id="negative" class="stage" role="img" aria-label="Negative hemisphere"></div><div class="caption"><b class="dot"></b> Negative half &nbsp;<i>w ≤ 0</i></div></div>
    </div>
  </article>
 </section>
+<div class="key">
+ <span id="seamKey">White dots join the two halves</span>
+ <span id="readout"></span>
+ <span id="rangeKey" hidden>Link heights</span>
+ <button id="equator" hidden>Go to <i>w = 0</i></button>
+</div>
 <div class="settings">
  <div>
   <label><input type="checkbox" id="cut" checked>Cutaway</label>
@@ -57,7 +70,7 @@
  <div>
   <label><input type="checkbox" id="showLink" checked>Show link</label>
   <select id="link" aria-label="Knot or link"></select>
-  <span id="readout"></span>
+  <label id="ghostLabel"><input type="checkbox" id="ghost" checked>Show other half faintly</label>
  </div>
 </div>
 <div class="explain">
@@ -68,6 +81,7 @@
 <script src="three.min.js"></script>
 <script src="complex.js"></script>
 <script src="geometry.js"></script>
-<script src="radius.js"></script>
+<script src="radius-model.js?v=2"></script>
+<script src="radius.js?v=2"></script>
 </body>
 </html>
