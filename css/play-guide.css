@@ -156,6 +156,47 @@
 .splash .teaching-card .tk{display:inline-block;font:bold 10px/1.3 ui-monospace,"SFMono-Regular",Menlo,monospace;text-transform:uppercase;padding:2px 7px;border:1.5px solid var(--ink);margin-bottom:8px;background:#f3f0ff;color:var(--ink)}
 @media(max-width:720px){.splash .teaching-grid{grid-template-columns:1fr}}
 
+/* "Enter the stream" callout & expandable context */
+.splash .one-thing{background:var(--orange-soft);border:2px solid var(--ink);border-left:5px solid var(--orange-deep);box-shadow:3px 3px 0 var(--ink);padding:13px 15px;margin:0 0 14px}
+.splash .one-thing p{margin:0 0 8px;font-size:15px;line-height:1.58;color:var(--ink)}
+.splash .one-thing p:last-child{margin-bottom:0}
+.splash .one-thing-links{display:flex;flex-wrap:wrap;gap:8px 14px;font:bold 12px/1.4 ui-monospace,"SFMono-Regular",Menlo,monospace;text-transform:uppercase}
+.splash .one-thing-links a{color:var(--orange-deep);text-decoration:underline;text-underline-offset:2px}
+.splash .one-thing-links a:hover{background:var(--yellow);color:var(--ink)}
+.splash .more-frame{margin:0 0 15px;border:1.5px dashed #8a7b9d;background:#fff;padding:8px 12px}
+.splash .more-frame summary{cursor:pointer;font:bold 12px/1.4 ui-monospace,"SFMono-Regular",Menlo,monospace;text-transform:uppercase;color:var(--ink)}
+.splash .more-frame[open] summary{margin-bottom:8px}
+.splash .more-frame p{font-size:14px;line-height:1.6;margin:0 0 9px;color:var(--body-ink)}
+.splash .more-frame p:last-child{margin-bottom:0}
+
+/* Full-width Visual Highlight Reels (#highlights) */
+.splash .highlight-reels{grid-column:1/-1;margin-top:4px;scroll-margin-top:20px}
+.splash .reels-shell{background:var(--paper);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:20px 22px 24px;display:flex;flex-direction:column;gap:26px}
+.splash .reel-group{scroll-margin-top:20px}
+.splash .reel-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin:0 0 13px;padding-bottom:9px;border-bottom:2px solid var(--ink)}
+.splash .reel-pill{display:inline-block;font:bold 10.5px/1.3 ui-monospace,"SFMono-Regular",Menlo,monospace;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--orange);color:var(--ink)}
+.splash .reel-pill.r2{background:var(--teal);color:var(--paper)}
+.splash .reel-pill.r3{background:var(--lime);color:var(--ink)}
+.splash .reel-head h3{font-family:"Arial Black",system-ui,sans-serif;font-size:19px;margin:0;letter-spacing:-.3px;color:var(--ink)}
+.splash .reel-head p{margin:0;font-size:14px;line-height:1.5;color:var(--muted-ink);flex:1 1 280px}
+.splash .reel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.splash .reel-card{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.splash .reel-card:hover,.splash .reel-card:focus-within{transform:translateY(-2px);box-shadow:4px 4px 0 var(--orange);border-color:var(--orange-deep)}
+.splash .reel-shot{display:block;aspect-ratio:16/10;background:#162033;border-bottom:2px solid var(--ink);overflow:hidden}
+.splash .reel-shot.light{background:#f7f9fb}
+.splash .reel-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.splash .reel-shot img.px{image-rendering:pixelated}
+.splash .reel-shot img.contain{object-fit:contain;padding:4px}
+.splash .reel-copy{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.splash .reel-copy h4{margin:0;font-size:16px;line-height:1.25;font-weight:800;letter-spacing:-.2px}
+.splash .reel-copy h4 a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.splash .reel-copy h4 a:hover{background:var(--orange-soft)}
+.splash .reel-copy p{margin:0;font-size:13.5px;line-height:1.52;color:var(--body-ink)}
+.splash .reel-links{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px;font:600 11.5px/1.4 ui-monospace,"SFMono-Regular",Menlo,monospace}
+.splash .reel-links a{color:var(--orange-deep);text-decoration:underline;text-underline-offset:2px}
+.splash .reel-links a:hover{background:var(--yellow);color:var(--ink)}
+@media(max-width:860px){.splash .reel-grid{grid-template-columns:1fr}}
+
 @media(max-width:860px){
   .splash .act-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .splash .act-pill{border-bottom:1.5px dashed #b9a497}
