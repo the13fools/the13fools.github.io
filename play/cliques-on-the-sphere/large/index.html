@@ -39,6 +39,15 @@ p { max-width: 74ch }
 .mast nav a { color: var(--muted); font-size: .84rem; font-weight: 580; text-decoration: none }
 .mast nav a:hover { color: var(--violet); text-decoration: underline }
 .lede { display: grid; gap: 6px; padding-top: 4px }
+.lede-text { max-width: 68ch; font-size: 1.04rem; line-height: 1.55; margin-top: 4px }
+.how { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.how-step { display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "art num" "art title" "text text"; gap: 2px 12px; align-content: start;
+  padding: 12px 14px 14px; background: var(--pane); border: 1px solid var(--rule); border-radius: 10px }
+.how-step svg { grid-area: art; width: 44px; height: 44px; align-self: center }
+.how-num { grid-area: num; color: var(--violet); font: 650 .68rem/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; align-self: end }
+.how-step b { grid-area: title; font: 400 1.06rem/1.22 var(--display); letter-spacing: -.01em; align-self: start }
+.how-step p { grid-area: text; margin-top: 8px; font-size: .88rem; line-height: 1.55 }
+@media (max-width: 820px) { .how { grid-template-columns: 1fr } }
 .panel { background: var(--pane); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; min-width: 0; box-shadow: 0 1px 2px #2224310a, 0 10px 28px -18px #28223522 }
 .setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; align-items: end }
 .field { display: grid; gap: 4px; min-width: 0 }
@@ -224,6 +233,42 @@ footer p { max-width: none }
   <header class="lede">
     <div class="eyebrow">Energy Lab · S² to S¹² · up to 2,000 vertices</div>
     <h1>Planted clique by spherical gradient descent</h1>
+    <p class="lede-text">This lab looks for a hidden clique in a large random graph. It searches for an embedding of the graph’s vertices on a high-dimensional sphere in which the clique’s vertices end up close together. It runs in your browser and starts on its own.</p>
+    <ol class="how" aria-label="What the solver does">
+      <li class="how-step">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <g stroke="#c9c6d6" stroke-width="1.3"><line x1="8" y1="10" x2="12" y2="24"/><line x1="12" y1="24" x2="8" y2="38"/><line x1="8" y1="10" x2="28" y2="12"/><line x1="42" y1="8" x2="28" y2="12"/><line x1="42" y1="8" x2="36" y2="26"/><line x1="8" y1="38" x2="26" y2="42"/><line x1="26" y1="42" x2="22" y2="28"/><line x1="43" y1="40" x2="36" y2="26"/><line x1="43" y1="40" x2="26" y2="42"/><line x1="12" y1="24" x2="22" y2="28"/></g>
+          <g stroke="#e05a1c" stroke-width="1.6"><line x1="28" y1="12" x2="36" y2="26"/><line x1="36" y1="26" x2="22" y2="28"/><line x1="22" y1="28" x2="28" y2="12"/></g>
+          <g fill="#9aa0b4"><circle cx="8" cy="10" r="3"/><circle cx="42" cy="8" r="3"/><circle cx="8" cy="38" r="3"/><circle cx="26" cy="42" r="3"/><circle cx="43" cy="40" r="3"/><circle cx="12" cy="24" r="3"/></g>
+          <g fill="#e05a1c"><circle cx="28" cy="12" r="3.2"/><circle cx="36" cy="26" r="3.2"/><circle cx="22" cy="28" r="3.2"/></g>
+        </svg>
+        <span class="how-num">1 · The graph</span>
+        <b>A random graph with a hidden clique</b>
+        <p>Each dot in the view below is a vertex, and every pair of vertices is joined by an edge with probability ½. The edges are not drawn: the default 1,000 vertices have about 250,000. Among the vertices, <var>k</var> are all joined to one another (by default <var>k</var>&nbsp;=&nbsp;28). This planted clique is added by swapping edges, so every vertex keeps its degree and counting edges cannot find it.</p>
+      </li>
+      <li class="how-step">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="20" fill="#efedf5" stroke="#5a4787" stroke-width="1.3"/>
+          <ellipse cx="24" cy="24" rx="20" ry="6.5" fill="none" stroke="#5a478755"/>
+          <g fill="#9aa0b4"><circle cx="14" cy="14" r="2"/><circle cx="29" cy="11" r="2"/><circle cx="37" cy="21" r="2"/><circle cx="11" cy="28" r="2"/><circle cx="22" cy="35" r="2"/><circle cx="34" cy="34" r="2"/><circle cx="25" cy="22" r="2"/><circle cx="17" cy="21" r="2"/><circle cx="28" cy="40" r="2"/></g>
+          <g fill="#e05a1c"><circle cx="31" cy="28" r="2.3"/><circle cx="15" cy="36" r="2.3"/><circle cx="38" cy="14" r="2.3"/><circle cx="20" cy="9" r="2.3"/></g>
+        </svg>
+        <span class="how-num">2 · The solver</span>
+        <b>An embedding on a high-dimensional sphere</b>
+        <p>Every vertex starts at a random point on a sphere and moves by gradient descent on an energy built from the graph: joined pairs pull toward a small angle, the graph’s triangles shrink, and triples with no edges spread apart. The default sphere is S⁸, the unit sphere in nine dimensions; the Sphere buttons switch to S², S⁴ or S¹².</p>
+      </li>
+      <li class="how-step">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="20" fill="#efedf5" stroke="#5a4787" stroke-width="1.3"/>
+          <ellipse cx="24" cy="24" rx="20" ry="6.5" fill="none" stroke="#5a478755"/>
+          <g fill="#9aa0b4"><circle cx="14" cy="14" r="2"/><circle cx="37" cy="27" r="2"/><circle cx="11" cy="28" r="2"/><circle cx="22" cy="35" r="2"/><circle cx="34" cy="35" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="16" cy="21" r="2"/><circle cx="28" cy="40" r="2"/><circle cx="19" cy="9" r="2"/></g>
+          <g fill="#e05a1c"><circle cx="31" cy="12" r="2.3"/><circle cx="34.5" cy="15" r="2.3"/><circle cx="29.5" cy="16.5" r="2.3"/><circle cx="33.5" cy="19.5" r="2.3"/></g>
+        </svg>
+        <span class="how-num">3 · The test</span>
+        <b>Does the clique gather?</b>
+        <p>A clique is full of triangles, so its vertices should end up close together. The readouts measure this in the full space, not the 3-D picture: the mean angle between clique pairs compared with a random set of the same size, and the rank <var>R</var> of the first all-clique triangle when the graph’s triangles are sorted tightest first. Orange marks the clique and the default view centres on it, only so you can check; the descent never uses either.</p>
+      </li>
+    </ol>
   </header>
 
   <section class="panel" aria-label="Overview and energy summary">
