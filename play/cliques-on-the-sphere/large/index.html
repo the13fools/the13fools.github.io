@@ -233,7 +233,7 @@ footer p { max-width: none }
   <header class="lede">
     <div class="eyebrow">Energy Lab · S² to S¹² · up to 2,000 vertices</div>
     <h1>Planted clique by spherical gradient descent</h1>
-    <p class="lede-text">This lab looks for a hidden clique in a large random graph. It searches for an embedding of the graph’s vertices on a high-dimensional sphere in which the clique’s vertices end up close together. It runs in your browser and starts on its own.</p>
+    <p class="lede-text">This lab looks for a hidden clique in a random graph by embedding its vertices on a high-dimensional sphere.</p>
     <ol class="how" aria-label="What the solver does">
       <li class="how-step">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -243,8 +243,8 @@ footer p { max-width: none }
           <g fill="#e05a1c"><circle cx="28" cy="12" r="3.2"/><circle cx="36" cy="26" r="3.2"/><circle cx="22" cy="28" r="3.2"/></g>
         </svg>
         <span class="how-num">1 · The graph</span>
-        <b>A random graph with a hidden clique</b>
-        <p>Each dot in the view below is a vertex, and every pair of vertices is joined by an edge with probability ½. The edges are not drawn: the default 1,000 vertices have about 250,000. Among the vertices, <var>k</var> are all joined to one another (by default <var>k</var>&nbsp;=&nbsp;28). This planted clique is added by swapping edges, so every vertex keeps its degree and counting edges cannot find it.</p>
+        <b>A hidden clique</b>
+        <p>Each pair of the 1,000 vertices is joined with probability ½. Hidden among them are 28 vertices all joined to each other.</p>
       </li>
       <li class="how-step">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -254,8 +254,8 @@ footer p { max-width: none }
           <g fill="#e05a1c"><circle cx="31" cy="28" r="2.3"/><circle cx="15" cy="36" r="2.3"/><circle cx="38" cy="14" r="2.3"/><circle cx="20" cy="9" r="2.3"/></g>
         </svg>
         <span class="how-num">2 · The solver</span>
-        <b>An embedding on a high-dimensional sphere</b>
-        <p>Every vertex starts at a random point on a sphere and moves by gradient descent on an energy built from the graph: joined pairs pull toward a small angle, the graph’s triangles shrink, and triples with no edges spread apart. The default sphere is S⁸, the unit sphere in nine dimensions; the Sphere buttons switch to S², S⁴ or S¹².</p>
+        <b>Descent on a sphere</b>
+        <p>Vertices start at random points on S⁸ and descend an energy that shrinks the graph’s triangles and spreads out empty triples.</p>
       </li>
       <li class="how-step">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -266,7 +266,7 @@ footer p { max-width: none }
         </svg>
         <span class="how-num">3 · The test</span>
         <b>Does the clique gather?</b>
-        <p>A clique is full of triangles, so its vertices should end up close together. The readouts measure this in the full space, not the 3-D picture: the mean angle between clique pairs compared with a random set of the same size, and the rank <var>R</var> of the first all-clique triangle when the graph’s triangles are sorted tightest first. Orange marks the clique and the default view centres on it, only so you can check; the descent never uses either.</p>
+        <p>Clique vertices share many triangles, so they should cluster. Orange marks the clique for checking only; the descent never sees it.</p>
       </li>
     </ol>
   </header>
