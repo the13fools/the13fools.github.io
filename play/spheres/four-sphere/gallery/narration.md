@@ -1,6 +1,6 @@
 # Exotic four-spheres · narration script
 
-Running time 3:47 · Read the paragraphs aloud. Italics give direction for the picture.
+Running time 4:00 · Read the paragraphs aloud. Italics give direction for the picture.
 
 All the examples have the topology of S⁴. The models record construction steps, with no claim that these shapes embed the four-manifolds. E denotes the Yamabe paper’s X. We reserve X here for the Alpöge–Claude construction.
 
@@ -8,103 +8,103 @@ All the examples have the topology of S⁴. The models record construction steps
 
 *Open on the finished E. Read the picture as an assembly diagram.*
 
-Imagine a space you can match point for point with the ordinary four-sphere, continuously in both directions. If no such match works smoothly in both directions, you have an exotic four-sphere.
+Think of a perfectly good map for finding your way around. Now ask if you can also use it to do calculus, in both directions. For an exotic sphere every possible map to the ordinary sphere fails that second test.
 
 ## 0:14 – 0:26 · Find the eight faces
 
 *Strip away the colored parts. Count the eight dark sockets on the pale core.*
 
-Start with a complex surface. It takes four real coordinates to describe a point locally. Trim its ends. Each dot marks a whole three-dimensional face of the piece we keep.
+An ordinary sphere has two directions to move on its surface. Here we have four. The pale ball stands for a piece of this four-dimensional world. Each dark spot stands for a three-dimensional face.
 
 ## 0:26 – 0:39 · Pair the faces
 
 *Attach A, B, C and D′ in order. The pairs are 0–1, 2–6, 3–5 and 4–7.*
 
-Each bridge represents a four-dimensional bar. Three bars use a surface shaped like a pair of pants. Bar C uses a torus with a hole. Four boundaries remain.
+Join the spots two at a time. Each bridge represents a four-dimensional piece called a bar. The way the bridges fit matters. Even after the last bridge goes on, there are four openings.
 
 ## 0:39 – 0:53 · Fill a circle with a disk
 
-*Bring in four gold rings. Each stands for a cap T² × D² attached along T² × S¹.*
+*Each gold ring marks a cap. Two coordinates choose the hoop and two locate a point inside its disk.*
 
-Each boundary is a product of three circles. Take the prescribed circle and stretch a disk across it, like skin across a drum. Do that at every point of the other two circles. That makes one cap.
+Picture a wire hoop. Stretch a soap film across it and a loop can slide inwards to a point. Here we do that for a whole family of hoops at each opening. Each gold ring stands for one finished cap.
 
-## 0:53 – 1:07 · Two separate tests
+## 0:53 – 1:12 · Two separate tests
 
-*Hold on the closed space E. Show π₁ = 1 and χ = 2, then P(0) = 0 and P(1) ≠ 0.*
+*The two tests ask whether this is a sphere topologically and whether it matches the ordinary sphere smoothly.*
 
-With all four caps in place, every loop can shrink to a point. Together with the Euler characteristic of two, this leads to a topological sphere. A signed count of solutions to equations distinguishes it smoothly from the ordinary sphere.
+After the caps go on, every loop can shrink. More work shows the space is topologically a sphere. Now count solutions of differential equations, with plus and minus signs. On the ordinary sphere they cancel. Here they don’t.
 
-## 1:07 – 1:21 · Join two copies
+## 1:12 – 1:26 · Join two copies
 
 *Move the two copies together. The gold collar marks the joined S³ boundaries.*
 
 Try it first with two hollow globes. Cut a disk from each surface and sew the rims together. You still have a sphere. In four dimensions we cut out open four-balls and join their three-sphere boundaries.
 
-## 1:21 – 1:32 · Read the # sign
+## 1:26 – 1:37 · Read the # sign
 
 *Hold on E # E. Read the symbol aloud as “connected sum.”*
 
 Two copies, one join, one connected space. The symbol between the two E’s means connected sum. The neck is just a reminder of the operation. You could redraw it much thinner.
 
-## 1:32 – 1:44 · Could the list repeat?
+## 1:37 – 1:49 · Could the list repeat?
 
 *Compare one copy with three. Assume for a moment that they match smoothly and preserve orientation.*
 
 Suppose one copy matched three smoothly, preserving orientation. Add two copies to both sides. Three would match five. Do it again, and five would match seven. One coincidence would force infinitely many.
 
-## 1:44 – 1:59 · Why every copy counts
+## 1:49 – 2:04 · Why every copy counts
 
 *Keep the three-copy example in view. Advance the hypothetical list 1, 3, 5, 7, …*
 
 The signed count is a polynomial in the number of copies. It changes between zero copies and one, so it cannot take a single value infinitely often. The same argument works for any gap. The paper also rules out a match that reverses orientation.
 
-## 1:59 – 2:13 · Change the ingredients
+## 2:04 – 2:18 · Change the ingredients
 
 *Replace two plain bars with coral knot symbols. Show a representative ingredient of Y₁.*
 
 Here’s another way to get infinitely many spheres. This time, change the bars themselves. Imagine drilling two parallel knotted tunnels through a lump of clay. Take the remaining clay times a circle. That makes a knot bar.
 
-## 2:13 – 2:26 · What does the subscript mean?
+## 2:18 – 2:31 · What does the subscript mean?
 
 *Hold the coral symbol. It labels a group, with no specified number of summands.*
 
 Two knot bars, two fixed bars and four caps complete each new building block. The authors join selected blocks into a sum called Y one. The subscript names the group. It tells us nothing about its size.
 
-## 2:26 – 2:41 · Compare the lists
+## 2:31 – 2:46 · Compare the lists
 
 *Switch to violet. Contrast the labels {1} and {2}. Neither the color nor the drawn crossings specify the actual knots.*
 
 Y two uses a separate list of ingredients. The separation theorem distinguishes sums that share no group labels. So Y one and Y two are smoothly different. Compare Y one with two copies of itself, though, and that test gives no answer.
 
-## 2:41 – 2:54 · Start with two sheets
+## 2:46 – 2:59 · Start with two sheets
 
 *Switch to the Alpöge–Claude construction. Use two globes for the copies and gold for the fixed torus.*
 
-Alpöge and Claude start with two trimmed pieces. They match sixteen faces in pairs and add four caps. There’s a symmetry that exchanges the copies. A whole torus stays fixed under that exchange.
+Start afresh with two copies. Pair their faces and close the remaining openings. Now swap the copies. Most points move to a partner, but a whole doughnut-shaped surface stays exactly where it was.
 
-## 2:54 – 3:06 · Identify exchanged points
+## 2:59 – 3:11 · Identify exchanged points
 
-*Bring the two symbols together. In a disk transverse to the fixed torus, the local map is z ↦ z².*
+*Bring the two symbols together. Look across the fixed surface. The angle doubles while the two points merge.*
 
-Now treat each pair of exchanged points as one point. Close to the fixed torus, picture the hands of a clock. Doubling the angle sends opposite hands to the same place. The center stays put.
+Imagine two opposite hands of a clock. Give them a half turn. They’ve traded places. If we count them as one pair, we’re already back where we started. We merge partners this way all along the doughnut.
 
-## 3:06 – 3:18 · Find the old rim
+## 3:11 – 3:23 · Find the old rim
 
 *Hold one of the three boundary coordinates fixed. Trace the small circle μ on the remaining torus.*
 
-Cut out a neighborhood of that torus. Before we change anything, the rim of a little disk goes once around the tube. We’ve held one coordinate still so you can see the other two.
+Cut out a thick layer around the doughnut. Think of slicing a bagel across the tube. The edge of the cut is a little circle. That’s the old rim of a disk.
 
-## 3:18 – 3:32 · Give the disk a new rim
+## 3:23 – 3:37 · Give the disk a new rim
 
-*Trace −t₂ + 3μ. Dashes continue the line across the far side.*
+*Look for one continuous loop. Dashes continue the line across the far side.*
 
-Follow the gold line. Three turns around the tube, one backward trip the long way around. That’s one closed loop. Glue the neighborhood back so the edge of the new disk follows precisely that loop. This gives X.
+Trace the new rim in gold. It winds three times around the tube while going once backward around the big hole. Glue the layer back so this single loop now bounds the disk.
 
-## 3:32 – 3:47 · What can we conclude?
+## 3:37 – 4:00 · What can we conclude?
 
 *Hold the completed winding. Compare X with E in the gallery.*
 
-If X were smoothly standard, a comparison of solution counts would force one number to be both zero and nonzero. That rules out the standard sphere. It still leaves a good question. Could X match E smoothly? These arguments don’t decide.
+Suppose X matched the ordinary sphere smoothly. That would let us compare their geometries. Two calculations would give incompatible answers for the same number. It must be zero, and it cannot be zero. So the match cannot exist. Could X match E? We still don’t know from these tests.
 
 ## Reading for the narrator
 

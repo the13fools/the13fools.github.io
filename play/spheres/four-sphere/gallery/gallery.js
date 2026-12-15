@@ -75,13 +75,13 @@ function annotate(i,t){
   const step=Math.min(3,Math.floor(t*5));
   if(i===2)return ['A   0 ↔ 1','B   2 ↔ 6','C   3 ↔ 5','D′   4 ↔ 7'][step];
   if(i===3)return 'Cap '+(step+1)+' / 4';
-  if(i===4)return t<.52?'π₁ = 1    χ = 2':'P(0) = 0    P(1) ≠ 0';
+  if(i===4)return t<.52?'Every loop shrinks':'Zero vs. nonzero';
   if(i===7 || i===8){
     const n=i===7?Math.min(2,Math.floor(3*t)):Math.min(3,Math.floor(4*t));
     return 'If   '+['1E ≅ 3E','3E ≅ 5E','5E ≅ 7E','7E ≅ 9E   …'][n];
   }
   if(i===11)return '{1} ∩ {2} = ∅';
-  if(i===13)return 'z  ↦  z²';
+  if(i===13)return 'Double the angle';
   if(i===15)return 'Turns around tube   '+Math.min(3,Math.floor(t*3.45))+' / 3';
   return '';
 }
