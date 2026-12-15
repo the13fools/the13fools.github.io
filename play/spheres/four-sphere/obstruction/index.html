@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not a hole: what is the obstruction? · Four-sphere</title>
+  <link rel="stylesheet" href="../families/atlas.css">
+  <link rel="stylesheet" href="obstruction.css">
+  <link rel="stylesheet" href="../nav.css">
+</head>
+<body>
+<div class="series-bar" role="navigation" aria-label="Four-sphere pages">
+  <a class="series-home" href="../../">← Spheres &amp; knots</a>
+  <div class="series-steps">
+    <a href="../index.html">4-sphere</a>
+    <a href="../film/index.html">Film</a>
+    <a href="../gallery/index.html">Gallery</a>
+    <a href="../families/index.html">Families</a>
+    <a href="../families/comparison.html">E vs. X</a>
+    <a href="index.html" aria-current="page">Obstruction</a>
+  </div>
+</div>
+<header>
+  <a class="brand" href="../index.html#compare">
+    <svg viewBox="-25 -25 50 50" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle r="21"/><ellipse rx="21" ry="8" transform="rotate(28)"/><ellipse rx="21" ry="8" transform="rotate(-28)"/>
+      <ellipse rx="8" ry="21"/><circle cx="18" cy="-10" r="3.5" fill="#d66032" stroke="white"/>
+    </svg>What is the obstruction?
+  </a>
+  <nav><a href="#why">Three pictures ↓</a><a href="#sources">Sources ↓</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Not a hole: what is the <em>obstruction</em>?</h1>
+    <p>Every hole-detecting invariant—homotopy, homology, Euler characteristic—agrees on standard and exotic S⁴. Three complementary pictures explain what actually differs, from most concrete to most causal.</p>
+  </section>
+  <nav class="tabs" aria-label="Three pictures of the obstruction">
+    <a href="#surfaces"><span>01</span> Surface permissions</a>
+    <a href="#cork"><span>02</span> The cork</a>
+    <a href="#whitney"><span>03</span> The 2+2=4 traffic jam</a>
+  </nav>
+
+  <section id="viewer" aria-label="Interactive obstruction model">
+    <div class="toolbar">
+      <div><h2 id="prompt"></h2><p id="instruction"></p></div>
+      <div class="switch" id="submodes" role="group" aria-label="View option"></div>
+    </div>
+
+    <div class="panels" id="dualPanels">
+      <article>
+        <div class="diagram obs-stage"><canvas id="leftCanvas" role="img"></canvas><span class="tag">A</span><span class="badge" id="leftBadge"></span></div>
+        <div class="expression" id="leftLabel"></div>
+        <div class="subcaption" id="leftSub"></div>
+      </article>
+      <article>
+        <div class="diagram obs-stage"><canvas id="rightCanvas" role="img"></canvas><span class="tag">B</span><span class="badge exotic" id="rightBadge"></span></div>
+        <div class="expression" id="rightLabel"></div>
+        <div class="subcaption" id="rightSub"></div>
+      </article>
+    </div>
+
+    <div class="single-panel" id="singlePanel" hidden>
+      <div class="diagram obs-stage wide"><canvas id="singleCanvas" role="img"></canvas><span class="badge" id="singleBadge"></span></div>
+      <div class="expression" id="singleLabel"></div>
+      <div class="subcaption" id="singleSub"></div>
+    </div>
+
+    <div class="controls-bar">
+      <button class="dark" id="playBtn">Play</button>
+      <label class="slider-wrap" id="sliderWrap">
+        <span id="sliderLabel">Flatten</span>
+        <input id="scrub" type="range" min="0" max="100" step="1" value="0">
+        <output id="scrubOut" for="scrub">0%</output>
+      </label>
+      <div class="quick-btns" id="quickBtns"></div>
+      <button id="resetBtn">↺ Reset view</button>
+    </div>
+
+    <div class="verdict" aria-live="polite" aria-atomic="true">
+      <div><small id="vLeftHead">Topology</small><b id="vLeft"></b></div>
+      <div><small id="vMidHead">Smooth structure</small><b id="vMid"></b></div>
+      <p id="vReason"></p>
+    </div>
+  </section>
+
+  <section class="lesson" id="why" data-page="surfaces">
+    <div>
+      <small>Surface-drawing permissions</small>
+      <h2>The drawing that won’t flatten</h2>
+      <p>What does a smooth structure actually control? It governs which smooth two-dimensional membranes can be embedded inside the four-manifold—and how cheaply. Same underlying room, different laws about what surfaces can be inscribed inside it.</p>
+      <p><b>Why the loop must be global.</b> Locally, every point of an exotic S⁴ still sits inside a small coordinate chart diffeomorphic to ordinary ℝ⁴. A loop that bounds a smooth disk inside a tiny ball still bounds one locally. The obstruction only appears <em>globally</em>—for example, when spanning a loop on the equator S³ across the entire complement X ∖ B⁴, or comparing closed surfaces across the whole manifold.</p>
+    </div>
+    <div>
+      <small>From intuition to the preprint</small>
+      <h2>What the lasagna module counts</h2>
+      <p>Switch to <b>Closed torus pairs</b> above to see the exact mechanism used in the December 2026 Khovanov preprint. On standard S⁴, removing a point leaves ℝ⁴, so any finite collection of tori fits inside one smooth ball and collapses to a multiple of the empty surface (dimension 1).</p>
+      <p>On the selected knot-bar spheres X, the parallel torus pairs F₀, F₁, F₂, … stay linearly independent in the rational skein lasagna module—an infinite ledger of smooth surface classes where standard S⁴ has only one.</p>
+      <p><a href="../film/index.html#pairs">Watch the torus pairs in the film →</a></p>
+    </div>
+  </section>
+
+  <section class="lesson" data-page="cork" hidden>
+    <div>
+      <small>A knot in the sewing, not the fabric</small>
+      <h2>Gathered into one contractible patch</h2>
+      <p>By the cork theorem (Curtis–Freedman–Hsiang–Stong; Matveyev), any two homeomorphic simply connected closed smooth 4-manifolds—including standard and exotic S⁴—differ by cutting out a single compact <em>contractible</em> submanifold W (a cork) and regluing it by a smooth involution τ on its boundary ∂W.</p>
+      <p>Contractible means W has no holes and no homology: topologically it can be squashed to a point. Yet the boundary twist τ, completely smooth on ∂W, cannot be extended smoothly across the interior of W.</p>
+    </div>
+    <div>
+      <small>Why hole detectors stay silent</small>
+      <h2>No local residue anywhere</h2>
+      <p>Because W is contractible, replacing the sewing along ∂W never changes π₁, H₂, or the Euler characteristic. Every algebraic-topology gauge reads identical values before and after the twist.</p>
+      <p>The entire exotic difference is a torsion in how a topologically trivial region is attached. The 3D animation above is a lower-dimensional schematic of that phenomenon: rotating the boundary collar smoothly while the interior grid refuses to comb flat without a crease.</p>
+      <p><a href="../families/comparison.html">Compare two boundary fillings (E vs. X) →</a></p>
+    </div>
+  </section>
+
+  <section class="lesson" data-page="whitney" hidden>
+    <div>
+      <small>Why dimension 4 specifically</small>
+      <h2>Where the Whitney trick jams</h2>
+      <p>When two smooth surfaces intersect in an unwanted pair of opposite-sign points, you try to cancel them by sliding one sheet across a guiding disk—the <b>Whitney move</b>. In dimensions 5 and above, a generic 2-disk misses everything, so the cancellation succeeds cleanly.</p>
+      <p>In dimension 4, 2 + 2 = 4: the guiding disk generically stabs itself or the sheets at isolated points. Trying to fix those new intersections requires more disks, recursing forever into a <b>Casson tower</b>. Freedman proved the infinite tower converges topologically; Donaldson proved it genuinely fails smoothly.</p>
+    </div>
+    <div>
+      <small>Congestion, not substance</small>
+      <h2>Why adding S² × S² dissolves the jam</h2>
+      <p>The telltale sign that exoticness is dimensional congestion is <b>Wall’s stabilization theorem</b>: taking the connected sum of any exotic 4-sphere with enough copies of S² × S² makes it diffeomorphic to the stabilized standard sphere.</p>
+      <p>Adding S² × S² opens extra smooth lanes so colliding strands can step around each other and cancel—just as a knotted circle unknots in 4D. (How many copies of S² × S² suffice in general remains open.) Invariants that survive before stabilization have to detect the jam without widening the road.</p>
+      <p><a href="../families/index.html#topology">See S² × S² in the families atlas →</a></p>
+    </div>
+  </section>
+
+  <div class="series-pager" role="navigation" aria-label="Adjacent pages">
+    <a href="../families/comparison.html">← E vs. X</a>
+    <a class="next" href="../../">Spheres &amp; knots →</a>
+  </div>
+
+  <footer id="sources">
+    <h2>Scope and references</h2>
+    <p>These 3D models are lower-dimensional geometric schematics illustrating global smooth obstructions in dimension 4. They do not embed exotic 4-spheres in ℝ³ or compute slice genus or lasagna homology directly.</p>
+    <ul>
+      <li><b>Cork theorem:</b> Curtis–Freedman–Hsiang–Stong (1996) and Matveyev (1996) on contractible cork twists between h-cobordant smooth 4-manifolds.</li>
+      <li><b>Whitney trick, Casson towers &amp; stabilization:</b> Wall (1964) on S² × S² stabilization; Freedman (1982) on topological convergence; Donaldson (1983) on smooth failure.</li>
+      <li><b>Skein lasagna detection:</b> <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-head.tex#L18-L49" target="_blank" rel="noopener">Exotic four-spheres detected by Khovanov homology</a> (December 2026 preprint, Theorem 1.1).</li>
+    </ul>
+  </footer>
+</main>
+<script src="../../khovanov/three.min.js"></script>
+<script src="obstruction.js"></script>
+</body>
+</html>

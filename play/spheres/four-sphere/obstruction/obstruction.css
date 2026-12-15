@@ -1,0 +1,124 @@
+/* Focused styles layered on ../families/atlas.css */
+.obs-stage{
+  height:clamp(245px,31vh,350px);
+}
+.obs-stage.wide{
+  height:clamp(270px,36vh,390px);
+}
+.single-panel{
+  background:radial-gradient(#92aaa334 .75px,transparent .9px) 50% 50% / 17px 17px,linear-gradient(#f6f8f3,#fafbf7);
+  border-block:1px solid var(--rule);
+  padding:0 18px 18px;
+}
+.badge{
+  position:absolute;
+  right:10px;
+  top:14px;
+  font:600 12px/1.25 ui-monospace,monospace;
+  padding:4px 9px;
+  border-radius:999px;
+  background:#e6f2ed;
+  color:var(--teal);
+  border:1px solid #c3dcd3;
+  pointer-events:none;
+}
+.badge.exotic{
+  background:#faece3;
+  color:var(--rust);
+  border-color:#e8c9b8;
+}
+.subcaption{
+  text-align:center;
+  font-size:14px;
+  color:var(--muted);
+  margin-top:4px;
+  min-height:1.5em;
+}
+.controls-bar{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  padding:14px 24px;
+  background:#fffffc;
+}
+.slider-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1;
+  min-width:190px;
+  font-size:14px;
+  font-weight:550;
+  color:var(--ink);
+}
+.slider-wrap input{
+  flex:1;
+  min-width:80px;
+  accent-color:var(--teal);
+  cursor:pointer;
+}
+.slider-wrap output{
+  font:13.5px ui-monospace,monospace;
+  color:var(--muted);
+  min-width:4.5ch;
+  text-align:right;
+}
+.quick-btns{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.quick-btns button[aria-pressed="true"]{
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#fff;
+}
+#playBtn{
+  min-width:96px;
+}
+#resetBtn{
+  margin-left:auto;
+  background:none;
+  border:0;
+  color:var(--teal);
+  padding:0 4px;
+}
+#resetBtn:hover{
+  background:none;
+  color:var(--rust);
+}
+#vMid.different{
+  color:var(--rust);
+}
+@media(max-width:740px){
+  .controls-bar{
+    padding:12px 14px;
+    gap:8px 10px;
+  }
+  .obs-stage{
+    height:clamp(175px,44vw,240px);
+  }
+  .obs-stage.wide{
+    height:clamp(220px,56vw,300px);
+  }
+  .panels .tag{
+    display:none;
+  }
+  .badge{
+    top:6px;
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+    white-space:nowrap;
+    font-size:10.5px;
+    padding:3px 7px;
+  }
+  .subcaption{
+    font-size:12.5px;
+  }
+  #resetBtn{
+    margin-left:0;
+  }
+}
