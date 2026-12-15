@@ -7,8 +7,13 @@ Film.register({
   cues:[
     [0,'Two knot bars and two fixed bars attach to one central piece.'],
     [14,'Follow the first boundary circuit. Watch both directions on the torus.'],
+    [26,'From 06 to 57 we travel through bar 67. Remember this passage as d.'],
+    [38,'The seam at 5 takes us from 57 to 05. Watch the two colored directions change.'],
+    [50,'Bar 03 takes us home. Call this passage a. Our trip used d followed by a.'],
     [63,'The basis comes back unchanged. The construction specifies how to identify the returning torus.'],
-    [76,'Fill the rim at every torus point. The resulting cap is T² × D².']
+    [70,'Fix the gold point p. Its trip around the circuit traces the separate circle on the right.'],
+    [76,'Fill that circle with a disk. Both colored directions on the torus stay in place.'],
+    [82,'The blue point q gets a disk too. Do this at every torus point to make the cap T² × D².']
   ],
   mount({ root, camera, overlay }) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -239,7 +244,7 @@ Film.register({
 
       // Separate boundary-circuit rim: p travels around S¹ during s in [14, 62];
       // at s >= 76 the separate rim fills with D²; at s >= 82 a second point q gets its own disk.
-      const trip = Film.ramp(s, 14, 62);
+      const trip = state.step >= 4 ? 1 : (state.step + Film.ramp(s,14+12*state.step,26+12*state.step))/4;
       const ang = tau * trip;
       const px = rimCx + rimR * Math.sin(ang), py = rimCy - rimR * Math.cos(ang);
       rimP.setAttribute('cx', px.toFixed(1));

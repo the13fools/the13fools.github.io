@@ -10,14 +10,14 @@
 <header>
   <div><a href="../../" style="display:inline-block;margin-bottom:6px;text-decoration:none">← Spheres &amp; knots</a><br><small>Four-spheres &nbsp; / &nbsp; Film study</small>
   <h1>What survives the filling?</h1></div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap"><a href="../index.html">4-sphere applet ↗</a><a href="../film-plan.html">Read the film plan ↗</a></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap"><a href="../index.html">4-sphere applet ↗</a><a href="../families/index.html">Infinite families ↗</a><a href="../film-plan.html">Read the film plan ↗</a></div>
 </header>
 <main>
   <aside>
     <label for="jump">Chapters</label>
     <select id="jump"></select>
     <nav id="list" aria-label="Chapters"></nav>
-    <p class="legend">Solid dots mark playable scenes. Open circles mark storyboards.</p>
+    <p class="legend">Start anywhere. Play continues into the next chapter.</p>
   </aside>
   <section>
     <div class="bar"><h2 id="chapter"></h2><span id="kind"></span></div>
@@ -40,12 +40,42 @@
       <div id="controls"></div>
     </div>
     <p id="hint"></p>
+    <div id="notes">
+      <details data-for="washer height">
+        <summary>What counts as shrinking the loop?</summary>
+        <p>Every point of the thread must stay in the green material throughout the motion. With the hole open, projecting the thick washer straight down would turn any successful contraction into one on the original flat washer. The flat loop winds once around the missing center, so that cannot happen.</p>
+      </details>
+      <details data-for="compass">
+        <summary>Why compare two loops with four empty collections?</summary>
+        <p>Each empty collection scores 1. Four copies add to 4. Two separate loops multiply their scores to give (−2 cos θ)². At 0° both answers are 4. A single disagreement at 90° rules out equality.</p>
+        <p>The crossing test uses f(n) = −2 cos(nθ) for a winding of n turns. The three terms are f(m)f(n), f(m + n) and f(m − n). Their sum vanishes by cosine addition. The film shows m = n = 1. <a href="../film-plan.html#proof">See the lower-dimensional calculation</a>.</p>
+      </details>
+      <details data-for="clay clock">
+        <summary>Where can the gold point travel?</summary>
+        <p>The remaining clay is H(K). The two dark paths show tunnel walls. The orange route stays in the clay outside both tunnels. Each tunnel has two ends, and the four openings belong to a single connected boundary.</p>
+        <p>A location in the knot bar needs a clay point and an angle. The same point at 0° and 360° describes one location. The open trefoil illustrates the construction. Its parallel copies are schematic. The <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-geometry.tex#L579-L596" target="_blank" rel="noopener">construction in §2</a> specifies how the second strand winds around the first.</p>
+      </details>
+      <details data-for="seam caps">
+        <summary>Which circle gets filled, and what does that prove?</summary>
+        <p>Hold p fixed on the torus. Its trip around the circuit traces the extra circle in T² × S¹. A disk fills this circle at every p. In circuit 0 the passage from 06 to 57 uses bar 67, called d. The passage from 05 back to 03 uses bar 03, called a. That gives the rim word da.</p>
+        <p>After the fillings every loop contracts. Separately, the four-holed sphere and the pair of pants have Euler characteristics −2 and −1. Their product gives 2 for the bundle. The remaining contributions vanish.</p>
+        <p>Duality gives the homology of a sphere. Simple connectivity then gives a homotopy sphere, and Freedman’s theorem identifies its topology. The smooth question remains open at this step. <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-geometry.tex#L637-L650" target="_blank" rel="noopener">Read the end of §2</a>.</p>
+      </details>
+      <details data-for="pairs gluing">
+        <summary>What is being counted? Where does the proof enter?</summary>
+        <p>Fⱼ is a configuration of j opposite pairs, or 2j tori. We count how many configurations remain linearly independent after applying all the local replacement rules. This is a question about a vector space called the rational skein lasagna module. Both underlying manifolds have dimension four.</p>
+        <p>The matrix G records transport around a loop on a cut piece. It plays a different role from the matrix that tracked directions on the torus. Reversing the loop gives G⁻¹. The two traces multiply to give t.</p>
+        <p>For the chosen satellite knots the preprint establishes variation of t. Its first injection keeps the powers independent on Z. The second preserves their images when O is attached. The graph illustrates the final algebra step with sample values. The film does not solve the knot matching equations.</p>
+        <p><a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-head.tex" target="_blank" rel="noopener">Theorem 1.1 and the two gluing steps</a> · <a href="../families/index.html">Explore the infinite families</a></p>
+      </details>
+    </div>
   </section>
 </main>
 <script src="../../khovanov/three.min.js"></script>
 <script src="../model.js"></script>
 <script src="film.js"></script>
 <script src="washer.js"></script>
+<script src="clay.js"></script>
 <script src="scenes/01-washer.js"></script>
 <script src="scenes/02-height.js"></script>
 <script src="scenes/03-compass.js"></script>

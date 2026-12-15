@@ -1,5 +1,5 @@
 // Shared reference implementation for scenes 01 and 02.
-// Model coordinates: XY sheet, +Z points toward the viewer. The route sits on the top face.
+// Model coordinates: XY sheet, +Z points toward the viewer. The route can descend into the body.
 const Washer = (() => {
   const inner = 0.47, outer = 1, slack = 0.8;
   function sample({ pull, filled, height = 0, tilt = 0, turn = 0 }, edits) {
@@ -10,6 +10,9 @@ const Washer = (() => {
     const radius = filled ? desired : Math.max(inner + 0.022, desired);
     return {
       pull, filled, height, tilt, turn, radius,
+      beadRadius: filled ? .046 : Math.min(.046,radius-inner-.005),
+      explanation: filled ? 'Pull the thread across the filled center. It can now shrink all the way to a point.' :
+        'Try pulling the loop to the rim. Adding height leaves the central tunnel open.',
       detail: radius === 0 ? 'Contracted to a point' :
         !filled && desired <= inner + 0.022 + 1e-9 ? 'Stopped at the rim' : filled ? 'Disk in place' : 'Hole open'
     };
@@ -40,7 +43,9 @@ const Washer = (() => {
 
   function mount({ root }) {
     const body = new THREE.Group(), plug = new THREE.Group();
-    body.add(ribbon(inner,0,outer,0,0x91d4be),
+    const top = ribbon(inner,0,outer,0,0x91d4be);
+    top.material.transparent=true;
+    body.add(top,
              ribbon(outer,0,outer,-1,0x379685),
              ribbon(inner,-1,inner,0,0x27716a), plug);
     plug.add(ribbon(0,0,inner,0,0x5fc0a5));
@@ -55,15 +60,19 @@ const Washer = (() => {
       new THREE.MeshStandardMaterial({color:0xffbb22,roughness:0.42}));
     root.add(body,thread,bead);
     // Geometry is allocated once. All transforms are overwritten on every seek.
-    return function draw({radius,filled,height,turn,tilt}) {
+    return function draw({radius,filled,height,turn,tilt,beadRadius,depth=0}) {
       root.rotation.x = -tilt;
       root.position.y = height * Math.sin(tilt)/2;
       body.scale.z = Math.max(0.001,height);
       plug.visible = filled;
       thread.visible = radius > 0.002;
       thread.scale.setScalar(radius);
-      thread.position.z = 0.022;
-      bead.position.set(radius*Math.cos(turn),radius*Math.sin(turn),0.042);
+      const z=.022*(1-depth)-height*.56*depth;
+      top.material.opacity=1-.79*depth;
+      top.material.depthWrite=depth===0;
+      thread.position.z=z;
+      bead.scale.setScalar(beadRadius/.046);
+      bead.position.set(radius*Math.cos(turn),radius*Math.sin(turn),z);
     };
   }
   return { sample, mount, controls, inner, outer };

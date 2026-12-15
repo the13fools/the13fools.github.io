@@ -262,14 +262,16 @@ function fillComparePairs(){
   const n=Number($('cmpPairs').value);
   $('cmpJ').textContent=n;
   $('cmpSummary').textContent=n
-    ?`Both caps carry the same ${2*n} parallel tori (${n} opposite ${n===1?'pair':'pairs'}, F${n}). Standard S⁴ collapses every Fⱼ to c·F₀ inside one smooth 4-ball; selected X(K(p₁), K(p₂)) keeps 1, t, …, tʲ independent.`
-    :'With 0 pairs, both start at the empty surface class F₀.';
+    ?`Each view shows F${'₀₁₂₃'[n]} with ${2*n} tori. Counting from F₀ through F${'₀₁₂₃'[n]}, we get one independent class on standard S⁴ and ${n+1} on the selected X.`
+    :'Both views start with the empty surface F₀. Add one pair to compare the two calculations.';
   if(!cmpStdPairs||!cmpExPairs)return;
   dispose(cmpStdPairs);dispose(cmpExPairs);
   for(let i=0;i<2*n;i++){
     const pos=i%2===0,color=pos?teal:red,off=i-(2*n-1)/2;
-    torus(cmpStdPairs,.058,off*Math.min(.14,.42/(2*n)),color,.26,false);
-    torus(cmpExPairs,.026,off*Math.min(.06,.18/(2*n)),color,.11,false);
+    // Leave a gap between neighbors and keep the stack inside the gold rim.
+    const spacing=Math.min(.14,.48/(2*n));
+    torus(cmpStdPairs,.38*spacing,off*spacing,color,.26,false);
+    torus(cmpExPairs,.16*spacing,off*.42*spacing,color,.086,false);
   }
   cmpStd.paint();cmpExotic.paint();
 }
@@ -299,18 +301,14 @@ function initCompare(){
   const eRoot=cmpExotic.groups[0];
   eRoot.add(wireOrb(.88,0x4b7b74,.44));
   eRoot.add(new THREE.Mesh(new THREE.SphereGeometry(.22,28,18),new THREE.MeshStandardMaterial({color:0xdfeae4,roughness:.58})));
-  const knot=(p,q,r,w,col,ph)=>{
-    const pts=Array.from({length:160},(_,i)=>{const t=tau*i/160,rad=r+.11*Math.cos(q*t+ph);return V(rad*Math.cos(p*t),rad*Math.sin(p*t),.11*Math.sin(q*t+ph))});
-    tube(eRoot,pts,true,w,col,false);
-  };
   const b0=new THREE.Group();b0.position.set(-.33,.03,.05);b0.rotation.set(.55,.45,.2);
   const b1=new THREE.Group();b1.position.set(.33,-.03,-.05);b1.rotation.set(-.48,-.4,-.25);
   const addKnot=(grp,p,q,r,w,col,ph)=>{
     const pts=Array.from({length:160},(_,i)=>{const t=tau*i/160,rad=r+.11*Math.cos(q*t+ph);return V(rad*Math.cos(p*t),rad*Math.sin(p*t),.11*Math.sin(q*t+ph))});
     tube(grp,pts,true,w,col,false);
   };
-  addKnot(b0,2,5,.23,.030,teal,0);addKnot(b0,2,5,.23,.023,'#2f9b8f',.55);
-  addKnot(b1,2,7,.24,.026,red,0);addKnot(b1,2,7,.24,.020,'#e87b4f',.48);
+  addKnot(b0,2,5,.23,.030,teal,0);
+  addKnot(b1,2,7,.24,.026,red,0);
   eRoot.add(b0,b1);
   [[-.45,.47,.18],[.47,.44,-.14],[-.47,-.44,-.14],[.45,-.47,.16]].forEach(([x,y,z],i)=>{
     const cap=new THREE.Group();cap.position.set(x,y,z);cap.rotation.set(.95,.35*(i%2?1:-1),.25);
@@ -319,7 +317,6 @@ function initCompare(){
   });
   cmpExPairs=new THREE.Group();cmpExPairs.position.set(-.45,.47,.18);cmpExPairs.rotation.set(.95,-.35,.25);
   eRoot.add(cmpExPairs);
-  void knot;
 
   fillComparePairs();
   cmpStd.resize();cmpExotic.resize();
