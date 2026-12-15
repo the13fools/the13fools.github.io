@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building spheres · S² to S⁴</title>
+<style>
+*{box-sizing:border-box}body{background:#faf9f4;color:#153637;font:16px/1.55 system-ui;margin:auto;width:min(1190px,94%)}nav,.row,.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:18px 0;border-bottom:1px solid #ccd6d0;font-size:14px}a{color:#006861;text-underline-offset:4px}nav a{text-decoration:none}strong,h1,h2{font-family:Georgia,serif;font-weight:400}strong{font-size:22px}h1{font-size:clamp(38px,5.2vw,69px);line-height:1.02;letter-spacing:-.05em;margin:0}.top{padding:28px 0 14px}p{max-width:75ch;margin:0 0 18px}button,select{cursor:pointer;padding:10px 15px;border:1px solid #bccbc6;border-radius:7px;background:none;color:inherit;font:600 14px system-ui}button:hover,select:hover{border-color:#da8d4e}button[aria-pressed=true],#play{background:#006b65;color:white;border-color:#006b65}
+.panel{background:radial-gradient(ellipse at 68% 45%,#183e4b,#081924 83%);border-radius:16px;color:#eefff9;display:grid;grid-template-columns:32% 68%;overflow:hidden}
+figure{margin:0;position:relative;min-width:0}figure:first-child{border-right:1px solid #ffffff24;background:#ffffff04}
+canvas{width:100%;height:clamp(335px,36vw,455px);display:block;touch-action:none;cursor:grab}
+#base{cursor:crosshair}
+figcaption,.tip{position:absolute;left:20px;top:16px;font:13px monospace;pointer-events:none;color:#c8ece7}
+.tip{top:auto;bottom:15px;color:#a7c1c7;font:13px system-ui}
+#reset{position:absolute;right:14px;bottom:12px;color:#daf2f3;border-color:#ffffff40;font-size:12px;padding:6px 10px}
+.controls{padding:16px 0;border-bottom:1px solid #b9cdc7}
+label{font-size:14px;font-weight:550;display:flex;align-items:center;gap:8px}input{width:clamp(95px,12vw,180px);accent-color:#087771;cursor:pointer}output{font:14px monospace;min-width:4ch}#heightBox{background:#e1efea;border-radius:8px;padding:14px;margin-bottom:14px}#height{flex:1} [hidden]{display:none!important}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:26px 0}h2{font-size:27px;letter-spacing:-.03em;margin:0 0 8px}small{color:#9b4216;font:600 12px monospace;letter-spacing:1px}details{border-top:1px solid #b9cdc7;padding:16px 0}summary{cursor:pointer;color:#006861;font-weight:600;margin-bottom:10px}footer{padding:24px 0 50px;font-size:14px}
+@media(max-width:880px){.panel{grid-template-columns:36% 64%}.notes{grid-template-columns:1fr;gap:10px}nav strong{display:none}.controls{justify-content:flex-start}}
+@media(max-width:640px){.panel{grid-template-columns:1fr}.panel canvas{height:300px}#base{height:188px}figure:first-child{border:0;border-bottom:1px solid #ffffff24}figcaption,.tip{font-size:11px;left:10px;max-width:24%}figure+figure figcaption{max-width:none}button,select{padding:9px;font-size:13px}.top{padding-top:14px}label{font-size:13px}.controls{gap:10px}nav{gap:5px;font-size:12px}.notes{padding:16px 0}#heightBox{flex-wrap:wrap}}
+
+
+.top{padding-top:17px}h1{font-size:clamp(34px,4.5vw,55px)}
+#early canvas{cursor:default}
+#sweepBox,.forward{padding:16px 0;border-bottom:1px solid #bccbc6}
+#sweepBox label,#cut{flex:1}
+#read{min-width:220px;text-align:right}
+#advance,#sweepPlay{color:white;background:#006b65}
+#sweepPlay{min-width:125px}
+
+@media(max-width:780px){#read{width:100%;text-align:center}}
+@media(max-width:640px){#piece{height:168px}#early .tip,#early figcaption{max-width:none}#early .tip{bottom:8px}#early figcaption{top:8px}
+#sweepBox label{order:-1;flex-basis:100%}#read{font-size:12px;width:auto;min-width:0}#sweepBox{gap:7px;padding:10px 0}#sweepPlay{min-width:100px}#whole{height:255px}#cut{width:60%}}
+
+.mast,.brand,.links,.path a{display:flex;align-items:center}
+.mast{justify-content:space-between;padding:15px 0 6px;gap:12px}
+.brand{gap:9px;font:24px Georgia,serif;letter-spacing:-.7px;text-decoration:none}
+.links{gap:24px;font-size:14px;font-weight:550}
+.links a{text-decoration:none}
+#demos{padding:0;position:relative;border:0}
+#demos summary{list-style:none;margin:0;border:1px solid #b4cbc6;border-radius:7px;padding:8px 14px}
+#demos summary::-webkit-details-marker{display:none}
+#demos summary:after{content:' ▾'}
+#demos[open] summary:after{content:' ▴'}
+#demos nav{position:absolute;right:0;top:calc(100% + 6px);width:min(290px,92vw);background:white;border:1px solid #cfdbd8;box-shadow:0 10px 30px #102e3624;border-radius:12px;padding:8px;z-index:10;display:grid;gap:0;max-height:70dvh;overflow:auto;font-size:15px}
+#demos nav small{padding:12px 10px 5px}
+#demos nav a{padding:9px 10px;border-radius:6px}
+#demos nav a:hover,.path a:hover,#previous:hover{background:#e2efec}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 0;position:sticky;top:0;z-index:4;background:#faf9f4}
+.path a{gap:10px;justify-content:center;border-radius:8px;color:#365959;font-size:15px;font-weight:600;min-height:46px}
+.path b{font:600 13px monospace;border:1px solid #a4bdb7;border-radius:50%;width:24px;height:24px;text-align:center;line-height:22px}
+.path a[aria-current]{background:#006b65;color:white}
+.path a[aria-current] b{background:#e3faf2;border-color:transparent;color:#00645f}
+#title{outline:none;scroll-margin-top:90px}
+#progress{text-transform:uppercase}
+#takeaway{max-width:87ch;padding:15px 0 8px} .lab{font-weight:600;font-size:15px}
+.forward{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px}
+.forward a{font-weight:600;padding:11px 15px;border:1px solid #b4cbc6;border-radius:7px;justify-self:start}
+#advance{grid-column:3;justify-self:end}
+#advance:hover{background:#004e4a}
+.shortcut{grid-column:2;color:#496466;font-size:13px}
+#toTop{float:right;margin-left:12px}
+:focus-visible{outline:3px solid #ce6725;outline-offset:2px}
+@media(max-width:850px){.shortcut{display:none}.forward{grid-template-columns:auto auto}#advance{grid-column:2}.path a{font-size:14px}}
+@media(max-width:640px){
+ .brand{font-size:20px;gap:6px}.links>a{display:none}.links{font-size:13px}
+ .mast{padding:9px 0 0}.path{gap:2px;padding:6px 0}
+ .path a{flex-direction:column;gap:2px;font-size:12px;min-height:55px}
+ .path b{height:21px;width:21px;line-height:19px;font-size:12px}
+ .top{gap:7px;padding-top:10px}.top small{order:-1;font-size:10px;width:100%}
+ .forward a{font-size:13px;padding:10px 8px}#toTop{float:none;display:block;margin:0 0 14px}
+}
+</style>
+<header class="mast">
+<a href="#s2" class="brand" aria-label="Building spheres, first chapter"><svg width="32" height="32" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle r="18"/><ellipse rx="18" ry="7" transform="rotate(-28)"/><ellipse rx="18" ry="7" transform="rotate(28)"/><ellipse rx="7" ry="18"/><circle cx="14" cy="-9" r="3" fill="#d7612b" stroke="#faf9f4"/></svg>Building spheres</a>
+<div class="links">
+<a href="particles.html#s3" class="lab">Particle lab ↗</a>
+<details id="demos"><summary>All demos</summary>
+<nav aria-label="Other sphere demos">
+<a href="../../">← Spheres &amp; knots</a>
+<small>Standard spheres</small>
+<a href="particles.html#s3">Particle lab · S² to S⁴</a>
+<a href="../../two-sphere/index.html">S² · Planes and particles</a>
+<a href="../../three-sphere/index.html">S³ · Slices and solid balls</a>
+<a href="../index.html">S⁴ · Slices and geodesics</a>
+<small>Exotic spheres</small>
+<a href="../gallery/index.html">Construction gallery</a>
+<a href="../film/index.html">Interactive film</a>
+<a href="../families/index.html">Infinite families</a>
+<a href="../families/comparison.html">Compare E and X</a>
+</nav>
+</details>
+</div>
+</header>
+<main>
+<nav class="path" aria-label="Chapters">
+<a href="#s2"><b>1</b>Build S²</a>
+<a href="#slices"><b>2</b>Build S³</a>
+<a href="#s3"><b>3</b>Hopf fibers</a>
+<a href="#s4"><b>4</b>Build S⁴</a>
+</nav>
+<div class="top"><h1 id="title" tabindex="-1"></h1><small id="progress"></small></div>
+<p id="lead"></p>
+<label id="heightBox" hidden>South pole <input type="range" id="height" min="-1" max="1" step=".001" value="0" aria-label="Height in the four-sphere"> North pole <output id="radius"></output></label>
+<div id="early" class="panel">
+<figure><canvas id="piece"></canvas><figcaption id="pieceName"></figcaption><div class="tip">Current slice</div></figure>
+<figure><canvas id="whole"></canvas><figcaption id="wholeName"></figcaption><div class="tip" id="wholeTip"></div></figure>
+</div>
+<div id="sweepBox" class="row" >
+<button id="sweepPlay">Play sweep</button>
+<label>South<input id="cut" type="range" min="-1" max="1" value=".36" step=".001" aria-label="Slice height">North</label>
+<button id="middle">Equator</button>
+<output id="read"></output>
+</div>
+<div class="panel" id="fibers" hidden>
+<figure><canvas id="base" aria-label="Pick a point on the two-sphere"></canvas><figcaption>S² · Choose a point</figcaption><div class="tip">Drag the gold dot</div></figure>
+<figure><canvas id="view" aria-label="Linked Hopf circles in stereographic projection"></canvas><figcaption id="caption"></figcaption><div class="tip">Drag to rotate</div><button id="reset">Reset view</button></figure>
+</div>
+<div class="row controls" id="fiberTools" hidden>
+<div><button id="one">One</button> <button id="two">Two</button> <button id="many">Whole latitude</button></div>
+<label>Latitude <input type="range" id="lat" min="-65" max="80" value="18"><output id="deg"></output></label>
+<label>Longitude <input type="range" id="lon" min="-180" max="180" value="26"><output id="angle"></output></label>
+<div><select id="motion" aria-label="Animation"><option value="bead">Follow a bead</option><option value="spin">Orbit the link</option><option value="sweep">Sweep latitudes</option><option value="stack">Pole to pole</option></select> <button id="play">Play</button></div>
+</div>
+<div id="takeaway"></div>
+<a class="lab" href="particles.html#s2">Launch particles on this sphere →</a>
+<nav class="forward" aria-label="Chapter navigation">
+<a id="previous"></a>
+<span class="shortcut">Use ← → to switch chapters</span>
+<a id="advance"></a>
+</nav>
+<section class="notes" id="notes">
+<div><small>01 / ONE DOT</small><h2>Where does the bead go?</h2><p>Choose <b>One</b> and play “Follow a bead.” The white bead travels around the gold circle. Its gold dot on S² stays put. Every point on that circle has the same address. All points with one address form a <b>fiber</b>.</p></div>
+<div><small>02 / TWO DOTS</small><h2>Can you pull them apart?</h2><p>Choose <b>Two</b> and rotate the picture. Each circle threads the other once. Move the gold dot. The circles bend and slide, but they stay linked. A covering would give separate points above each address. Here you get a whole circle.</p></div>
+<div><small>03 / MANY DOTS</small><h2>Where’s the fourth dimension?</h2><p>A latitude of dots gives a doughnut surface. Sweep latitudes to explore S³. Now choose <b>S⁴</b>. Each height between the poles has its own S³. At either pole the entire slice becomes a single point.</p></div>
+</section>
+<details id="rule"><summary>Why does the same rule work in every dimension?</summary>
+<p>On a unit sphere, the squares of all the coordinates add up to 1. Call the last coordinate h. The others now have squares adding up to 1 − h². That gives you another sphere, one dimension smaller, with radius √(1 − h²).</p>
+<p>At either pole you get a single point. Halfway between, you get the biggest slice. Heights +0.6 and −0.6 give equal radii of 0.8, but the slices occupy different places. This construction is called suspension.</p></details>
+<details id="projection"><summary>How does this picture fit in three dimensions?</summary>
+<p>Think of drawing Earth on paper by shining rays from its north pole. Stereographic projection does the same thing one dimension up, sending S³ into ordinary 3D space. It keeps the linking but changes sizes. The circle through the projection point looks like a straight line. The latitude control stops short of the poles of the address sphere to keep the loops visible.</p>
+<p>A point on S³ is a pair of complex numbers (z₁, z₂) with |z₁|² + |z₂|² = 1. For latitude L and longitude φ set α = (90° − L)/2. The circle is (cos α eⁱᵗ, sin α eⁱ⁽ᵗ⁺φ⁾). Turning both phases together changes t while keeping their difference φ fixed. That gives two coordinates for the address plus one for the bead.</p>
+<p>For the unit S⁴ multiply both numbers by √(1 − h²) and append height h. We project each slice separately, scaling the drawing by its radius. This is the <b>suspension</b> of S³. The circles collapse at h = ±1, so this does not give a circle bundle over the entire height range. The same picture cannot tell two smooth structures apart.</p>
+</details>
+<footer><a id="toTop" href="#title">Back to chapter ↑</a>Inspired by <a href="https://nilesjohnson.net/hopf.html">Niles Johnson’s Hopf fibration animation</a>. &nbsp; <a href="../gallery/index.html">Next, how do you build an exotic sphere?</a></footer>
+</main>
+<script src="../../khovanov/three.min.js"></script><script src="hopf.js"></script><script src="steps.js"></script>
+</html>
