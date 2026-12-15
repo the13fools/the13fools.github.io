@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exotic four-spheres · Four-sphere atlas</title>
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<div style="width:min(1180px,91%);margin:12px auto 0"><a href="../../" style="font-size:14px;text-decoration:none">← Spheres &amp; knots</a></div>
+<header>
+  <a class="brand" href="../index.html#compare">
+    <svg viewBox="-25 -25 50 50" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle r="21"/><ellipse rx="21" ry="8" transform="rotate(28)"/><ellipse rx="21" ry="8" transform="rotate(-28)"/>
+      <ellipse rx="8" ry="21"/><circle cx="18" cy="-10" r="3.5" fill="#d66032" stroke="white"/>
+    </svg>Four-sphere atlas
+  </a>
+  <nav><a href="#differences">Which are different?</a><a href="#script">Script</a><a href="#sources">Sources</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <small>Construction gallery &nbsp; / &nbsp; S⁴</small>
+      <h1>Exotic four-spheres</h1>
+      <p>Every example is homeomorphic to the ordinary four-sphere. None admits a smooth match with it in both directions. Each picture shows <em>how to build one</em>, using symbols for the four-dimensional pieces.</p>
+    </div>
+    <div class="actions"><button class="primary" id="start">▶ &nbsp; Play captioned tour <span></span></button><a href="narration.md" download>Download narration ↓</a></div>
+  </section>
+  <section aria-label="Six construction portraits">
+    <div class="strip"><span>Choose a model to rotate it or see the steps</span><span>01 — 06</span></div>
+    <div id="grid"></div>
+    <noscript>Enable JavaScript for the interactive gallery. <a href="narration.md">Read the illustrated tour’s script.</a></noscript>
+  </section>
+  <section class="lesson" id="differences">
+    <div>
+      <small>Reading the gallery</small>
+      <h2>Which are different?</h2>
+      <p>E, E # E and E # E # E are pairwise distinct as smooth manifolds. The two knot groups also differ from each other. We can’t count six distinct types from these results alone.</p>
+      <p>Choose two entries to check their relationship.</p>
+      <div class="choose"><select id="left" aria-label="First sphere"></select><span>and</span><select id="right" aria-label="Second sphere"></select></div>
+      <div id="answer" aria-live="polite"></div>
+    </div>
+    <div class="guide">
+      <small>Look closer</small>
+      <h3>Why can’t the list of sums repeat?</h3>
+      <p>If one copy of E matched three with orientation preserved, adding two more to both sides would make three match five. Keep going and a certain nonconstant polynomial would take the same value infinitely often.</p>
+      <a href="../families/index.html#copies">Test the repetition argument →</a>
+      <h3>What do the colors mean?</h3>
+      <p>The coral and violet knots stand for ingredients in different groups. The drawings omit the exact satellite knots and group sizes. In X, the gold path shows the actual winding with one coordinate held fixed.</p>
+      <a href="../families/comparison.html">Compare the fillings of E and X →</a>
+      <details class="inside"><summary>Where does Khovanov homology enter?</summary>
+        <p>Zoom in on one of the selected knot-bar spheres, before forming the groups. Inside a cap, add pairs of parallel tori with opposite orientations. A construction using Khovanov homology assigns independent classes to these configurations. On the standard sphere, every such class is a multiple of the empty surface.</p>
+        <p>This detects something unusual inside a single sphere. Adding more tori leaves that sphere unchanged. Separating sums of the Y groups takes a further argument.</p>
+        <a href="../film/index.html#pairs">Watch the torus pairs appear →</a>
+      </details>
+    </div>
+  </section>
+  <section id="script">
+    <small>Voice-over &nbsp; / &nbsp; <span id="length"></span></small>
+    <h2>Narration script</h2>
+    <p>Each scene includes a visual cue and the words to read aloud. Select a time to open that scene.</p>
+    <details><summary>Read all 17 scenes</summary><div id="text"></div></details>
+    <a href="narration.md" download>Download the full script (.md) ↓</a>
+  </section>
+  <section id="sources">
+    <small>Reading notes</small>
+    <h2>Sources</h2>
+    <p>We use E for the sphere called X in the Yamabe preprint, and X for the Alpöge–Claude sphere. The comparisons follow the results in these preprints and outline.</p>
+    <ul></ul>
+  </section>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="scene">
+    <div id="stage" class="plate">
+      <canvas aria-label="Interactive construction model"></canvas>
+      <img hidden alt="Static construction diagram" id="still">
+      <div class="top"><span id="model"></span><button id="close" aria-label="Close viewer">×</button></div>
+      <div id="annotation"></div>
+      <div class="bottom"><span id="hint">Drag to rotate</span><button id="reset">Reset view</button></div>
+    </div>
+    <div class="caption">
+      <small id="number"></small>
+      <h2 id="heading"></h2>
+      <p id="speech"></p>
+      <div id="cue"></div>
+    </div>
+  </div>
+  <div class="transport">
+    <button id="back" aria-label="Previous scene">←</button>
+    <button id="play" class="primary">Play</button>
+    <button id="next" aria-label="Next scene">→</button>
+    <input id="seek" type="range" min="0" step=".01" aria-label="Tour time">
+    <output for="seek" id="clock"></output>
+  </div>
+</dialog>
+<script src="../../khovanov/three.min.js"></script>
+<script src="story.js"></script>
+<script src="models.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

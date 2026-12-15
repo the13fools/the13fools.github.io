@@ -1,0 +1,50 @@
+#viewer{border-radius:15px}
+.intro p{max-width:89ch}
+.toolbar p{font-size:15px}
+.panels article{display:flex;flex-direction:column;padding:22px 4% 15px}
+.panels h2{margin:6px 0 9px}
+.panels p{font-size:15px;line-height:1.45;color:#365554;min-height:3em}
+.panels article+article small,.panels article+article .counts,.proofs article+article .formula{color:var(--rust)}
+.graphic{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:6px;align-items:center;margin:auto 0 0}
+.graphic canvas{height:clamp(195px,19vw,260px);min-width:0}
+.graphic svg{width:100%;display:block;max-width:204px;margin:auto}
+.counts{text-align:center;font:normal clamp(18px,1.75vw,23px) var(--serif);color:var(--teal);font-variant-numeric:tabular-nums}
+.transport,.explain,.key{padding:14px 24px}
+.transport{display:flex;align-items:center;gap:16px}
+.transport input{min-width:40px;flex:1;accent-color:var(--teal);cursor:pointer}
+#play{min-width:114px}
+#stamp{font:14px ui-monospace,monospace;width:4ch}
+.explain{background:#e7f1eb;font-size:16px}
+.key{font-size:14px;color:var(--muted)}
+.lesson{padding-bottom:32px}
+#proof,.bridge{border-top:1px solid var(--rule);padding:32px 2%}
+#proof h2,.bridge h2{margin:8px 0 14px;font-size:clamp(27px,2.5vw,35px)}
+#proof p,.bridge p{margin:10px 0;color:#365554;max-width:83ch}
+.proofs{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:20px}
+.proofs h3{font-size:17px}
+.formula{font:26px var(--serif);background:#eff4ee;padding:12px;margin:12px 0;color:var(--teal);border-left:3px solid}
+.proofs article+article .formula{background:#faefe7}
+@media(max-width:920px){
+ .graphic{grid-template-columns:100%;gap:0}
+ .graphic svg{max-width:155px}
+ .counts{margin-top:7px}
+ .transport{flex-wrap:wrap}
+}
+@media(max-width:660px){
+ .panels article{padding:12px 7px}
+ .panels h2{font-size:20px;min-height:2.2em}
+ .panels p,.counts{font-size:14px}
+ .counts{min-height:2.4em;line-height:1.25;text-wrap:balance}
+ .graphic canvas{height:clamp(118px,32vw,178px)}
+ .graphic svg{max-width:137px}
+ .panels small{font-size:10px;min-height:2.7em}
+ .transport,.key,.explain{padding:10px;gap:6px}
+ .key{font-size:13px}
+ .explain{font-size:14px}
+ #play{min-width:98px}
+ .toolbar{padding:12px;align-items:start}
+ .toolbar p{font-size:14px}
+ .proofs{display:block}
+ .proofs article+article{margin-top:24px}
+ .formula{font-size:22px}
+}

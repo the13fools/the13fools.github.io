@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two routes to an exotic four-sphere · Four-sphere atlas</title>
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="comparison.css">
+</head>
+<body>
+<a href="../../" style="display:inline-block;margin-top:12px;font-size:14px;text-decoration:none">← Spheres &amp; knots</a>
+<header>
+  <a href="index.html" class="brand">← Four-sphere atlas</a>
+  <nav><a href="../gallery/index.html">Gallery</a><a href="index.html#copies">Copies of E</a><a href="#proof">Proofs ↓</a><a href="#sources">Sources ↓</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Two routes to an <em>exotic four-sphere</em></h1>
+    <p>OpenAI’s sphere E and Alpöge–Claude’s sphere X are both homeomorphic to S⁴. Both proofs rule out the standard smooth structure. Whether E and X are smoothly equivalent to each other is a separate question these arguments leave unanswered.</p>
+  </section>
+  <section id="viewer" aria-labelledby="trace-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="trace-title">Which loop becomes the rim of a disk?</h2>
+        <p>Both constructions attach a torus times a disk. Follow the disk’s edge on the old boundary.</p>
+      </div>
+      <button id="reset">↺ Reset view</button>
+    </div>
+    <div class="panels">
+      <article>
+        <small>OpenAI · E</small>
+        <h2>Fill four boundaries</h2>
+        <p>On each boundary the loop goes once around the base circle. The torus coordinates stay fixed.</p>
+        <div class="graphic">
+          <canvas id="e" aria-label="One loop around the tube at a fixed torus coordinate"></canvas>
+          <svg id="e-chart" viewBox="0 0 150 134" aria-label="One horizontal trip in periodic coordinates"></svg>
+        </div>
+        <div class="counts" id="e-count"></div>
+      </article>
+      <article>
+        <small>Alpöge–Claude · <span id="name">X</span></small>
+        <h2 id="ac-title">Refill one torus neighborhood</h2>
+        <p id="ac-desc">The new loop goes three times around the old rim and once backward along the torus.</p>
+        <div class="graphic">
+          <canvas id="ac" aria-label="One backward turn along the torus and three turns around the old meridian"></canvas>
+          <svg id="ac-chart" viewBox="0 0 150 134" aria-label="Three horizontal trips and one downward trip in periodic coordinates"></svg>
+        </div>
+        <div class="counts" id="ac-count"></div>
+      </article>
+    </div>
+    <div class="transport">
+      <button class="dark" id="play">Trace loops</button>
+      <button id="third" aria-label="Jump to one third of the loop">⅓</button>
+      <input id="time" type="range" min="0" max="900" value="0" aria-label="Fraction of the new rim traced">
+      <output id="stamp" for="time">0%</output>
+      <div class="switch" role="group" aria-label="Alpöge–Claude filling">
+        <button id="before" aria-pressed="false">Before surgery</button>
+        <button id="after" aria-pressed="true">After surgery</button>
+      </div>
+    </div>
+    <div class="explain" id="explain" aria-live="polite"></div>
+    <p class="key">Drag to rotate both tori. Dashes show the hidden path. Opposite edges of each grid match. We hold one boundary coordinate fixed in each space, so we can draw the other two as a torus.</p>
+  </section>
+
+  <section class="lesson build">
+    <div>
+      <small>01 · Building E</small>
+      <h2>One core, four bars, four caps</h2>
+      <p>Start with a complex surface and trim its ends. Its central piece has eight faces. Four bars pair them, leaving four boundary components. Each is a three-torus, a product of three circles.</p>
+      <p>At each boundary glue on T² × D². The chosen base loop now bounds a disk. Together the four fillings make every loop contractible. The Euler characteristic is 2.</p>
+      <details><summary>How does that give a sphere?</summary>
+        <p>For both constructions, simple connectivity and Euler characteristic 2 give the homology of S⁴ by duality. The homotopy argument gives a homotopy sphere. Freedman’s theorem then identifies the underlying topological manifold. A separate argument has to address smoothness.</p>
+      </details>
+    </div>
+    <div>
+      <small>02 · Building X</small>
+      <h2>Two copies, a quotient, one surgery</h2>
+      <p>Take two copies of a complex surface with its ends trimmed. Glue their sixteen faces in pairs and cap the four remaining corners. Call this intermediate space Y. Swapping the copies fixes a single torus.</p>
+      <p>Identify points exchanged by the swap to get Q. Near the fixed torus the normal disk folds by z ↦ z². Cut out a neighborhood of the resulting branch torus and glue it back with the orange loop as meridian. This gives X.</p>
+      <details><summary>Why do three turns still kill the loop?</summary>
+        <p>In the outline’s coordinates the new meridian is −t₂ + 3μ. The complement calculation expresses t₂ as four turns of the same generator as μ, up to a common choice of sign. Hence 3 − 4 = −1. Filling kills a generator, just as the old meridian did. Both Q and X have Euler characteristic 2.</p>
+        <p>The gluing matrix on (t₂, μ) is <code>[[0, −1], [1, 3]]</code>. Its second column gives the new rim. The other torus coordinate stays fixed. The topology check alone says nothing about whether Q has standard smooth structure.</p>
+      </details>
+    </div>
+  </section>
+  <section id="proof">
+    <small>03 · Detecting smoothness</small>
+    <h2>What do the monopoles tell us?</h2>
+    <p>Think of a degree as a signed count of solutions to equations. The hard part is showing when this count survives a change of geometry. The equations and the way the proofs use the counts differ.</p>
+    <div class="proofs">
+      <article>
+        <h3>OpenAI · E</h3>
+        <div class="formula">P(0) = 0 &nbsp; · &nbsp; P(1) ≠ 0</div>
+        <p>The group is SU(2)⁴. In the papers, a degree vanishes on the round sphere and is nonzero on E. A companion theorem makes P(n), the degree for n copies joined by connected sum, a polynomial in n.</p>
+        <p>If two different counts gave the same oriented smooth sphere, adding more copies would force that polynomial to repeat forever. A nonconstant polynomial cannot do that. A further argument covers orientation reversal.</p>
+        <a href="index.html#copies">Try the repeated sums →</a>
+      </article>
+      <article>
+        <h3>Alpöge–Claude · X</h3>
+        <div class="formula">Assume X ≅ S⁴ smoothly</div>
+        <p>The group is SU(2)² × U(1)². Under the assumption of a diffeomorphism, a comparison with the round metric forces an integer to be zero. The thin tube calculation and reduction force the same integer to be nonzero.</p>
+        <p>That contradiction rules out the diffeomorphism. As the outline stresses in Remark 6.6, the argument supplies no general polynomial in the number of copies of X.</p>
+        <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/outline.pdf" target="_blank" rel="noopener">Read the outline, pp. 2–3 and 29 →</a>
+      </article>
+    </div>
+  </section>
+  <section class="bridge">
+    <small>04 · A link between the families</small>
+    <h2>What if we combine the two spheres?</h2>
+    <p>Choose a fixed Alpöge–Claude example X and form <b>E # X # ⋯ # X</b> with u copies of X. The distinct powers theorem applies to <em>any</em> oriented homotopy four-sphere in that second role. For all but finitely many u, repeatedly joining copies of this entire sum gives pairwise different smooth types, even if we forget orientation.</p>
+    <p>This does not identify which positive u work. It also leaves open here whether the powers of X alone are distinct.</p>
+    <details><summary>Where does the Khovanov film fit?</summary>
+      <p>The <a href="../film/index.html#pairs">film</a> follows a third argument. Selected satellite knots go into knot bars. Opposite pairs of tori give infinitely many independent surface classes inside a single sphere. A separate theorem distinguishes certain <a href="index.html#knots">sums of knot-bar spheres</a> with disjoint index sets. Neither statement identifies that sphere with E or X.</p>
+    </details>
+  </section>
+  <footer id="sources">
+    <h2>Sources and scope</h2>
+    <p>Letters are local to this comparison. The monopole papers call E by the name X. The Alpöge–Claude intermediate Y is unrelated to the atlas labels Y₁, Y₂, …</p>
+    <ul>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/build/E-topology.tex#L1-L31" target="_blank" rel="noopener">The marked exterior and its fillings</a> and <a href="https://github.com/openai/math/blob/main/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/build/E-introduction.tex#L85-L149" target="_blank" rel="noopener">the monopole calculation</a>.</li>
+      <li><a href="https://github.com/manolesc/ExoticFourSphere" target="_blank" rel="noopener">Alpöge–Claude source archive</a> and <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/outline.pdf" target="_blank" rel="noopener">the accompanying exposition</a>, §§ 2.7–2.9, Figure 5 and Remark 6.6. The outline omits some proofs.</li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-connected-sum-monoid-of-smooth-homotopy-four-spheres-December-4-2026/build/M-intro.tex#L48-L103" target="_blank" rel="noopener">Distinct powers and disjoint supports</a> and <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-head.tex#L18-L49" target="_blank" rel="noopener">the knot-bar theorem</a>.</li>
+      <li><a href="https://math.mit.edu/~drew/exotic4sphere/" target="_blank" rel="noopener">Andrew Sutherland’s Lean checks</a> concern the existence statements. They do not check all the preprint results about families or identify the two examples.</li>
+    </ul>
+  </footer>
+</main>
+<script src="../../khovanov/three.min.js"></script>
+<script src="comparison.js"></script>
+</body>
+</html>
