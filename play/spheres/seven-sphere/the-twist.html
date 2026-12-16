@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The twist you can’t unwind · Spheres &amp; knots</title>
-<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, the 28 orientation-preserving isotopy classes on S⁶ and the seven-spheres you can build with them.">
+<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, gluing seven-spheres and the proof that there are 28 orientation-preserving isotopy classes on S⁶.">
 <style>*{box-sizing:border-box}
 :root{--paper:#faf9f4;--ink:#133534;--sea:#006965;--rust:#a9401d;--line:#c7d3cd;--serif:Georgia,'Times New Roman',serif}
 body{background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:auto;width:min(1180px,92%)}
@@ -21,7 +21,7 @@ h1,h2{font:normal clamp(42px,5.6vw,78px)/1.04 var(--serif);letter-spacing:-.053e
 h1 em{color:var(--sea)}
 p{margin:0 0 14px;max-width:76ch}
 .intro p{font:clamp(17px,1.6vw,20px)/1.45 var(--serif);max-width:76ch;margin:0}
-#chapters{counter-reset:step;display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid var(--line);gap:4px;padding:7px 0}
+#chapters{counter-reset:step;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--line);gap:4px;padding:7px 0}
 #chapters a{display:flex;gap:10px;align-items:center;justify-content:center;padding:11px 3px;font-size:14px;line-height:1.25;border-radius:7px}
 #chapters a:before{counter-increment:step;content:counter(step,decimal-leading-zero);font:12px ui-monospace,monospace;color:#6b827e}
 #chapters a:hover{background:#e4efea}
@@ -76,11 +76,11 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
 [hidden]{display:none!important}
 @media(max-width:960px){
  article{grid-template-columns:1.2fr 1fr;gap:3%}
- #chapters a{font-size:13px;gap:6px}
+ #chapters a{font-size:13px;gap:6px;flex-direction:column}
  #controls button{padding:9px;font-size:13px}
 }
 @media(max-width:810px){
- #chapters{grid-template-columns:repeat(3,1fr)}
+ #chapters{grid-template-columns:repeat(4,minmax(0,1fr))}
  article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:16px 0}
  .story{display:contents}
  .story small{display:none}
@@ -94,8 +94,8 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
  .pager a,.pager button{font-size:13px;padding:10px}
 }
 @media(max-width:510px){
- header div{gap:12px}header{font-size:12px;gap:4px}
- header div a:first-child{display:none}
+ header div{gap:12px}header{font-size:12px;gap:8px}
+ header{flex-wrap:wrap}header div{flex-wrap:wrap}
  .intro{padding:16px 0}
  h1{font-size:38px}
  .intro p{font-size:16px}
@@ -122,7 +122,7 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
 #catalogue{border-top:1px solid var(--line);padding:25px 0}
 #catalogue p{max-width:85ch}
 .selection{position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;background:#133534;color:white;padding:10px 16px;border-radius:9px}
-.selection button{color:white;flex:none}
+.selection a{color:white;flex:none}
 .selection output{text-align:left;font:16px/1.6 system-ui}
 #rows{gap:4%;margin:6px 0 18px}
 table{border-collapse:collapse;text-align:center;width:48%;font-variant-numeric:tabular-nums}
@@ -142,16 +142,73 @@ th button:after{content:"";position:absolute;inset:0}
  #rows{display:block}
  table{width:100%}
  .selection{padding:9px}
- .selection button{font-size:12px;padding:8px 4px}
+ .selection a{font-size:12px;padding:8px 4px}
  .selection output{font-size:13px}
 }
 .slider:has(#near){grid-template-columns:auto 1fr auto}
+
+/* Each original fragment points to the start of the same chapter switcher. */
+#chapter-start{position:relative}
+#chapter-start span{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
+#chapter-start span:target{scroll-margin-top:0}
+#chapters a:last-child:not([aria-current]){color:var(--rust);background:#f6ebdf}
+#notes,#catalogue{scroll-margin-top:14px}
+#catalogue:focus,#notes:focus,#proofTitle:focus{outline:none}
+#inspect{font-weight:600;border:1px solid #b5d4ca;border-radius:8px;text-decoration:none;padding:9px 12px;font-size:14px}
+#resume{display:block;margin-bottom:24px}
+#rows button{scroll-margin-top:95px}
+.proof-intro{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.proof-intro p,.proof-body p,.proof-body li{color:#324f50}
+.proof-intro h2{font-size:clamp(37px,4.5vw,62px)}
+.proof-intro p{max-width:57ch;font-size:17px}
+.formula{font:normal clamp(29px,3.3vw,46px)/1.2 var(--serif);letter-spacing:-.03em;color:var(--sea);margin:20px 0}
+.formula span{display:block;font:14px/1.5 system-ui;letter-spacing:0;color:#526a67}
+.signature-board{color:#dfefed;border-radius:16px;background:radial-gradient(#c3edff0d 1px,transparent 1px) center/19px 19px,radial-gradient(ellipse at 48% 42%,#193e4a,#081b27 86%);padding:10px}
+.signature-board svg{display:block;width:100%;max-height:328px}
+.signature-board text{fill:#dfefed;text-anchor:middle;font:500 14px ui-monospace,monospace}
+.signature-board .block-label{fill:#a3d8d5;font-size:11px;letter-spacing:.6px}
+#signature-value{font:normal 45px var(--serif);fill:#ffca60}
+#division{display:block;text-align:center;font-size:clamp(13px,1.25vw,16px);padding:6px 0 8px}
+.experiment{min-width:0;max-width:540px}
+.experiment .slider{margin:14px 0;grid-template-columns:auto minmax(0,1fr) 3ch}
+#block-result{font-size:15px;margin:12px 0 0;min-height:3.2em}
+.proof-body{max-width:790px;margin:38px auto}
+.proof-body h3{font:normal clamp(26px,2.8vw,36px)/1.15 var(--serif);letter-spacing:-.03em;margin:36px 0 14px}
+.proof-body>small+h3{margin-top:10px}
+.proof-body p,.proof-body li{font-size:17px;line-height:1.62}
+.proof-body li{margin-bottom:14px}
+.proof-body ol{padding-left:24px}
+.proof-body details{background:#eaf1eb;border:0;border-radius:8px;padding:0 18px;margin:18px 0}
+.proof-body details[open]{padding-bottom:3px}
+.proof-body details p{font-size:16px}
+.proof-body .conclusion{border-left:4px solid var(--sea);padding:20px 24px 8px;background:#e6eee8;border-radius:0 12px 12px 0;margin:26px 0}
+.conclusion small{display:block;margin-bottom:10px}
+.proof-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:20px;font:600 15px system-ui}
+@media(max-width:810px){
+ .proof-intro{display:block;padding:20px 0}
+ .proof-intro h2{margin:8px 0 14px}
+ .experiment{margin:auto}
+ .proof-body{margin:26px auto}
+ .proof-body p,.proof-body li,.proof-intro p{font-size:16px}
+ footer{flex-wrap:wrap}
+}
+@media(max-width:510px){
+ #chapters a{font-size:clamp(11px,3.15vw,13px);padding:7px 0}
+ #chapters a:last-child{grid-column:span 2}
+ .proof-body .conclusion{padding:14px 14px 2px}
+ .proof-body details{padding-inline:12px}
+ #inspect{padding:8px 5px;font-size:12px}
+ #division{font-size:12px}
+ header div{justify-content:space-between;width:100%;font-size:13px}
+ header{padding:12px 0}
+ .experiment button{padding:9px 6px}
+}
 </style>
 </head>
 <body>
 <header>
 <a class="home" href="https://foolzone.com/play/spheres/four-sphere/hopf/">← Building spheres</a>
-<div><a href="#notes">Math notes</a><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Read Akiva’s article ↗</a></div>
+<div><a href="#proof">Why 28?</a><a href="#notes">Math notes</a><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Akiva’s article ↗</a></div>
 </header>
 <main>
 <div class="intro">
@@ -159,8 +216,9 @@ th button:after{content:"";position:absolute;inset:0}
 <h1>The twist you can’t <em>unwind</em></h1>
 <p>Imagine twisting a globe. You can turn it back a little at a time. On the six-sphere, there’s a twist you can reverse exactly, yet no gradual untwisting through smooth, reversible maps works. Why?</p>
 </div>
+<div id="chapter-start" aria-hidden="true"><span id="globe"></span><span id="point"></span><span id="turns"></span><span id="break"></span><span id="classes"></span><span id="glue"></span><span id="proof"></span></div>
 <nav id="chapters" aria-label="Chapters">
-<a href="#globe">A globe</a><a href="#point">One point</a><a href="#turns">Two turns</a><a href="#break">Halfway</a><a href="#classes">28 classes</a><a href="#glue">Make S⁷</a>
+<a href="#globe">A globe</a><a href="#point">One point</a><a href="#turns">Two turns</a><a href="#break">Halfway</a><a href="#classes">28 classes</a><a href="#glue">Make S⁷</a><a href="#proof">Why 28?</a>
 </nav>
 <article>
 <div id="picture">
@@ -177,21 +235,108 @@ th button:after{content:"";position:absolute;inset:0}
 <div id="finding"></div>
 </section>
 </article>
-<section id="catalogue" hidden>
-<small>Reference · orientation preserved</small>
-<h2>All 28 classes of diffeomorphisms of S⁶</h2>
-<p>Read σ⁵ as “do Durán’s twist five times.” The brackets [σ⁵] include <em>every</em> map you can smoothly deform to that representative through diffeomorphisms. Among powers of σ, the exponents …, −23, 5, 33, … all land in this one class.</p>
-<p>To compose classes, add their numbers and take the remainder after division by 28. The <b>inverse</b> cancels a class. Its <b>order</b> is the smallest positive number of copies that add up to class 0. Choose a row to try it.</p>
-<div class="selection"><output id="example" aria-live="polite"></output><button id="inspect">See on dial ↑</button></div>
-<div id="rows"></div>
-<p><b>Which twists generate the whole list?</b> Exactly the rows of order 28. For example, stepping by 2 only visits even numbers. Stepping by 3 visits every number before coming home.</p>
-<p><b>How many spheres?</b> Gluing two seven-balls gives one standard and 27 exotic <em>oriented</em> smooth types. Reversing the sphere’s orientation exchanges k and −k. If you forget orientation, 0 and 14 each stand alone, and the other 26 form 13 pairs. That leaves 15 types, including the standard one.</p>
-<p class="credit">The <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">classification and Durán generator</a> supply the number 28. Choosing σ as class 1 fixes our numbering. This table concerns S⁶ and S⁷ only.</p>
+<section id="argument" hidden aria-labelledby="proofTitle">
+ <div class="proof-intro">
+  <div>
+   <small>Chapter 7 / 7 · The classification</small>
+   <h2 id="proofTitle" tabindex="-1">Why exactly 28?</h2>
+   <p>We’re counting oriented smooth seven-spheres. We need to show that 28 different types exist <em>and</em> that every one is on the list. We’ll do both by filling a seven-sphere with an eight-dimensional manifold and measuring how its four-dimensional surfaces intersect.</p>
+   <p>The measurement is called the <b>signature</b>. It comes in steps of 8. Changing the filling without changing its boundary can shift the signature by exactly the multiples of 224.</p>
+   <div class="formula">224 ÷ 8 = 28 <span>possible remainders in steps of 8</span></div>
+   <p>Each copy of the eight-dot pattern adds 8. Try 27, 28 and 29 copies. The proof below derives both numbers and explains why equal remainders suffice.</p>
+  </div>
+  <div class="experiment">
+   <div class="signature-board">
+    <svg viewBox="0 0 360 315" role="img" aria-labelledby="circle-title circle-desc">
+     <title id="circle-title">Signatures modulo 224</title>
+     <desc id="circle-desc">Each step adds the signature of one E₈ plumbing. The eight dots in the middle represent intersecting four-spheres.</desc>
+     <circle cx="180" cy="157" r="122" fill="none" stroke="#64939a" stroke-width="1.4"/>
+     <g id="signature-ticks"></g>
+     <g class="scale-numbers"><text x="180" y="18">0</text><text x="326" y="162">56</text><text x="180" y="302">112</text><text x="34" y="162">168</text></g>
+     <g stroke="#85ddcf" stroke-width="2.3"><path d="M99 124H261 M153 124V97"/></g>
+     <g fill="#88e3d1" stroke="#11313b" stroke-width="2">
+      <circle cx="99" cy="124" r="7"/><circle cx="126" cy="124" r="7"/><circle cx="153" cy="124" r="7"/><circle cx="180" cy="124" r="7"/><circle cx="207" cy="124" r="7"/><circle cx="234" cy="124" r="7"/><circle cx="261" cy="124" r="7"/><circle cx="153" cy="97" r="7"/>
+     </g>
+     <text x="180" y="153" class="block-label">ONE E₈ BLOCK · +8</text>
+     <text x="180" y="198" id="signature-value"></text>
+     <text x="180" y="222" class="block-label">REMAINDER MOD 224</text>
+    </svg>
+    <output id="division" for="blocks"></output>
+   </div>
+   <label class="slider" for="blocks">E₈ copies <input id="blocks" type="range" min="0" max="56" value="27"><output for="blocks" id="block-count">27</output></label>
+   <div class="choice" aria-label="Example fillings">
+    <button data-blocks="0">0</button><button data-blocks="1">1</button><button data-blocks="27">27</button><button data-blocks="28">28</button><button data-blocks="29">29</button>
+   </div>
+   <p id="block-result" aria-live="polite"></p>
+  </div>
+ </div>
+ <div class="proof-body">
+  <small>Proof using classical topology theorems</small>
+  <h3>1. Change the question from maps to spheres</h3>
+  <p>Glue two oriented seven-balls along their boundaries, using an orientation-preserving diffeomorphism <i>f</i> of S⁶ and the opposite orientation on the second ball. Call the result Σ<sub>f</sub>. An isotopy of <i>f</i> can be carried out in a collar of the seam, so isotopic maps give the same oriented smooth sphere.</p>
+  <p>We need the converse and we need every sphere. The <a href="https://www.math.stonybrook.edu/~jack/hedrick-notices.pdf#page=7">Smale–Cerf correspondence</a> supplies both in these dimensions. Removing two open balls from a homotopy seven-sphere leaves an h-cobordism, hence a cylinder. The gluing construction initially identifies maps that differ by a map extending smoothly over a ball. In this dimension <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">Cerf’s pseudo-isotopy theorem</a> implies every such extension restricts to a map isotopic to the identity. Composition corresponds to connected sum, the operation of joining spheres along holes cut out of each.</p>
+  <p>So we can count <b>oriented diffeomorphism classes of homotopy seven-spheres</b>. A homotopy sphere has the homotopy type of a sphere. In dimension seven it is homeomorphic to the ordinary sphere.</p>
+  <h3>2. Get a measurement in steps of eight</h3>
+  <p>Every such Σ is the boundary of some compact oriented eight-manifold W with a stable framing. This means its tangent bundle becomes trivial after adding some fixed extra directions. This existence statement is special to the dimension.</p>
+  <details><summary>Why does every Σ admit such a filling?</summary>
+   <p>By <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=6">Kervaire–Milnor, Theorem 3.1 and §4</a>, a homotopy sphere is stably parallelizable. Choose a stable framing. Its framed bordism class lies in the seventh stable stem π₇ˢ by Pontryagin–Thom. Changing the framing by a map to SO changes that class by the stable J-homomorphism.</p>
+   <p>The <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=2">seventh stem calculation</a> gives π₇ˢ ≅ ℤ/240 and the image of J has order 240. We can therefore change the framing to make the class zero. Zero in framed bordism means precisely that a framed filling exists.</p>
+  </details>
+  <p>Inside W, two four-dimensional surfaces can meet in isolated points. Count their intersections with signs. In a basis of the free part of H₄(W; ℤ), these counts give a symmetric matrix. Its <b>signature</b> s(W) is the number of positive eigenvalues minus the number of negative ones.</p>
+  <p>The matrix has determinant ±1 by duality and the homology-sphere boundary. Its diagonal entries are even by the stable framing and the Wu formula. The even unimodular lattice theorem says that such a matrix has signature divisible by 8. So s(W) belongs to 8ℤ.</p>
+  <details><summary>Can we really get a step of exactly 8?</summary>
+   <p>Yes. In the <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/slides/camb.pdf#page=28">E₈ plumbing</a> shown above, take eight tangent disk bundles of S⁴. For each edge, interchange a base disk and a fiber disk in the two adjacent bundles. This makes the core four-spheres intersect once. Choose their orientations so the intersection matrix has 2 on the diagonal, −1 along edges and 0 elsewhere.</p>
+   <p>Order the seven dots on the horizontal line from left to right, then the branch. The leading determinants of the chain are 2, 3, 4, 5, 6, 7, 8. Expanding at the branch gives 2 × 8 − 3 × 5 = 1. All are positive, so all eight eigenvalues are positive. This verifies both determinant 1 and signature 8.</p>
+   <p>Each core sees two copies of the tangent bundle of S⁴, which is stably trivial. The plumbing retracts onto these cores joined along a tree, so it is stably framed. Its boundary is simply connected by the handle description with a zero-handle and eight four-handles. Determinant 1 makes the boundary a homology sphere by the exact sequence of the pair, so it is a homotopy sphere. Joining copies along boundary disks adds their signatures. Reverse orientation to get negative multiples.</p>
+  </details>
+  <h3>3. Find the exact ambiguity in a filling</h3>
+  <p>Suppose W and V fill the same oriented sphere. Glue W to V with V’s orientation reversed. The closed result M has signature s(W) − s(V). Its stable tangent bundle is trivial off a disk. The mismatch of the two framings is a map from the seam to the rotation group. Outside a small disk the seam is contractible, so the framings can be adjusted to agree there.</p>
+  <p>For such a closed eight-manifold the first Pontryagin class vanishes. Two classical results now compute the possible signatures. The first gives both divisibility <em>and existence</em>.</p>
+  <ol>
+   <li><a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=1">Milnor–Kervaire, Theorems 1 and 2</a> give the possible second Pontryagin numbers as multiples of 3! × 240 = 1440, with 1440 attained. The 240 is the order of the image of J from step 2.</li>
+   <li>Hirzebruch’s signature theorem in dimension eight gives 45 s(M) = 7 p₂[M] − p₁²[M]. Since p₁ = 0, the smallest positive signature is <b>7 × 1440 ÷ 45 = 224</b>.</li>
+  </ol>
+  <details><summary>Where do the factor 6 and the existence claim enter?</summary>
+   <p>Once the bundle is trivialized away from a disk, its remaining gluing data give an integer in π₇(SO) ≅ ℤ. Bott integrality converts one unit of this integer into 3! = 6 units of the second Pontryagin number, up to sign. For a stable normal bundle the sign is reversed. Milnor and Kervaire’s Lemma 1 identifies the realizable normal obstructions with the kernel of J. That kernel is 240ℤ. In particular, 240 itself is realizable, giving 1440 after choosing orientation. See <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=2">their calculation on pp. 456–457</a>.</p>
+  </details>
+  <p>Conversely, remove a small disk containing the exceptional point of a signature-224 example. This gives a stably framed piece with ordinary S⁷ boundary. Joining it to a filling along boundary disks adds 224 and preserves the boundary’s oriented smooth type. Reversing the piece subtracts 224.</p>
+  <h3>4. Show that the remainder detects everything</h3>
+  <p>So far, different remainders force different spheres. Could two different smooth spheres have the <em>same</em> remainder? This is the essential upper-bound question.</p>
+  <p>If their signatures agree modulo 224, use the piece from step 3 to make the signatures exactly equal. Join one filling to the orientation reverse of the other along boundary disks. The resulting filling has signature zero and boundary Σ₁ # (−Σ₂).</p>
+  <p>By the <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=26">Kervaire–Milnor surgery lemma 7.3</a>, the interior can now be changed to make this filling contractible, keeping its boundary fixed. Removing an interior ball leaves a simply connected h-cobordism to S⁷. Smale’s theorem makes it a cylinder. Hence Σ₁ # (−Σ₂) is standard, which means Σ₁ and Σ₂ represent the same oriented class.</p>
+  <details><summary>What does signature zero let surgery do?</summary>
+   <p>First kill homotopy below the middle dimension by framed surgery. In the resulting 3-connected filling the even unimodular form of signature zero splits into hyperbolic pairs. Choose one member of each pair. These classes have zero self-intersection and zero mutual intersections.</p>
+   <p>The high-dimensional Whitney trick and the normal-bundle calculation in the surgery lemma give disjoint embedded four-spheres with trivial normal bundles. Surgery on those spheres removes the pairs, leaving a simply connected acyclic filling. This is the key geometric input behind <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=27">Theorem 7.5</a>.</p>
+  </details>
+  <div class="conclusion">
+   <small>Both bounds</small>
+   <p><b>At least 28.</b> Use the ordinary ball and then one through 27 copies of E₈. Their signatures 0, 8, …, 216 are distinct modulo 224.</p>
+   <p><b>At most 28.</b> Every sphere has a filling. Every signature is divisible by 8, and fillings with the same remainder give equivalent spheres.</p>
+   <div class="formula">8ℤ / 224ℤ ≅ ℤ/28</div>
+   <p>The class of Σ is measured by s(W)/8 modulo 28. Joining fillings adds signatures, so this also proves the group is cyclic.</p>
+  </div>
+  <h3>5. Return to the twist in the demo</h3>
+  <p>The count alone does not tell us which boundary map generates the group. <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">Abresch, Durán, Püttmann and Rigas, §2</a> identify the glued sphere of σ as a generator. Thus [σ⁰], …, [σ²⁷] give the entire list. The demo uses σ as 1. The signature experiment uses the E₈ boundary as 1. Two choices of generator can number the same classes differently.</p>
+  <p>In particular [σ²⁸] = [id] means an isotopy exists. It says nothing about whether a particular point returns after 28 applications.</p>
+  <div class="proof-links"><a href="#catalogue">Explore the 28 classes →</a><a href="#glue">Try gluing the balls →</a><a href="#proof">Back to the proof ↑</a></div>
+ </div>
 </section>
 <nav class="pager" aria-label="Continue the walkthrough">
 <a id="prev"></a><button id="restart">Reset experiment</button><a id="next"></a>
 </nav>
-<section id="notes">
+<section id="catalogue" tabindex="-1" hidden>
+<small>Reference · orientation preserved</small>
+<h2>All 28 classes of diffeomorphisms of S⁶</h2>
+<p>Read σ⁵ as “do Durán’s twist five times.” The brackets [σ⁵] include <em>every</em> map you can smoothly deform to that representative through diffeomorphisms. Among powers of σ, the exponents …, −23, 5, 33, … all land in this one class.</p>
+<p>To compose classes, add their numbers and take the remainder after division by 28. The <b>inverse</b> cancels a class. Its <b>order</b> is the smallest positive number of copies that add up to class 0. Choose a row to try it.</p>
+<div class="selection"><output id="example" aria-live="polite"></output><a id="inspect" href="#classes">See on dial ↑</a></div>
+<div id="rows"></div>
+<p><b>Which twists generate the whole list?</b> Exactly the rows of order 28. For example, stepping by 2 only visits even numbers. Stepping by 3 visits every number before coming home.</p>
+<p><b>How many spheres?</b> Gluing two seven-balls gives one standard and 27 exotic <em>oriented</em> smooth types. Reversing the sphere’s orientation exchanges k and −k. If you forget orientation, 0 and 14 each stand alone, and the other 26 form 13 pairs. That leaves 15 types, including the standard one.</p>
+<div class="proof-links"><a href="#classes">Back to the dial ↑</a><a href="#glue">Glue this class →</a><a href="#proof">Prove there are 28 →</a></div>
+</section>
+<section id="notes" tabindex="-1">
+<a id="resume" href="#globe">↑ Return to the walkthrough</a>
 <small>Math notes</small>
 <h2>What the pictures establish</h2>
 <details><summary>Is reversing a function the same as untwisting it?</summary>
@@ -204,10 +349,10 @@ th button:after{content:"";position:absolute;inset:0}
 <p>If u vanishes and t ≠ 0, the first rotation does nothing. If v vanishes, the second does nothing. Where t and u both vanish, W is undefined, but any integer n gives a whole number of turns so the point stays fixed. Smoothness there needs more than this observation. The <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">quaternion formula in section 2</a> supplies the stronger result.</p></details>
 <details><summary>Why the halfway experiment fails</summary>
 <p>Use perpendicular unit directions y and z. Take v = √(1 − ε²) z for both inputs. Choose (t, u) = (ε, 0) for A and (ε/√2, εy/√2) for B. Both approach (0, 0, z). For A, W points along z. For B it points along x. Half the prescribed angle approaches 180°. That keeps A’s v pointing up and sends B’s v down.</p>
-<p>The output distance approaches 2 while the input distance goes to zero. No choice of value at the limiting point can repair continuity for this proposed halfway rule. This rules out one shortcut. The theorem ruling out every smooth isotopy requires topology beyond this experiment.</p></details>
+<p>The output distance approaches 2 while the input distance goes to zero. No choice of value at the limiting point can repair continuity for this proposed halfway rule. This rules out one shortcut. <a href="#proof">The classification argument</a> rules out every smooth isotopy to the identity for this twist.</p></details>
 <details><summary>What do Milnor, the Hopf fibration and the number 28 have to do with this?</summary>
 <p>In the <a href="https://foolzone.com/play/spheres/four-sphere/hopf/#s3">Hopf picture of S³</a>, a point of S² stands for a circle. The quaternionic version replaces the circle by S³ and the base by S⁴. Milnor changed the way two pieces of such a bundle fit together, producing an exotic seven-sphere. One can also describe a seven-sphere of this kind by matching the boundaries of two seven-balls.</p>
-<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving diffeomorphisms of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. A sample point’s path cannot prove the classification.</p>
+<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving diffeomorphisms of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. <a href="#proof">See why the count is exactly 28.</a></p>
 <p>These are seven-dimensional results. Nothing on this page counts the smooth structures on S⁴.</p></details>
 </section>
 <section class="sources">
@@ -454,6 +599,7 @@ function glue(){
  if(f<.5)label('Match the dots',[x,y],white,13);
 }
 function draw(){
+ if(chapter===6)return;
  const d=Math.min(devicePixelRatio,2);W=canvas.clientWidth;H=canvas.clientHeight;
  if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){
   canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
@@ -478,9 +624,9 @@ const copy=[
  ['S⁶ · A continuity test','Can one point have two answers?',
   '<p>Try untwisting σ by cutting the second turn in half. For this to work, inputs approaching one point must give outputs approaching one answer.</p><p>Slide <b>Closer</b> to the right. On the left, t and the vertical component of u shrink to zero. Both inputs share the same upward v, which grows to length 1.</p><p>The first turn doubles the approach angle. <b>A</b> comes in horizontally, so 2 × 0° leaves its axis W pointing up. <b>B</b> comes in diagonally, so 2 × 45° turns W out of the screen.</p><p>Compare <b>Half</b> and <b>Full</b>. Which gives one answer?</p>','Count classes'],
  ['S⁶ · Repeated twists','What returns after 28?',
-  '<p>We’re sorting <b>orientation-preserving diffeomorphisms of S⁶</b>. Two belong together if a smooth movie connects them, with a smooth inverse at every frame. Each such collection of maps is an <b>isotopy class</b>.</p><p>Call Durán’s map σ. A theorem says its powers give every class exactly once from 0 through 27. Then the <em>classes</em> repeat.</p><p>Compare <b>0</b> and <b>28</b>. The ring tracks the class. The arrows follow just one point. <button class="jump" id="listAll">Browse all 28 ↓</button> · <a href="#glue">Glue the balls →</a></p>','Build S⁷'],
+  '<p>We’re sorting <b>orientation-preserving diffeomorphisms of S⁶</b>. Two belong together if a smooth movie connects them, with a smooth inverse at every frame. Each such collection of maps is an <b>isotopy class</b>.</p><p>Call Durán’s map σ. Its powers give every class exactly once from 0 through 27. Then the <em>classes</em> repeat. <a href="#proof">Why exactly 28?</a></p><p>Compare <b>0</b> and <b>28</b>. The ring tracks the class. The arrows follow just one point. <a id="listAll" href="#catalogue">Browse all 28 ↓</a> · <a href="#glue">Glue the balls →</a></p>','Build S⁷'],
  ['S⁷ · Gluing','Where does seven enter?',
-  '<p>Each half is a curved disk. Pair the dots on their rims and press <b>Join</b>. Two disks with a shared circle make an ordinary sphere.</p><p>Now replace each disk with a seven-dimensional ball. Its boundary is S⁶. Match each point p on the first boundary with σⁿ(p) on the second.</p><p>The disks always make the same ordinary sphere. Use the buttons to compare what the matching rule does in seven dimensions.</p>','Start again']
+  '<p>Each half is a curved disk. Pair the dots on their rims and press <b>Join</b>. Two disks with a shared circle make an ordinary sphere.</p><p>Now replace each disk with a seven-dimensional ball. Its boundary is S⁶. Match each point p on the first boundary with σⁿ(p) on the second.</p><p>The disks always make the same ordinary sphere. Use the buttons to compare what the matching rule does in seven dimensions. <a href="#proof">Why are there 28 possibilities?</a></p>','Why 28?']
 ];
 const slider=(key,name,min,max,step=1)=>`<label class="slider">${name}<input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${name||'Animation progress'}"><output id="${key}Out" for="${key}"></output></label>`;
 const action=(key,button,max)=>`<div class="bar"><button class="main" id="animate">${button}</button>${slider(key,'',0,max,max/1000)}</div>`;
@@ -500,11 +646,12 @@ function controls(){
    stop();
    if(el.id==='near')state.epsilon=.5*10**(-el.value);
    else state[el.id]=Number(el.value);
+   if(el.id==='n')rememberPower();
    draw();
   };
  }
  for(const el of document.querySelectorAll('[data-part]'))el.onclick=()=>{state.fraction=+el.dataset.part;draw()};
- for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{state.n=+el.dataset.n;draw()};
+ for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{state.n=+el.dataset.n;rememberPower();draw()};
  if($('animate'))$('animate').onclick=()=>{
   if(playing){stop();draw();return}
   if(chapter===0)animate('angle',state.angle<1?defaults.angle:0,3300);
@@ -604,11 +751,11 @@ function makeList(){
    const {k,inverse,order}=TwistGeometry.twistClass(n);
    const tr=table.tBodies[0].insertRow();
    tr.innerHTML=`<th scope="row"><button data-class="${k}" aria-label="Select class ${k}">${k}</button></th><td>${power(k)}</td><td>${inverse}</td><td>${order}</td>`;
-   tr.onclick=()=>{state.n=k;draw()};
+   tr.onclick=()=>{state.n=k;rememberPower();draw()};
   }
   $('rows').append(table);
  }
- $('inspect').onclick=()=>{$('n').focus({preventScroll:true});$('picture').scrollIntoView({block:'center'})};
+
 }
 function selectClass(n){
  const {k,inverse,order}=TwistGeometry.twistClass(n);
@@ -619,32 +766,42 @@ function selectClass(n){
 }
 makeList();
 function resetView(){[pitch,yaw]=initialViews[chapter]}
-function load(){
- const index=steps.findIndex(a=>a.hash===location.hash);
-
- if(location.hash==='#notes'&&$('title').textContent)return;
- stop();chapter=Math.max(0,index);resetView();
+function load(index){
+ stop();
+ chapter=index;
+ const proof=chapter===6;
+ document.querySelector('article').hidden=proof;
+ $('argument').hidden=!proof;
+ $('catalogue').hidden=chapter!==4;
  steps.forEach((a,i)=>{if(i===chapter)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
- const [mode,title,body,next]=copy[chapter];
- if(chapter===2&&state.progress===1)state.progress=0;
- $('mode').textContent=mode;$('title').textContent=title;$('explain').innerHTML=body;
- $('counter').textContent=`Chapter ${chapter+1} / ${steps.length}`;
- $('prev').hidden=chapter===0;$('prev').href=steps[Math.max(0,chapter-1)].hash;
+ $('resume').href=steps[chapter].hash;
+ $('prev').hidden=chapter===0;
+ $('prev').href=steps[Math.max(0,chapter-1)].hash;
  $('prev').textContent='← Back';
  $('next').href=steps[(chapter+1)%steps.length].hash;
+ $('restart').hidden=proof;
+ if(proof){
+  $('next').textContent='Start again →';
+  $('controls').replaceChildren();
+  return;
+ }
+ resetView();
+ const [mode,title,body,next]=copy[chapter];
+ $('mode').textContent=mode;$('title').textContent=title;$('explain').innerHTML=body;
+ $('counter').textContent=`Chapter ${chapter+1} / ${steps.length}`;
  $('next').textContent=next+' →';
  $('resetView').hidden=chapter===3||chapter===5;
  canvas.classList.toggle('flat',$('resetView').hidden);
  canvas.setAttribute('aria-label',mode+'. '+title);
- $('catalogue').hidden=chapter!==4;
- if($('listAll'))$('listAll').onclick=()=>{$('catalogue').scrollIntoView();$('inspect').focus({preventScroll:true})};
  controls();draw();
 }
 $('resetView').onclick=()=>{resetView();draw()};
 $('restart').onclick=()=>{
  stop();
  const keys=[['angle'],['theta','r','beta'],['progress'],['epsilon','fraction'],['n'],['join']][chapter];
- keys.forEach(key=>state[key]=defaults[key]);load();
+ keys.forEach(key=>state[key]=defaults[key]);
+ if(chapter===4)rememberPower();
+ load(chapter);
 };
 canvas.onpointerdown=e=>{
  if($('resetView').hidden)return;
@@ -661,12 +818,69 @@ document.addEventListener('keydown',e=>{
  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(d&&steps[chapter+d]){e.preventDefault();location.hash=steps[chapter+d].hash}
 });
-window.addEventListener('hashchange',()=>{
- load();
- if(location.hash!=='#notes'){
-  $('chapters').scrollIntoView({block:'start'});$('title').focus({preventScroll:true});
- }
+
+// The unit and the period come from different parts of the proof.
+const unit=8,period=7*(6*240)/45;
+const tickCount=period/unit;
+const ticks=Array.from({length:tickCount},(_,i)=>{
+ const a=i*tau/tickCount;
+ const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ circle.setAttribute('cx',180+122*sin(a));
+ circle.setAttribute('cy',157-122*cos(a));
+ $('signature-ticks').append(circle);
+ return circle;
 });
-load();new ResizeObserver(draw).observe(canvas);
+function measure(){
+ const n=Number($('blocks').value),signature=unit*n,remainder=signature%period;
+ const turns=Math.floor(signature/period);
+ $('block-count').textContent=n;
+ $('signature-value').textContent=remainder;
+ $('division').textContent=n+' × 8 = '+signature+' = '+turns+' × 224 + '+remainder;
+ ticks.forEach((circle,i)=>{
+  const on=i*unit===remainder;
+  circle.setAttribute('r',on?7:3.7);
+  circle.setAttribute('fill',on?gold:i===0?white:i*unit<remainder?mint:'#55828b');
+ });
+ for(const b of document.querySelectorAll('[data-blocks]'))b.setAttribute('aria-pressed',Number(b.dataset.blocks)===n);
+ $('block-result').textContent=!n?'An ordinary eight-ball starts at signature zero. Its boundary is the standard S⁷.':
+  !remainder?'Back at zero. The filling has changed, but its boundary is again the standard smooth S⁷.':
+  turns?'Same oriented boundary type as '+remainder/unit+' '+(remainder===unit?'copy':'copies')+' of E₈. Step 4 proves why this comparison works.':
+  period-remainder===unit?'One more step returns to zero. The signature will be 224.':
+  'Each step gives a new boundary type until the first full circuit. '+(period-remainder)/unit+' steps remain.';
+}
+$('blocks').oninput=measure;
+for(const b of document.querySelectorAll('[data-blocks]'))b.onclick=()=>{$('blocks').value=b.dataset.blocks;measure()};
+measure();
+
+// Keep chapter navigation, reference anchors and browser history distinct.
+function rememberPower(){
+ if(!location.protocol.startsWith('http'))return;
+ const url=new URL(location.href);
+ url.searchParams.set('n',state.n);
+ history.replaceState(history.state,'',url);
+}
+function route(initial=false){
+ const hash=location.hash;
+ const index=steps.findIndex(a=>a.hash===hash);
+ const target=hash==='#catalogue'?4:index;
+ const powerParam=new URLSearchParams(location.search).get('n');
+ const requested=Number(powerParam);
+ const changed=powerParam!==null&&Number.isInteger(requested)&&requested>=0&&requested<=56&&requested!==state.n;
+ if(changed)state.n=requested;
+ if(initial || (target>=0 && chapter!==target) || (!hash && chapter!==0))load(Math.max(0,target));
+ else if(changed)draw();
+ if(!hash)return;
+ if(index>=0){
+  $('chapters').scrollIntoView({block:'start'});
+  if(!initial)$(index===6?'proofTitle':'title').focus({preventScroll:true});
+ }else if(hash==='#notes'||hash==='#catalogue'){
+  const section=$(hash.slice(1));
+  section.scrollIntoView({block:'start'});
+  if(!initial)section.focus({preventScroll:true});
+ }
+}
+window.addEventListener('hashchange',()=>route());
+route(true);
+new ResizeObserver(draw).observe(canvas);
 </script>
 </body></html>

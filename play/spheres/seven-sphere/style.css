@@ -14,7 +14,7 @@ h1,h2{font:normal clamp(42px,5.6vw,78px)/1.04 var(--serif);letter-spacing:-.053e
 h1 em{color:var(--sea)}
 p{margin:0 0 14px;max-width:76ch}
 .intro p{font:clamp(17px,1.6vw,20px)/1.45 var(--serif);max-width:76ch;margin:0}
-#chapters{counter-reset:step;display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid var(--line);gap:4px;padding:7px 0}
+#chapters{counter-reset:step;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--line);gap:4px;padding:7px 0}
 #chapters a{display:flex;gap:10px;align-items:center;justify-content:center;padding:11px 3px;font-size:14px;line-height:1.25;border-radius:7px}
 #chapters a:before{counter-increment:step;content:counter(step,decimal-leading-zero);font:12px ui-monospace,monospace;color:#6b827e}
 #chapters a:hover{background:#e4efea}
@@ -69,11 +69,11 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
 [hidden]{display:none!important}
 @media(max-width:960px){
  article{grid-template-columns:1.2fr 1fr;gap:3%}
- #chapters a{font-size:13px;gap:6px}
+ #chapters a{font-size:13px;gap:6px;flex-direction:column}
  #controls button{padding:9px;font-size:13px}
 }
 @media(max-width:810px){
- #chapters{grid-template-columns:repeat(3,1fr)}
+ #chapters{grid-template-columns:repeat(4,minmax(0,1fr))}
  article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:16px 0}
  .story{display:contents}
  .story small{display:none}
@@ -87,8 +87,8 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
  .pager a,.pager button{font-size:13px;padding:10px}
 }
 @media(max-width:510px){
- header div{gap:12px}header{font-size:12px;gap:4px}
- header div a:first-child{display:none}
+ header div{gap:12px}header{font-size:12px;gap:8px}
+ header{flex-wrap:wrap}header div{flex-wrap:wrap}
  .intro{padding:16px 0}
  h1{font-size:38px}
  .intro p{font-size:16px}
@@ -115,7 +115,7 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
 #catalogue{border-top:1px solid var(--line);padding:25px 0}
 #catalogue p{max-width:85ch}
 .selection{position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;background:#133534;color:white;padding:10px 16px;border-radius:9px}
-.selection button{color:white;flex:none}
+.selection a{color:white;flex:none}
 .selection output{text-align:left;font:16px/1.6 system-ui}
 #rows{gap:4%;margin:6px 0 18px}
 table{border-collapse:collapse;text-align:center;width:48%;font-variant-numeric:tabular-nums}
@@ -135,7 +135,64 @@ th button:after{content:"";position:absolute;inset:0}
  #rows{display:block}
  table{width:100%}
  .selection{padding:9px}
- .selection button{font-size:12px;padding:8px 4px}
+ .selection a{font-size:12px;padding:8px 4px}
  .selection output{font-size:13px}
 }
 .slider:has(#near){grid-template-columns:auto 1fr auto}
+
+/* Each original fragment points to the start of the same chapter switcher. */
+#chapter-start{position:relative}
+#chapter-start span{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
+#chapter-start span:target{scroll-margin-top:0}
+#chapters a:last-child:not([aria-current]){color:var(--rust);background:#f6ebdf}
+#notes,#catalogue{scroll-margin-top:14px}
+#catalogue:focus,#notes:focus,#proofTitle:focus{outline:none}
+#inspect{font-weight:600;border:1px solid #b5d4ca;border-radius:8px;text-decoration:none;padding:9px 12px;font-size:14px}
+#resume{display:block;margin-bottom:24px}
+#rows button{scroll-margin-top:95px}
+.proof-intro{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;padding:28px 0 36px;border-bottom:1px solid var(--line)}
+.proof-intro p,.proof-body p,.proof-body li{color:#324f50}
+.proof-intro h2{font-size:clamp(37px,4.5vw,62px)}
+.proof-intro p{max-width:57ch;font-size:17px}
+.formula{font:normal clamp(29px,3.3vw,46px)/1.2 var(--serif);letter-spacing:-.03em;color:var(--sea);margin:20px 0}
+.formula span{display:block;font:14px/1.5 system-ui;letter-spacing:0;color:#526a67}
+.signature-board{color:#dfefed;border-radius:16px;background:radial-gradient(#c3edff0d 1px,transparent 1px) center/19px 19px,radial-gradient(ellipse at 48% 42%,#193e4a,#081b27 86%);padding:10px}
+.signature-board svg{display:block;width:100%;max-height:328px}
+.signature-board text{fill:#dfefed;text-anchor:middle;font:500 14px ui-monospace,monospace}
+.signature-board .block-label{fill:#a3d8d5;font-size:11px;letter-spacing:.6px}
+#signature-value{font:normal 45px var(--serif);fill:#ffca60}
+#division{display:block;text-align:center;font-size:clamp(13px,1.25vw,16px);padding:6px 0 8px}
+.experiment{min-width:0;max-width:540px}
+.experiment .slider{margin:14px 0;grid-template-columns:auto minmax(0,1fr) 3ch}
+#block-result{font-size:15px;margin:12px 0 0;min-height:3.2em}
+.proof-body{max-width:790px;margin:38px auto}
+.proof-body h3{font:normal clamp(26px,2.8vw,36px)/1.15 var(--serif);letter-spacing:-.03em;margin:36px 0 14px}
+.proof-body>small+h3{margin-top:10px}
+.proof-body p,.proof-body li{font-size:17px;line-height:1.62}
+.proof-body li{margin-bottom:14px}
+.proof-body ol{padding-left:24px}
+.proof-body details{background:#eaf1eb;border:0;border-radius:8px;padding:0 18px;margin:18px 0}
+.proof-body details[open]{padding-bottom:3px}
+.proof-body details p{font-size:16px}
+.proof-body .conclusion{border-left:4px solid var(--sea);padding:20px 24px 8px;background:#e6eee8;border-radius:0 12px 12px 0;margin:26px 0}
+.conclusion small{display:block;margin-bottom:10px}
+.proof-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:20px;font:600 15px system-ui}
+@media(max-width:810px){
+ .proof-intro{display:block;padding:20px 0}
+ .proof-intro h2{margin:8px 0 14px}
+ .experiment{margin:auto}
+ .proof-body{margin:26px auto}
+ .proof-body p,.proof-body li,.proof-intro p{font-size:16px}
+ footer{flex-wrap:wrap}
+}
+@media(max-width:510px){
+ #chapters a{font-size:clamp(11px,3.15vw,13px);padding:7px 0}
+ #chapters a:last-child{grid-column:span 2}
+ .proof-body .conclusion{padding:14px 14px 2px}
+ .proof-body details{padding-inline:12px}
+ #inspect{padding:8px 5px;font-size:12px}
+ #division{font-size:12px}
+ header div{justify-content:space-between;width:100%;font-size:13px}
+ header{padding:12px 0}
+ .experiment button{padding:9px 6px}
+}

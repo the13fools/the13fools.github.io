@@ -179,6 +179,7 @@ function glue(){
  if(f<.5)label('Match the dots',[x,y],white,13);
 }
 function draw(){
+ if(chapter===6)return;
  const d=Math.min(devicePixelRatio,2);W=canvas.clientWidth;H=canvas.clientHeight;
  if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){
   canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
@@ -203,9 +204,9 @@ const copy=[
  ['S⁶ · A continuity test','Can one point have two answers?',
   '<p>Try untwisting σ by cutting the second turn in half. For this to work, inputs approaching one point must give outputs approaching one answer.</p><p>Slide <b>Closer</b> to the right. On the left, t and the vertical component of u shrink to zero. Both inputs share the same upward v, which grows to length 1.</p><p>The first turn doubles the approach angle. <b>A</b> comes in horizontally, so 2 × 0° leaves its axis W pointing up. <b>B</b> comes in diagonally, so 2 × 45° turns W out of the screen.</p><p>Compare <b>Half</b> and <b>Full</b>. Which gives one answer?</p>','Count classes'],
  ['S⁶ · Repeated twists','What returns after 28?',
-  '<p>We’re sorting <b>orientation-preserving diffeomorphisms of S⁶</b>. Two belong together if a smooth movie connects them, with a smooth inverse at every frame. Each such collection of maps is an <b>isotopy class</b>.</p><p>Call Durán’s map σ. A theorem says its powers give every class exactly once from 0 through 27. Then the <em>classes</em> repeat.</p><p>Compare <b>0</b> and <b>28</b>. The ring tracks the class. The arrows follow just one point. <button class="jump" id="listAll">Browse all 28 ↓</button> · <a href="#glue">Glue the balls →</a></p>','Build S⁷'],
+  '<p>We’re sorting <b>orientation-preserving diffeomorphisms of S⁶</b>. Two belong together if a smooth movie connects them, with a smooth inverse at every frame. Each such collection of maps is an <b>isotopy class</b>.</p><p>Call Durán’s map σ. Its powers give every class exactly once from 0 through 27. Then the <em>classes</em> repeat. <a href="#proof">Why exactly 28?</a></p><p>Compare <b>0</b> and <b>28</b>. The ring tracks the class. The arrows follow just one point. <a id="listAll" href="#catalogue">Browse all 28 ↓</a> · <a href="#glue">Glue the balls →</a></p>','Build S⁷'],
  ['S⁷ · Gluing','Where does seven enter?',
-  '<p>Each half is a curved disk. Pair the dots on their rims and press <b>Join</b>. Two disks with a shared circle make an ordinary sphere.</p><p>Now replace each disk with a seven-dimensional ball. Its boundary is S⁶. Match each point p on the first boundary with σⁿ(p) on the second.</p><p>The disks always make the same ordinary sphere. Use the buttons to compare what the matching rule does in seven dimensions.</p>','Start again']
+  '<p>Each half is a curved disk. Pair the dots on their rims and press <b>Join</b>. Two disks with a shared circle make an ordinary sphere.</p><p>Now replace each disk with a seven-dimensional ball. Its boundary is S⁶. Match each point p on the first boundary with σⁿ(p) on the second.</p><p>The disks always make the same ordinary sphere. Use the buttons to compare what the matching rule does in seven dimensions. <a href="#proof">Why are there 28 possibilities?</a></p>','Why 28?']
 ];
 const slider=(key,name,min,max,step=1)=>`<label class="slider">${name}<input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${name||'Animation progress'}"><output id="${key}Out" for="${key}"></output></label>`;
 const action=(key,button,max)=>`<div class="bar"><button class="main" id="animate">${button}</button>${slider(key,'',0,max,max/1000)}</div>`;
@@ -225,11 +226,12 @@ function controls(){
    stop();
    if(el.id==='near')state.epsilon=.5*10**(-el.value);
    else state[el.id]=Number(el.value);
+   if(el.id==='n')rememberPower();
    draw();
   };
  }
  for(const el of document.querySelectorAll('[data-part]'))el.onclick=()=>{state.fraction=+el.dataset.part;draw()};
- for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{state.n=+el.dataset.n;draw()};
+ for(const el of document.querySelectorAll('[data-n]'))el.onclick=()=>{state.n=+el.dataset.n;rememberPower();draw()};
  if($('animate'))$('animate').onclick=()=>{
   if(playing){stop();draw();return}
   if(chapter===0)animate('angle',state.angle<1?defaults.angle:0,3300);
@@ -329,11 +331,11 @@ function makeList(){
    const {k,inverse,order}=TwistGeometry.twistClass(n);
    const tr=table.tBodies[0].insertRow();
    tr.innerHTML=`<th scope="row"><button data-class="${k}" aria-label="Select class ${k}">${k}</button></th><td>${power(k)}</td><td>${inverse}</td><td>${order}</td>`;
-   tr.onclick=()=>{state.n=k;draw()};
+   tr.onclick=()=>{state.n=k;rememberPower();draw()};
   }
   $('rows').append(table);
  }
- $('inspect').onclick=()=>{$('n').focus({preventScroll:true});$('picture').scrollIntoView({block:'center'})};
+
 }
 function selectClass(n){
  const {k,inverse,order}=TwistGeometry.twistClass(n);
@@ -344,32 +346,42 @@ function selectClass(n){
 }
 makeList();
 function resetView(){[pitch,yaw]=initialViews[chapter]}
-function load(){
- const index=steps.findIndex(a=>a.hash===location.hash);
-
- if(location.hash==='#notes'&&$('title').textContent)return;
- stop();chapter=Math.max(0,index);resetView();
+function load(index){
+ stop();
+ chapter=index;
+ const proof=chapter===6;
+ document.querySelector('article').hidden=proof;
+ $('argument').hidden=!proof;
+ $('catalogue').hidden=chapter!==4;
  steps.forEach((a,i)=>{if(i===chapter)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
- const [mode,title,body,next]=copy[chapter];
- if(chapter===2&&state.progress===1)state.progress=0;
- $('mode').textContent=mode;$('title').textContent=title;$('explain').innerHTML=body;
- $('counter').textContent=`Chapter ${chapter+1} / ${steps.length}`;
- $('prev').hidden=chapter===0;$('prev').href=steps[Math.max(0,chapter-1)].hash;
+ $('resume').href=steps[chapter].hash;
+ $('prev').hidden=chapter===0;
+ $('prev').href=steps[Math.max(0,chapter-1)].hash;
  $('prev').textContent='← Back';
  $('next').href=steps[(chapter+1)%steps.length].hash;
+ $('restart').hidden=proof;
+ if(proof){
+  $('next').textContent='Start again →';
+  $('controls').replaceChildren();
+  return;
+ }
+ resetView();
+ const [mode,title,body,next]=copy[chapter];
+ $('mode').textContent=mode;$('title').textContent=title;$('explain').innerHTML=body;
+ $('counter').textContent=`Chapter ${chapter+1} / ${steps.length}`;
  $('next').textContent=next+' →';
  $('resetView').hidden=chapter===3||chapter===5;
  canvas.classList.toggle('flat',$('resetView').hidden);
  canvas.setAttribute('aria-label',mode+'. '+title);
- $('catalogue').hidden=chapter!==4;
- if($('listAll'))$('listAll').onclick=()=>{$('catalogue').scrollIntoView();$('inspect').focus({preventScroll:true})};
  controls();draw();
 }
 $('resetView').onclick=()=>{resetView();draw()};
 $('restart').onclick=()=>{
  stop();
  const keys=[['angle'],['theta','r','beta'],['progress'],['epsilon','fraction'],['n'],['join']][chapter];
- keys.forEach(key=>state[key]=defaults[key]);load();
+ keys.forEach(key=>state[key]=defaults[key]);
+ if(chapter===4)rememberPower();
+ load(chapter);
 };
 canvas.onpointerdown=e=>{
  if($('resetView').hidden)return;
@@ -386,10 +398,67 @@ document.addEventListener('keydown',e=>{
  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(d&&steps[chapter+d]){e.preventDefault();location.hash=steps[chapter+d].hash}
 });
-window.addEventListener('hashchange',()=>{
- load();
- if(location.hash!=='#notes'){
-  $('chapters').scrollIntoView({block:'start'});$('title').focus({preventScroll:true});
- }
+
+// The unit and the period come from different parts of the proof.
+const unit=8,period=7*(6*240)/45;
+const tickCount=period/unit;
+const ticks=Array.from({length:tickCount},(_,i)=>{
+ const a=i*tau/tickCount;
+ const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ circle.setAttribute('cx',180+122*sin(a));
+ circle.setAttribute('cy',157-122*cos(a));
+ $('signature-ticks').append(circle);
+ return circle;
 });
-load();new ResizeObserver(draw).observe(canvas);
+function measure(){
+ const n=Number($('blocks').value),signature=unit*n,remainder=signature%period;
+ const turns=Math.floor(signature/period);
+ $('block-count').textContent=n;
+ $('signature-value').textContent=remainder;
+ $('division').textContent=n+' × 8 = '+signature+' = '+turns+' × 224 + '+remainder;
+ ticks.forEach((circle,i)=>{
+  const on=i*unit===remainder;
+  circle.setAttribute('r',on?7:3.7);
+  circle.setAttribute('fill',on?gold:i===0?white:i*unit<remainder?mint:'#55828b');
+ });
+ for(const b of document.querySelectorAll('[data-blocks]'))b.setAttribute('aria-pressed',Number(b.dataset.blocks)===n);
+ $('block-result').textContent=!n?'An ordinary eight-ball starts at signature zero. Its boundary is the standard S⁷.':
+  !remainder?'Back at zero. The filling has changed, but its boundary is again the standard smooth S⁷.':
+  turns?'Same oriented boundary type as '+remainder/unit+' '+(remainder===unit?'copy':'copies')+' of E₈. Step 4 proves why this comparison works.':
+  period-remainder===unit?'One more step returns to zero. The signature will be 224.':
+  'Each step gives a new boundary type until the first full circuit. '+(period-remainder)/unit+' steps remain.';
+}
+$('blocks').oninput=measure;
+for(const b of document.querySelectorAll('[data-blocks]'))b.onclick=()=>{$('blocks').value=b.dataset.blocks;measure()};
+measure();
+
+// Keep chapter navigation, reference anchors and browser history distinct.
+function rememberPower(){
+ if(!location.protocol.startsWith('http'))return;
+ const url=new URL(location.href);
+ url.searchParams.set('n',state.n);
+ history.replaceState(history.state,'',url);
+}
+function route(initial=false){
+ const hash=location.hash;
+ const index=steps.findIndex(a=>a.hash===hash);
+ const target=hash==='#catalogue'?4:index;
+ const powerParam=new URLSearchParams(location.search).get('n');
+ const requested=Number(powerParam);
+ const changed=powerParam!==null&&Number.isInteger(requested)&&requested>=0&&requested<=56&&requested!==state.n;
+ if(changed)state.n=requested;
+ if(initial || (target>=0 && chapter!==target) || (!hash && chapter!==0))load(Math.max(0,target));
+ else if(changed)draw();
+ if(!hash)return;
+ if(index>=0){
+  $('chapters').scrollIntoView({block:'start'});
+  if(!initial)$(index===6?'proofTitle':'title').focus({preventScroll:true});
+ }else if(hash==='#notes'||hash==='#catalogue'){
+  const section=$(hash.slice(1));
+  section.scrollIntoView({block:'start'});
+  if(!initial)section.focus({preventScroll:true});
+ }
+}
+window.addEventListener('hashchange',()=>route());
+route(true);
+new ResizeObserver(draw).observe(canvas);
