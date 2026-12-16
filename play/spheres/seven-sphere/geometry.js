@@ -42,6 +42,14 @@ const TwistGeometry=(()=>{
   const A=evaluate(a,f),B=evaluate(b,f);
   return {a,b,A,B,input:distance(a,b),output:distance(A,B)};
  }
- return {rad,tau,norm,mul,add,dot,cross,rotate,sample,axis,evaluate,vector,distance,approaches};
+ // Fix Durán’s generator as +1 in the oriented mapping class group.
+ const residue=n=>((n%28)+28)%28;
+ function twistClass(n){
+  const k=residue(n);
+  let order=1;
+  while(residue(k*order))order++;
+  return {k,inverse:residue(-k),order};
+ }
+ return {twistClass,rad,tau,norm,mul,add,dot,cross,rotate,sample,axis,evaluate,vector,distance,approaches};
 })();
 if(typeof module!=='undefined')module.exports=TwistGeometry;

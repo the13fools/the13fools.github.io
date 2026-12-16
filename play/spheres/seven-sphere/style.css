@@ -107,3 +107,35 @@ footer{border-top:1px solid var(--line);border-bottom:0;padding-bottom:40px}
  .pager a{padding:9px 7px}
  .eq{font-size:17px}
 }
+#nearOut{min-width:74px}
+#distances,#rows,.selection{display:flex;gap:8px}
+#distances span{flex:1;text-align:center;background:#ebece5;border-radius:7px;font-size:13px;padding:7px 0}
+#distances b{display:block;font:15px ui-monospace,monospace}
+#distances .active{background:#12544e;color:white}
+#catalogue{border-top:1px solid var(--line);padding:25px 0}
+#catalogue p{max-width:85ch}
+.selection{position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;background:#133534;color:white;padding:10px 16px;border-radius:9px}
+.selection button{color:white;flex:none}
+.selection output{text-align:left;font:16px/1.6 system-ui}
+#rows{gap:4%;margin:6px 0 18px}
+table{border-collapse:collapse;text-align:center;width:48%;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--sea);padding:8px 0}
+tbody th{padding:0}
+tr{border-bottom:1px solid var(--line);position:relative}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f2ede2}
+tr:has([aria-pressed=true]){background:#d5eee5}
+td:nth-child(2){font:21px var(--serif)}
+td sup{font-size:13px}
+th button{width:100%;border:none;padding:11px}
+th button:after{content:"";position:absolute;inset:0}
+.jump{border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+.credit{font-size:14px}
+@media(max-width:740px){
+ #rows{display:block}
+ table{width:100%}
+ .selection{padding:9px}
+ .selection button{font-size:12px;padding:8px 4px}
+ .selection output{font-size:13px}
+}
+.slider:has(#near){grid-template-columns:auto 1fr auto}

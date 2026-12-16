@@ -3,7 +3,7 @@ const {rad,tau,norm,mul,add,dot,rotate,sample,axis,evaluate,distance,approaches}
 const {PI,sin,cos,atan2,abs,sqrt}=Math;
 const mint='#57e2ce',gold='#ffca60',coral='#ff866d',white='#f3fcf8',dim='#9cbac5';
 const steps=[...document.querySelectorAll('#chapters a')];
-const defaults={angle:119,r:.62,theta:78,beta:115,progress:0,epsilon:.22,fraction:.5,n:1,join:.22};
+const defaults={angle:119,r:.62,theta:78,beta:115,progress:0,epsilon:.5,fraction:.5,n:1,join:.22};
 const initialViews=[[.3,-.69],[1,-1.26],[1,-1.26],[0,0],[1,-1.26],[0,0]];
 let state={...defaults},chapter=0,W,H,pitch,yaw,drag,frame,playing,lastFinding;
 const fmt=(n,k=2)=>Math.abs(n)<.5*10**(-k)?(0).toFixed(k):n.toFixed(k);
@@ -118,19 +118,33 @@ function arrows(p,ox,oy,R,which){
 }
 function collision(){
  const {a,b,A,B}=approaches(state.epsilon,state.fraction);
- const y=H*.5+5,r=Math.min(W*.185,H*.284);
- for(let i=0;i<2;i++){
-  const x=W*(i?.746:.254),p=i?A:a,q=i?B:b;
-  const P=([,v,z])=>[x+r*v,y-r*z];
-  shade(x,y,r,.46);
-  line([x-r,y],[x+r,y],'#afdcdd54');line([x,y-r],[x,y+r],'#afdcdd54');
-  const px=P(p.v),qx=P(q.v);
-  line([x,y],px,gold,4);line([x,y],qx,mint,2);
-  dot2(px,9,gold,'#0c2831',2);dot2(qx,5,mint,'#0c2831',1);
-  label(i?'Output arrows':'Input arrows',[x,y-r-26],white,W<440?12:15);
-  label(i?'A′ and B′':'A and B',[x,y+r+21],dim,12);
+ const y=H*.51,r=Math.min(W*.173,H*.267),x=W*.25,X=W*.75;
+ const fs=W<450?12:15;
+ // Show the two coordinates that distinguish the inputs, on a fixed scale.
+ const O=[x-r*.78,y+r*.56],P=p=>[O[0]+p.t*3*r,O[1]-p.u[1]*3*r];
+ line(O,[x+r,y+r*.56],dim);line(O,[O[0],y-r],dim);
+ label('t',[x+r,O[1]+12],dim,12);
+ label('uᵧ',[O[0],y-r-5],dim,12);
+ for(const [p,name,color] of [[a,'A',gold],[b,'B',mint]]){
+  const q=P(p),tip=P(p===a?{t:.5,u:[0,0]}:{t:.354,u:[0,.354]});
+  line(O,tip,color,1.6,[4,4]);
+  dot2(q,p===a?8:5,color,'#0e2734',1.3);
+  label(name,[tip[0]+(p===a?0:15),tip[1]+(p===a?16:-6)],color,14);
  }
- label('→',[W/2,y],white,24);
+ dot2(O,2.6,white);
+ label('Inputs · t and uᵧ',[x,y-r-27],white,fs);
+ label('Same v for both',[x,y+r+24],dim,12);
+ label('→',[W/2,y],white,22);
+ shade(X,y,r,.36);
+ line([X-r,y],[X+r,y],'#afdcdd54');line([X,y-r],[X,y+r],'#afdcdd54');
+ const out=p=>[X+r*p.v[1],y-r*p.v[2]];
+ curve(t=>[X-r*norm(b.v)*sin(t*tau*norm(b.v)*state.fraction),y-r*norm(b.v)*cos(t*tau*norm(b.v)*state.fraction)],100,mint+'83',1.4,[3,4]);
+ line([X,y],out(A),gold,5);line([X,y],out(B),mint,2.4);
+ dot2(out(A),8,gold,'#0c2831',1);dot2(out(B),5,mint,'#0c2831',1);
+ label('Outputs · v′',[X,y-r-27],white,fs);
+ label('A′',[X+19,y-r+4],gold,13);
+ label('B′',[out(B)[0]-17,out(B)[1]],mint,13);
+ label(fmt(360*state.fraction*norm(b.v),1)+'° turn',[X,y+r+24],dim,12);
 }
 function dial(p){
  const x=W/2,y=H/2+6,r=Math.min(H*.315,W*.388);
@@ -186,10 +200,10 @@ const copy=[
   '<p>On a globe, three coordinates obey one rule, x² + y² + z² = 1. That leaves two directions to move. On S⁶, seven coordinates obey one rule, leaving six.</p><p>Group them into a number <b>t</b> and two arrows, <b>u</b> in turquoise and <b>v</b> in gold. Each arrow uses three numbers.</p><div class="eq">t² + |u|² + |v|² = 1</div><p>Lengthen v. The other two share what’s left. The next step uses your choices.</p>','Try the twist'],
  ['S⁶ · Durán’s map','Two turns make one map',
   '<p><b>1.</b> Turn a copy of the gold arrow v around u. The coral result, W, gives us a new axis. Keep the original v.</p><p><b>2.</b> Turn both original arrows around W. The length of v gives the fraction of a full turn. Keep t unchanged. This is the map σ (sigma).</p><p>Press <b>Undo</b> after the turn. The transformed arrows give the same axis W, so the opposite turn recovers the input.</p>','Try halfway'],
- ['S⁶ · A failed shortcut','Why not just turn less?',
-  '<p>Try doing only half of the second turn for <em>every</em> point. We’ll test two inputs, A and B. Their gold and turquoise dots show just their v arrows, which start exactly on top of each other.</p><p>Slide <b>Closer</b> to the right. The other coordinates converge too. For A, W points up. For B, W points out of the screen. Compare their outputs at half and full strength.</p>','Count classes'],
+ ['S⁶ · A continuity test','Can one point have two answers?',
+  '<p>Try untwisting σ by cutting the second turn in half. For this to work, inputs approaching one point must give outputs approaching one answer.</p><p>Slide <b>Closer</b> to the right. On the left, t and the vertical component of u shrink to zero. Both inputs share the same upward v, which grows to length 1.</p><p>The first turn doubles the approach angle. <b>A</b> comes in horizontally, so 2 × 0° leaves its axis W pointing up. <b>B</b> comes in diagonally, so 2 × 45° turns W out of the screen.</p><p>Compare <b>Half</b> and <b>Full</b>. Which gives one answer?</p>','Count classes'],
  ['S⁶ · Repeated twists','What returns after 28?',
-  '<p>Apply σ repeatedly. The outer dots track <b>classes of maps</b>. Two maps belong to the same class if you can move smoothly from one to the other while every frame stays smoothly reversible.</p><p>Compare <b>0</b> and <b>28</b>. The dial returns to zero. Watch the arrows inside it. Have they returned too?</p>','Build S⁷'],
+  '<p>We’re sorting <b>orientation-preserving diffeomorphisms of S⁶</b>. Two belong together if a smooth movie connects them, with a smooth inverse at every frame. Each such collection of maps is an <b>isotopy class</b>.</p><p>Call Durán’s map σ. A theorem says its powers give every class exactly once from 0 through 27. Then the <em>classes</em> repeat.</p><p>Compare <b>0</b> and <b>28</b>. The ring tracks the class. The arrows follow just one point. <button class="jump" id="listAll">Browse all 28 ↓</button> · <a href="#glue">Glue the balls →</a></p>','Build S⁷'],
  ['S⁷ · Gluing','Where does seven enter?',
   '<p>Each half is a curved disk. Pair the dots on their rims and press <b>Join</b>. Two disks with a shared circle make an ordinary sphere.</p><p>Now replace each disk with a seven-dimensional ball. Its boundary is S⁶. Match each point p on the first boundary with σⁿ(p) on the second.</p><p>The disks always make the same ordinary sphere. Use the buttons to compare what the matching rule does in seven dimensions.</p>','Start again']
 ];
@@ -200,7 +214,7 @@ function controls(){
   ()=>action('angle','Unwind',150),
   ()=>slider('r','Length of v',.1,.95,.01)+slider('theta','Angle θ',5,175)+slider('beta','u to v',10,170),
   ()=>action('progress','Play turns',1)+'<div class="choice"><button id="first">1 · Find W</button><button id="second">2 · Turn pair</button><button id="undo">Undo</button></div>',
-  ()=>'<div class="choice"><button data-part="0">No turn</button><button data-part=".5">Half turn</button><button data-part="1">Full turn</button></div>'+slider('near','Closer',0,4,.01),
+  ()=>'<div class="choice"><button data-part="0">No turn</button><button data-part=".5">Half</button><button data-part="1">Full</button></div>'+slider('near','Closer →',0,4,.01)+'<div id="distances"></div>' ,
   ()=>slider('n','Repeats',0,56,1)+'<div class="choice"><button data-n="0">0</button><button data-n="1">1</button><button data-n="27">27</button><button data-n="28">28</button><button data-n="29">29</button></div>',
   ()=>action('join','Join',1)+'<div class="choice"><button data-n="0">Identity</button><button data-n="1">One twist</button><button data-n="28">28 twists</button></div>'
  ];
@@ -272,19 +286,23 @@ function readout(p){
    hint='Turquoise u   ·   Gold v   ·   Coral W';break;
   }
   case 3:{
-   const {input,output}=approaches(state.epsilon,state.fraction);
-   $('nearOut').textContent=fmt(state.epsilon,5);
+   const {input}=approaches(state.epsilon,state.fraction);
+   $('nearOut').textContent='ε '+fmt(state.epsilon,5);
    $('near').setAttribute('aria-valuetext','epsilon '+fmt(state.epsilon,5));
    for(const el of document.querySelectorAll('[data-part]'))el.setAttribute('aria-pressed',Number(el.dataset.part)===state.fraction);
-   heading=`Input gap ${fmt(input,5)} · Output gap ${fmt(output,5)}`;
-   body=state.fraction===.5?'The outputs approach opposite points. A continuous rule cannot do this at their shared limit. We’ve ruled out this particular shortcut. The proof that every smooth route fails is a deeper theorem.':'Now both gaps shrink toward zero. At full strength a complete turn around any axis leaves a vector unchanged in the limit.';
-   hint='Gold A   ·   Turquoise B   ·   Gaps use all 7 coordinates';break;
+   const half=approaches(state.epsilon,.5),full=approaches(state.epsilon,1);
+   $('distances').innerHTML=[['Input gap',input],['Half · gap',half.output],['Full · gap',full.output]]
+    .map(([name,val],i)=>`<span class="${i===state.fraction*2?'active':''}">${name}<b>${fmt(val,5)}</b></span>`).join('');
+   heading=state.fraction===.5?'Half strength · the gap tends to 2':state.fraction?'Full strength · the gap tends to 0':'No turn · the gaps are identical';
+   body=state.fraction===.5?'A spins around its own direction. B flips down as the second turn approaches 180°. A continuous map must give a single limiting answer. This shortcut fails. Ruling out every possible isotopy takes a separate theorem.':state.fraction?'Now both gaps shrink to zero. As |v| approaches 1, the second turn approaches 360°. Whichever axis you use, the arrow comes back up.':'With no second turn the output is the input. Both arrows point up. The gap comes from t and u alone.';
+   hint='Gold A   ·   Turquoise B   ·   All 7 coordinates in each gap';break;
   }
   case 4:{
    show('n',state.n);
    for(const el of document.querySelectorAll('[data-n]'))el.setAttribute('aria-pressed',Number(el.dataset.n)===state.n);
    const gap=distance(p,evaluate(p,state.n)),k=state.n%28;
-   heading=`Class ${k} · Distance from start ${num(gap)}`;
+   selectClass(state.n);
+   heading=`Class ${k} · Point displacement ${num(gap)}`;
    body=k?'This map is exotic. It has an inverse, but no smooth path to the identity through diffeomorphisms. The class comes from the classification theorem.':state.n?'An isotopy to the identity exists. That does not require every point to have returned. The arrows show the actual map, not the isotopy.':'Zero applications give the identity. Every point stays put. Try 28 applications of the same map.';
    hint='Ring · map class     /     Arrows · one point';break;
   }
@@ -302,6 +320,29 @@ function readout(p){
  const text=`<b>${heading}</b><p>${body}</p>`;
  if(lastFinding!==text){$('finding').innerHTML=text;lastFinding=text}
 }
+const power=k=>k===0?'id':k===1?'σ':`σ<sup>${k}</sup>`;
+function makeList(){
+ for(const start of [0,14]){
+  const table=document.createElement('table');
+  table.innerHTML=`<thead><tr><th>Class</th><th>Map</th><th>Inverse</th><th>Order</th></tr></thead><tbody></tbody>`;
+  for(let n=start;n<start+14;n++){
+   const {k,inverse,order}=TwistGeometry.twistClass(n);
+   const tr=table.tBodies[0].insertRow();
+   tr.innerHTML=`<th scope="row"><button data-class="${k}" aria-label="Select class ${k}">${k}</button></th><td>${power(k)}</td><td>${inverse}</td><td>${order}</td>`;
+   tr.onclick=()=>{state.n=k;draw()};
+  }
+  $('rows').append(table);
+ }
+ $('inspect').onclick=()=>{$('n').focus({preventScroll:true});$('picture').scrollIntoView({block:'center'})};
+}
+function selectClass(n){
+ const {k,inverse,order}=TwistGeometry.twistClass(n);
+ $('example').innerHTML=`<b>Class ${k}</b> · ${power(k)} isotopic to ${power(k+28)}<br>${k} + ${inverse} ≡ 0 &nbsp; · &nbsp; ${order} × ${k} ≡ 0 &nbsp; (mod 28)`;
+ for(const el of $('rows').querySelectorAll('button')){
+  el.setAttribute('aria-pressed',Number(el.dataset.class)===k);
+ }
+}
+makeList();
 function resetView(){[pitch,yaw]=initialViews[chapter]}
 function load(){
  const index=steps.findIndex(a=>a.hash===location.hash);
@@ -320,6 +361,8 @@ function load(){
  $('resetView').hidden=chapter===3||chapter===5;
  canvas.classList.toggle('flat',$('resetView').hidden);
  canvas.setAttribute('aria-label',mode+'. '+title);
+ $('catalogue').hidden=chapter!==4;
+ if($('listAll'))$('listAll').onclick=()=>{$('catalogue').scrollIntoView();$('inspect').focus({preventScroll:true})};
  controls();draw();
 }
 $('resetView').onclick=()=>{resetView();draw()};

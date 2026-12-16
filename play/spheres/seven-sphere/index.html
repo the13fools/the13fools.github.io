@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://foolzone.com/play/spheres/seven-sphere/">
 <title>The twist you can’t unwind · Spheres &amp; knots</title>
-<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, its 28 isotopy classes and the seven-spheres you can build with them.">
+<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, the 28 orientation-preserving isotopy classes on S⁶ and the seven-spheres you can build with them.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,6 +37,17 @@
 <div id="finding"></div>
 </section>
 </article>
+<section id="catalogue" hidden>
+<small>Reference · orientation preserved</small>
+<h2>All 28 classes of diffeomorphisms of S⁶</h2>
+<p>Read σ⁵ as “do Durán’s twist five times.” The brackets [σ⁵] include <em>every</em> map you can smoothly deform to that representative through diffeomorphisms. Among powers of σ, the exponents …, −23, 5, 33, … all land in this one class.</p>
+<p>To compose classes, add their numbers and take the remainder after division by 28. The <b>inverse</b> cancels a class. Its <b>order</b> is the smallest positive number of copies that add up to class 0. Choose a row to try it.</p>
+<div class="selection"><output id="example" aria-live="polite"></output><button id="inspect">See on dial ↑</button></div>
+<div id="rows"></div>
+<p><b>Which twists generate the whole list?</b> Exactly the rows of order 28. For example, stepping by 2 only visits even numbers. Stepping by 3 visits every number before coming home.</p>
+<p><b>How many spheres?</b> Gluing two seven-balls gives one standard and 27 exotic <em>oriented</em> smooth types. Reversing the sphere’s orientation exchanges k and −k. If you forget orientation, 0 and 14 each stand alone, and the other 26 form 13 pairs. That leaves 15 types, including the standard one.</p>
+<p class="credit">The <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">classification and Durán generator</a> supply the number 28. Choosing σ as class 1 fixes our numbering. This table concerns S⁶ and S⁷ only.</p>
+</section>
 <nav class="pager" aria-label="Continue the walkthrough">
 <a id="prev"></a><button id="restart">Reset experiment</button><a id="next"></a>
 </nav>
@@ -56,7 +67,7 @@
 <p>The output distance approaches 2 while the input distance goes to zero. No choice of value at the limiting point can repair continuity for this proposed halfway rule. This rules out one shortcut. The theorem ruling out every smooth isotopy requires topology beyond this experiment.</p></details>
 <details><summary>What do Milnor, the Hopf fibration and the number 28 have to do with this?</summary>
 <p>In the <a href="../four-sphere/hopf/index.html#s3">Hopf picture of S³</a>, a point of S² stands for a circle. The quaternionic version replaces the circle by S³ and the base by S⁴. Milnor changed the way two pieces of such a bundle fit together, producing an exotic seven-sphere. One can also describe a seven-sphere of this kind by matching the boundaries of two seven-balls.</p>
-<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving maps of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. A sample point’s path cannot prove the classification.</p>
+<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving diffeomorphisms of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. A sample point’s path cannot prove the classification.</p>
 <p>These are seven-dimensional results. Nothing on this page counts the smooth structures on S⁴.</p></details>
 </section>
 <section class="sources">
