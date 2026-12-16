@@ -244,8 +244,8 @@ function route(){
     $('next').textContent='5B · Try the full mesh →';
   }
   if(active==='core'){
-    $('prev').href='shell4.html';
-    $('prev').textContent='← Full S⁴ mesh';
+    $('prev').href='compare.html';
+    $('prev').textContent='← Compare meshes';
   }
   $('legend').innerHTML='Low <i></i> High |H|';
   for(const key of ['tag','title','kicker','story','controls','metrics','chart','takeaway','formula','notice'])$(key).replaceChildren();

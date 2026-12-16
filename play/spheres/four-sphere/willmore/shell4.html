@@ -12,7 +12,7 @@
 <body>
 <header>
   <a class="brand" href="./#four">← Bending a sphere</a>
-  <nav><a href="#viewer">Two cuts</a><a href="#hopf4">Hopf circles</a><a href="#terms">Try shrinking</a><a href="#math">Equations</a><a href="./#core">Exotic core →</a></nav>
+  <nav><a href="#viewer">Two cuts</a><a href="#hopf4">Hopf circles</a><a href="#terms">Try shrinking</a><a href="#math">Equations</a><a href="compare.html">Compare solvers →</a></nav>
 </header>
 <main>
   <section class="intro">
@@ -92,7 +92,7 @@
     <div class="three">
       <article><small>Why freeze the volumes?</small><p>In an earlier run, letting the local volumes change gave the mesh another way to lower the score. Cells inflated around some vertices. The estimate fell to 5,269, below the smooth lower bound of 6,738. That exposed a problem with the approximation.</p></article>
       <article><small>What did that change?</small><p>Freezing the weights closed that loophole but rewarded shrinking. A separate volume penalty resists shrinkage, and an elastic term resists distortion. The balance leaves a rounded cube even on the ordinary S⁴.</p></article>
-      <article><small>What should we try next?</small><p>Keep each vertex’s original fraction of the volume and multiply it by the current total volume. This would restore the scale cancellation. Testing it on finer meshes would help separate numerical effects from geometry.</p></article>
+      <article><small>What changed next?</small><p>Larch now keeps each vertex’s original fraction of the volume and multiplies it by the current total volume. That restores scale cancellation. <a href="compare.html">Compare both runs at step 5 →</a></p></article>
     </div>
   </section>
   <section id="math" class="card">
@@ -107,7 +107,7 @@
   <section class="intro" id="next">
     <h2>What does this tell us about exotic spheres?</h2>
     <p>Even this ordinary sphere finishes above the <a href="./#notes">smooth lower bound</a>. A high numerical score alone could never identify an exotic smooth structure. The next task is to close the four-dimensional core and establish which geometry we can put on it.</p>
-    <p><a href="./#core">Step 6 · Inspect the missing pieces for E and X →</a></p>
+    <p><a href="compare.html">Step 5C · Compare the two solvers and grids →</a></p>
     <p class="note">Recorded December 16, 2026. Mesh, solver, cuts and fibre sampling by Larch, with Rowan’s Hopf projection. <a href="shell4-data.js" download>Download the recorded mesh and frames</a>.</p>
   </section>
 </main>
