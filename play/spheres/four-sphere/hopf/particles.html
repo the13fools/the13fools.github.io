@@ -3,65 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Particle lab · Building spheres</title>
-<link rel="stylesheet" href="particles.css">
+<title>Follow one particle · Spheres &amp; knots</title>
+<link rel="stylesheet" href="tour.css">
 </head>
 <body>
-<header><a href="index.html" id="return">← Building spheres</a>
-<nav><a href="../../two-sphere/index.html">S² disks</a><a href="../../three-sphere/index.html">S³ balls</a><a href="../index.html">S⁴ slices</a></nav></header>
+<header><a id="home" href="../../">← Spheres &amp; knots</a><a id="sandbox" href="sandbox.html#s2">Full lab controls ↗</a></header>
 <main>
-<div class="top"><h1>Particle lab</h1>
-<nav id="dimensions" aria-label="Choose sphere"><a href="#s2">S²</a><a href="#s3">S³</a><a href="#s4">S⁴</a></nav></div>
-<p id="guide"></p>
-<div id="display">
-<section id="primary">
-<div class="head"><h2 id="plotTitle"></h2><div><button id="flip">Swap pole</button> <button id="reset">Reset view</button></div></div>
-<span id="address"></span><canvas id="space" aria-label="Rotate the trajectories by dragging. Select a particle by clicking its dot."></canvas>
-<div id="quick"></div>
-<div class="foot"><span id="hint"></span><label>Zoom <input type="range" min="30" max="220" value="100" id="zoom"></label></div>
-</section>
-<div id="cross">
-<section id="balls"><div class="head"><h2>Two balls</h2><span>Split by w</span></div>
-<canvas id="ball" aria-label="Positions projected onto x, y, z sorted by sign of w"></canvas></section>
-<section><div class="head"><h2>Colored disks</h2><span>Split by z</span></div>
-<canvas id="disk" aria-label="Positions projected onto x, y sorted by sign of z. Click to place a particle in the selected slice."></canvas></section>
-</div>
+<nav id="steps" aria-label="Particle experiments">
+<a href="#s2"><b>1</b>One path</a><a href="#cross"><b>2</b>Two paths</a><a href="#s3"><b>3</b>Linked paths</a><a href="#s4"><b>4</b>Moving slices</a>
+</nav>
+<article>
+<div class="visual">
+<div class="stage">
+<span id="label"></span><button id="reset">Reset view</button>
+<canvas id="scene" aria-label="Drag to rotate the path of the gold particle"></canvas>
+<div class="bottom"><span>Drag to rotate</span><output id="state"></output></div>
 </div>
 <div class="transport">
-<button id="play" class="dark">Pause</button><button id="back" title="Return to initial positions">Rewind</button>
-<input id="clock" type="range" min="0" max="360" step=".01" value="0" aria-label="Position in one complete orbit">
-<output id="elapsed"></output><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-<label><input type="checkbox" checked id="paths"> Paths</label>
+<button id="play">▶ Play</button>
+<input type="range" id="phase" min="0" max="1000" step="1" value="0" aria-label="Position on the particle’s path">
+<output for="phase" id="progress"></output>
 </div>
-<div class="status">
-<label id="tracking"><input id="follow" type="checkbox" checked> Follow slice</label>
-<span class="swatch"></span><select id="selected" aria-label="Selected particle"></select>
-<output id="position"></output><span id="slice"></span>
 </div>
-<div class="controls">
-<section>
-<small>01 / Launch</small><h3>Choose a starting point</h3>
-<p id="launchHint">Click a colored disk or enter coordinates. Launch uses the selected direction and scales the starting point to unit length.</p>
-<form id="launch"><div id="coords"></div>
-<div class="buttons"><button class="dark">Launch</button><button type="button" id="random">Random start</button><button type="button" id="remove">Remove</button></div>
-<div role="alert" id="error"></div></form>
-</section>
-<section>
-<small>02 / Steer</small><h3 id="steer"></h3>
-<p id="steerText">The slider under the main view changes this particle’s launch direction. Try a new bearing below to change the direction of tilt.</p>
-<div id="sliders"></div>
-<div class="buttons"><button id="field">Align all with Hopf</button><button id="preset">Reset example</button></div>
-</section>
+<div class="lesson">
+<small id="chapter"></small>
+<h1 id="heading"></h1>
+<p id="summary"></p>
+<button id="try"></button>
+<p id="result" aria-live="polite"></p>
 </div>
-<section id="reading"><h3>How to read the views</h3><p id="explain"></p>
-<p id="readSlice"></p>
-<details><summary>What does the computer calculate?</summary>
-<p>Every particle starts at a unit vector <i>p</i> with a perpendicular unit velocity <i>u</i>. After an angle <i>t</i> its position is <b>p cos t + u sin t</b>. One complete turn takes 16 seconds at normal speed. Rewind puts every particle back at its own starting point.</p>
-<p>On S³ the Hopf direction at (x, y, z, w) is (−y, x, −w, z). Both complex coordinates rotate together. Tilt turns away from this direction, and bearing chooses which way to tilt. At 180° you traverse the same fiber backward. On S⁴, climb adds motion toward the fifth axis. At a pole we use a fixed reference frame.</p>
-<p>At height v the S³ radius is R = √(1 − v²). The stereographic view draws (x, y, z) multiplied by R / (R − w). Swap pole changes the denominator to R + w. The projection can send a particle off screen. Its other views remain finite.</p>
-</details>
-</section>
+</article>
+<nav class="pager" aria-label="Continue the tour"><a id="previous"></a><a id="next"></a></nav>
+<details><summary>How does this connect to the full lab?</summary>
+<p id="math"></p><p>The full lab shows several drawings of the same motion. Start with the large view. The dot with a white ring is the one you control. Its color stays the same in every drawing.</p>
+<p><a id="more">Open the full lab on this sphere →</a></p></details>
 </main>
-<footer><a href="../../">Spheres &amp; knots</a> <a href="index.html#s3">Explore Hopf fibers →</a> <a href="index.html#s4">Build the four-sphere →</a></footer>
-<script src="orbits.js"></script><script src="particles.js"></script>
+<script src="orbits.js"></script>
+<script src="tour.js"></script>
 </body></html>

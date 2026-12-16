@@ -28,9 +28,30 @@ function select(o){
  $('error').textContent='';draw();
 }
 function resetCamera(){spinX=-.57;spinY=.21;pole=1;$('zoom').value=100}
+const params=new URLSearchParams(location.search);
+const lesson=params.get('lesson');
+function fromTour(){
+ return lesson===('s'+dim)||(lesson==='cross'&&dim===2);
+}
 function example(){
+ const guided=fromTour();
  t=number=0;objects=[];held=null;$('follow').checked=true;$('paths').checked=true;resetCamera();
- if(dim===2){
+ if(guided){
+  if(dim===2){
+   add([0,0,1],0,-68);
+   if(lesson==='cross')add([0,0,1],0,-140);
+  }else if(dim===3){
+   add([.8,0,.6,0]);add([.8,0,-.6,0]);
+  }else add([.8,0,.6,0,0],0,0,90);
+  t=turn*Math.max(0,Math.min(1,Number(params.get('lap'))||0));
+  const camera=(params.get('camera')||'').split(',').map(Number);
+  if(camera.length===2&&camera.every(Number.isFinite))[spinX,spinY]=camera;
+  $('guide').textContent=[
+   'The gold dot starts where you left it. Change Heading to turn its path. The two disks show the same motion from above and below.',
+   'The two loops now have a particle each. Change Hopf tilt to steer the gold path. The other drawings show the same two particles.',
+   'The gold dot travels between the poles. Watch the gold outlines shrink in the two balls. Reduce Climb to see a route that misses the poles.'
+  ][dim-2];
+ }else if(dim===2){
   add([1,0,0],0,20);add([.5,.7,.4],0,100);add([0,1,0],0,-52);
  }else if(dim===3){
   for(let j=0;j<6;j++){
@@ -51,11 +72,11 @@ function setCoords(p){
  }));
 }
 function init(){
- dim=location.hash==='#s2'?2:location.hash==='#s4'?4:3;
+ dim=location.hash==='#s4'?4:location.hash==='#s3'?3:2;
  document.querySelectorAll('#dimensions a').forEach(a=>{
   if(a.hash==='#s'+dim)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
- $('return').href='index.html#s'+dim;
+ $('return').href='particles.html#'+(fromTour()?lesson:'s'+dim);
  $('guide').textContent=[
   'Rotate the globe. Any two distinct great circles cross twice. Change a heading to move the crossings.',
   'These six paths are Hopf fibers. Tilt one particle away from the Hopf direction, then align them all again. Watch it switch balls when w changes sign.',
@@ -300,4 +321,4 @@ $('disk').onclick=e=>{
  launch([a,b,(j?-1:1)*sqrt(d),s.w,s.v].slice(0,dim+1));
 };
 init();new ResizeObserver(draw).observe($('display'));
-play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+play(!fromTour()&&!matchMedia('(prefers-reduced-motion: reduce)').matches);

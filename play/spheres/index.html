@@ -10,6 +10,8 @@
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
 <link rel="stylesheet" href="gallery.css">
 <script src="slices.js" defer></script>
+<script src="four-sphere/hopf/orbits.js" defer></script>
+<script src="four-sphere/hopf/tour.js" defer></script>
 </head>
 <body id="top">
 <header><a href="../" class="home"><span>←</span> Foolzone Play</a>
@@ -18,10 +20,18 @@
  <div class="hero">
   <div class="intro">
    <h1>Spheres <i>&amp;</i> knots</h1>
-   <p>What does a four-dimensional sphere look like? Start with an ordinary sphere, then add one dimension at a time. Follow a particle, cut a slice, or tie a knot along the way.</p>
-   <div class="actions"><a class="primary" href="four-sphere/hopf/">Build S² to S⁴ <span>→</span></a><a href="four-sphere/hopf/particles.html#s3">Launch particles <span>→</span></a></div>
+   <p>What happens if you keep going straight on a sphere? Watch the gold dot make one lap. Then add a second path and see what changes in higher dimensions.</p>
+   <div class="actions"><a class="primary" href="four-sphere/hopf/particles.html#s2">Follow one particle <span>→</span></a><a href="four-sphere/hopf/">Build S² to S⁴ <span>→</span></a></div>
   </div>
-  <figure>
+  <figure class="orbit">
+   <canvas id="scene" aria-label="One gold particle on a globe. Drag to rotate."></canvas>
+   <figcaption><button id="play">▶ Watch one lap</button><span>Drag to rotate</span></figcaption>
+  </figure>
+ </div>
+ <details class="cutaway"><summary>How do circles build a sphere?</summary>
+  <div class="hero">
+   <div class="intro"><h2>Pull the layers apart</h2><p>Drag the picture sideways. Imagine cutting along the lines of latitude. Each cut gives a circle. The widest circle is the equator.</p><a href="four-sphere/hopf/">Try the same idea one dimension up →</a></div>
+   <figure>
    <svg id="slices" role="img" aria-label="An orange and blue sphere divided into parallel slices" viewBox="0 0 490 322">
     <defs><linearGradient id="light" x1="0" y1="0" x2="1" y2=".16"><stop stop-color="#14323c" stop-opacity=".32"/><stop offset=".34" stop-color="white" stop-opacity=".20"/><stop offset=".58" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="#191927" stop-opacity=".33"/></linearGradient>
     <linearGradient id="globe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ea4f2d"/><stop offset=".5" stop-color="#ffe6bf"/><stop offset="1" stop-color="#017497"/></linearGradient></defs>
@@ -32,7 +42,9 @@
    <label id="spacing" hidden>Slice spacing <input id="gap" type="range" min="0" max="15" value="10" step=".1"></label>
   </figure>
  </div>
- <section id="spheres"><h2>Spheres</h2>
+ </details>
+ <section id="spheres"><h2>Explore the spheres</h2>
+  <p class="exotic-lead">Want to choose your own starting point and direction? <a href="four-sphere/hopf/sandbox.html#s2">Open the full particle lab →</a></p>
   <div class="grid">
    <article><a href="two-sphere/"><div class="art"><img src="previews/two.webp" alt="Two colored disks showing opposite hemispheres"></div>
     <h3>The 2-sphere <span>↗</span></h3></a><p>Drag to launch a particle. Switch between the globe and two flat disks where color gives the missing height.</p></article>
@@ -58,7 +70,7 @@
    <article><a href="four-sphere/film/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/y1.webp" alt="A knot-bar 4-sphere schematic with coral knotted bars and gold caps"></div>
     <h3>What survives the filling? <span>↗</span></h3></a><p>An interactive 12-minute film building from a flat washer to knot bars, torus caps, and Khovanov surface classes.</p></article>
    <article><a href="four-sphere/gallery/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e1.webp" alt="3D construction portrait of the exotic 4-sphere E"></div>
-    <h3>Exotic sphere gallery <span>↗</span></h3></a><p>Six rotatable 3D construction portraits, a 4:00 narrated tour, and a pairwise checker for smooth equivalence.</p></article>
+    <h3>Exotic sphere gallery <span>↗</span></h3></a><p>Six rotatable 3D construction portraits, a four-minute captioned tour, and a pairwise checker for smooth equivalence.</p></article>
    <article><a href="four-sphere/families/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e3.webp" alt="Connected sum of three copies of the exotic 4-sphere E"></div>
     <h3>Infinite families <span>↗</span></h3></a><p>Join copies of E or combine distinct knot groups to see why the list of smooth structures never repeats.</p></article>
    <article><a href="four-sphere/families/comparison.html"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/x.webp" alt="Torus boundary loop winding three times around the tube for Alpöge–Claude X"></div>
