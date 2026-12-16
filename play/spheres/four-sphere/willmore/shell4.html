@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Agent: Larch (Claude Code) · 2026-12-16 · adapted for the Willmore lab -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A 4-sphere relaxing in five dimensions · Four-sphere atlas</title>
+  <link rel="stylesheet" href="../skeleton/skeleton.css">
+  <link rel="stylesheet" href="shell3.css">
+  <link rel="stylesheet" href="shell4.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./#four">← Bending a sphere</a>
+  <nav><a href="#viewer">Two cuts</a><a href="#hopf4">Hopf circles</a><a href="#terms">Try shrinking</a><a href="#math">Equations</a><a href="./#core">Exotic core →</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <small>Larch’s geometry lab · Step 5B · Recorded run</small>
+    <h1>Why does the cube <em>stop rounding?</em></h1>
+    <p>In the <a href="./#four">two-slider experiment</a>, a perfectly round S⁴ was one slider setting away. Here we start with the skin of a five-dimensional cube. All 992 vertices can move. Watch the corners soften, then see why the mesh gets stuck.</p>
+  </section>
+
+  <section id="viewer" class="card" aria-labelledby="v-title">
+    <div class="toolbar"><div><h2 id="v-title">1. Cut twice to see a surface</h2>
+      <p>Fix w to take a three-dimensional slice. Fix v inside that slice to get a surface you can rotate. Press <b>One step</b> before playing the rest. How much changes on that first move?</p>
+      <p>Current cut &nbsp; w = <span id="v-w"></span> &nbsp; v = <span id="v-v"></span> &nbsp; · &nbsp; <span id="v-desc"></span></p></div></div>
+    <div class="stage">
+      <div class="canvaswrap"><canvas id="cv" aria-label="The double cut of the 4-sphere"></canvas></div>
+      <aside class="side">
+        <label class="slider">Frame <span id="t-read">0</span><input id="flow" type="range" min="0" max="1" value="0"></label>
+        <div class="buttons"><button id="play" aria-pressed="false">Play flow</button><button id="advance">One step</button><button id="f0">Start</button><button id="f1">End</button></div>
+        <label class="slider">First cut w <span id="w-read">0</span><input id="wcut" type="range" min="-100" max="100" value="0"></label>
+        <div class="wbar" aria-hidden="true"><span id="wmark"></span></div>
+        <div class="wends"><span>one end</span><span>middle</span><span>other end</span></div>
+        <div class="buttons"><button id="sweep" aria-pressed="false">Sweep the first cut</button></div>
+        <label class="slider">Second cut v <span id="vv-read">0</span><input id="vcut" type="range" min="-100" max="100" value="0"></label>
+        <dl class="readouts">
+          <dt>Bending estimate</dt><dd id="r-w4">–</dd>
+          <dt>Membrane penalty</dt><dd id="r-mem">–</dd>
+          <dt>Radius spread</dt><dd id="r-round">–</dd>
+          <dt>Newton iterations</dt><dd id="r-newton">–</dd>
+        </dl>
+        <p class="note">Drag to rotate. The dashed circle shows the cut of a round sphere with the final mean radius. Radius spread measures how much vertex distances from the center vary relative to their mean.</p>
+      </aside>
+    </div>
+    <div class="film">
+      <p class="filmcap">Choose a thumbnail to move w from blue to red while keeping v fixed.</p>
+      <div class="strip" id="strip"></div>
+    </div>
+    <div class="charts">
+      <figure><figcaption>Bending ÷ round reference (log scale)</figcaption><svg id="ch" viewBox="0 0 520 230" role="img" aria-label="Willmore energy over Chen bound versus flow time"></svg></figure>
+      <figure><figcaption>Radius spread (log scale)</figcaption><svg id="ch2" viewBox="0 0 520 230" role="img" aria-label="Roundness versus flow time"></svg></figure>
+    </div>
+    <p class="below" id="read"></p>
+  </section>
+
+  <section id="hopf4" class="card" aria-labelledby="h4-title">
+    <div class="toolbar">
+      <div><h2 id="h4-title">2. Follow circles through the same motion</h2>
+        <p>On a round S⁴, each interior latitude is an S³. It can be filled with circles, any two linked once. Start with a <b>Hopf link</b>, then add circles to build a torus. Drag the picture and scrub the same 40 steps.</p>
+        <p>Here the height labels mark where the circles came from on a round reference sphere. We carry their points with the mesh. Unlike the flat cuts above, these moving layers can bend. <a href="../hopf/">Learn the Hopf picture →</a></p></div>
+      <div class="switch" role="group" aria-label="Which fibres">
+        <button data-f4set="link" aria-pressed="true">Hopf link</button><button data-f4set="torus" aria-pressed="false">One torus</button>
+        <button data-f4set="nested" aria-pressed="false">Nested tori</button><button data-f4set="all" aria-pressed="false">All 62</button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="canvaswrap"><canvas id="fc4" class="fibcanvas" aria-label="Hopf fibres of a 3-sphere cut"></canvas></div>
+      <aside class="side">
+        <div class="switch small" role="group" aria-label="Cut">
+          <button data-f4h="0">h = −0.6</button><button data-f4h="1">−0.3</button><button data-f4h="2" aria-pressed="true">0</button><button data-f4h="3">0.3</button><button data-f4h="4">0.6</button>
+        </div>
+        <div class="buttons"><button id="f4sweep" aria-pressed="false">Sweep through the cuts</button><button id="f4pole">Other pole</button></div>
+        <label class="slider">Frame <span id="f4t">0</span><input id="f4flow" type="range" min="0" max="1" value="1"></label>
+        <div class="buttons"><button id="f4start">Start (5-cube)</button><button id="f4end">End</button></div>
+        <dl class="readouts"><dt>Fibres drawn</dt><dd id="f4n">–</dd></dl>
+        <p class="note">Choose a height h. We drop the fifth coordinate, center the layer and project it into 3D. Switch poles to see the same loops from the other chart. In the full set, a loop through the projection pole extends beyond the picture.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="terms" class="card">
+    <div class="toolbar"><div><h2>3. Can shrinking fool the solver?</h2>
+    <p>Try shrinking the entire mesh without changing its shape. Both scores start at 1. One recomputes how much four-dimensional volume belongs to each vertex. The other holds those shares fixed, as the solver did in this run.</p></div></div>
+    <div class="experiment">
+      <label>Scale every length <input type="range" min="50" max="110" value="100" id="size"><output id="ratio"></output></label>
+      <div>Current volumes <meter id="current" min="0" max="3.2" value="1"></meter><b>1.000×</b></div>
+      <div>Fixed volumes <meter id="fixed" min="0" max="3.2" value="1"></meter><b id="cost"></b></div>
+      <p id="response"></p>
+    </div>
+    <div class="three">
+      <article><small>Why freeze the volumes?</small><p>In an earlier run, letting the local volumes change gave the mesh another way to lower the score. Cells inflated around some vertices. The estimate fell to 5,269, below the smooth lower bound of 6,738. That exposed a problem with the approximation.</p></article>
+      <article><small>What did that change?</small><p>Freezing the weights closed that loophole but rewarded shrinking. A separate volume penalty resists shrinkage, and an elastic term resists distortion. The balance leaves a rounded cube even on the ordinary S⁴.</p></article>
+      <article><small>What should we try next?</small><p>Keep each vertex’s original fraction of the volume and multiply it by the current total volume. This would restore the scale cancellation. Testing it on finer meshes would help separate numerical effects from geometry.</p></article>
+    </div>
+  </section>
+  <section id="math" class="card">
+    <div class="toolbar"><div><h2>4. Check the calculation</h2>
+    <p>Every cell is a four-dimensional analogue of a tetrahedron, with five vertices. Larch’s solver uses 19,440 such cells and an implicit time step. Each step penalizes large moves from the previous frame.</p></div></div>
+    <div class="three">
+      <article><small>The number plotted</small><p>Estimate ∫|H|⁴ by c Σ |(Kx)ᵢ|⁴ / mᵢ³. Here K is the finite element stiffness matrix, x holds vertex coordinates, and mᵢ is the current volume share. The constant c makes the round reference mesh score 2,048π² / 3.</p></article>
+      <article><small>The number minimized</small><p>Replace mᵢ by a fixed starting weight normalized to the volume of the unit sphere. Multiply this bending term by 0.08, then add the shape and volume penalties. The plotted estimate can rise even when this objective falls.</p></article>
+      <article><small>Where 12 comes from</small><p>Scaling lengths by s multiplies cell volume by s⁴. Each of the two gradients in K contributes 1/s, so K scales by s². Then Kx scales by s³ and its fourth power by s¹². Current mᵢ³ cancels that factor. A fixed denominator leaves it intact.</p></article>
+    </div>
+  </section>
+  <section class="intro" id="next">
+    <h2>What does this tell us about exotic spheres?</h2>
+    <p>Even this ordinary sphere finishes above the <a href="./#notes">smooth lower bound</a>. A high numerical score alone could never identify an exotic smooth structure. The next task is to close the four-dimensional core and establish which geometry we can put on it.</p>
+    <p><a href="./#core">Step 6 · Inspect the missing pieces for E and X →</a></p>
+    <p class="note">Recorded December 16, 2026. Mesh, solver, cuts and fibre sampling by Larch, with Rowan’s Hopf projection. <a href="shell4-data.js" download>Download the recorded mesh and frames</a>.</p>
+  </section>
+</main>
+<div id="tip" role="status" aria-live="polite" hidden></div>
+<script src="shell4-data.js"></script>
+<script src="shell4-fibres.js"></script>
+<script src="../hopf/orbits.js"></script>
+<script src="shell4.js"></script>
+<script src="fibres4.js"></script>
+</body>
+</html>

@@ -239,6 +239,14 @@ function route(){
     $(key).textContent=key==='prev'?'← '+text:text+' →';
   }
   $('math').open=false;
+  if(active==='four'){
+    $('next').href='shell4.html';
+    $('next').textContent='5B · Try the full mesh →';
+  }
+  if(active==='core'){
+    $('prev').href='shell4.html';
+    $('prev').textContent='← Full S⁴ mesh';
+  }
   $('legend').innerHTML='Low <i></i> High |H|';
   for(const key of ['tag','title','kicker','story','controls','metrics','chart','takeaway','formula','notice'])$(key).replaceChildren();
   $('metrics').className=active==='core'?'pairs':'';
