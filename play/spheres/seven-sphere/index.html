@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://foolzone.com/play/spheres/seven-sphere/">
+<title>The twist you can’t unwind · Spheres &amp; knots</title>
+<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, its 28 isotopy classes and the seven-spheres you can build with them.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="home" href="../">← Spheres &amp; knots</a>
+<div><a href="#notes">Math notes</a><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Read Akiva’s article ↗</a></div>
+</header>
+<main>
+<div class="intro">
+<small>Interactive essay &nbsp; / &nbsp; S⁶ and S⁷</small>
+<h1>The twist you can’t <em>unwind</em></h1>
+<p>Imagine twisting a globe. You can turn it back a little at a time. On the six-sphere, there’s a twist you can reverse exactly, yet no gradual untwisting through smooth, reversible maps works. Why?</p>
+</div>
+<nav id="chapters" aria-label="Chapters">
+<a href="#globe">A globe</a><a href="#point">One point</a><a href="#turns">Two turns</a><a href="#break">Halfway</a><a href="#classes">28 classes</a><a href="#glue">Make S⁷</a>
+</nav>
+<article>
+<div id="picture">
+<div class="stage">
+<canvas id="diagram" aria-label="Interactive geometric model"></canvas>
+<div class="over"><span id="mode"></span><button id="resetView">Reset view</button></div>
+<div id="hint"></div>
+</div>
+<div id="controls"></div>
+</div>
+<section class="story">
+<small id="counter"></small><h2 id="title" tabindex="-1"></h2>
+<div id="explain"></div>
+<div id="finding"></div>
+</section>
+</article>
+<nav class="pager" aria-label="Continue the walkthrough">
+<a id="prev"></a><button id="restart">Reset experiment</button><a id="next"></a>
+</nav>
+<section id="notes">
+<small>Math notes</small>
+<h2>What the pictures establish</h2>
+<details><summary>Is reversing a function the same as untwisting it?</summary>
+<p>A <b>diffeomorphism</b> pairs up points smoothly and has a smooth inverse. Applying that inverse undoes the pairing in one operation. An <b>isotopy</b> asks for a whole movie of diffeomorphisms, starting with one pairing and ending with another. At every moment the rule must work on every point at once.</p>
+<p>For the ordinary globe, with height z and longitude φ, the grid shows φ ↦ φ + a sin(πz), keeping z fixed. Rotate each horizontal plane by that amount. Subtracting the same angle gives the inverse. Shrinking a to zero therefore gives an isotopy. Even the poles are fine, since the rotation matrix depends smoothly on z.</p>
+<p>Reflections reverse orientation, so they can never be reached this way from the identity. Durán’s example preserves orientation. That is what makes its obstruction surprising.</p></details>
+<details><summary>How do the arrows encode Durán’s formula?</summary>
+<p>Write a point as (t, u, v) in ℝ × ℝ³ × ℝ³ with t² + |u|² + |v|² = 1. The controls choose r = |v|, θ = atan2(|u|, t), and the angle between u and v. With d = √(1 − r²), take t = d cos θ and |u| = d sin θ. The picture chooses a convenient frame. Rotating both input arrows together just rotates the answer with them.</p>
+<p>Let R(a, α) be a right-handed rotation about a through α radians. Compute W = R(u, 2θ)v. Apply Q = R(W, 2πn|v|) to the <em>original</em> pair. The result is σⁿ(t, u, v) = (t, Qu, Qv). Because Q preserves lengths and fixes W, computing W again gives QW = W. Turns therefore add, and n = −1 gives the inverse.</p>
+<p>If u vanishes and t ≠ 0, the first rotation does nothing. If v vanishes, the second does nothing. Where t and u both vanish, W is undefined, but any integer n gives a whole number of turns so the point stays fixed. Smoothness there needs more than this observation. The <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">quaternion formula in section 2</a> supplies the stronger result.</p></details>
+<details><summary>Why the halfway experiment fails</summary>
+<p>Use perpendicular unit directions y and z. Take v = √(1 − ε²) z for both inputs. Choose (t, u) = (ε, 0) for A and (ε/√2, εy/√2) for B. Both approach (0, 0, z). For A, W points along z. For B it points along x. Half the prescribed angle approaches 180°. That keeps A’s v pointing up and sends B’s v down.</p>
+<p>The output distance approaches 2 while the input distance goes to zero. No choice of value at the limiting point can repair continuity for this proposed halfway rule. This rules out one shortcut. The theorem ruling out every smooth isotopy requires topology beyond this experiment.</p></details>
+<details><summary>What do Milnor, the Hopf fibration and the number 28 have to do with this?</summary>
+<p>In the <a href="../four-sphere/hopf/index.html#s3">Hopf picture of S³</a>, a point of S² stands for a circle. The quaternionic version replaces the circle by S³ and the base by S⁴. Milnor changed the way two pieces of such a bundle fit together, producing an exotic seven-sphere. One can also describe a seven-sphere of this kind by matching the boundaries of two seven-balls.</p>
+<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving maps of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. A sample point’s path cannot prove the classification.</p>
+<p>These are seven-dimensional results. Nothing on this page counts the smooth structures on S⁴.</p></details>
+</section>
+<section class="sources">
+<small>Based on</small>
+<p><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Akiva Weinberger, <i>Exotic diffeomorphisms and the 7th dimension</i></a> · June 24, 2026. The vector construction here follows his explanation of Carlos Durán’s map.</p>
+<p><a href="https://doi.org/10.1023/A:1013163427655">Carlos Durán, <i>Pointed Wiedersehen Metrics on Exotic Spheres and Diffeomorphisms of S⁶</i></a> · 2001.</p>
+<p><a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf">Abresch, Durán, Püttmann and Rigas, <i>Wiedersehen metrics and exotic involutions of Euclidean spheres</i></a> · See sections 1–2 for the classification and generator.</p>
+</section>
+</main>
+<footer><a href="the-twist.html" download>Save offline ↓</a><a href="../four-sphere/hopf/index.html">Build spheres from slices</a><a href="#globe">Back to the globe ↑</a></footer>
+<script src="geometry.js"></script><script src="essay.js"></script>
+</body></html>
