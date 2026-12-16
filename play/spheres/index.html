@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spheres &amp; knots · Foolzone Play</title>
-<meta name="description" content="From great circles on a sphere to the gluing of exotic 4-spheres. Interactive geometry demos, knot diagrams and two short films.">
+<meta name="description" content="Learn to read diagrams of exotic four-sphere constructions. Trace a line field, match faces and follow the loop that changes a torus filling.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <meta property="og:title" content="Spheres &amp; knots · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
@@ -12,40 +12,166 @@
 <script src="slices.js" defer></script>
 <script src="four-sphere/hopf/orbits.js" defer></script>
 <script src="four-sphere/hopf/tour.js" defer></script>
+<script src="lessons.js" defer></script>
 </head>
 <body id="top">
 <header><a href="../" class="home"><span>←</span> Foolzone Play</a>
-<nav aria-label="On this page"><a href="#spheres">Spheres</a><a href="#knots">Knots</a><a href="#seven">Exotic spheres</a><a href="#films">Films</a></nav></header>
+<nav aria-label="On this page"><a href="#construction">Construction</a><a href="#exercises">Exercises</a><a href="#appendix">Appendix</a><a href="#gallery">Gallery</a></nav></header>
 <main>
  <div class="hero">
   <div class="intro">
+   <small class="eyebrow">A visual guide to exotic four-spheres</small>
    <h1>Spheres <i>&amp;</i> knots</h1>
-   <p>What happens if you keep going straight on a sphere? Watch the gold dot make one lap. Then add a second path and see what changes in higher dimensions.</p>
-   <div class="actions"><a class="primary" href="four-sphere/hopf/particles.html#s2">Follow one particle <span>→</span></a><a href="four-sphere/hopf/">Build S² to S⁴ <span>→</span></a></div>
+   <p>Can a space have the topology of a sphere but a different notion of smoothness? Two proposed constructions of an exotic S⁴ lead to a curious picture. Carry an arrow around the center. Which way does it point when it comes back?</p>
+   <div class="actions"><a class="primary" href="#exercises">Learn the pictures →</a><a href="#construction">Go to the construction →</a></div>
   </div>
-  <figure class="orbit">
-   <canvas id="scene" aria-label="One gold particle on a globe. Drag to rotate."></canvas>
-   <figcaption><button id="play">▶ Watch one lap</button><span>Drag to rotate</span></figcaption>
+  <figure class="field">
+   <svg viewBox="-220 -146 440 292" role="img" aria-label="Three branches meet at the center. An arrow on a circular path follows the direction of the nearby stripes.">
+    <g id="stripes" fill="none"></g>
+    <circle r="85" fill="none" stroke="#ffdb8b" stroke-dasharray="3 5"/>
+    <circle r="4" fill="#ffae83"/>
+    <g id="traveler"><circle r="6" fill="#ffcf63" stroke="#112934" stroke-width="2"/><path d="M-21 0H21M12 -7L21 0 12 7" fill="none" stroke="#ffcf63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+   </svg>
+   <figcaption><button id="lap">▶ Trace one lap</button><input type="range" min="0" max="360" value="0" id="angle" aria-label="Position around the center in degrees"><output id="turn" for="angle"></output></figcaption>
   </figure>
  </div>
- <details class="cutaway"><summary>How do circles build a sphere?</summary>
-  <div class="hero">
-   <div class="intro"><h2>Pull the layers apart</h2><p>Drag the picture sideways. Imagine cutting along the lines of latitude. Each cut gives a circle. The widest circle is the equator.</p><a href="four-sphere/hopf/">Try the same idea one dimension up →</a></div>
-   <figure>
-   <svg id="slices" role="img" aria-label="An orange and blue sphere divided into parallel slices" viewBox="0 0 490 322">
+ <section id="exercises">
+  <small class="eyebrow">Visual language · four exercises</small>
+  <h2>How to read the drawings</h2>
+  <div class="lesson-nav" role="group" aria-label="Choose an exercise">
+   <button aria-pressed="true">01 &nbsp; Slices</button><button aria-pressed="false">02 &nbsp; Faces</button><button aria-pressed="false">03 &nbsp; Loops</button><button aria-pressed="false">04 &nbsp; Prongs</button>
+  </div>
+  <div class="lesson">
+   <div><h3>What does a slice remember?</h3>
+    <p>Pull the bands apart. Look at the circular edges. Which cut makes the widest circle on the sphere?</p>
+    <div class="answers"><button>Near a pole</button><button data-right>At the equator</button></div>
+    <p class="feedback" aria-live="polite" data-yes="Yes. A cut through the center has the full radius. In S⁴, the widest slice is an entire S³." data-no="Try looking at the red cap. The circles shrink to a point as you approach a pole.">A flat cut through the surface of a globe gives a circle. One dimension disappears.</p>
+    <a href="four-sphere/hopf/">Build spheres one dimension at a time →</a>
+   </div>
+   <figure><svg id="slices" role="img" aria-label="An orange and blue sphere divided into parallel slices" viewBox="0 0 490 322">
     <defs><linearGradient id="light" x1="0" y1="0" x2="1" y2=".16"><stop stop-color="#14323c" stop-opacity=".32"/><stop offset=".34" stop-color="white" stop-opacity=".20"/><stop offset=".58" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="#191927" stop-opacity=".33"/></linearGradient>
     <linearGradient id="globe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ea4f2d"/><stop offset=".5" stop-color="#ffe6bf"/><stop offset="1" stop-color="#017497"/></linearGradient></defs>
     <g transform="translate(245 160) rotate(29)">
      <g id="layers"><circle r="108" fill="url(#globe)"/></g>
     </g>
    </svg>
-   <label id="spacing" hidden>Slice spacing <input id="gap" type="range" min="0" max="15" value="10" step=".1"></label>
+   <label id="spacing" hidden>Slice spacing <input id="gap" type="range" min="0" max="15" value="3" step=".1"></label>
   </figure>
- </div>
- </details>
- <section id="spheres"><h2>Explore the spheres</h2>
-  <p class="exotic-lead">Want to choose your own starting point and direction? <a href="four-sphere/hopf/sandbox.html#s2">Open the full particle lab →</a></p>
-  <div class="grid">
+  </div>
+  <div class="lesson" hidden>
+   <div><h3>Which faces touch face 15?</h3>
+    <p>Each numbered dot stands for a three-dimensional boundary face. The digits in 15 name the pair of points 1 and 5. A line means two faces meet along a torus.</p>
+    <p>Pick the three neighbors of 15 in the diagram. Lines can cross without meeting. Only a numbered dot is a junction.</p>
+    <p class="feedback" id="neighbors" aria-live="polite">0 of 3 found. Start with the two outside edges.</p>
+    <button id="clear">Try again</button>
+   </div>
+   <div id="faces" role="group" aria-label="Select neighbors of face 15"><svg viewBox="0 0 320 320" role="img" aria-label="Octagon with a line connecting each pair of opposite vertices"></svg></div>
+  </div>
+  <div class="lesson" hidden>
+   <div><h3>How can three lines be one loop?</h3>
+    <p>Imagine a game where leaving the right edge brings you back on the left, and the bottom joins the top. This square represents a torus.</p>
+    <p>Trace <b>3z − δ</b>. Move three widths right and one height down. Predict where you’ll finish, then drag the slider.</p>
+    <div class="answers" id="slopes"><button aria-pressed="false">z</button><button aria-pressed="true">3z − δ</button></div>
+    <p class="feedback" id="loop-report" aria-live="polite"></p>
+   </div>
+   <figure class="loop">
+    <svg viewBox="0 0 320 266" role="img" aria-label="A torus cut open along two coordinate circles. Horizontal direction z and upward direction delta.">
+     <defs><pattern id="net" width="22" height="22" x="50" y="16" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#aacac2"/></pattern></defs>
+     <path d="M50 16H270V236H50Z" fill="url(#net)" stroke="#185f5e" stroke-width="1.5"/>
+     <text x="147" y="257">z →</text><text x="15" y="132">δ ↑</text>
+     <g id="trail"></g>
+    </svg>
+    <label>Trace <input type="range" id="travel" value="48" min="0" max="300"><output for="travel" id="percent"></output></label>
+   </figure>
+  </div>
+  <div class="lesson" hidden>
+   <div><h3>Why does the arrow reverse?</h3>
+    <p>A stripe gives a line, so either direction along it is allowed. An arrow has to choose one. Keep your arrow tangent to the stripes as you walk around the tip.</p>
+    <p>Compare one prong with three. Which picture makes the arrow come back reversed after one lap?</p>
+    <div class="answers"><button>Only three</button><button data-right>Both</button></div>
+    <p class="feedback" aria-live="polite" data-yes="Exactly. The arrow turns +180° or −180°. The sign changes, but either half-turn reverses it. Look for the threefold symmetry in the second picture." data-no="Watch the one-prong arrow too. Compare the tip of the arrow at 0° and 360°.">The peach rays are the branches ending at the center. Count them in each picture.</p>
+   </div>
+   <figure class="field compare">
+    <svg viewBox="0 0 440 231" role="img" aria-label="Line directions surrounding a one-prong and a three-prong singularity">
+     <g id="wedge" transform="translate(110 102)"></g><g id="trident" transform="translate(330 102)"></g>
+     <text x="110" y="222">One prong</text><text x="330" y="222">Three prongs</text>
+    </svg>
+    <figcaption><label for="walk">Walk a lap</label><input type="range" id="walk" min="0" max="360" value="120"><output for="walk" id="walked"></output></figcaption>
+   </figure>
+  </div>
+  <div class="advance"><button id="back" disabled>← Previous</button><button id="next">Next exercise →</button></div>
+ </section>
+ <section id="construction">
+  <div id="exotic"><small class="eyebrow">The construction · Larch’s interactive diagrams</small>
+   <h2>Eight faces, two ways to glue them</h2>
+   <p>The OpenAI preprint calls its proposed sphere E. The Alpöge–Claude preprint calls its sphere X. Each starts with a four-dimensional piece with eight boundary faces. The same pairs of faces touch. What changes is how they connect the faces and fill the gaps. Follow face 15 through both recipes.</p></div>
+  <div class="route">
+   <a href="four-sphere/skeleton/#wiring"><small>01 / The shared diagram</small><h3>Find face 15 again <span>↗</span></h3><p>Switch from Shared to E, then X. In E a bar joins 15 to 35. In X it pairs with 45. Neither is one of its original three neighbors.</p></a>
+   <a href="four-sphere/skeleton/flow.html#surgery"><small>02 / The filling</small><h3>Change one loop <span>↗</span></h3><p>In the surgery view of X, cut out a thickened torus. When you put it back, choose which loop bounds a disk. Compare the old z with <span class="math">3z − δ</span>.</p></a>
+   <a href="four-sphere/skeleton/#ending"><small>03 / The local picture</small><h3>Count the prongs <span>↗</span></h3><p>In X, a turn around z makes a half-turn in a local coordinate. Three trips give three half-turns and three prongs. Compare E’s rim, which also turns through 3π.</p></a>
+   <a href="four-sphere/skeleton/#spin"><small>04 / The proof idea</small><h3>Follow the count <span>↗</span></h3><p>A frame comes home after three 120° turns. Its spin lift remembers a minus sign. Open the cone to follow which choices reach the solution the papers count.</p></a>
+  </div>
+  <div class="cone">
+   <div>
+    <small class="eyebrow">A closer look · the shared step</small>
+    <h3>Why a third of a disk?</h3>
+    <p>Turn the three-prong picture by 120° and it looks the same. If we treat those three copies as one, we can keep just the gold sector. Join its straight edges and we get a cone.</p>
+    <p>Now open the sector to 180°. Beside the disk, the pointer tracks a second angle, the one used to lift a rotation to the spin group. It moves half as far. Both papers follow a choice with this same angle, even though they use different coordinates.</p>
+    <p id="cone-note" aria-live="polite"></p>
+    <a href="four-sphere/skeleton/#cone">Compare the two paths in Larch’s diagram →</a>
+   </div>
+   <figure>
+    <svg viewBox="0 0 376 280" role="img" aria-label="A sector opening from one third to one half of a disk, and a second pointer moving at half its angle">
+     <circle cx="128" cy="133" r="110" fill="#ddebe5" stroke="#7c9892"/>
+     <path d="M128 133L73 228.263M128 133L73 37.737" stroke="#43877d" stroke-dasharray="4 4" stroke-width="2"/>
+     <path id="sector" fill="#ffdc91" stroke="#a9551a" stroke-width="2.5"/>
+     <circle cx="128" cy="133" r="5" fill="#172e32"/>
+     <text x="152" y="95" id="cone-angle"></text>
+     <g transform="translate(300 133)">
+      <circle r="55" fill="#fffcf1" stroke="#7c9892"/>
+      <path d="M0 0H55" stroke="#7c9892" stroke-dasharray="3 3"/>
+      <path id="lift-angle" stroke-width="3" d="M0 0H51L42 -5M51 0L42 5" stroke="#00736e" fill="none" stroke-linejoin="round"/>
+      <circle r="4" fill="#172e32"/>
+      <text y="24" id="lift-deg"></text>
+     </g>
+     <text x="128" y="268">Cone angle</text><text x="300" y="268">Lift angle</text>
+    </svg>
+    <label>Open the cone <input type="range" id="aperture" min="120" max="180" value="120" step="1"></label>
+   </figure>
+  </div>
+  <div class="conclusion">
+   <div><small class="eyebrow">05 / The obstruction</small><h3>What does the count rule out?</h3>
+   <p>Our arrow reversed in both pictures. That clue alone can’t distinguish the spheres. Each preprint counts solutions to a different system of differential equations. See why a nonzero answer matters.</p></div>
+   <a class="primary" href="four-sphere/skeleton/#obstruction">Compare S⁴, X and E →</a>
+  </div>
+  <p class="scope"><b>What remains open here.</b> These diagrams illustrate the preprints’ arguments. Matching corner diagrams alone cannot tell us whether E and X are smoothly equivalent. <a href="four-sphere/skeleton/#sources">Sources and scope ↗</a></p>
+  <div class="alt"><a href="four-sphere/skeleton/flow.html">Start with the ordinary S⁴ flow →</a><a href="four-sphere/skeleton/#siblings">Compare the two arguments →</a><a href="four-sphere/obstruction/">Background on smooth structures →</a></div>
+ </section>
+ <section id="seven" aria-label="Exotic seven-spheres">
+  <a class="seventh" href="seven-sphere/">
+   <img src="previews/twist.webp" width="260" height="210" loading="lazy" alt="A gold meridian winding around a twisted globe">
+   <div><small>Interactive essay · S⁶ and S⁷</small>
+   <h2>The twist you can’t unwind <span>→</span></h2>
+   <p>Straighten a twisted globe, then try the same trick in six dimensions. Follow Akiva Weinberger’s explanation of how a map of S⁶ can make an exotic seven-sphere.</p></div>
+  </a>
+ <div class="alt"><a href="seven-sphere/#break">4 · Why halfway fails →</a><a href="seven-sphere/#classes">5 · Explore all 28 classes →</a></div></section>
+
+ <section id="appendix"><small class="eyebrow">Appendix · background and other routes</small><h2>Knots &amp; Khovanov homology</h2>
+ <div id="knots"><p class="exotic-lead">The knot-bar proof uses Khovanov homology. First try a single crossing. Can you predict whether changing its resolution will split a circle or merge two?</p><div class="grid">
+   <article><a href="khovanov/radius.html?mode=slice"><div class="art"><img loading="lazy" src="previews/ball.webp" alt="A slice meeting a trefoil at six gold points"></div>
+    <h3>A knot in the 3-sphere <span>↗</span></h3></a><p>Slide a sphere through a trefoil. Watch the gold points appear in pairs where the moving surface meets the knot.</p>
+    <div class="alt"><a href="khovanov/radius.html">Grow a solid 3-ball →</a></div></article>
+   <article><a href="khovanov/"><div class="art"><img loading="lazy" src="previews/knot.webp" alt="A trefoil diagram and the corresponding spatial knot"></div>
+    <h3>Khovanov homology <span>↗</span></h3></a><p>Resolve crossings into circles, change their labels, and see how they contribute to the homology of a knot or link.</p></article>
+  <article><a href="four-sphere/film/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/y1.webp" alt="A knot-bar 4-sphere schematic with coral knotted bars and gold caps"></div>
+    <h3>What survives the filling? <span>↗</span></h3></a><p>An interactive 12-minute film building from a flat washer to knot bars, torus caps, and Khovanov surface classes.</p></article></div></div></section>
+
+ <section id="spheres"><h2>Sphere labs</h2>
+  <p class="exotic-lead"><a href="four-sphere/hopf/">Build S² to S⁴ →</a> Choose a starting point and direction in the particle lab. <a href="four-sphere/hopf/sandbox.html#s2">Open the lab →</a></p>
+  <div class="lab"><div><h3>Follow one particle</h3><p>Watch the gold dot travel straight ahead on a globe. Then add another path and see when two paths can miss each other.</p><div class="alt"><a href="four-sphere/hopf/particles.html#s2">Take the guided tour →</a></div></div><figure class="orbit">
+   <canvas id="scene" aria-label="One gold particle on a globe. Drag to rotate."></canvas>
+   <figcaption><button id="play">▶ Watch one lap</button><span>Drag to rotate</span></figcaption>
+  </figure></div><div class="grid">
    <article><a href="two-sphere/"><div class="art"><img src="previews/two.webp" alt="Two colored disks showing opposite hemispheres"></div>
     <h3>The 2-sphere <span>↗</span></h3></a><p>Drag to launch a particle. Switch between the globe and two flat disks where color gives the missing height.</p></article>
    <article><a href="three-sphere/"><div class="art"><img src="previews/three.webp" alt="A geodesic crossing two cutaway balls"></div>
@@ -55,36 +181,12 @@
     <h3>The 4-sphere <span>↗</span></h3></a><p>Sweep from pole to pole through a family of 3-spheres, or inspect the knot-bar gluing and side-by-side comparison.</p><div class="alt"><a href="four-sphere/#assembly">Exotic gluing →</a><a href="four-sphere/hopf/particles.html#s4">Follow a particle on S⁴ →</a></div></article>
   </div>
  </section>
- <section id="knots"><h2>Knots &amp; Khovanov homology</h2>
-  <div class="grid two-col">
-   <article><a href="khovanov/radius.html?mode=slice"><div class="art"><img loading="lazy" src="previews/ball.webp" alt="A slice meeting a trefoil at six gold points"></div>
-    <h3>A knot in the 3-sphere <span>↗</span></h3></a><p>Slide a sphere through a trefoil. Watch the gold points appear in pairs where the moving surface meets the knot.</p>
-    <div class="alt"><a href="khovanov/radius.html">Grow a solid 3-ball →</a></div></article>
-   <article><a href="khovanov/"><div class="art"><img loading="lazy" src="previews/knot.webp" alt="A trefoil diagram and the corresponding spatial knot"></div>
-    <h3>Khovanov homology <span>↗</span></h3></a><p>Resolve crossings into circles, change their labels, and see how they contribute to the homology of a knot or link.</p></article>
-  </div>
- </section>
- <section id="seven" aria-label="Exotic seven-spheres">
-  <a class="seventh" href="seven-sphere/">
-   <img src="previews/twist.webp" width="260" height="210" loading="lazy" alt="A gold meridian winding around a twisted globe">
-   <div><small>Interactive essay · S⁶ and S⁷</small>
-   <h2>The twist you can’t unwind <span>→</span></h2>
-   <p>Straighten a twisted globe, then try the same trick in six dimensions. Follow Akiva Weinberger’s explanation of how a map of S⁶ can make an exotic seven-sphere.</p></div>
-  </a>
- </section>
- <section id="exotic"><h2>Exotic 4-spheres</h2>
-  <p class="exotic-lead"><a href="four-sphere/obstruction/">Not a hole: what is the obstruction? →</a> Cork twists, surface-drawing permissions, and why dimension 4 jams the Whitney trick.</p>
-  <div class="grid two-col">
-   <article><a href="four-sphere/film/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/y1.webp" alt="A knot-bar 4-sphere schematic with coral knotted bars and gold caps"></div>
-    <h3>What survives the filling? <span>↗</span></h3></a><p>An interactive 12-minute film building from a flat washer to knot bars, torus caps, and Khovanov surface classes.</p></article>
-   <article><a href="four-sphere/gallery/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e1.webp" alt="3D construction portrait of the exotic 4-sphere E"></div>
-    <h3>Exotic sphere gallery <span>↗</span></h3></a><p>Six rotatable 3D construction portraits, a four-minute captioned tour, and a pairwise checker for smooth equivalence.</p></article>
-   <article><a href="four-sphere/families/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e3.webp" alt="Connected sum of three copies of the exotic 4-sphere E"></div>
+
+ <section><h2>Further reading</h2><div class="grid two-col"><article><a href="four-sphere/families/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e3.webp" alt="Connected sum of three copies of the exotic 4-sphere E"></div>
     <h3>Infinite families <span>↗</span></h3></a><p>Join copies of E or combine distinct knot groups to see why the list of smooth structures never repeats.</p></article>
    <article><a href="four-sphere/families/comparison.html"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/x.webp" alt="Torus boundary loop winding three times around the tube for Alpöge–Claude X"></div>
     <h3>OpenAI E vs. Alpöge–Claude X <span>↗</span></h3></a><p>Compare two routes to an exotic 4-sphere side by side and trace the boundary loops each construction fills.</p></article>
-  </div>
- </section>
+  </div></section>
  <section id="films"><h2>Short films</h2>
   <div class="grid">
    <article>
@@ -97,6 +199,11 @@
    </article>
   </div>
  </section>
+
+ <section id="gallery"><small class="eyebrow">Gallery</small>
+ <a href="four-sphere/gallery/"><h2>Six construction portraits →</h2>
+ <p>Rotate the models, compare a pair, or play the four-minute tour.</p>
+ <div class="portraits"><img loading="lazy" src="four-sphere/gallery/e1.webp" alt="E"><img loading="lazy" src="four-sphere/gallery/y1.webp" alt="Knot bars"><img loading="lazy" src="four-sphere/gallery/x.webp" alt="X"></div></a></section>
 </main>
 <footer><a href="../">← Foolzone Play</a><span>The interactive demos use WebGL 2.</span><a href="#top">Back to top ↑</a></footer>
 </body>

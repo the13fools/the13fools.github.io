@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- Agent: Larch (Claude Code) · 2026-12-15 · standalone page; reads the suite's palette, writes only in skeleton/ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eight faces, two wirings · Four-sphere atlas</title>
+  <link rel="stylesheet" href="skeleton.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../../#construction">← Spheres &amp; knots</a>
+  <nav><a href="#wiring">Wiring</a><a href="#ending">Ending</a><a href="#spin">Spin lift</a><a href="#obstruction">Obstruction</a><a href="#siblings">Compare</a><a href="flow.html">S⁴ as a flow →</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>Eight faces, <em>two wirings</em></h1>
+    <p>Two preprints propose exotic four-spheres, OpenAI’s E and Alpöge–Claude’s X. Compare their pieces before gluing. Eight three-dimensional faces meet along twelve two-dimensional tori in the same pattern. Find face 15 and switch between E and X. Which face gets attached to it?</p><p>Follow Larch’s diagrams down to the three-prong picture, then see how the papers use symmetry to count solutions. <a href="../../#exercises">Practice reading the diagrams first →</a></p>
+  </section>
+
+  <section id="wiring" class="card" aria-labelledby="wiring-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="wiring-title">The shared skeleton</h2>
+        <p>Vertices are the eight faces, and edges are the twelve corner tori. Each face is labelled twice: Alpöge’s collision pair on top, OpenAI’s below.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Wiring">
+        <button id="m-shared" aria-pressed="true">Shared</button>
+        <button id="m-e" aria-pressed="false">OpenAI E</button>
+        <button id="m-x" aria-pressed="false">Alpöge–Claude X</button>
+      </div>
+    </div>
+    <div class="split">
+      <svg id="graph" viewBox="0 0 640 600" role="img" aria-label="Eight faces and twelve corners"></svg>
+      <aside id="explain" aria-live="polite"></aside>
+    </div>
+    <p class="foot"><a href="flow.html#surgery">Next · change the loop in the filling of X →</a></p>
+    <p class="foot">Matching the eight faces and twelve corners is our check: rename OpenAI’s a,b,c,d,e as 1,…,5 and the two lists agree edge for edge. Both papers also give the surface Euler characteristic 2. We have not checked that the two surfaces are biholomorphic.</p>
+  </section>
+
+  <section id="ending" class="card" aria-labelledby="ending-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="ending-title">The same three-fold ending</h2>
+        <p>Both counts reduce to a disk whose rim turns through 3π, with a cone point of angle 2π/3 and a rotation by a third of a turn.</p>
+      </div>
+      <div class="controls">
+        <label>Trace <input id="trace" type="range" min="0" max="1000" value="1000"></label>
+        <label>Rotate <input id="spin" type="range" min="0" max="360" value="0" step="1"></label>
+        <button id="play">▶ Play</button>
+      </div>
+    </div>
+    <div class="pair">
+      <article>
+        <small>OpenAI · Yamabe paper §§9–10</small>
+        <h3>A rim that turns 3π</h3>
+        <div class="switch small" role="group" aria-label="Polygon">
+          <button id="p-2" aria-pressed="false">Triangle, quadrilateral: 2π</button>
+          <button id="p-3" aria-pressed="true">Merged pentagon: 3π</button>
+        </div>
+        <svg id="develop" viewBox="0 0 320 300" role="img" aria-label="Development of the polygon rim"></svg>
+        <p class="readout" id="turned"></p>
+        <p>After cutting, three disks times a torus remain. Two rims close after one full turn and deform to a square. The third develops around the square through three half-turns, so its ends meet only after a half-turn about the center. Rotating its disk by 2π/3 advances the rim by π. Counting with this symmetry gives degree ≡ ±1 (mod 3).</p>
+      </article>
+      <article>
+        <small>Alpöge–Claude · full text §1.1.6, §§22–25</small>
+        <h3>Three prongs</h3>
+        <div class="switch small" role="group" aria-label="Slope">
+          <button id="s-1" aria-pressed="false">Slope z: ζ² = u</button>
+          <button id="s-3" aria-pressed="true">Slope 3z − δ: ζ² = u³</button>
+        </div>
+        <svg id="prongs" viewBox="0 0 320 300" role="img" aria-label="Level curves on the meridian disc"></svg>
+        <p class="readout" id="prongread"></p>
+        <p>Curves Im ζ = const on the meridian disc of the filling (the paper’s Figure 4). The surgery slope 3z − δ makes three half-turns of ζ, which gives a zero with three prongs. The screw motion turns them by a third. Charge conjugation pairs the solutions, and three prongs supply a non-central root of −1, so the degree is 2 × odd. The one-prong control count is even.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="spin" class="card" aria-labelledby="spin-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="spin-title">A line field and its spin lift</h2>
+        <p>In geometry-processing terms, the three-prong picture is a line field with an index −½ singularity, a trisector. The pair ±ω can’t be combed into a single ω, and the parity of the count comes from how the cone rotation lifts to SU(2).</p>
+      </div>
+    </div>
+    <div class="pair">
+      <article>
+        <small>Line field of the quadratic differential</small>
+        <h3>Carry an arrow around the tip</h3>
+        <div class="switch small" role="group" aria-label="Singularity">
+          <button id="lf-1" aria-pressed="false">Wedge, +½ (slope z)</button>
+          <button id="lf-3" aria-pressed="true">Trisector, −½ (slope 3z − δ)</button>
+        </div>
+        <svg id="linefield" viewBox="0 0 320 300" role="img" aria-label="Line field with a traveller carrying an arrow around the singular point"></svg>
+        <div class="controls"><label>Around the loop <input id="loop" type="range" min="0" max="1000" value="0"></label><button id="loopplay">▶ Go around</button></div>
+        <p class="readout" id="loopread"></p>
+        <p>Short segments are the directions where q = u du² is positive (or q = du²/u for the wedge). These are the directions the stripes follow. Carry an arrow once around the tip, keeping it along the field: it comes back reversed. A line field with a half-integer index can’t be oriented, just as ±ω can’t be made a single ω on a homotopy sphere.</p>
+      </article>
+      <article>
+        <small>Holonomy at the cone point</small>
+        <h3>A third of a turn, three times</h3>
+        <div class="switch small" role="group" aria-label="Lift">
+          <button id="lift-n" aria-pressed="true">h = e<sup>−πj/3</sup></button>
+          <button id="lift-c" aria-pressed="false">h = −1</button>
+        </div>
+        <svg id="spinlift" viewBox="0 0 320 300" role="img" aria-label="Frame rotation and its SU(2) lift"></svg>
+        <div class="controls"><button id="third">↻ Turn a third</button><button id="thirdreset">Reset</button></div>
+        <p class="readout" id="liftread"></p>
+        <p>Left: the frame, an element of SO(3). Right: its lift to SU(2), drawn on the circle through 1 and j. Both choices of h cube to −1. Only the non-central one, e<sup>−πj/3</sup>, turns the frame with the prongs; the paper calls it the spin lift of the cone angle. That type has an odd count. The types that keep an entry −1 arrive empty, and with one prong no such root exists, so the count is even.</p>
+      </article>
+    </div>
+    <div class="onepath" id="cone">
+      <div class="onepath-head">
+        <div>
+          <small>OpenAI §10 · Alpöge–Claude §§22–23</small>
+          <h3>Two papers, one path</h3>
+          <p>Both papers turn the cone point into the same bookkeeping problem. The spin frame turns by 2π/3, and a full turn of it is −1, so the SU(2) part of the gauge lift must cube to −1. That leaves a central choice, −1, and a non-central choice, the sixth root. Both papers then open the cone angle from 2π/3 to π. The non-central lift moves from a sixth root to a fourth root of unity, the spin lift of a half-turn, and lands on the unique regular canonical solution of the square. In Alpöge–Claude’s words, the winning type’s connection on E₁ and E₂ is the base part of the spin connection of the cone.</p>
+        </div>
+        <label>Open the cone <input id="tau" type="range" min="0" max="1000" value="0"></label>
+      </div>
+      <div class="path-view" tabindex="0" role="region" aria-label="Compare the two plots. Scroll sideways on narrow screens."><svg id="paths" viewBox="0 0 900 310" role="img" aria-label="The parameter diagrams of both papers with the continuation paths"></svg></div>
+      <p class="readout" id="tauread"></p>
+      <div class="foot">Left, after OpenAI’s Figure 5: sectors (x, y) with SU(2) entry e<sup>2πix</sup> and line twist e<sup>2πiy</sup>.
+        <ul>
+          <li>The three central sectors (x = ½) have equal degrees, so together they vanish mod 3.</li>
+          <li>Of the non-central ones (x = ⅙), only y = 0 reaches the square’s single solution; the other two end in empty sectors.</li>
+        </ul>
+        Right, after Alpöge–Claude’s Figure 20: types (y₁, y₂), with SU(2) entries exp(π(yᵢ − ½)j). Only y₀₀ = (⅙, ⅙), both entries non-central, reaches the seed. The three types with an entry −1 arrive empty. One paper counts mod 3, the other mod 2. The rotation angle of the winning entry is the same function of the cone angle in both.</div>
+    </div>
+    <p class="foot"><a href="#obstruction">Next · see what the count rules out ↓</a></p>
+    <p class="foot">Source: Alpöge–Claude, full text §1.3 (the four types, cube roots of −1, Appendix F for the one-prong control) and §23 (Definition 23.1, Lemma 23.6, Figure 20). OpenAI, Yamabe paper §10.2–10.4 ((10.1), (10.2), Figure 5). In geometry processing, the left panel above is the setting of Knöppel–Crane–Pinkall–Schröder’s globally optimal direction fields and stripe patterns.</p>
+  </section>
+
+  <section id="obstruction" class="card" aria-labelledby="ob-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="ob-title">The obstruction in one picture</h2>
+        <p>In the exercises, the arrow came back reversed in both pictures. So how can the proofs tell an exotic sphere from the ordinary one? Choose a case. First look at the prongs, then at the permitted rotations, then at which solutions contribute to the count. The two preprints use different counts.</p>
+        <p>Read the circle like a clock. Start at 1 on the right and try to reach −1 on the left in equal steps. The one-prong picture gives you one step. The three-prong picture gives you three. Which new options appear?</p>
+      </div>
+      <div class="switch" role="group" aria-label="Case">
+        <button data-case="s4" aria-pressed="false">Standard S⁴ · model</button>
+        <button data-case="x" aria-pressed="true">Alpöge–Claude X · 3z − δ</button>
+        <button data-case="e" aria-pressed="false">OpenAI E · 3π polygon</button>
+      </div>
+    </div>
+    <div class="ob-grid">
+      <article>
+        <small>1 · The singularity</small>
+        <h3 id="ob-h1"></h3>
+        <svg id="ob-sing" viewBox="0 0 300 260" role="img" aria-label="Stripes of the line field around the cone point"></svg>
+        <p id="ob-t1"></p>
+      </article>
+      <article>
+        <small>2 · Lifts of the tip rotation</small>
+        <h3 id="ob-h2"></h3>
+        <svg id="ob-lifts" viewBox="0 0 300 260" role="img" aria-label="Roots of −1 on a circle in SU(2)"></svg>
+        <p id="ob-t2"></p>
+      </article>
+      <article>
+        <small>3 · The count</small>
+        <h3 id="ob-h3"></h3>
+        <ul class="ledger" id="ob-ledger"></ul>
+        <p class="ob-total" id="ob-total"></p>
+      </article>
+    </div>
+    <p class="ob-verdict" id="ob-verdict" aria-live="polite"></p>
+    <p class="foot"><a href="#siblings">Compare the two arguments ↓</a> &nbsp; <a href="../../#appendix">Continue to the appendix →</a></p>
+    <p class="foot">This is only the last step of each proof. Getting there takes the pinning estimates, the adiabatic limit to the cone, compactness and bubbling (Alpöge–Claude §§7–24), and cutting and the clean-endpoint comparison theorem (OpenAI §§6–10 and [D]). Sources: Alpöge–Claude §1.3, §23 and Appendix F; OpenAI Yamabe §10.2–10.4. The one-prong case is analysed only in the model; Appendix F says the passage from the manifold is not carried out there. Stripes are level curves of Im ζ, which satisfy the eikonal equation |dζ| = 1 in the flat cone metric |dζ²|, so they are a stripe or smectic pattern with a prong defect.</p>
+  </section>
+
+  <section id="siblings" class="card" aria-labelledby="sib-title">
+    <div class="toolbar"><div><h2 id="sib-title">Siblings, not twins</h2><p>The equations and the logic of the two proofs, side by side.</p></div></div>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th></th><th>OpenAI E</th><th>Alpöge–Claude X</th></tr></thead>
+      <tbody>
+        <tr><th>Gauge group</th><td>SU(2)<sub>A</sub>×SU(2)<sub>B</sub>×SU(2)<sub>C</sub>×SU(2)<sub>D</sub></td><td>Sp(1)<sub>1</sub>×Sp(1)<sub>2</sub>×U(1)<sub>1</sub>×U(1)<sub>2</sub></td></tr>
+        <tr><th>Matter</th><td>three doublets ⊗ one adjoint triplet</td><td>doublet ⊗ adjoint triplet ⊗ charge, plus a charged doublet</td></tr>
+        <tr><th>Counting bundle</th><td>three copies of S⁺, one trivial</td><td>two copies of S⁺, trivial lines</td></tr>
+        <tr><th>Properness</th><td>|μ|² ≥ |ψ|⁴/24; fails past a triplet (r ≤ 3)</td><td>sum of squares ≥ ⅓|v|⁴; Sp(1) on Hᵏ proper iff k ≤ 3</td></tr>
+        <tr><th>Model geometry</th><td>complete Kähler–Einstein metric, scal −4, volume 8π²</td><td>Kähler up to sign, volume ≈ 8π², seed scal −4; no KE metric used</td></tr>
+        <tr><th>Symmetry in the count</th><td>C₃ permuting A,B,C, then C₃ on the disk → mod 3</td><td>conjugation of U(1)₁ → ×2; three prongs → odd</td></tr>
+        <tr><th>What the count is</th><td>an invariant ν of oriented diffeomorphism type, polynomial under # → infinitely many spheres, Y(E) = −8√2π</td><td>a sandwich degree: 0 if X ≅ S⁴ (Thm B), 2×odd on X (Thm C); not claimed invariant</td></tr>
+        <tr><th>Lean</th><td>formal proof follows this construction (torus fillings + monopole count)</td><td>formal proof of the existence statement</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="foot">A third OpenAI route, the Khovanov knot-bar spheres, uses a cousin core: a bundle of four-holed spheres over a pair of pants, with eight seams and eleven slots. It detects the smooth structure with pairs of tori in the skein lasagna module, not with monopoles. The film follows that route.</p>
+  </section>
+
+  <section id="sources" class="card">
+    <div class="toolbar"><div><h2>Sources and scope</h2></div></div>
+    <ul class="sources">
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/paper.pdf" target="_blank" rel="noopener">OpenAI, The exact Yamabe invariant of an exotic four-sphere</a>: §1.2 and §4 (surface, seams, bars, circuits), §§5, 9, 10 (canonical orbit, polygons, 3π disk).</li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/paper.pdf" target="_blank" rel="noopener">OpenAI, Polynomial monopole degrees</a>: §§1–2 (equations, q*, index, the invariant ν).</li>
+      <li><a href="https://github.com/manolesc/ExoticFourSphere" target="_blank" rel="noopener">Alpöge–Claude, An exotic 4-sphere and its outline</a>: §1 of the full text (piece M′, faces, folds, cells, slope 3z − δ, three prongs) and the outline in full.</li>
+      <li>OpenAI’s <a href="https://github.com/openai/math/blob/main/lean/docs/381.md" target="_blank" rel="noopener">Lean scope note</a>: the formal proof uses this paper’s torus fillings and a monopole count.</li>
+    </ul>
+    <p class="foot">Both sets of documents are unreviewed claims. Our check covers the combinatorics of faces and corners. The analysis behind each count was read only through each paper’s own summary.</p>
+  </section>
+</main>
+<script src="skeleton.js"></script>
+<script src="spin.js"></script>
+<script src="obstruction.js"></script>
+</body>
+</html>
