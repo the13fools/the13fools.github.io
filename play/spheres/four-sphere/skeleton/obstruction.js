@@ -71,7 +71,42 @@
     },
   };
 
-  let current = 'x';
+  // The compact preview and detailed comparison use the same figures and cases.
+  const query = new URLSearchParams(location.search);
+  const preview = document.getElementById('full-count');
+  const scenes = {
+    equator: 'the spanning membrane', lasagna: 'the torus pairs',
+    boundary: 'the cork twist', comb: 'the cork interior', whitney: 'the Whitney disk'
+  };
+  const readKey = {
+    s4: 'Trace one step from 1 to −1. Only a half-turn works. The model has no surviving solutions. The separate vanishing theorem for ordinary S⁴ is the baseline for X.',
+    x: 'Take three equal steps from 1 to −1. Three steps of 60° work as well as three of 180°. The extra choices allow a contribution that survives cancellation in the paper’s calculation.',
+    e: 'The three-prong pattern also appears in E. Try grouping contributions in threes. One group of three cancels modulo 3, but a single contribution of +1 or −1 remains.'
+  };
+  let current = Object.hasOwn(CASES, query.get('case')) ? query.get('case') : preview ? 's4' : 'x';
+
+  function connectViews() {
+    const link = preview || document.getElementById('return-model');
+    const dest = new URL(link.href);
+    dest.searchParams.set('case', current);
+    if (preview) {
+      document.getElementById('read-key').textContent = readKey[current];
+      link.textContent = {s4:'Inspect the S⁴ model →',x:'Follow the count for X →',e:'Follow the count for E →'}[current];
+    } else {
+      const view = query.get('view');
+      if (Object.hasOwn(scenes, view)) {
+        for (const key of ['view','at','yaw','pitch']) {
+          if (query.has(key)) dest.searchParams.set(key, query.get(key));
+        }
+        link.textContent = '← Return to ' + scenes[view];
+      }
+      const tori = document.getElementById('torus-model');
+      const url = new URL(tori.href);
+      url.searchParams.set('case', current);
+      tori.href = url.href;
+    }
+    link.href = dest.href;
+  }
 
   function drawSingularity(c) {
     const svg = document.getElementById('ob-sing');
@@ -112,16 +147,21 @@
     }
     txt(svg, 14, 246, `h${c.p === 1 ? '' : '³'} = −1`, { 'font-size': 13 });
     el('circle', { cx: 99, cy: 242, r: 5, fill: 'var(--rust)' }, svg); txt(svg, 109, 246, 'non-central', { class: 'lbl muted', 'font-size': 11 });
-    el('circle', { cx: 236, cy: 242, r: 5, fill: 'var(--blue)' }, svg); txt(svg, 246, 246, 'central', { class: 'lbl muted', 'font-size': 11 });
+    el('circle', { cx: 205, cy: 242, r: 5, fill: 'var(--blue)' }, svg); txt(svg, 215, 246, 'central', { class: 'lbl muted', 'font-size': 11 });
   }
 
   function render() {
     const c = CASES[current];
     document.querySelectorAll('#obstruction [data-case]').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === current));
     for (const [id, key] of [['ob-h1', 'h1'], ['ob-t1', 't1'], ['ob-h2', 'h2'], ['ob-t2', 't2'], ['ob-h3', 'h3'], ['ob-total', 'total'], ['ob-verdict', 'verdict']]) {
-      document.getElementById(id).textContent = c[key];
+      const target = document.getElementById(id);
+      if (target) target.textContent = c[key];
     }
     document.getElementById('ob-verdict').classList.toggle('bad', c.bad);
+    connectViews();
+    drawSingularity(c);
+    drawLifts(c);
+    if (preview) return;
     const ul = document.getElementById('ob-ledger');
     ul.replaceChildren();
     for (const row of c.ledger) {
@@ -135,10 +175,16 @@
       li.append(dot, mid, out);
       ul.appendChild(li);
     }
-    drawSingularity(c);
-    drawLifts(c);
   }
 
-  document.querySelectorAll('#obstruction [data-case]').forEach(b => b.onclick = () => { current = b.dataset.case; render(); });
+  document.querySelectorAll('#obstruction [data-case]').forEach(b => b.onclick = () => {
+    current = b.dataset.case;
+    render();
+    if (location.protocol.startsWith('http')) {
+      const url = new URL(location.href);
+      url.searchParams.set('case', current);
+      history.replaceState(history.state, '', url);
+    }
+  });
   render();
 })();

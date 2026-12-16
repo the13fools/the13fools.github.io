@@ -144,8 +144,8 @@
   }
 
   // --- Shared rotation & playback state ---
-  let page = 'surfaces';
-  let submode = 'equator';
+  let page;
+  let submode;
   let progress = 0.65;
   let playing = false, raf = 0, lastTime = 0;
   let yaw = -0.35, pitch = 0.52;
@@ -689,6 +689,14 @@
     }
   };
 
+  const connections = {
+    equator: 'A diffeomorphism would carry a smoothly embedded disk to another smooth disk with the corresponding boundary. Watching one membrane wrinkle only shows that one attempt failed. How could we rule out every possible map?',
+    lasagna: 'Above, the Khovanov preprint asks whether the torus pairs give independent classes on knot-bar spheres Xᵢ. Below, the torus in Alpöge–Claude’s X plays a different role. It marks where to cut and reglue the sphere.',
+    boundary: 'Cutting and regluing can change a smooth structure. To detect a change, we need a test that would give compatible results if a diffeomorphism existed. The cork shows the general idea. X uses a different operation, surgery on a torus.',
+    comb: 'The crease shows one failed extension. Even ruling out every extension of this particular twist would leave open other ways of matching the whole manifolds. A global obstruction has to exclude all of them.',
+    whitney: 'An intersection in one chosen disk does not rule out every smooth cancellation. And adding S² × S² changes the space. To test the original sphere, the two papers study equations on the whole four-manifold.'
+  };
+
   function mountCurrent() {
     vpLeft?.clear();
     vpRight?.clear();
@@ -696,6 +704,7 @@
     drawLeft = drawRight = drawSingle = null;
 
     const meta = pageMeta[page];
+    $('picture-connection').textContent = connections[page === 'whitney' ? page : submode];
     $('dualPanels').hidden = !meta.dual;
     $('singlePanel').hidden = meta.dual;
 
@@ -722,6 +731,14 @@
   function renderCurrent() {
     const pct = Math.round(progress * 100);
     $('scrub').value = pct;
+    // The full count can link back to this precise frame, even in a new tab.
+    const forward = $('full-count');
+    const url = new URL(forward.href);
+    url.searchParams.set('view', page === 'whitney' ? page : submode);
+    url.searchParams.set('at', pct);
+    url.searchParams.set('yaw', yaw.toFixed(4));
+    url.searchParams.set('pitch', pitch.toFixed(4));
+    if (forward.href !== url.href) forward.href = url.href;
 
     if (page === 'surfaces') {
       $('scrubOut').textContent = pct + '%';
@@ -732,32 +749,32 @@
         $('leftBadge').textContent = progress > 0.72 ? 'Genus 0 · flat disk' : 'Flattening…';
         $('rightBadge').textContent = handles === 0 ? 'Genus 0 · start' : `Genus ${handles} · handles sprout`;
         $('leftLabel').textContent = 'Standard S⁴ (global B⁴)';
-        $('rightLabel').textContent = 'Exotic complement X° (schematic)';
+        $('rightLabel').textContent = 'Hypothetical complement';
         $('leftSub').textContent = progress > 0.72
           ? 'The spanning membrane settles smoothly into a flat disk.'
           : 'Same gold loop on the global equator S³.';
         $('rightSub').textContent = handles === 0
           ? 'Same gold loop on the global equator S³.'
-          : 'Trying to simplify forces handles that will not iron out.';
+          : 'This attempt leaves handles. Could a different disk work?';
         $('vLeft').textContent = 'Both are S⁴';
         $('vMid').textContent = 'Different permissions';
         $('vMid').className = 'different';
-        $('vReason').textContent = 'Locally every chart is ordinary ℝ⁴, so the loop sits on the global equator. Smooth structure decides which global membranes flatten cleanly and which must sprout genus.';
+        $('vReason').textContent = 'This is a thought experiment. The two handles illustrate a possible difficulty. The animation establishes no minimum genus for a particular knot.';
       } else {
         drawLeft?.(progress);
         drawRight?.(progress);
         $('leftBadge').textContent = '1 class · F₀ spans';
         $('rightBadge').textContent = '∞ classes · F₀, F₁, F₂, …';
         $('leftLabel').textContent = 'Standard smooth S⁴';
-        $('rightLabel').textContent = 'Selected knot-bar X';
+        $('rightLabel').textContent = 'Knot-bar sphere Xᵢ';
         $('leftSub').textContent = progress > 0.65
           ? 'One smooth 4-ball encloses all tori; they reduce to a multiple of F₀.'
           : 'Remove a point ∞ and expand a single smooth 4-ball.';
-        $('rightSub').textContent = 'The same opposite torus pairs in Cap 0 stay linearly independent.';
+        $('rightSub').textContent = 'The preprint finds independent classes from different numbers of torus pairs.';
         $('vLeft').textContent = 'Both are S⁴';
         $('vMid').textContent = '1 vs. ∞ classes';
         $('vMid').className = 'different';
-        $('vReason').textContent = 'In the December 2026 preprint, the rational skein lasagna module is 1-dimensional on standard S⁴ (spanned by F₀) and infinite-dimensional on selected knot-bar spheres X.';
+        $('vReason').textContent = 'In the December 2026 preprint, the rational skein lasagna module is 1-dimensional on standard S⁴ (spanned by F₀) and infinite-dimensional on selected knot-bar spheres Xᵢ.';
       }
     } else if (page === 'cork') {
       const deg = Math.round(progress * 180);
@@ -774,9 +791,9 @@
         ? 'Smooth on the gold rim, but combing inward creates a crease that cannot flatten.'
         : 'Same contractible patch W; the gold rim swaps paired attaching loops smoothly.';
       $('vLeft').textContent = 'Contractible W (no holes)';
-      $('vMid').textContent = deg > 20 ? 'Non-extendable twist' : 'Untwisted';
+      $('vMid').textContent = deg === 180 ? 'Cork involution' : deg ? 'Illustrating a twist' : 'Untwisted';
       $('vMid').className = deg > 20 ? 'different' : '';
-      $('vReason').textContent = 'Because W has no holes, every homology and homotopy gauge reads identical values. The exoticness lives solely in the boundary sewing τ that cannot extend smoothly inside W.';
+      $('vReason').textContent = 'The motion illustrates the boundary identification. A genuine cork twist extends continuously across the patch, but no diffeomorphism of the patch extends it.';
     } else {
       $('scrubOut').textContent = pct + '%';
       drawSingle?.(progress);
@@ -803,8 +820,8 @@
       $('vMid').textContent = stage === 2 ? 'Smoothly jammed' : stage === 3 ? 'Intersections canceled' : 'Guiding disk ready';
       $('vMid').className = stage === 2 ? 'different' : '';
       $('vReason').textContent = stage === 3
-        ? 'By Wall’s theorem, connected sum with enough copies of S² × S² makes any exotic 4-sphere diffeomorphic to the stabilized standard sphere—proving the obstruction is congestion, not a hole.'
-        : 'In dimension ≥ 5 the guiding disk misses everything. At 2 + 2 = 4 it self-intersects: Freedman’s infinite Casson tower converges topologically, while Donaldson proved smooth cancellation fails.';
+        ? 'By Wall’s theorem, connected sum with enough copies of S² × S² makes any exotic 4-sphere diffeomorphic to the stabilized standard sphere. This changes the manifold under study.'
+        : 'In four dimensions a two-dimensional disk can meet another sheet at isolated points. Each attempt to repair the disk can introduce new intersections.';
       all('#quickBtns button').forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === stage)));
     }
 
@@ -841,8 +858,14 @@
   function loadPage() {
     setPlaying(false);
     const hash = location.hash.slice(1);
-    if ((hash === 'sources' || hash === 'why') && page) return;
-    page = Object.hasOwn(pageMeta, hash) ? hash : 'surfaces';
+    const scene = Object.hasOwn(pageMeta, hash);
+    if (page && (!scene || hash === page)) return;
+    const params = new URLSearchParams(location.search);
+    const savedView = params.get('view');
+    const savedPage = savedView === 'whitney' ? 'whitney' :
+      Object.keys(pageMeta).find(id => pageMeta[id].submodes.some(([key]) => key === savedView));
+    const restore = !page && savedPage && (!scene || savedPage === hash);
+    page = scene ? hash : savedPage || 'surfaces';
     const meta = pageMeta[page];
 
     all('.tabs a').forEach(a => {
@@ -860,7 +883,7 @@
     sw.replaceChildren();
     sw.hidden = meta.submodes.length === 0;
     if (meta.submodes.length) {
-      submode = meta.submodes[0][0];
+      submode = restore ? savedView : meta.submodes[0][0];
       meta.submodes.forEach(([key, label]) => {
         const b = document.createElement('button');
         b.textContent = label;
@@ -869,6 +892,7 @@
           submode = key;
           all('#submodes button').forEach(btn => btn.setAttribute('aria-pressed', String(btn === b)));
           if (page === 'cork' && key === 'comb' && progress < 0.75) progress = 1;
+          setPlaying(false);
           mountCurrent();
         };
         sw.append(b);
@@ -883,7 +907,7 @@
       [['1 · Disk', 0.22], ['2 · Jam (4D)', 0.56], ['3 · + S²×S²', 1]].forEach(([label, val]) => {
         const b = document.createElement('button');
         b.textContent = label;
-        b.onclick = () => { setPlaying(false); progress = val; renderCurrent(); };
+        b.onclick = () => { progress = val; setPlaying(false); renderCurrent(); };
         qb.append(b);
       });
     }
@@ -893,11 +917,21 @@
       : 0.56;
     yaw = page === 'whitney' ? -0.42 : -0.35;
     pitch = page === 'whitney' ? 0.44 : 0.52;
+    if (restore) {
+      const read = (key, fallback, min, max) => {
+        const n = Number(params.get(key));
+        return params.has(key) && Number.isFinite(n) ? clamp(n, min, max) : fallback;
+      };
+      progress = read('at', progress * 100, 0, 100) / 100;
+      yaw = read('yaw', yaw, -10000, 10000);
+      pitch = read('pitch', pitch, -1.25, 1.25);
+    }
+    setPlaying(false);
     mountCurrent();
   }
 
   $('playBtn').onclick = () => setPlaying(!playing);
-  $('scrub').oninput = e => { setPlaying(false); progress = e.target.valueAsNumber / 100; renderCurrent(); };
+  $('scrub').oninput = e => { progress = e.target.valueAsNumber / 100; setPlaying(false); renderCurrent(); };
   $('resetBtn').onclick = () => { setPlaying(false); resetRotation(); };
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && !e.repeat && !e.target.closest('input,button,a,select,summary')) {
