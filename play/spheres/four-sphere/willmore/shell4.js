@@ -128,7 +128,7 @@
     for (const [id, val] of [['v-w', state.w], ['v-v', state.v], ['w-read', state.w], ['vv-read', state.v]]) document.getElementById(id).textContent = val.toFixed(2);
     document.getElementById('t-read').textContent = state.frame+' / '+(FR.length-1);
     document.getElementById('r-w4').textContent = f.W4.toFixed(0);
-    document.getElementById('r-mem').textContent = f.mem.toFixed(3);
+    document.getElementById('r-mem').textContent = (Math.abs(f.mem) < 5e-4 ? 0 : f.mem).toFixed(3);
     document.getElementById('r-round').textContent = (100 * f.round).toFixed(2) + '%';
     document.getElementById('r-newton').textContent = state.frame ? f.newton : '–';
     charts();

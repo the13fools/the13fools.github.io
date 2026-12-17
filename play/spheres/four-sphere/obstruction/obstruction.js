@@ -215,55 +215,65 @@
       return { frac, line };
     });
 
-    // Exotic-only handles that sprout as you try to flatten the membrane
-    const handles = [];
-    if (isExotic) {
-      const makeHandle = (angle, xOff, zOff, span, height) => {
-        const hg = new THREE.Group();
-        const c = Math.cos(angle), s = Math.sin(angle);
-        const pts = Array.from({ length: 48 }, (_, i) => {
-          const u = i / 47;
-          const localX = (u - 0.5) * span;
-          const localY = Math.sin(u * Math.PI) * height;
-          const localZ = 0.04 * Math.sin(u * Math.PI);
-          return V(
-            xOff + localX * c - localZ * s,
-            localY,
-            zOff + localX * s + localZ * c
-          );
-        });
-        const arch = makeTubeArc(pts, 0.072, 0xc94a22, 0.96);
-        // Dark foot collars marking where the handle joins the membrane
-        const collarMat = new THREE.MeshStandardMaterial({ color: 0x6e230d, roughness: 0.6, side: 2 });
-        const f1 = makeTorus(0.088, 0.018, 0x7c2a11, 32, 12);
-        f1.rotation.x = Math.PI / 2;
-        f1.position.set(pts[0].x, 0.01, pts[0].z);
-        const f2 = makeTorus(0.088, 0.018, 0x7c2a11, 32, 12);
-        f2.rotation.x = Math.PI / 2;
-        f2.position.set(pts[47].x, 0.01, pts[47].z);
-        hg.add(arch, f1, f2);
-        group.add(hg);
-        return { hg, collarMat };
-      };
-      handles.push(makeHandle(0.28, -0.05, 0.06, 0.64, 0.44));
-      handles.push(makeHandle(1.85, 0.06, -0.05, 0.56, 0.36));
-    }
+    // Both sides start from the SAME genus-2 candidate surface (two smooth handles).
+    // On standard S⁴, simplifying compresses the handles away into a flat genus-0 disk.
+    // On the hypothetical exotic complement, the same handles resist compression and stay genus 2.
+    const makeHandle = (angle, xOff, zOff, span, height) => {
+      const hg = new THREE.Group();
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const pts = Array.from({ length: 48 }, (_, i) => {
+        const u = i / 47;
+        const localX = (u - 0.5) * span;
+        const localY = Math.sin(u * Math.PI) * height;
+        const localZ = 0.03 * Math.sin(u * Math.PI);
+        return V(
+          xOff + localX * c - localZ * s,
+          localY,
+          zOff + localX * s + localZ * c
+        );
+      });
+      const archMat = new THREE.MeshStandardMaterial({
+        color: 0x168d80, roughness: 0.40, side: 2
+      });
+      const arch = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false), 56, 0.064, 14, false),
+        archMat
+      );
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0x0c5b53, roughness: 0.52, side: 2 });
+      const f1 = makeTorus(0.080, 0.016, 0x0c5b53, 32, 12);
+      f1.material = collarMat;
+      f1.rotation.x = Math.PI / 2;
+      f1.position.set(pts[0].x, 0.012, pts[0].z);
+      const f2 = makeTorus(0.080, 0.016, 0x0c5b53, 32, 12);
+      f2.material = collarMat;
+      f2.rotation.x = Math.PI / 2;
+      f2.position.set(pts[47].x, 0.012, pts[47].z);
+      hg.add(arch, f1, f2);
+      group.add(hg);
+      return { hg, archMat, collarMat };
+    };
+    const handles = [
+      makeHandle(0.28, -0.05, 0.06, 0.62, 0.42),
+      makeHandle(1.85, 0.06, -0.05, 0.54, 0.35)
+    ];
 
     root.add(group);
     const teal = mat.color.clone().setHex(0x168d80);
-    const rust = mat.color.clone().setHex(0xc94a22);
+    const tealDark = mat.color.clone().setHex(0x0c5b53);
+    const coral = mat.color.clone().setHex(0xc94a22);
+    const coralDark = mat.color.clone().setHex(0x7c2a11);
+    const warmSage = mat.color.clone().setHex(0x5f8f82);
 
     return function update(t) {
-      // t = 0: initial rippled membrane; t = 1: flattened attempt
-      const wave = 1 - smooth(t, 0, 0.85);
-      const pinch = isExotic ? smooth(t, 0.15, 0.95) : 0;
+      // t = 0: both sides start as the same genus-2 candidate surface; t = 1: simplify attempt
+      const wave = 1 - smooth(t, 0, 0.80);
+      const resist = isExotic ? smooth(t, 0.20, 0.95) : 0;
       const evalY = (rFrac, th) => {
         const edgeY = 0.08 * Math.sin(3 * th) * (rFrac * rFrac);
         const env = (1 - rFrac * rFrac);
-        const ripple = wave * 0.28 * env * Math.cos(2 * th + 0.5) * Math.sin(rFrac * Math.PI);
-        const dome = wave * 0.18 * env;
-        const exoticRipple = pinch * 0.11 * env * Math.sin(2 * th - 0.6) * Math.sin(rFrac * Math.PI);
-        return edgeY + ripple + dome + exoticRipple;
+        const ripple = wave * 0.16 * env * Math.cos(2 * th + 0.5) * Math.sin(rFrac * Math.PI);
+        const dome = wave * 0.08 * env;
+        return edgeY + ripple + dome;
       };
       const arr = geo.attributes.position.array;
       let k = 0;
@@ -292,14 +302,26 @@
         line.geometry.attributes.position.needsUpdate = true;
       }
 
-      if (isExotic) {
-        const h1 = smooth(t, 0.16, 0.56);
-        const h2 = smooth(t, 0.48, 0.88);
-        handles[0].hg.visible = h1 > 0.01;
-        handles[0].hg.scale.set(0.65 + 0.35 * h1, Math.max(0.01, h1), 0.65 + 0.35 * h1);
-        handles[1].hg.visible = h2 > 0.01;
-        handles[1].hg.scale.set(0.65 + 0.35 * h2, Math.max(0.01, h2), 0.65 + 0.35 * h2);
-        mat.color.copy(teal).lerp(rust, 0.55 * smooth(t, 0.2, 0.9));
+      if (!isExotic) {
+        // Standard S⁴: handle 2 compresses away first, then handle 1, leaving a flat genus-0 disk
+        const h2 = 1 - smooth(t, 0.12, 0.52);
+        const h1 = 1 - smooth(t, 0.44, 0.86);
+        handles[1].hg.visible = h2 > 0.015;
+        handles[1].hg.scale.set(0.55 + 0.45 * h2, Math.max(0.01, h2), 0.55 + 0.45 * h2);
+        handles[0].hg.visible = h1 > 0.015;
+        handles[0].hg.scale.set(0.55 + 0.45 * h1, Math.max(0.01, h1), 0.55 + 0.45 * h1);
+        mat.color.copy(teal);
+        handles.forEach(h => { h.archMat.color.copy(teal); h.collarMat.color.copy(tealDark); });
+      } else {
+        // Hypothetical exotic complement: handles resist compression and turn warm coral under tension
+        const taut = 1 - 0.10 * Math.sin(resist * Math.PI);
+        handles.forEach(h => {
+          h.hg.visible = true;
+          h.hg.scale.set(1, taut, 1);
+          h.archMat.color.copy(teal).lerp(coral, resist);
+          h.collarMat.color.copy(tealDark).lerp(coralDark, resist);
+        });
+        mat.color.copy(teal).lerp(warmSage, 0.65 * resist);
       }
       group.rotation.set(pitch, yaw, 0);
     };
@@ -441,20 +463,17 @@
       const strain = isTwisted && combInside ? smooth(t, 0.15, 0.95) : 0;
 
       const evalPt = (u, a0) => {
-        // u in [0, 1] from center to boundary ∂W
-        // At boundary (u=1), angle rotates smoothly by twistAng.
-        // If trying to comb inside, the twist pushes inward then jams near u ~ 0.36.
+        // u in [0, 1] from center to boundary ∂W. Smooth dome everywhere—no jagged volcano peak.
         let twist = 0;
         if (isTwisted) {
           twist = combInside
-            ? twistAng * smooth(u, 0.24, 0.92)
+            ? twistAng * smooth(u, 0.28, 0.88)
             : twistAng * Math.pow(u, 2.2);
         }
         const a = a0 + twist;
         const r = R * u;
-        const pillow = 0.24 * (1 - u * u);
-        const crease = strain * 0.19 * Math.exp(-Math.pow((u - 0.35) / 0.13, 2)) * Math.cos(2 * a0);
-        return [r * Math.cos(a), pillow + crease, r * Math.sin(a)];
+        const pillow = 0.22 * (1 - u * u);
+        return [r * Math.cos(a), pillow, r * Math.sin(a)];
       };
 
       const arr = geo.attributes.position.array;
@@ -482,9 +501,10 @@
       beadGroup.rotation.y = -twistAng;
       if (isTwisted) {
         scar.visible = strain > 0.08;
-        scar.scale.setScalar(0.5 + 0.55 * strain);
-        scar.position.y = 0.22;
-        mat.color.copy(sage).lerp(tense, 0.52 * strain);
+        const uRing = 0.34;
+        scar.scale.setScalar(0.65 + 0.32 * strain);
+        scar.position.y = 0.22 * (1 - uRing * uRing) + 0.012;
+        mat.color.copy(sage).lerp(tense, 0.42 * strain);
       }
       group.rotation.set(pitch, yaw, 0);
     };
@@ -539,34 +559,34 @@
     }));
     group.add(diskMesh);
 
-    // Self-intersection jam ring + Casson-tower finger loops (visible during stage 2: 2+2=4)
+    // Clean self-intersection collar sitting right on the guiding disk + one attached secondary loop
     const jamGroup = new THREE.Group();
-    const jamRing = makeTorus(0.14, 0.026, 0x9e1c0a, 40, 14);
-    jamRing.position.set(0, 0.14, 0);
-    jamGroup.add(jamRing);
-    for (let k = 0; k < 3; k++) {
-      const a = k * tau / 3 + 0.3;
-      const loop = makeTorus(0.095, 0.017, 0xe8692c, 32, 12);
-      loop.position.set(0.18 * Math.cos(a), 0.25 + 0.07 * k, 0.18 * Math.sin(a));
-      loop.rotation.set(0.7, a, 0.4);
-      jamGroup.add(loop);
-    }
+    const jamDot = new THREE.Mesh(new THREE.SphereGeometry(0.056, 20, 14),
+      new THREE.MeshStandardMaterial({ color: 0x9e1c0a, roughness: 0.28 }));
+    jamDot.position.set(0, 0.03, 0.06);
+    const jamRing = makeTorus(0.115, 0.020, 0xc23414, 40, 14);
+    jamRing.position.set(0, 0.03, 0.06);
+    jamRing.rotation.x = Math.PI / 2;
+    const fingerArc = makeTubeArc([
+      V(-0.08, 0.03, 0.06), V(-0.06, 0.24, 0.14), V(0.06, 0.24, 0.14), V(0.08, 0.03, 0.06)
+    ], 0.022, 0xe05d28, 0.95);
+    jamGroup.add(jamDot, jamRing, fingerArc);
     group.add(jamGroup);
 
-    // Stabilization S² × S² bypass bridge/lane (opens in stage 3 so the sheets separate cleanly!)
+    // Stabilization S² × S² bypass bridge/lane positioned clearly above Sheet A with zero rim clipping
     const lanePts = Array.from({ length: 48 }, (_, i) => {
       const u = i / 47;
-      const x = -0.68 + 1.36 * u;
-      const y = 0.08 + 0.62 * Math.sin(u * Math.PI);
-      const z = 0.24 * Math.sin(u * Math.PI);
+      const x = -0.66 + 1.32 * u;
+      const y = 0.24 + 0.52 * Math.sin(u * Math.PI);
+      const z = 0.08 * Math.sin(u * Math.PI);
       return V(x, y, z);
     });
-    const laneBridge = makeTubeArc(lanePts, 0.135, 0x3b9e8d, 0.30);
-    const laneRim1 = makeTorus(0.14, 0.018, 0x006e68, 36, 12);
-    laneRim1.position.set(-0.68, 0.08, 0);
+    const laneBridge = makeTubeArc(lanePts, 0.175, 0x3b9e8d, 0.24);
+    const laneRim1 = makeTorus(0.175, 0.015, 0x006e68, 36, 12);
+    laneRim1.position.set(-0.66, 0.24, 0);
     laneRim1.rotation.y = Math.PI / 2;
-    const laneRim2 = makeTorus(0.14, 0.018, 0x006e68, 36, 12);
-    laneRim2.position.set(0.68, 0.08, 0);
+    const laneRim2 = makeTorus(0.175, 0.015, 0x006e68, 36, 12);
+    laneRim2.position.set(0.66, 0.24, 0);
     laneRim2.rotation.y = Math.PI / 2;
     const laneGroup = new THREE.Group();
     laneGroup.add(laneBridge, laneRim1, laneRim2);
@@ -583,52 +603,52 @@
       const stabilize = smooth(t, 0.66, 0.96);
       const jam = smooth(t, 0.42, 0.60) * (1 - smooth(t, 0.68, 0.84));
 
-      // Sheet A (teal): nearly flat horizontal ribbon dipping slightly in center during jam
+      // Sheet A (teal): clean horizontal ribbon sitting well below the stabilized bypass arch
       const aArr = geoA.attributes.position.array;
       let k = 0;
       for (let i = 0; i <= NU; i++) {
-        const u = (i / NU) * 2 - 1; // [-1, 1]
+        const u = (i / NU) * 2 - 1;
         for (let j = 0; j <= NV; j++) {
           const v = (j / NV) * 2 - 1;
-          const x = 0.95 * u;
-          const z = 0.56 * v;
-          const y = -0.08 - 0.06 * Math.cos(u * Math.PI) + 0.06 * jam * Math.exp(-5 * (u * u + v * v));
+          const x = 0.94 * u;
+          const z = 0.54 * v;
+          const y = -0.14 - 0.05 * Math.cos(u * Math.PI) + 0.08 * jam * Math.exp(-6 * (u * u + v * v));
           aArr[k++] = x; aArr[k++] = y; aArr[k++] = z;
         }
       }
       geoA.attributes.position.needsUpdate = true;
       geoA.computeVertexNormals();
 
-      // Sheet B (coral): dips below Sheet A at x = ±0.45 (creating + and - intersections),
-      // tries to lift at Stage 2 (blocked in center), then glides cleanly through the S² × S² lane at Stage 3!
+      // Sheet B (coral): dips cleanly beneath Sheet A at x = ±0.44, jams in stage 2, then arches smoothly through the S² × S² bypass above Sheet A
       const bArr = geoB.attributes.position.array;
       k = 0;
-      const dipDepth = (1 - 0.35 * push) * (1 - stabilize);
-      const liftOver = 0.48 * stabilize;
+      const dipDepth = (1 - 0.30 * push) * (1 - stabilize);
+      const liftOver = 0.50 * stabilize;
       for (let i = 0; i <= NU; i++) {
         const u = (i / NU) * 2 - 1;
         for (let j = 0; j <= NV; j++) {
           const v = (j / NV) * 2 - 1;
-          const x = 0.95 * u;
-          const z = 0.42 * v + 0.16 * stabilize * Math.exp(-2.2 * u * u);
-          const arch = 0.34 * Math.cos(u * Math.PI * 0.55) - 0.56 * dipDepth * Math.exp(-3.4 * u * u);
-          const bypassBump = liftOver * Math.exp(-1.9 * u * u);
-          const y = 0.06 + arch + bypassBump + 0.06 * Math.sin(v * 2.2);
+          const x = 0.94 * u;
+          const z = 0.34 * v + 0.06 * stabilize * Math.exp(-2.4 * u * u);
+          const base = 0.16 + 0.12 * Math.cos(u * Math.PI * 0.5);
+          const dip = -0.62 * dipDepth * Math.exp(-3.4 * u * u);
+          const bypassBump = liftOver * Math.exp(-2.2 * u * u);
+          const y = base + dip + bypassBump + 0.04 * Math.sin(v * 2.0);
           bArr[k++] = x; bArr[k++] = y; bArr[k++] = z;
         }
       }
       geoB.attributes.position.needsUpdate = true;
       geoB.computeVertexNormals();
 
-      // Intersection beads (+ and -) shrink and vanish once stabilization cancels them
-      const sep = 0.44 * (1 - 0.38 * push);
-      const beadScale = Math.max(0.001, 1 - smooth(t, 0.76, 0.92));
+      // Intersection beads (+ and -) sit right where Sheet B crosses Sheet A, then cancel cleanly
+      const sep = 0.44 * (1 - 0.34 * push);
+      const beadScale = Math.max(0.001, 1 - smooth(t, 0.74, 0.90));
       dotPlus.visible = beadScale > 0.02;
       dotMinus.visible = beadScale > 0.02;
       dotPlus.scale.setScalar(beadScale);
       dotMinus.scale.setScalar(beadScale);
-      dotPlus.position.set(-sep, -0.07, 0);
-      dotMinus.position.set(sep, -0.07, 0);
+      dotPlus.position.set(-sep, -0.14, 0);
+      dotMinus.position.set(sep, -0.14, 0);
 
       // Whitney guiding disk D between + and -
       diskMesh.visible = showDisk > 0.02;
@@ -642,8 +662,8 @@
           const hMax = 0.34 * Math.sqrt(Math.max(0, 1 - u * u));
           for (let j = 0; j <= 12; j++) {
             const v = j / 12;
-            const y = -0.07 + hMax * (v * 1.4 - 0.45);
-            const z = 0.10 * Math.sin(v * Math.PI) * (1 - u * u);
+            const y = -0.14 + hMax * (v * 1.4 - 0.35);
+            const z = 0.09 * Math.sin(v * Math.PI) * (1 - u * u);
             dArr[k++] = x; dArr[k++] = y; dArr[k++] = z;
           }
         }
@@ -652,9 +672,9 @@
       }
 
       jamGroup.visible = jam > 0.02;
-      jamGroup.scale.setScalar(0.4 + 0.65 * jam);
+      jamGroup.scale.setScalar(0.45 + 0.55 * jam);
       laneGroup.visible = stabilize > 0.02;
-      laneGroup.scale.setScalar(0.55 + 0.45 * stabilize);
+      laneGroup.scale.setScalar(0.60 + 0.40 * stabilize);
 
       group.rotation.set(pitch, yaw, 0);
     };
@@ -668,9 +688,9 @@
   const pageMeta = {
     surfaces: {
       prompt: 'Same sphere, different surface-drawing permissions',
-      instruction: 'Drag either sphere to rotate both. Scrub Flatten to try simplifying the membrane spanning the global equator loop.',
+      instruction: 'Both sides start from the same genus-2 surface on the global equator loop. Scrub Simplify to try compressing its two handles away.',
       submodes: [['equator', 'Global equator loop'], ['lasagna', 'Closed torus pairs Fⱼ']],
-      sliderLabel: 'Flatten',
+      sliderLabel: 'Simplify',
       dual: true
     },
     cork: {
@@ -745,21 +765,21 @@
       if (submode === 'equator') {
         drawLeft?.(progress);
         drawRight?.(progress);
-        const handles = progress < 0.22 ? 0 : progress < 0.56 ? 1 : 2;
-        $('leftBadge').textContent = progress > 0.72 ? 'Genus 0 · flat disk' : 'Flattening…';
-        $('rightBadge').textContent = handles === 0 ? 'Genus 0 · start' : `Genus ${handles} · handles sprout`;
+        const stdGenus = progress < 0.35 ? 2 : progress < 0.72 ? 1 : 0;
+        $('leftBadge').textContent = stdGenus === 0 ? 'Genus 0 · flat disk' : `Genus ${stdGenus} · compressing…`;
+        $('rightBadge').textContent = progress > 0.25 ? 'Genus 2 · handles persist' : 'Genus 2 · start';
         $('leftLabel').textContent = 'Standard S⁴ (global B⁴)';
         $('rightLabel').textContent = 'Hypothetical complement';
-        $('leftSub').textContent = progress > 0.72
-          ? 'The spanning membrane settles smoothly into a flat disk.'
-          : 'Same gold loop on the global equator S³.';
-        $('rightSub').textContent = handles === 0
-          ? 'Same gold loop on the global equator S³.'
-          : 'This attempt leaves handles. Could a different disk work?';
+        $('leftSub').textContent = stdGenus === 0
+          ? 'Both handles compress away smoothly into a flat disk.'
+          : 'Compressing handles of the same starting surface.';
+        $('rightSub').textContent = progress > 0.25
+          ? 'This attempt leaves both handles. Could a different disk work?'
+          : 'Same genus-2 starting surface on the global equator S³.';
         $('vLeft').textContent = 'Both are S⁴';
-        $('vMid').textContent = 'Different permissions';
-        $('vMid').className = 'different';
-        $('vReason').textContent = 'This is a thought experiment. The two handles illustrate a possible difficulty. The animation establishes no minimum genus for a particular knot.';
+        $('vMid').textContent = stdGenus === 0 ? 'Genus 0 vs. 2' : 'Compressing handles';
+        $('vMid').className = stdGenus === 0 ? 'different' : '';
+        $('vReason').textContent = 'This is a thought experiment: both sides start with the same genus-2 surface. Compressing handles succeeds on the left while failing on the right. The animation establishes no minimum genus for a particular knot.';
       } else {
         drawLeft?.(progress);
         drawRight?.(progress);
