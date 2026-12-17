@@ -120,18 +120,16 @@ input{accent-color:var(--link);cursor:pointer;min-width:0}
 .loop label input{width:54%}
 .compare{max-width:500px;margin:auto;width:100%}
 .compare output{min-width:40px}
-#construction{border-top:3px solid var(--ink);padding-top:38px}
 #exotic h2,#gallery h2{margin-bottom:12px}
-#exotic p{max-width:76ch;color:var(--copy);font-size:18px}
+#exotic p{max-width:80ch;color:var(--copy);font-size:17px}
 .route{grid-template-columns:1fr 1fr;gap:1px;background:#496166;border-radius:16px;overflow:hidden;margin:24px 0}
-.route a{padding:28px 32px;background:#102d36;color:white}
+.route a{padding:22px 26px;background:#102d36;color:white}
 .route a:hover{background:#174550;text-decoration:none}
 .route small{color:#86e2ce}
 .route h3{margin:8px 0 12px}
 .route h3 span{color:#ffc973}
-.route p{color:#d9e6e8;max-width:52ch}
+.route p{font-size:15px;color:#d9e6e8;max-width:52ch}
 .scope{max-width:90ch;color:var(--copy)}
-#appendix{border-top:3px solid var(--ink)}
 .portraits{display:flex;gap:1%;padding:16px}
 .portraits img{width:32.66%;object-fit:contain;aspect-ratio:1.4}
 @media(max-width:920px){
@@ -178,3 +176,57 @@ input{accent-color:var(--link);cursor:pointer;min-width:0}
 .conclusion p{max-width:72ch;color:var(--copy)}
 .conclusion a{font-weight:600;white-space:nowrap}
 @media(max-width:765px){.conclusion{align-items:start;flex-direction:column;padding:20px}}
+
+/* Homepage navigation and lab index */
+header nav{font-weight:550;gap:clamp(16px,2.4vw,32px)}
+header nav a{white-space:nowrap}
+#construction,#willmore,#demos{border-top:1px solid var(--line);padding:36px 0 40px}
+.scope{font-size:15px}
+#willmore{display:grid;grid-template-columns:1fr 1.12fr;gap:7%;align-items:center}
+#willmore h2{margin-bottom:14px}
+#willmore p{max-width:49ch;color:var(--copy);font-size:17px}
+.experiments a{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:14px 4px;font-weight:550}
+.experiments a:last-child{border-bottom:0}
+.experiments a span{font:13px ui-monospace,monospace;color:var(--copy)}
+.experiments a b{font-size:19px;font-weight:400;color:var(--link)}
+.experiments a:hover{background:#edf2eb;text-decoration:none}
+#demos{scroll-margin-top:8px}
+.topics{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--line);color:var(--copy);font-weight:600}
+.topics a{text-align:center;padding:13px 4px}
+.topics a[aria-current]{box-shadow:inset 0 -3px var(--link);color:var(--link)}
+#demos>section{border:0;padding:26px 0 0;scroll-margin-top:180px}
+#demos>section>h2{font-size:30px;letter-spacing:-.035em}
+#knots{scroll-margin-top:235px}
+#spheres .lab{margin:0 0 18px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+#gallery{padding-top:32px}
+@media(max-width:900px){
+ .topics{font-size:13px}
+ #willmore{gap:4%}
+ .experiments a{grid-template-columns:78px 1fr auto;gap:5px;font-size:15px}
+}
+@media(max-width:765px){
+ header{flex-direction:column;gap:12px}
+ header nav{width:100%;justify-content:space-between;font-size:clamp(11px,3.2vw,14px);gap:4px}
+ .hero .field{margin-top:20px}
+ .actions{gap:14px}
+ #construction,#willmore,#demos{padding:25px 0}
+ #willmore{display:block}
+ #willmore p,#exotic p{font-size:16px}
+ .experiments{margin-top:10px}
+ .experiments a{padding:12px 0}
+ .topics{display:flex;flex-wrap:wrap;gap:7px;border:0}
+ .topics a{border:1px solid #b7ccc5;border-radius:8px;padding:8px 10px}
+ .topics a[aria-current]{box-shadow:none;background:var(--ink);color:white;border-color:var(--ink)}
+ #demos>section{scroll-margin-top:225px;padding-top:22px}
+ #knots{scroll-margin-top:315px}
+ .route a{padding:20px}
+ .alt{gap:9px 15px}
+ .conclusion a{white-space:normal}
+ .lesson-nav button{font-size:13px}
+}
+@media(max-width:390px){
+ .experiments a{grid-template-columns:1fr auto}
+ .experiments a span{display:none}
+ .topics a{padding:8px;font-size:12px}
+ .actions{font-size:13px}
+}

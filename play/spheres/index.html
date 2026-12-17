@@ -3,27 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Spheres &amp; knots · Foolzone Play</title>
 <meta name="description" content="Learn to read diagrams of exotic four-sphere constructions. Trace a line field, match faces and follow the loop that changes a torus filling.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <meta property="og:title" content="Spheres &amp; knots · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
-<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="gallery.css?v=directory">
 <script src="slices.js" defer></script>
 <script src="four-sphere/hopf/orbits.js" defer></script>
 <script src="four-sphere/hopf/tour.js" defer></script>
 <script src="lessons.js" defer></script>
+<script src="directory.js" defer></script>
 </head>
 <body id="top">
 <header><a href="../" class="home"><span>←</span> Foolzone Play</a>
-<nav aria-label="On this page"><a href="#construction">Construction</a><a href="#exercises">Exercises</a><a href="#appendix">Appendix</a><a href="#gallery">Gallery</a></nav></header>
+<nav aria-label="On this page"><a href="#exercises">Exercises</a><a href="#construction">Construction</a><a href="#willmore">Willmore lab</a><a href="#demos">Demos</a><a href="#gallery">Gallery</a></nav></header>
 <main>
  <div class="hero">
   <div class="intro">
-   <small class="eyebrow">A visual guide to exotic four-spheres</small>
+   <small class="eyebrow">An interactive guide to four-spheres</small>
    <h1>Spheres <i>&amp;</i> knots</h1>
-   <p>Can a space have the topology of a sphere but a different notion of smoothness? Two proposed constructions of an exotic S⁴ lead to a curious picture. Carry an arrow around the center. Which way does it point when it comes back?</p>
-   <div class="actions"><a class="primary" href="#exercises">Learn the pictures →</a><a href="#construction">Go to the construction →</a></div>
+   <p>Trace the gold arrow around the center. Does it come back pointing the same way? Follow that clue through two proposed constructions of an exotic four-sphere.</p>
+   <div class="actions"><a class="primary" href="#exercises">Start the exercises →</a><a href="#construction">Skip to the construction ↓</a></div>
   </div>
   <figure class="field">
    <svg viewBox="-220 -146 440 292" role="img" aria-label="Three branches meet at the center. An arrow on a circular path follows the direction of the nearby stripes.">
@@ -36,8 +38,8 @@
   </figure>
  </div>
  <section id="exercises">
-  <small class="eyebrow">Visual language · four exercises</small>
-  <h2>How to read the drawings</h2>
+  <small class="eyebrow">01 / Four exercises</small>
+  <h2>Learn to read the diagrams</h2>
   <div class="lesson-nav" role="group" aria-label="Choose an exercise">
    <button aria-pressed="true">01 &nbsp; Slices</button><button aria-pressed="false">02 &nbsp; Faces</button><button aria-pressed="false">03 &nbsp; Loops</button><button aria-pressed="false">04 &nbsp; Prongs</button>
   </div>
@@ -102,21 +104,21 @@
   <div class="advance"><button id="back" disabled>← Previous</button><button id="next">Next exercise →</button></div>
  </section>
  <section id="construction">
-  <div id="exotic"><small class="eyebrow">The construction · Larch’s interactive diagrams</small>
+  <div id="exotic"><small class="eyebrow">02 / The construction</small>
    <h2>Eight faces, two ways to glue them</h2>
-   <p>The OpenAI preprint calls its proposed sphere E. The Alpöge–Claude preprint calls its sphere X. Each starts with a four-dimensional piece with eight boundary faces. The same pairs of faces touch. What changes is how they connect the faces and fill the gaps. Follow face 15 through both recipes.</p></div>
+   <p>OpenAI’s E and Alpöge–Claude’s X start with matching diagrams of eight boundary faces. Follow face 15 through Larch’s drawings to see how the two constructions join the faces and fill the gaps.</p></div>
   <div class="route">
-   <a href="four-sphere/skeleton/#wiring"><small>01 / The shared diagram</small><h3>Find face 15 again <span>↗</span></h3><p>Switch from Shared to E, then X. In E a bar joins 15 to 35. In X it pairs with 45. Neither is one of its original three neighbors.</p></a>
-   <a href="four-sphere/skeleton/flow.html#surgery"><small>02 / The filling</small><h3>Change one loop <span>↗</span></h3><p>In the surgery view of X, cut out a thickened torus. When you put it back, choose which loop bounds a disk. Compare the old z with <span class="math">3z − δ</span>.</p></a>
-   <a href="four-sphere/skeleton/#ending"><small>03 / The local picture</small><h3>Count the prongs <span>↗</span></h3><p>In X, a turn around z makes a half-turn in a local coordinate. Three trips give three half-turns and three prongs. Compare E’s rim, which also turns through 3π.</p></a>
-   <a href="four-sphere/skeleton/#spin"><small>04 / The proof idea</small><h3>Follow the count <span>↗</span></h3><p>A frame comes home after three 120° turns. Its spin lift remembers a minus sign. Open the cone to follow which choices reach the solution the papers count.</p></a>
+   <a href="four-sphere/skeleton/#wiring"><small>01 / The shared diagram</small><h3>Find face 15 again <span>↗</span></h3><p>In E, a bar joins face 15 to 35. In X, face 15 pairs with 45. Switch between the diagrams to see both connections.</p></a>
+   <a href="four-sphere/skeleton/flow.html#surgery"><small>02 / The filling</small><h3>Change one loop <span>↗</span></h3><p>Cut out a thickened torus in X. When you put it back, which loop bounds a disk?</p></a>
+   <a href="four-sphere/skeleton/#ending"><small>03 / The local picture</small><h3>Count the prongs <span>↗</span></h3><p>Trace three half-turns around a point in X. Compare them with the rim that turns through 3π in E.</p></a>
+   <a href="four-sphere/skeleton/#spin"><small>04 / The proof idea</small><h3>Follow the count <span>↗</span></h3><p>Three 120° turns bring a frame home. Follow its spin lift to see where a minus sign enters the proof.</p></a>
   </div>
   <div class="cone">
    <div>
     <small class="eyebrow">A closer look · the shared step</small>
     <h3>Why a third of a disk?</h3>
-    <p>Turn the three-prong picture by 120° and it looks the same. If we treat those three copies as one, we can keep just the gold sector. Join its straight edges and we get a cone.</p>
-    <p>Now open the sector to 180°. Beside the disk, the pointer tracks a second angle, the one used to lift a rotation to the spin group. It moves half as far. Both papers follow a choice with this same angle, even though they use different coordinates.</p>
+    <p>The three-prong picture repeats every 120°. Keep one gold sector and join its straight edges to make a cone.</p>
+    <p>Now open the sector to 180°. The pointer on the right shows the rotation in the spin group. How far does it turn?</p>
     <p id="cone-note" aria-live="polite"></p>
     <a href="four-sphere/skeleton/#cone">Compare the two paths in Larch’s diagram →</a>
    </div>
@@ -141,28 +143,37 @@
   </div>
   <div class="conclusion">
    <div><small class="eyebrow">05 / The obstruction</small><h3>What does the count rule out?</h3>
-   <p>Our arrow reversed in both pictures. That clue alone can’t distinguish the spheres. Each preprint counts solutions to a different system of differential equations. See why a nonzero answer matters.</p></div>
+   <p>The arrow reverses in both pictures. Each proof goes further by counting solutions to a system of differential equations. See why a nonzero count matters.</p></div>
    <a class="primary" href="four-sphere/skeleton/#obstruction">Compare S⁴, X and E →</a>
   </div>
-  <div class="conclusion">
-   <div><small class="eyebrow">06 / Larch’s geometry lab</small><h3>How round could an exotic sphere get?</h3>
-   <p>Pinch a surface and lower its Willmore energy. Watch <a href="four-sphere/willmore/shell4.html">30 steps on Larch’s 2,882-vertex S⁴</a>, then <a href="four-sphere/willmore/compare.html#grid">compare the two grids</a>. Why does one estimate fall below the smooth lower bound?</p></div>
-   <a class="primary" href="four-sphere/willmore/">Bend a sphere →</a>
-  </div>
-  <p class="scope"><b>What remains open here.</b> These diagrams illustrate the preprints’ arguments. Matching corner diagrams alone cannot tell us whether E and X are smoothly equivalent. <a href="four-sphere/skeleton/#sources">Sources and scope ↗</a></p>
+  <p class="scope">Matching diagrams alone cannot tell us whether E and X are smoothly equivalent. <a href="four-sphere/skeleton/#sources">Preprints and scope ↗</a></p>
   <div class="alt"><a href="four-sphere/skeleton/flow.html">Start with the ordinary S⁴ flow →</a><a href="four-sphere/skeleton/#siblings">Compare the two arguments →</a><a href="four-sphere/obstruction/">Background on smooth structures →</a></div>
  </section>
- <section id="seven" aria-label="Exotic seven-spheres">
-  <a class="seventh" href="seven-sphere/">
-   <img src="previews/twist.webp" width="260" height="210" loading="lazy" alt="A gold meridian winding around a twisted globe">
-   <div><small>Interactive essay · S⁶ and S⁷</small>
-   <h2>The twist you can’t unwind <span>→</span></h2>
-   <p>Straighten a twisted globe, then try the same trick in six dimensions. Follow Akiva Weinberger’s explanation of how a map of S⁶ can make an exotic seven-sphere.</p></div>
-  </a>
- <div class="alt"><a href="seven-sphere/#break">4 · Why halfway fails →</a><a href="seven-sphere/#classes">5 · Explore all 28 classes →</a><a href="seven-sphere/#proof">7 · Why exactly 28? →</a></div></section>
-
- <section id="appendix"><small class="eyebrow">Appendix · background and other routes</small><h2>Knots &amp; Khovanov homology</h2>
- <div id="knots"><p class="exotic-lead">The knot-bar proof uses Khovanov homology. First try a single crossing. Can you predict whether changing its resolution will split a circle or merge two?</p><div class="grid">
+ <section id="willmore">
+  <div>
+   <small class="eyebrow">03 / Larch’s geometry lab</small>
+   <h2>How round can a sphere get?</h2>
+   <p>Pinch a surface and watch it relax. Then see how the choice of mesh changes the answer on an ordinary S⁴.</p>
+  </div>
+  <div class="experiments">
+   <a href="four-sphere/willmore/"><span>Start here</span>Minimize bending on S² <b>→</b></a>
+   <a href="four-sphere/willmore/shell4.html"><span>Replay</span>Watch S⁴ relax in 30 steps <b>→</b></a>
+   <a href="four-sphere/willmore/compare.html#grid"><span>Compare</span>992 vs. 2,882 vertices <b>→</b></a>
+   <a href="four-sphere/willmore/#core"><span>Next</span>Slice the exotic core <b>→</b></a>
+  </div>
+ </section>
+ <div id="demos">
+  <small class="eyebrow">Appendix</small>
+  <h2>Explore the demos</h2>
+  <nav aria-label="Demo topics" class="topics">
+   <a href="#appendix">Knots &amp; homology</a>
+   <a href="#spheres">Sphere labs</a>
+   <a href="#seven">Exotic S⁷</a>
+   <a href="#reading">Four-sphere families</a>
+   <a href="#films">Short films</a>
+  </nav>
+ <section id="appendix"><h2>Knots &amp; Khovanov homology</h2>
+ <div id="knots"><p class="exotic-lead">Start with one crossing. Will changing its resolution split a circle or merge two?</p><div class="grid">
    <article><a href="khovanov/radius.html?mode=slice"><div class="art"><img loading="lazy" src="previews/ball.webp" alt="A slice meeting a trefoil at six gold points"></div>
     <h3>A knot in the 3-sphere <span>↗</span></h3></a><p>Slide a sphere through a trefoil. Watch the gold points appear in pairs where the moving surface meets the knot.</p>
     <div class="alt"><a href="khovanov/radius.html">Grow a solid 3-ball →</a></div></article>
@@ -172,8 +183,7 @@
     <h3>What survives the filling? <span>↗</span></h3></a><p>An interactive 12-minute film building from a flat washer to knot bars, torus caps, and Khovanov surface classes.</p></article></div></div></section>
 
  <section id="spheres"><h2>Sphere labs</h2>
-  <p class="exotic-lead"><a href="four-sphere/hopf/">Build S² to S⁴ →</a> Choose a starting point and direction in the particle lab. <a href="four-sphere/hopf/sandbox.html#s2">Open the lab →</a></p>
-  <div class="lab"><div><h3>Follow one particle</h3><p>Watch the gold dot travel straight ahead on a globe. Then add another path and see when two paths can miss each other.</p><div class="alt"><a href="four-sphere/hopf/particles.html#s2">Take the guided tour →</a></div></div><figure class="orbit">
+  <div class="lab"><div><h3>Follow one particle</h3><p>Watch one lap around the globe. Take the tour to add another path, or launch particles yourself.</p><div class="alt"><a href="four-sphere/hopf/particles.html#s2">Guided tour →</a><a href="four-sphere/hopf/sandbox.html#s2">Launch particles →</a><a href="four-sphere/hopf/">Build S² to S⁴ →</a></div></div><figure class="orbit">
    <canvas id="scene" aria-label="One gold particle on a globe. Drag to rotate."></canvas>
    <figcaption><button id="play">▶ Watch one lap</button><span>Drag to rotate</span></figcaption>
   </figure></div><div class="grid">
@@ -187,7 +197,16 @@
   </div>
  </section>
 
- <section><h2>Further reading</h2><div class="grid two-col"><article><a href="four-sphere/families/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e3.webp" alt="Connected sum of three copies of the exotic 4-sphere E"></div>
+ <section id="seven" aria-label="Exotic seven-spheres">
+  <a class="seventh" href="seven-sphere/">
+   <img src="previews/twist.webp" width="260" height="210" loading="lazy" alt="A gold meridian winding around a twisted globe">
+   <div><small>Interactive essay · S⁶ and S⁷</small>
+   <h2>The twist you can’t unwind <span>→</span></h2>
+   <p>Straighten a twisted globe, then try the same trick in six dimensions. Follow Akiva Weinberger’s explanation of how a map of S⁶ can make an exotic seven-sphere.</p></div>
+  </a>
+ <div class="alt"><a href="seven-sphere/#break">Why halfway fails →</a><a href="seven-sphere/#classes">Explore all 28 classes →</a><a href="seven-sphere/#proof">Why exactly 28? →</a></div></section>
+
+ <section id="reading"><h2>Families of exotic four-spheres</h2><div class="grid two-col"><article><a href="four-sphere/families/"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/e3.webp" alt="Connected sum of three copies of the exotic 4-sphere E"></div>
     <h3>Infinite families <span>↗</span></h3></a><p>Join copies of E or combine distinct knot groups to see why the list of smooth structures never repeats.</p></article>
    <article><a href="four-sphere/families/comparison.html"><div class="art dark"><img loading="lazy" src="four-sphere/gallery/x.webp" alt="Torus boundary loop winding three times around the tube for Alpöge–Claude X"></div>
     <h3>OpenAI E vs. Alpöge–Claude X <span>↗</span></h3></a><p>Compare two routes to an exotic 4-sphere side by side and trace the boundary loops each construction fills.</p></article>
@@ -205,6 +224,7 @@
   </div>
  </section>
 
+ </div>
  <section id="gallery"><small class="eyebrow">Gallery</small>
  <a href="four-sphere/gallery/"><h2>Six construction portraits →</h2>
  <p>Rotate the models, compare a pair, or play the four-minute tour.</p>
