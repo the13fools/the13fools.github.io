@@ -10,9 +10,9 @@
 <script defer src="shell4-data.js"></script>
 <script defer src="shares.js"></script>
 <script defer src="strong.js"></script>
-<script defer src="fine.js"></script>
+<script defer src="fine.js?v=30"></script>
 <script defer src="sections.js"></script>
-<script defer src="compare.js"></script>
+<script defer src="compare.js?v=30"></script>
 </head>
 <body>
 <header><a href="shell4.html">← Step 5B · The 5-cube</a><a href="./#core">Step 6 · Exotic core →</a></header>
@@ -57,6 +57,7 @@
     <h2 id="headline"></h2>
     <p id="read"></p>
     <p id="lesson"></p>
+    <a id="finishLink" href="shell4.html#finish" hidden>See step 30 on the finer mesh →</a>
   </section>
 </div>
 <details open>
@@ -73,7 +74,7 @@
 </details>
 <details>
 <summary>Data, numerical limits and the smooth bound</summary>
-<p>These are recorded steps of Larch’s implicit solver. The two grids have 992 and 2,882 vertices, with 19,440 and 61,440 four-dimensional cells respectively. The finer run is an interim snapshot through step 5. Each chart ends at the last step available for both runs. Step durations grow over time. The new runs permit 12 Newton iterations per step and can hit that limit.</p>
+<p>These are recorded steps of Larch’s implicit solver. The two grids have 992 and 2,882 vertices, with 19,440 and 61,440 four-dimensional cells respectively. The finer run has 30 steps. The coarse fixed-share runs have 25. Each chart ends at the last step available for both runs. Step durations grow over time. The new runs permit 12 Newton iterations per step and can hit that limit.</p>
 <p>We calibrate each grid on a round mesh. That fixes the value at one reference configuration. It gives no guarantee that the discrete estimate respects the <a href="./#notes">smooth inequality</a> for other vertex positions. These runs use ordinary S⁴. They cannot establish anything exotic about a smooth structure.</p>
 <p>Download the data for <a href="shell4-data.js" download>fixed weights</a>, <a href="shares.js" download>fixed shares</a>, <a href="strong.js" download>stronger bending</a> and <a href="fine.js" download>the finer grid</a>. The two 992-vertex fixed-share runs use the connectivity from the fixed-weight file. The reported metrics precede coordinate compression.</p>
 </details>

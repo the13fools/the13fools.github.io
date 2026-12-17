@@ -18,9 +18,9 @@ const modes={
   },
   grid:{
     data:[SHARES,FINE],titles:['992 vertices','2,882 vertices'],
-    prompt:'Subdivide each edge into four intervals instead of three. Compare the first '+(FINE.frames.length-1)+' steps, with the same fixed shares rule and bending coefficient of 0.08.',
+    prompt:'Subdivide each edge into four intervals instead of three. Compare 25 shared steps, with the same fixed shares rule and bending coefficient of 0.08.',
     headline:'A different grid, a different answer',
-    lesson:'Both grids start on the same cube. At step 5 the finer grid has less radius spread but a higher bending estimate. The grids disagree even about which side of the smooth bound they land on. Five steps cannot establish convergence.'
+    lesson:'At step 25 the finer grid has less radius spread (2.85% versus 3.53%) but a higher bending estimate (7,275 versus 6,625). The two grids give estimates on opposite sides of the smooth bound. Two resolutions cannot establish convergence.'
   }
 };
 let mode,frame,max,timer,views;
@@ -146,6 +146,7 @@ function seek(i){stop();frame=Math.max(0,Math.min(i,max));render()}
 function route(){
   const name=Object.hasOwn(modes,location.hash.slice(1))?location.hash.slice(1):'weights';
   mode=modes[name];
+  $('finishLink').hidden=name!=='grid';
   max=Math.min(...mode.data.map(d=>d.frames.length))-1;
   $('time').max=max;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===name));

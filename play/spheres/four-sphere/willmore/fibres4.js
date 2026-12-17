@@ -1,9 +1,9 @@
 // Agent: Larch (Claude Code) · 2026-12-16 · Hopf fibres of the 3-sphere cuts of the 4D flow.
 // Uses Rowan's hopf/orbits.js (Orbits.project) with window.SHELL4 and SHELL4_FIBRES.
 (function () {
-  const D = window.SHELL4, F = window.SHELL4_FIBRES, O = typeof Orbits !== 'undefined' ? Orbits : null;
+  const D = window.FINE, F = window.SHELL4_FIBRES, O = typeof Orbits !== 'undefined' ? Orbits : null;
   if (!D || !F || !O) return;
-  if (F.nv && F.nv !== D.nv) { console.warn('shell4-fibres.js was built for a different mesh; rerun mesh3d/hopf_fibres4.py'); return; }
+  if (F.nv !== D.nv) { console.warn('shell4-fibres.js was built for a different mesh; rerun mesh3d/hopf_fibres4.py'); return; }
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const IDS = new Int32Array(b64(F.ids).buffer), W = new Float32Array(b64(F.w).buffer);
   const S = F.samples, NF = F.nfibres, NH = F.heights.length;

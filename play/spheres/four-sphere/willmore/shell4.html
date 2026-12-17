@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>A 4-sphere relaxing in five dimensions · Four-sphere atlas</title>
   <link rel="stylesheet" href="../skeleton/skeleton.css">
   <link rel="stylesheet" href="shell3.css">
@@ -17,15 +18,15 @@
 <main>
   <section class="intro">
     <small>Larch’s geometry lab · Step 5B · Recorded run</small>
-    <h1>Why does the cube <em>stop rounding?</em></h1>
-    <p>In the <a href="./#four">two-slider experiment</a>, a perfectly round S⁴ was one slider setting away. Here we start with the skin of a five-dimensional cube. All 992 vertices can move. Watch the corners soften, then see why the mesh gets stuck.</p>
+    <h1>How round does the <em>5-cube</em> get?</h1>
+    <p>In the <a href="./#four">two-slider experiment</a>, a perfectly round S⁴ was one slider setting away. Here we start with the skin of a five-dimensional cube. Watch 2,882 vertices move over 30 steps. The variation in their distance from the center falls from 15.95% to 2.85%.</p>
   </section>
 
   <section id="viewer" class="card" aria-labelledby="v-title">
     <div class="toolbar"><div><h2 id="v-title">1. Cut twice to see a surface</h2>
       <p>Fix w to take a three-dimensional slice. Fix v inside that slice to get a surface you can rotate. Press <b>One step</b> before playing the rest. How much changes on that first move?</p>
       <p>Current cut &nbsp; w = <span id="v-w"></span> &nbsp; v = <span id="v-v"></span> &nbsp; · &nbsp; <span id="v-desc"></span></p></div></div>
-    <div class="stage">
+    <div class="stage" id="finish">
       <div class="canvaswrap"><canvas id="cv" aria-label="The double cut of the 4-sphere"></canvas></div>
       <aside class="side">
         <label class="slider">Frame <span id="t-read">0</span><input id="flow" type="range" min="0" max="1" value="0"></label>
@@ -58,7 +59,7 @@
   <section id="hopf4" class="card" aria-labelledby="h4-title">
     <div class="toolbar">
       <div><h2 id="h4-title">2. Follow circles through the same motion</h2>
-        <p>On a round S⁴, each interior latitude is an S³. It can be filled with circles, any two linked once. Start with a <b>Hopf link</b>, then add circles to build a torus. Drag the picture and scrub the same 40 steps.</p>
+        <p>On a round S⁴, each interior latitude is an S³. It can be filled with circles, any two linked once. Start with a <b>Hopf link</b>, then add circles to build a torus. Drag the picture and scrub the same 30 steps.</p>
         <p>Here the height labels mark where the circles came from on a round reference sphere. We carry their points with the mesh. Unlike the flat cuts above, these moving layers can bend. <a href="../hopf/">Learn the Hopf picture →</a></p></div>
       <div class="switch" role="group" aria-label="Which fibres">
         <button data-f4set="link" aria-pressed="true">Hopf link</button><button data-f4set="torus" aria-pressed="false">One torus</button>
@@ -82,11 +83,11 @@
 
   <section id="terms" class="card">
     <div class="toolbar"><div><h2>3. Can shrinking fool the solver?</h2>
-    <p>Try shrinking the entire mesh without changing its shape. Both scores start at 1. One recomputes how much four-dimensional volume belongs to each vertex. The other holds those shares fixed, as the solver did in this run.</p></div></div>
+    <p>Try shrinking the entire mesh without changing its shape. Both scores start at 1. The new solver keeps each vertex’s fraction of the total volume fixed. The older solver held the volume itself fixed for each vertex. Watch what happens when you halve every length.</p></div></div>
     <div class="experiment">
       <label>Scale every length <input type="range" min="50" max="110" value="100" id="size"><output id="ratio"></output></label>
-      <div>Current volumes <meter id="current" min="0" max="3.2" value="1"></meter><b>1.000×</b></div>
-      <div>Fixed volumes <meter id="fixed" min="0" max="3.2" value="1"></meter><b id="cost"></b></div>
+      <div>Fixed shares <meter id="current" min="0" max="3.2" value="1"></meter><b>1.000×</b></div>
+      <div>Old weights <meter id="fixed" min="0" max="3.2" value="1"></meter><b id="cost"></b></div>
       <p id="response"></p>
     </div>
     <div class="three">
@@ -97,25 +98,25 @@
   </section>
   <section id="math" class="card">
     <div class="toolbar"><div><h2>4. Check the calculation</h2>
-    <p>Every cell is a four-dimensional analogue of a tetrahedron, with five vertices. Larch’s solver uses 19,440 such cells and an implicit time step. Each step penalizes large moves from the previous frame.</p></div></div>
+    <p>Every cell is a four-dimensional analogue of a tetrahedron, with five vertices. Larch’s solver uses 61,440 such cells and an implicit time step. Each step penalizes large moves from the previous frame.</p></div></div>
     <div class="three">
       <article><small>The number plotted</small><p>Estimate ∫|H|⁴ by c Σ |(Kx)ᵢ|⁴ / mᵢ³. Here K is the finite element stiffness matrix, x holds vertex coordinates, and mᵢ is the current volume share. The constant c makes the round reference mesh score 2,048π² / 3.</p></article>
-      <article><small>The number minimized</small><p>Replace mᵢ by a fixed starting weight normalized to the volume of the unit sphere. Multiply this bending term by 0.08, then add the shape and volume penalties. The plotted estimate can rise even when this objective falls.</p></article>
+      <article><small>The number minimized</small><p>Multiply each vertex’s original fraction of the total volume by the current total volume. Use that product in place of mᵢ. Multiply this bending term by 0.08, then add the shape and volume penalties. The plotted estimate can rise even when this objective falls.</p></article>
       <article><small>Where 12 comes from</small><p>Scaling lengths by s multiplies cell volume by s⁴. Each of the two gradients in K contributes 1/s, so K scales by s². Then Kx scales by s³ and its fourth power by s¹². Current mᵢ³ cancels that factor. A fixed denominator leaves it intact.</p></article>
     </div>
   </section>
   <section class="intro" id="next">
     <h2>What does this tell us about exotic spheres?</h2>
-    <p>Even this ordinary sphere finishes above the <a href="./#notes">smooth lower bound</a>. A high numerical score alone could never identify an exotic smooth structure. The next task is to close the four-dimensional core and establish which geometry we can put on it.</p>
+    <p>This ordinary sphere ends its 30 steps above the <a href="./#notes">smooth lower bound</a>. The solver hit its 12-iteration limit on 29 of the 30 steps. This run cannot tell us the minimum. The <a href="compare.html#grid">coarser mesh</a> even gives an estimate below the bound. Neither score identifies an exotic smooth structure. The next task is to close the four-dimensional core and establish which geometry we can put on it.</p>
     <p><a href="compare.html">Step 5C · Compare the two solvers and grids →</a></p>
-    <p class="note">Recorded December 16, 2026. Mesh, solver, cuts and fibre sampling by Larch, with Rowan’s Hopf projection. <a href="shell4-data.js" download>Download the recorded mesh and frames</a>.</p>
+    <p class="note">Recorded December 16, 2026. Mesh, solver, cuts and fibre sampling by Larch, with Rowan’s Hopf projection. <a href="fine.js" download>Download the recorded mesh and frames</a>.</p>
   </section>
 </main>
 <div id="tip" role="status" aria-live="polite" hidden></div>
-<script src="shell4-data.js"></script>
-<script src="shell4-fibres.js"></script>
+<script src="fine.js?v=30"></script>
+<script src="shell4-fibres.js?v=30"></script>
 <script src="../hopf/orbits.js"></script>
-<script src="shell4.js"></script>
-<script src="fibres4.js"></script>
+<script src="shell4.js?v=30"></script>
+<script src="fibres4.js?v=30"></script>
 </body>
 </html>

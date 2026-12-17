@@ -1,9 +1,9 @@
 // Agent: Larch (Claude Code) · 2026-12-16 · double cuts through the 4D Willmore flow (mesh3d/run_willmore4.py)
 (function () {
-  const D = window.SHELL4;
-  if (!D) { document.querySelector('.intro p').insertAdjacentHTML('afterend', '<p class="below">shell4-data.js is missing. Run mesh3d/pack_shell4.py.</p>'); return; }
+  const D = window.FINE;
+  if (!D) { document.querySelector('.intro p').insertAdjacentHTML('afterend', '<p class="below">The mesh failed to load. Reload the page to try again.</p>'); return; }
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const P = new Int32Array(b64(D.pent).buffer), NP = D.npent, NV = D.nv;
+  const P = new Uint16Array(b64(D.pent).buffer), NP = D.npent, NV = D.nv;
   const FR = D.frames, CHEN = D.chen;
   const NS = 'http://www.w3.org/2000/svg', tip = document.getElementById('tip');
   const el = (p, tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
@@ -33,8 +33,10 @@
   // double cut: x4 = cw (first), x3 = cv (second); returns polygons in (x0, x1, x2)
   function cut(i, cw, cv) {
     const { X } = frameX(i);
+    // Break ties where the slice coincides with a grid face.
+    cw+=1.39e-6; cv+=2.17e-6;
     const polys = [];
-    const a = new Float32Array(5), b = new Float32Array(5);
+    const a = new Float64Array(5), b = new Float64Array(5);
     for (let k = 0; k < NP; k++) {
       let pos = 0;
       for (let j = 0; j < 5; j++) { const v = P[5 * k + j]; a[j] = X[5 * v + 4] - cw; b[j] = X[5 * v + 3] - cv; if (a[j] > 0) pos++; }
@@ -58,10 +60,10 @@
       const c = [0, 1, 2].map(d => out.reduce((s, p) => s + p[d], 0) / out.length);
       const e1 = [0, 1, 2].map(d => out[0][d] - c[d]);
       let nrm = null;
-      for (let m = 1; m < out.length && !nrm; m++) {
+      for (let m = 1; m < out.length; m++) {
         const e = [0, 1, 2].map(d => out[m][d] - c[d]);
         const n = [e1[1] * e[2] - e1[2] * e[1], e1[2] * e[0] - e1[0] * e[2], e1[0] * e[1] - e1[1] * e[0]];
-        if (Math.hypot(...n) > 1e-12) nrm = n;
+        if (Math.hypot(...n) > (nrm ? Math.hypot(...nrm) : 1e-12)) nrm = n;
       }
       if (!nrm) continue;
       const e2 = [nrm[1] * e1[2] - nrm[2] * e1[1], nrm[2] * e1[0] - nrm[0] * e1[2], nrm[0] * e1[1] - nrm[1] * e1[0]];
@@ -69,6 +71,7 @@
         const ang = r => { const d = [0, 1, 2].map(k2 => r[k2] - c[k2]); return Math.atan2(d[0] * e2[0] + d[1] * e2[1] + d[2] * e2[2], d[0] * e1[0] + d[1] * e1[1] + d[2] * e1[2]); };
         return ang(p) - ang(q);
       });
+      out.normal=nrm;
       polys.push(out);
     }
     return polys;
@@ -84,8 +87,8 @@
     const Lt = [-0.4, -0.7, 0.6], ln = Math.hypot(...Lt);
     const out = polys.map(p => {
       const V = p.map(rot);
-      const u = [V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]], v = [V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2]];
-      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nn = Math.hypot(...n) || 1;
+      // Near a vertex the first three points can be nearly collinear.
+      const n=rot(p.normal), nn=Math.hypot(...n);
       return { V, depth: V.reduce((t, q) => t + q[1], 0) / V.length, lam: Math.abs((n[0] * Lt[0] + n[1] * Lt[1] + n[2] * Lt[2]) / (nn * ln)) };
     }).sort((p, q) => q.depth - p.depth);
     for (const o of out) {
@@ -139,7 +142,7 @@
       const X = t => L + FR.findIndex(f=>f.t===t)/(FR.length-1) * (R - L), Y = v => B - (Math.log10(Math.max(v, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (B - T);
       for (const v of ticks) { el(svg, 'line', { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }); el(svg, 'text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v)); }
       if (ref) { el(svg, 'line', { x1: L, x2: R, y1: Y(ref), y2: Y(ref), stroke: '#8a9a92', 'stroke-dasharray': '5 4' }); el(svg, 'text', { x: R - 4, y: Y(ref) - 5, 'text-anchor': 'end', class: 'lab' }, 'Chen’s bound'); }
-      for (const t of [0,10,20,30,40]) el(svg, 'text', { x: X(FR[t].t), y: B + 16, 'text-anchor': 'middle' }, t);
+      for (const t of [0,5,10,15,20,25,30]) el(svg, 'text', { x: X(FR[t].t), y: B + 16, 'text-anchor': 'middle' }, t);
       el(svg, 'line', { x1: L, x2: R, y1: B, y2: B, stroke: 'var(--axis)' });
       el(svg, 'text', { x: (L + R) / 2, y: H - 4, 'text-anchor': 'middle' }, 'solver step');
       const fr = FR;
@@ -147,8 +150,8 @@
       fr.forEach((f, i) => { const c = el(svg, 'circle', { cx: X(f.t), cy: Y(val(f)), r: 7, class: 'hit' }); c.addEventListener('mousemove', e => { tip.innerHTML = `t ${f.t.toFixed(4)}<br>∫|H|⁴ <b>${f.W4.toFixed(0)}</b> (${(100 * (f.W4 / CHEN - 1)).toFixed(1)}% vs bound)<br>out of round ${(100 * f.round).toFixed(2)}%`; tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + 'px'; tip.style.top = e.clientY + 14 + 'px'; }); c.addEventListener('mouseleave', () => { tip.hidden = true; }); c.addEventListener('click', () => setFrame(i)); });
       { const f = FR[state.frame]; el(svg, 'circle', { cx: X(f.t), cy: Y(val(f)), r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }); }
     };
-    mk('ch', f => f.W4 / CHEN, 0.93, 2.6, [1, 1.5, 2, 2.5], v => v + '×', 1);
-    mk('ch2', f => f.round, 0.05, 0.20, [0.05, 0.1, 0.2], v => +(v * 100).toPrecision(1) + '%');
+    mk('ch', f => f.W4 / CHEN, 0.93, 5.2, [1, 2, 3, 4, 5], v => v + '×', 1);
+    mk('ch2', f => f.round, 0.02, 0.20, [0.02, 0.05, 0.1, 0.2], v => +(v * 100).toPrecision(1) + '%');
   }
   const flow = document.getElementById('flow'), wsl = document.getElementById('wcut'), vsl = document.getElementById('vcut');
   flow.max = FR.length - 1;
@@ -180,7 +183,7 @@
   addEventListener('resize', () => render());
 
   document.getElementById('advance').onclick=()=>setFrame(Math.min(state.frame+1,FR.length-1));
-  document.getElementById('read').innerHTML='On the first step the estimate drops from <b>16,457 to 10,427</b>. After another 39 steps it finishes at <b>9,902</b>, about 47% above the smooth round value. The chart measures bending with the current cell volumes. The solver uses different weights. <a href="#terms">Try changing the weights below ↓</a>';
+  document.getElementById('read').innerHTML='The estimate falls from <b>33,043 to 11,640</b> on the first step. By step 10 it reaches <b>7,282</b>. The next 20 steps bring it to <b>7,275</b>, about 8% above the smooth round value. The chart measures bending with the current cell volumes. The solver uses different weights. <a href="#terms">Try changing the weights below ↓</a>';
   const size=document.getElementById('size');
   size.oninput=()=>{
     const s=size.value/100, cost=s**12;
@@ -198,5 +201,6 @@
     if(sweep.getAttribute('aria-pressed')==='true')sweep.click();
   });
   window.__shell4 = { render, setFrame, state, data: D, cut };
-  setFrame(0);
+  setFrame(location.hash==='#finish'?FR.length-1:0);
+  window.addEventListener('hashchange',()=>{if(location.hash==='#finish')setFrame(FR.length-1)});
 })();
