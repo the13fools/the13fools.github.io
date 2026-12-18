@@ -1,7 +1,23 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const canvas=$('simulation'),play=$('relaxPlay'),level=$('level'),slider=$('frame');
-function init(data){
+function init(runs){
+ let active=0,data=runs[0];
+ const buttons=[...document.querySelectorAll('.runs button')];
+ const colors=buttons.map(b=>getComputedStyle(b).getPropertyValue('--series').trim());
+ const notes=[
+   'Larch’s E candidate has 2,872 cells. Change the cut to see how many sheets appear in this five-dimensional placement.',
+   'The round control starts with all vertices on the unit sphere. Try the last frame. Even a round starting mesh can change slightly.',
+   'This is the same ordinary sphere stretched along one axis and compressed along another. Switch back to Round to isolate the effect of shape.'
+ ];
+ function select(k){
+   active=k;data=runs[k];
+   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',k===i));
+   $('runNote').textContent=notes[k];
+   $('runName').textContent=buttons[k].firstChild.textContent+' · double slice';
+   update();
+ }
+ buttons.forEach((b,k)=>b.onclick=()=>select(k));
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
  const camera=new THREE.OrthographicCamera(-2,2,2,-2,.01,12), scene=new THREE.Scene();
  camera.position.z=5;
@@ -51,7 +67,7 @@ function init(data){
  };
  $('homeView').onclick=home;
  const decode=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
- const graph=data.map((f,i)=>[5+190*i/(data.length-1),5+46*(1-f.score)/(1-data.at(-1).score)]);
+ const graphs=runs.map(data=>data.map((f,i)=>[5+190*i/(data.length-1),5+46*(1-f.score)/.06]));
  function update(){
   const i=+slider.value,j=+level.value,f=data[i];
   const [raw,triangles]=f.cuts[4+j],p=decode(raw,Int16Array),idx=decode(triangles,Uint16Array);
@@ -65,12 +81,16 @@ function init(data){
   g.setAttribute('bary',new THREE.Float32BufferAttribute(edges,3));g.computeVertexNormals();
   object.geometry.dispose();object.geometry=g;
   // Round up each cut’s maximum radius across all frames, leaving room to rotate.
-  const size=[1.27,1.81,1.70,1.52,1.35,1.19,1.16,1.16,1.16][4+j];
+  const size=[1.27,1.81,1.70,1.52,1.40,1.48,1.38,1.16,1.16][4+j];
   if(size!==span){span=size;fit()}else draw();
   $('objective').textContent=(100*f.score).toFixed(2)+'%';
   $('frameOut').value=i+' / '+(data.length-1);
   $('cutOut').value=(j*.15).toFixed(2);
-  $('curve').innerHTML=`<polyline points="${graph.join(' ')}" stroke="#b2cac1" fill="none" stroke-width="2"/><polyline points="${graph.slice(0,i+1).join(' ')}" stroke="#00766d" fill="none" stroke-width="2.5"/><circle cx="${graph[i][0]}" cy="${graph[i][1]}" r="4" fill="#a44424"/>`;
+  $('curve').innerHTML=graphs.map((graph,k)=>{
+    buttons[k].querySelector('output').value=(100*runs[k][i].score).toFixed(2)+'%';
+    const [x,y]=graph[i];
+    return `<polyline points="${graph.join(' ')}" stroke="${colors[k]}" opacity="${active===k?1:.58}" fill="none" stroke-width="${active===k?3:1.6}"/><circle cx="${x}" cy="${y}" r="${active===k?4:2.5}" fill="${colors[k]}"/>`;
+  }).join('');
   if(!timer)play.textContent=i===data.length-1?'↺ Replay':'▶ Play';
  }
  function stop(){clearInterval(timer);timer=null;update()}
@@ -84,10 +104,10 @@ function init(data){
  level.oninput=update;slider.oninput=stop;
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stop()});
  slider.max=data.length-1;
- fit();home();update();
+ fit();home();select(0);
  $('loading').hidden=true;play.disabled=slider.disabled=level.disabled=false;
 }
-fetch('relaxation.json').then(r=>r.json()).then(init).catch(err=>{
+Promise.all(['relaxation','round','stretched'].map(name=>fetch(name+'.json').then(r=>r.json()))).then(init).catch(err=>{
  console.error(err);$('loading').textContent='The replay needs WebGL 2 and the recorded slice data. Reload to retry.';
 });
 })();

@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Building exotic four-spheres · Foolzone Play</title>
-<meta name="description" content="Follow two ways to assemble a four-sphere. Then watch an experimental relaxation of a candidate mesh in five dimensions.">
+<meta name="description" content="Follow two ways to assemble a four-sphere. Compare three recorded relaxations and solve a sparse heat equation live in WebAssembly.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <meta property="og:title" content="Building exotic four-spheres · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
 <link rel="stylesheet" href="gallery.css?v=directory">
-<link rel="stylesheet" href="assembly.css">
+<link rel="stylesheet" href="assembly.css?v=controls">
 <script defer src="assembly.js"></script>
 <script defer src="khovanov/three.min.js"></script>
-<script defer src="relaxation.js"></script>
+<script defer src="relaxation.js?v=controls"></script>
+<script defer src="heat.js"></script>
 <script src="slices.js" defer></script>
 <script src="four-sphere/hopf/orbits.js" defer></script>
 <script src="four-sphere/hopf/tour.js" defer></script>
@@ -22,7 +23,7 @@
 </head>
 <body id="top">
 <header><a href="../" class="home"><span>←</span> Foolzone Play</a>
-<nav aria-label="On this page"><a href="#construction">Construct</a><a href="#willmore">Relax</a><a href="#proof">Proof</a><a href="#exercises">Exercises</a><a href="#demos">Demos</a><a href="#gallery">Gallery</a></nav></header>
+<nav aria-label="On this page"><a href="#construction">Construct</a><a href="#willmore">Relax</a><a href="#sparse">Solve</a><a href="#proof">Proof</a><a href="#exercises">Exercises</a><a href="#demos">Demos</a><a href="#gallery">Gallery</a></nav></header>
 <main>
 <div class="opening" id="exotic">
   <small class="eyebrow">Spheres &amp; knots &nbsp; / &nbsp; An interactive guide</small>
@@ -54,7 +55,7 @@
 <section id="willmore" class="chapter">
   <div class="spread">
    <div class="movie">
-    <div class="paneltop"><span>Candidate for E · double slice</span><button id="homeView">↺ View</button></div>
+    <div class="paneltop"><span id="runName">Candidate for E · double slice</span><button id="homeView">↺ View</button></div>
     <canvas id="simulation" tabindex="0" aria-label="Two-dimensional slice through a mapped four-dimensional complex. Drag or use arrow keys to rotate."></canvas>
     <div id="loading" role="status">Preparing the recorded slices…</div>
     <div class="screenKey">Drag to rotate &nbsp; · &nbsp; Color follows height in this slice</div>
@@ -63,19 +64,57 @@
    <div class="guide">
     <small class="eyebrow">02 / Simulated relaxation</small>
     <h2>Let the mesh move</h2>
-    <p>For E, Larch built a closed mesh with <b>86 vertices</b> and <b>2,872 four-dimensional cells</b>. We placed the vertices in five dimensions and let them move to reduce bending and stretching.</p>
-    <p>Hold two coordinates fixed to see a surface. Press Play, then change the cut. The score covers the whole mesh.</p>
+    <div class="recipes runs" role="group" aria-label="Recorded experiment">
+     <button aria-pressed="true">E candidate<output>100%</output></button>
+     <button aria-pressed="false">Round S⁴<output>100%</output></button>
+     <button aria-pressed="false">Stretched S⁴<output>100%</output></button>
+    </div>
+    <p>Press Play, then switch models at the same step. All three runs use 86 vertices and the same solver settings. The cut shows a surface. The graph measures the whole mesh.</p>
+    <p id="runNote" aria-live="polite"></p>
     <label class="cutline">Cut height <input id="level" type="range" min="-4" max="4" step="1" value="0" disabled><output id="cutOut">0.00</output></label>
-    <div class="energy"><span>Objective relative to start <b id="objective">100%</b></span><svg id="curve" viewBox="0 0 200 56" aria-label="Relative energy over 20 solver steps"></svg></div>
-    <p class="caution"><b>The mesh crosses itself.</b> This is an exploratory map of the E candidate. The picture cannot establish exoticness. X has a schematic here, with no relaxation run yet.</p>
-    <a class="controlLink" href="four-sphere/willmore/shell4.html">Watch ordinary S⁴ relax →</a>
+    <div class="energy"><span>Score relative to start <b id="objective">100%</b></span><svg id="curve" viewBox="0 0 200 56" aria-label="Each score starts at 100% and the plot extends down to 94%"></svg></div>
+    <p class="caution">The mesh for E crosses itself. The three scores measure change from different starting geometries. Their order cannot establish exoticness. X has a schematic only.</p>
+    <a class="controlLink" href="#sparse">Try a live sparse solve ↓</a>
    </div>
   </div>
   <details class="methods"><summary>From the gluing diagram to the movie</summary>
    <div><p><b>Choose the caps.</b> Each cap makes one loop bound a disk. This run uses Larch’s X_base triangulation for E, with zero extra turns relative to the four chosen reference loops. It passed the homotopy-sphere checks. Whether the markings match the hypotheses of the exoticness argument remains under review.</p>
    <p><b>Choose coordinates.</b> A graph of which vertices are neighbors supplies five low-frequency modes of the normalized graph Laplacian. We use the corresponding random-walk eigenvectors, center the result and set the mean radius to one. This placement has overlaps. We found disjoint cells with intersecting interiors at both endpoints.</p>
-   <p><b>Run the solver.</b> Each implicit step balances cell distortion, volume change and a discrete fourth-power mean curvature term. We use the initial volume fractions times current total volume, bending weight 0.002 and no round calibration. The graph shows the objective without the temporary movement penalty. Some steps reached the iteration limit. The ordinary S⁴ demo uses other weights and a different grid, so compare shapes qualitatively.</p>
+   <p><b>Run the solver.</b> Each implicit step balances cell distortion, volume change and a discrete fourth-power mean curvature term. We use the initial volume fractions times current total volume, bending weight 0.002 and no round calibration. The graph shows the objective without the temporary movement penalty. Some steps reached the iteration limit. See also the <a href="four-sphere/willmore/shell4.html">earlier ordinary S⁴ demo</a> with different weights and a finer grid.</p>
+   <p><b>Build the controls.</b> Take the convex hull of 43 antipodal pairs on the unit S⁴. Its boundary has 1,404 cells. For the stretched copy, scale the first two axes by 1.65 and 0.76 and restore mean radius one. Both use the same connectivity. Each mesh takes its own starting geometry as its elastic reference. A faceted sphere can relax even when its vertices start on a round sphere.</p>
+   <p><b>Compare fairly.</b> The graph spans 100% to 94% of each initial score. We match the 20 time steps, integrator, weights and vertex count. E has different connectivity, more cells and a different initial placement. You can test the effect of stretching on the two controls. You cannot isolate the effect of smooth structure.</p>
    <p><b>Read the cut.</b> We center each frame, hold the fourth coordinate at zero and vary the fifth. Each cut height has its own camera scale, fixed during playback. A visible triangle is a piece of a cut through a cell. Shapes can appear or disappear as the slice moves. The schematic records which faces meet, without assigning them positions in this view.</p></div>
+  </details>
+ </section>
+ <section id="sparse">
+  <div class="spread">
+   <div class="movie">
+    <div class="paneltop"><span>S² · Step <output id="heatCount">0</output></span><span id="backend">Loading…</span></div>
+    <canvas id="heat" tabindex="0" aria-label="Click the sphere to place heat. Drag or use arrow keys to rotate."></canvas>
+    <div class="screenKey">Cold <i></i> Hot &nbsp; · &nbsp; Tap to heat · Drag to turn</div>
+    <div class="transport"><button id="diffuse" disabled>▶ Run</button><button id="oneStep" disabled>Step</button><button id="restart" disabled>Reset</button></div>
+   </div>
+   <div class="guide">
+    <small class="eyebrow">Live exercise / Sparse linear algebra</small>
+    <h2>What happens in one step?</h2>
+    <p>Put heat on a sphere. Press <b>Step</b> and watch it spread. Each vertex talks only to its neighbors, yet solving for the next temperatures couples the whole sphere.</p>
+    <div class="heatSettings">
+     <label>Vertices <select id="meshSize"><option value="3">258</option><option value="4" selected>1,026</option><option value="5">4,098</option></select></label>
+     <label>Step size τ <input type="range" min="1" max="80" value="10" id="tau"><output id="tauVal">1.0</output></label>
+    </div>
+    <div id="stats"><span>Matrix nonzeros<b id="nnz">—</b></span><span>CG iterations<b id="iters">—</b></span><span>Relative residual<b id="resid">—</b></span></div>
+    <p id="testHeat">Reset and increase τ. Does one step spread heat farther? How many iterations does that cost?</p>
+    <p class="mathLine">(I + τL) u<sub>next</sub> = u<sub>now</sub></p>
+    <p>This smaller problem runs in your browser. The S⁴ movies replay a nonlinear solver that also accounts for the changing geometry.</p>
+   </div>
+  </div>
+  <details class="methods"><summary>Derive the equation and inspect the WebAssembly code</summary>
+   <div>
+    <p><b>One edge.</b> Give every edge ij the energy ½(uᵢ − uⱼ)². Its derivative at i is uᵢ − uⱼ. Add these differences over all neighbors to get (Lu)ᵢ. We use an unweighted graph on a subdivided octahedron, so τ is in graph units. Finer meshes change the physical distance covered in one step.</p>
+    <p><b>One row.</b> Use the new temperatures to compute the rate of cooling, (u<sub>next</sub> − u<sub>now</sub>)/τ = −Lu<sub>next</sub>. At a vertex with six neighbors, the diagonal is 1 + 6τ and each neighbor gets −τ. All other entries vanish. <span id="sampleRow"></span> Every row sums to one, so a constant field stays fixed.</p>
+    <p><b>One solve.</b> For any nonzero vector v, vᵀ(I + τL)v = ‖v‖² + τ∑ᵢⱼ(vᵢ − vⱼ)² &gt; 0, counting each edge once. This symmetric positive definite matrix allows conjugate gradients (CG). Each iteration multiplies by the matrix using neighbor lists. We start at the old field and report ‖Ax − b‖₂ / ‖b‖₂ after solving, with a target of 10⁻¹⁰ and a limit of 256 iterations. Color uses a fixed square-root scale.</p>
+    <p><b>From heat to bending.</b> Heat has one unknown per vertex and a fixed quadratic energy. For the four-sphere, each vertex has five coordinates. The solver repeatedly approximates the energy by a quadratic near the current shape and solves for a correction. <a href="heat.c">Read the C kernel</a>, <a href="heat.js">inspect the Three.js mesh</a> or <a href="/direction-field-lab/getting-started.html#execution-boundary">explore Direction Field Lab</a>.</p>
+   </div>
   </details>
  </section>
  <section id="proof">
