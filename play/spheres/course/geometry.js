@@ -1,9 +1,9 @@
 (()=>{
  const frame=document.getElementById('geometryFrame');
  let observer;
- frame.addEventListener('load',()=>{
+ function connect(){
   const doc=frame.contentDocument;
-  const tabs=doc.querySelector('.tabs');
+  const tabs=doc?.querySelector('.tabs');
   if(!tabs)return;
   const link=document.getElementById('openGeometry');
   function sync(){
@@ -16,5 +16,8 @@
   observer.observe(doc.body);
   frame.contentWindow.addEventListener('hashchange',sync);
   sync();
- });
+ }
+ frame.addEventListener('load',connect);
+ // A cached frame can finish loading before this deferred script executes.
+ if(frame.contentDocument?.readyState==='complete')connect();
 })();
