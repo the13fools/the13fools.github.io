@@ -166,7 +166,7 @@
   const vpSingle = createViewport($('singleCanvas'), applyDrag);
 
   // =========================================================================
-  // SCENE 1: SURFACE PERMISSIONS (Global equator loop + Closed torus pairs)
+  // SCENE 1: SURFACE PERMISSIONS (Spanning surfaces + Closed torus pairs)
   // =========================================================================
   function buildEquatorMembrane(root, isExotic) {
     const group = new THREE.Group();
@@ -687,22 +687,22 @@
 
   const pageMeta = {
     surfaces: {
-      prompt: 'Same sphere, different surface-drawing permissions',
-      instruction: 'Both sides start from the same genus-2 surface on the global equator loop. Scrub Simplify to try compressing its two handles away.',
-      submodes: [['equator', 'Global equator loop'], ['lasagna', 'Closed torus pairs Fⱼ']],
+      prompt: 'What does a failed compression tell us?',
+      instruction: 'Imagine a fixed knot K in the boundary of a punctured four-manifold. These are schematic attempts to reduce the genus of a spanning surface. The gold circle stands for K.',
+      submodes: [['equator', 'Spanning surfaces'], ['lasagna', 'Closed torus pairs Fⱼ']],
       sliderLabel: 'Simplify',
       dual: true
     },
     cork: {
       prompt: 'Cut out a contractible patch and twist its sewing',
-      instruction: 'Turn the boundary twist to 180°. Then try combing that smooth boundary twist into the interior of the contractible patch.',
+      instruction: 'Compare the identity and the boundary involution. The angle animates a diagram. Only the endpoints represent gluing maps.',
       submodes: [['boundary', 'Twist boundary ∂W'], ['comb', 'Try smoothing inside']],
       sliderLabel: 'Boundary twist',
       dual: true
     },
     whitney: {
       prompt: 'Why dimension 4? Where the Whitney trick jams',
-      instruction: 'Follow the cancellation of an unwanted intersection pair. In dimension 4 the guiding disk stabs itself—until S² × S² adds room.',
+      instruction: 'A Whitney move requires a framed embedded disk with clean interior. Compare a failed attempt with a schematic move after stabilization.',
       submodes: [],
       sliderLabel: 'Sequence',
       dual: false
@@ -768,18 +768,18 @@
         const stdGenus = progress < 0.35 ? 2 : progress < 0.72 ? 1 : 0;
         $('leftBadge').textContent = stdGenus === 0 ? 'Genus 0 · flat disk' : `Genus ${stdGenus} · compressing…`;
         $('rightBadge').textContent = progress > 0.25 ? 'Genus 2 · handles persist' : 'Genus 2 · start';
-        $('leftLabel').textContent = 'Standard S⁴ (global B⁴)';
-        $('rightLabel').textContent = 'Hypothetical complement';
+        $('leftLabel').textContent = 'Model A · Disk found';
+        $('rightLabel').textContent = 'Model B · Attempt stalls';
         $('leftSub').textContent = stdGenus === 0
-          ? 'Both handles compress away smoothly into a flat disk.'
+          ? 'Two compressions would give a disk. The changing frames depict surgery, not an isotopy.'
           : 'Compressing handles of the same starting surface.';
         $('rightSub').textContent = progress > 0.25
           ? 'This attempt leaves both handles. Could a different disk work?'
-          : 'Same genus-2 starting surface on the global equator S³.';
-        $('vLeft').textContent = 'Both are S⁴';
-        $('vMid').textContent = stdGenus === 0 ? 'Genus 0 vs. 2' : 'Compressing handles';
+          : 'A second attempt starts with the same genus.';
+        $('vLeft').textContent = 'Same boundary knot';
+        $('vMid').textContent = stdGenus === 0 ? 'One upper bound' : 'Compressing handles';
         $('vMid').className = stdGenus === 0 ? 'different' : '';
-        $('vReason').textContent = 'This is a thought experiment: both sides start with the same genus-2 surface. Compressing handles succeeds on the left while failing on the right. The animation establishes no minimum genus for a particular knot.';
+        $('vReason').textContent = 'A genus-two surface gives an upper bound of two. Failing to compress this one surface gives no lower bound. In the pretzel example, it takes a lattice obstruction to prove a lower bound.';
       } else {
         drawLeft?.(progress);
         drawRight?.(progress);
@@ -791,7 +791,7 @@
           ? 'One smooth 4-ball encloses all tori; they reduce to a multiple of F₀.'
           : 'Remove a point ∞ and expand a single smooth 4-ball.';
         $('rightSub').textContent = 'The preprint finds independent classes from different numbers of torus pairs.';
-        $('vLeft').textContent = 'Both are S⁴';
+        $('vLeft').textContent = 'Same boundary knot';
         $('vMid').textContent = '1 vs. ∞ classes';
         $('vMid').className = 'different';
         $('vReason').textContent = 'In the December 2026 preprint, the rational skein lasagna module is 1-dimensional on standard S⁴ (spanned by F₀) and infinite-dimensional on selected knot-bar spheres Xᵢ.';
@@ -803,17 +803,17 @@
       drawLeft?.(progress, false);
       drawRight?.(progress, comb);
       $('leftBadge').textContent = '0° · identity sewing';
-      $('rightBadge').textContent = comb && deg > 30 ? `${deg}° · interior jams` : `${deg}° · smooth on ∂W`;
+      $('rightBadge').textContent = comb && deg > 30 ? `${deg}° · interior jams` : deg===180 ? "Boundary involution" : deg ? "Transition sketch" : "Identity";
       $('leftLabel').textContent = 'Standard attachment';
       $('rightLabel').textContent = 'Cork twist τ on ∂W';
       $('leftSub').textContent = 'Contractible patch W glued by the identity along gold ∂W.';
       $('rightSub').textContent = comb && deg > 30
-        ? 'Smooth on the gold rim, but combing inward creates a crease that cannot flatten.'
-        : 'Same contractible patch W; the gold rim swaps paired attaching loops smoothly.';
+        ? 'This proposed extension creases. One crease cannot rule out all smooth extensions.'
+        : 'The gold rim represents a three-dimensional boundary. The half-turn represents a change of identification.';
       $('vLeft').textContent = 'Contractible W (no holes)';
       $('vMid').textContent = deg === 180 ? 'Cork involution' : deg ? 'Illustrating a twist' : 'Untwisted';
       $('vMid').className = deg > 20 ? 'different' : '';
-      $('vReason').textContent = 'The motion illustrates the boundary identification. A genuine cork twist extends continuously across the patch, but no diffeomorphism of the patch extends it.';
+      $('vReason').textContent = 'A genuine cork involution extends homeomorphically over W. A smooth isotopy from the identity would extend through a boundary collar, contradicting its failure to extend diffeomorphically.';
     } else {
       $('scrubOut').textContent = pct + '%';
       drawSingle?.(progress);
@@ -822,22 +822,22 @@
       $('singleBadge').textContent = stage === 1
         ? '1 · Opposite intersections (+, −)'
         : stage === 2
-          ? '2 · 2+2=4 · Whitney disk stabs itself'
+          ? '2 · Extra intersection'
           : '3 · + S² × S² · Jam clears';
       $('singleLabel').textContent = stage === 1
         ? 'Two sheets meet in a canceling pair'
         : stage === 2
           ? 'Traffic jam in dimension 4'
-          : 'Stabilization dissolves the obstruction';
+          : 'A move in a different manifold';
       $('singleSub').textContent = stage === 1
         ? 'An amber Whitney guiding disk connects the + and − intersections.'
         : stage === 2
-          ? 'With 2 + 2 = 4 dimensions, the guiding disk pierces the sheets; fixing it spawns Casson loops.'
-          : 'Adding an S² × S² bypass lane lets the coral sheet step around the jam and cancel the pair.';
+          ? 'A transverse disk and sheet can meet in isolated points. Any new intersection spoils this proposed move.'
+          : 'The diagram suggests how extra spheres can help. One stabilization is not promised to suffice.';
       $('vLeftHead').textContent = 'Dimension 4';
       $('vMidHead').textContent = 'Status';
       $('vLeft').textContent = stage === 3 ? 'Stabilized (+ S² × S²)' : '2 + 2 = 4';
-      $('vMid').textContent = stage === 2 ? 'Smoothly jammed' : stage === 3 ? 'Intersections canceled' : 'Guiding disk ready';
+      $('vMid').textContent = stage === 2 ? 'This disk fails' : stage === 3 ? 'Intersections canceled' : 'Guiding disk ready';
       $('vMid').className = stage === 2 ? 'different' : '';
       $('vReason').textContent = stage === 3
         ? 'By Wall’s theorem, connected sum with enough copies of S² × S² makes any exotic 4-sphere diffeomorphic to the stabilized standard sphere. This changes the manifold under study.'

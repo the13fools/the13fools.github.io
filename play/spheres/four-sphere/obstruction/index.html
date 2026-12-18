@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="obstruction.css?v=inline">
   <link rel="stylesheet" href="../nav.css">
   <script>if (window.parent !== window && new URLSearchParams(location.search).has('inline')) document.documentElement.classList.add('inline');</script>
+  <link rel="stylesheet" href="pretzel.css">
 </head>
 <body>
 <div class="series-bar" role="navigation" aria-label="Four-sphere pages">
@@ -26,12 +27,70 @@
 <main>
   <section class="intro">
     <h1>What is a smooth <em>obstruction</em>?</h1>
-    <p>Imagine that someone hands you a homeomorphism to the ordinary four-sphere. Could you find a map that is smooth in both directions? An obstruction is a reason that <em>no</em> such map can work. Explore three geometric pictures, then <a href="#obstruction">see how two preprints test smoothness ↓</a> · <a href="#sources">Sources ↓</a></p>
+    <p>Watching a surface get stuck shows that one attempt failed. How do you rule out <em>every</em> smooth solution? Try a knot for which that question has a precise answer, then explore the <a href="#surfaces">three geometric models</a> and the <a href="#obstruction">four-sphere arguments</a>.</p>
+  </section>
+  <section id="pretzel" aria-labelledby="knotQuestion">
+   <div class="khead">
+    <div><small>Worked example · Knot concordance</small><h2 id="knotQuestion">Does this knot bound a smooth disk?</h2></div>
+    <label>Choose the middle twist
+     <select id="twists"><option value="3">−3 · Main example</option><option value="5">−5 · Ribbon control</option><option value="13">−13 · Square determinant</option><option value="27">−27 · A limit of the test</option></select>
+    </label>
+   </div>
+   <div class="klab">
+    <div class="kview">
+     <div class="kcaption"><b id="kname">P(5, −3, 7)</b><span>Drag to rotate</span></div>
+     <canvas id="knot3d" tabindex="0" aria-label="Pretzel knot with three twisted bands. Use arrow keys to rotate."></canvas>
+     <div class="kbar"><button id="bands" aria-pressed="true">Surface</button><button id="traceK">Trace knot</button><button id="flatK">Front view</button></div>
+    </div>
+    <div class="kguide">
+     <div id="ksteps" role="group" aria-label="Steps in the knot argument">
+      <button aria-pressed="true">1 · Knot</button><button>2 · Cover</button><button>3 · Lattice</button><button>4 · Test</button>
+     </div>
+     <div id="kstory" aria-live="polite"></div>
+     <div id="plumbing" hidden>
+      <svg viewBox="0 0 484 132" role="img" aria-label="Chain of eleven vertices of weight minus two. A leaf is attached at the fifth."></svg>
+      <div class="kbar2"><button id="blowK" aria-pressed="false">Before blow-down</button><label id="rowLabel">Inspect row <select id="rowK"></select></label></div><div id="entries"></div>
+      <p id="armNote"></p>
+     </div>
+     <div id="experiment" hidden>
+      <div id="coeff"></div>
+      <label>λ <input type="range" min="-3" max="2" value="-1" id="lambdaK"><output id="lambdaOut"></output></label>
+      <p id="normK" aria-live="polite"></p>
+     </div>
+     <div class="kadvance"><button id="backK">← Back</button><button id="nextK">Take the double cover →</button></div>
+    </div>
+   </div>
+   <details><summary>Check the proof, including the step that rules out every disk</summary>
+    <div class="kproof">
+     <article><h3>1 · What topology allows</h3>
+      <p>Write K = P(5, −m, 7). The model uses a front projection with the middle band twisted oppositely to the other two. Mirroring every crossing preserves sliceness. Two disks and three bands give an orientable surface of Euler characteristic −1 with one boundary component. Its genus is one. In a basis of the two adjacent band cycles a Seifert matrix is</p>
+      <div class="kformula">V = ½ [(5 − m, 1 − m), (−1 − m, 7 − m)]</div>
+      <p>Here the two ordered pairs are rows. For m = 3, det(V − tVᵀ) = t. Up to multiplication by ±tᵏ, the Alexander polynomial is 1. Freedman’s disk theorem then gives a locally flat, properly embedded topological disk in B⁴. Determinant one alone would not justify that conclusion.</p></article>
+     <article><h3>2 · What smoothness forces</h3>
+      <p>Assume a smooth slice disk exists. The double cover of B⁴ branched along the disk is a smooth rational homology ball B. Its boundary is the double branched cover Y of the knot. The pretzel cover calculation gives a plumbing W with this boundary, up to orientation. Each vertex represents a sphere with a disk bundle neighborhood. Plumbing exchanges a base disk with a fiber disk, making adjacent spheres meet once.</p>
+      <p>In the negative continued fraction convention [a,b] = a − 1/b, the fractions 5/4 and 7/6 expand into four and six copies of 2. The middle fraction m/(m + 1) is [1,m + 1]. These give the three arms at the −3 vertex before blow-down. Contracting the −1 sphere increases both neighboring weights by one and makes them adjacent. The boundary stays the same.</p>
+      <p>In the displayed graph the chain matrix A is negative definite with det A = −12. The (5,5) entry of A⁻¹ is −35/12. The Schur complement −m + 35/12 is negative in every preset. Thus W is negative definite and |det Q| = 12m − 35.</p></article>
+     <article><h3>3 · Close the manifold</h3>
+      <p>Glue W to −B along Y. Since Y is a rational homology sphere and B is a rational homology ball, the inclusion of W induces an isomorphism on rational H₂. On integral H₂ modulo torsion this gives a full-rank isometric embedding. Donaldson’s diagonalization theorem for the resulting closed smooth definite manifold gives the target (ℤ¹², −I).</p>
+      <p>A necessary check is that |det Q| is a square, the square of the lattice index. All four examples pass. Now use the entries of Q.</p></article>
+     <article><h3>4 · Why the chain is forced</h3>
+      <p>Every vector of square −2 has exactly two nonzero entries, each ±1. Adjacent vectors have pairing +1. After permuting coordinates and changing signs, start with e₁ − e₂ and e₂ − e₃. A new link must share one coordinate with its predecessor and be orthogonal to all earlier links.</p>
+      <p>To extend eⱼ − eⱼ₊₁, using −eⱼ forces the other entry to be −eⱼ₋₁. This meets an earlier link when j ≥ 3. At j = 2 the exceptional third link −e₁ − e₂ cannot have a fourth neighbor orthogonal to both first links. Thus each step uses eⱼ₊₁ and a fresh coordinate, forcing the entire chain.</p></article>
+     <article><h3>5 · Read off the last vector</h3>
+      <p>Write the leaf as x = (x₁,…,x₁₂). Pairing with eᵢ − eᵢ₊₁ gives xᵢ₊₁ − xᵢ. This is zero except at i = 5, where it is +1. So x is constant on blocks of lengths 5 and 7. Its required square is −m.</p>
+      <div class="kformula">m = 5λ² + 7(λ + 1)²</div>
+      <p>For λ ≤ −1 the first term is at least 5. For λ ≥ 0 the second is at least 7. This exhausts the integers and rules out m = 3. The genus-one surface pushes into B⁴, so the smooth slice genus is exactly one.</p></article>
+     <article><h3>6 · Keep the implication straight</h3>
+      <p>For m = 5 two twists cancel in the ribbon construction. For m = 27, λ = −2 gives an embedding, yet the knot is not smoothly slice by the full Greene–Jabuka classification. A successful embedding alone cannot produce a disk.</p>
+      <p><a href="https://arxiv.org/pdf/0706.3398#page=9">Greene &amp; Jabuka, Proposition 3.1 and Figure 4</a> give the lattice test. See their Theorem 1.1 and Propositions 3.5–3.6 for the stronger result. Compare <a href="https://math.virginia.edu/seminars/topology/Josh%20Greene%20-%20Floer%20Homology%20and%20Knot%20Concordance.html">Greene’s seminar example</a> and <a href="https://www.rasmusj.web.illinois.edu/PCMINotes.pdf#page=45">the PCMI notes on sliceness</a>.</p></article>
+    </div>
+   </details>
+   <p class="kbridge"><b>Where the analogy ends.</b> This obstructs a smooth disk with a fixed knot boundary in the ordinary B⁴. It does not distinguish smooth structures on S⁴. The transferable idea is to deduce a necessary condition from a hypothetical smooth object and then contradict it. <a href="#obstruction">See what the sphere arguments must rule out ↓</a></p>
   </section>
   <nav class="tabs" aria-label="Three pictures of the obstruction">
-    <a href="#surfaces"><span>01</span> Surface permissions</a>
-    <a href="#cork"><span>02</span> The cork</a>
-    <a href="#whitney"><span>03</span> The 2+2=4 traffic jam</a>
+    <a id="surfaces" href="#surfaces"><span>01</span> Surface permissions</a>
+    <a id="cork" href="#cork"><span>02</span> The cork</a>
+    <a id="whitney" href="#whitney"><span>03</span> The 2+2=4 traffic jam</a>
   </nav>
 
   <section id="viewer" aria-label="Interactive obstruction model">
@@ -113,8 +172,8 @@
   <section class="lesson" data-page="surfaces">
     <div>
       <small>Surface-drawing permissions</small>
-      <h2>The drawing that won’t flatten</h2>
-      <p>What does a smooth structure actually control? It governs which smooth two-dimensional membranes can be embedded inside the four-manifold—and how cheaply. Same underlying room, different laws about what surfaces can be inscribed inside it.</p>
+      <h2>A minimum over all surfaces</h2>
+      <p>For a knot K in S³, its smooth slice genus is the smallest genus among all smooth, connected, oriented surfaces properly embedded in B⁴ with boundary K. A drawing gives an upper bound only after checking that it represents such an embedding. <a href="#pretzel">Return to the explicit knot →</a></p>
       <p><b>Why the loop must be global.</b> Locally, every point of an exotic S⁴ still sits inside a small coordinate chart diffeomorphic to ordinary ℝ⁴. A loop that bounds a smooth disk inside a tiny ball still bounds one locally. The obstruction only appears <em>globally</em>—for example, when spanning a knot on the boundary S³ left after removing a smooth ball, or comparing closed surfaces across the whole manifold.</p>
     </div>
     <div>
@@ -128,15 +187,15 @@
 
   <section class="lesson" data-page="cork" hidden>
     <div>
-      <small>A knot in the sewing, not the fabric</small>
+      <small>Changing the gluing map</small>
       <h2>Gathered into one contractible patch</h2>
       <p>By the cork theorem (Curtis–Freedman–Hsiang–Stong; Matveyev), any two homeomorphic simply connected closed smooth 4-manifolds—including standard and exotic S⁴—differ by cutting out a single compact <em>contractible</em> submanifold W (a cork) and regluing it by a smooth involution τ on its boundary ∂W.</p>
       <p>Contractible means the identity map on W can be continuously deformed to a constant map. Yet the boundary twist τ, completely smooth on ∂W, cannot be extended smoothly across the interior of W.</p>
     </div>
     <div>
-      <small>Why hole detectors stay silent</small>
-      <h2>No local residue anywhere</h2>
-      <p>Because W is contractible, replacing the sewing along ∂W never changes π₁, H₂, or the Euler characteristic. Every algebraic-topology gauge reads identical values before and after the twist.</p>
+      <small>A collar argument</small>
+      <h2>Why the slider cannot be an isotopy</h2>
+      <p>Suppose τ were smoothly isotopic to the identity on ∂W. Run that isotopy backwards as you move inward along ∂W × [0,1], keeping it constant near the ends. Extend by the identity over the rest of W. This would extend τ diffeomorphically, a contradiction.</p>
       <p>The animation uses a crease to suggest the extension problem. A crease in one attempted extension cannot prove that every possible smooth extension fails.</p>
       <p><a href="../families/comparison.html">Compare two boundary fillings (E vs. X) →</a></p>
     </div>
@@ -150,8 +209,8 @@
       <p>In dimension four, 2 + 2 = 4. The disk can meet itself or the sheets at isolated points. Trying to resolve those intersections can require more disks, leading to a <b>Casson tower</b>. A topological solution need not give a smooth one.</p>
     </div>
     <div>
-      <small>Congestion, not substance</small>
-      <h2>Why adding S² × S² dissolves the jam</h2>
+      <small>A different manifold</small>
+      <h2>What stabilization changes</h2>
       <p>By <b>Wall’s stabilization theorem</b>, taking the connected sum of any exotic 4-sphere with enough copies of S² × S² makes it diffeomorphic to the stabilized standard sphere.</p>
       <p>The extra surfaces can help with the cancellation. The animation shows a single step schematically. Stabilizing changes the manifold, so success there leaves the original smoothness question open.</p>
       <p><a href="../families/index.html#topology">See S² × S² in the families atlas →</a></p>
@@ -175,7 +234,8 @@
   </footer>
 </main>
 <script src="../../khovanov/three.min.js"></script>
-<script src="obstruction.js"></script>
+<script src="obstruction.js?v=knots"></script>
+<script src="pretzel.js"></script>
 <script src="../skeleton/obstruction.js"></script>
 </body>
 </html>
