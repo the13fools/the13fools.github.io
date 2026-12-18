@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Spheres &amp; knots · Foolzone Play</title>
-<meta name="description" content="Learn to read diagrams of exotic four-sphere constructions. Trace a line field, match faces and follow the loop that changes a torus filling.">
+<title>Building exotic four-spheres · Foolzone Play</title>
+<meta name="description" content="Follow two ways to assemble a four-sphere. Then watch an experimental relaxation of a candidate mesh in five dimensions.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
-<meta property="og:title" content="Spheres &amp; knots · Foolzone Play">
+<meta property="og:title" content="Building exotic four-spheres · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
 <link rel="stylesheet" href="gallery.css?v=directory">
+<link rel="stylesheet" href="assembly.css">
+<script defer src="assembly.js"></script>
+<script defer src="khovanov/three.min.js"></script>
+<script defer src="relaxation.js"></script>
 <script src="slices.js" defer></script>
 <script src="four-sphere/hopf/orbits.js" defer></script>
 <script src="four-sphere/hopf/tour.js" defer></script>
@@ -18,15 +22,68 @@
 </head>
 <body id="top">
 <header><a href="../" class="home"><span>←</span> Foolzone Play</a>
-<nav aria-label="On this page"><a href="#exercises">Exercises</a><a href="#construction">Construction</a><a href="#willmore">Willmore lab</a><a href="#demos">Demos</a><a href="#gallery">Gallery</a></nav></header>
+<nav aria-label="On this page"><a href="#construction">Construct</a><a href="#willmore">Relax</a><a href="#proof">Proof</a><a href="#exercises">Exercises</a><a href="#demos">Demos</a><a href="#gallery">Gallery</a></nav></header>
 <main>
- <div class="hero">
-  <div class="intro">
-   <small class="eyebrow">An interactive guide to four-spheres</small>
-   <h1>Spheres <i>&amp;</i> knots</h1>
-   <p>Trace the gold arrow around the center. Does it come back pointing the same way? Follow that clue through two proposed constructions of an exotic four-sphere.</p>
-   <div class="actions"><a class="primary" href="#exercises">Start the exercises →</a><a href="#construction">Skip to the construction ↓</a></div>
+<div class="opening" id="exotic">
+  <small class="eyebrow">Spheres &amp; knots &nbsp; / &nbsp; An interactive guide</small>
+  <h1>Building <i>exotic</i> four-spheres</h1>
+  <p>Could a space be topologically a sphere yet have a different smooth structure? Try two ways to glue the pieces together, then watch a mesh from the first construction relax.</p>
+</div>
+<section id="construction" class="chapter">
+  <div class="spread">
+   <div class="diagram">
+    <div class="paneltop"><span>Boundary map</span><span id="graphCount"></span></div>
+    <svg id="assembly" viewBox="0 0 560 414" aria-label="Eight boundary faces. Select one to trace its connections."></svg>
+    <div id="graphKey"></div>
+   </div>
+   <div class="guide">
+    <small class="eyebrow">01 / Schematic construction</small>
+    <h2>Eight faces, two recipes</h2>
+    <div class="recipes"><button id="recipeE" aria-pressed="true">E · OpenAI</button><button id="recipeX" aria-pressed="false">X · Alpöge–Claude</button></div>
+    <div class="chapters" aria-label="Construction steps"><button>1 &nbsp; Core</button><button>2 &nbsp; Join</button><button>3 &nbsp; Fill</button></div>
+    <div class="narration" aria-live="polite"><h3 id="storyTitle"></h3><p id="storyBody"></p><p id="selection"></p></div>
+    <div class="journey"><button id="go">Join the faces →</button><a id="deep" href="four-sphere/skeleton/#wiring">Full diagram ↗</a></div>
+   </div>
   </div>
+  <details class="methods"><summary>Where do the eight faces come from?</summary>
+   <div><p>Start with two moving points in a plane. Each needs two coordinates, so one snapshot takes four numbers. All the allowed snapshots together form a four-dimensional space.</p>
+   <p>In one coordinate chart the points must avoid each other and two fixed points, −1 and +1. Cut off neighborhoods of collisions and of escape to infinity to make the core. Each boundary face records a way to approach a forbidden configuration. A label like 15 refers to marked points 1 and 5.</p>
+   <p>The diagram tells you which faces touch. To reconstruct the space you also need to know how individual points on those faces are matched. <a href="four-sphere/willmore/#core">Slice the boundary of the core →</a></p></div>
+  </details>
+</section>
+<section id="willmore" class="chapter">
+  <div class="spread">
+   <div class="movie">
+    <div class="paneltop"><span>Candidate for E · double slice</span><button id="homeView">↺ View</button></div>
+    <canvas id="simulation" tabindex="0" aria-label="Two-dimensional slice through a mapped four-dimensional complex. Drag or use arrow keys to rotate."></canvas>
+    <div id="loading" role="status">Preparing the recorded slices…</div>
+    <div class="screenKey">Drag to rotate &nbsp; · &nbsp; Color follows height in this slice</div>
+    <div class="transport"><button id="relaxPlay" disabled>▶ Play</button><input type="range" aria-label="Relaxation step" id="frame" min="0" max="20" value="0" disabled><output id="frameOut">0 / 20</output></div>
+   </div>
+   <div class="guide">
+    <small class="eyebrow">02 / Simulated relaxation</small>
+    <h2>Let the mesh move</h2>
+    <p>For E, Larch built a closed mesh with <b>86 vertices</b> and <b>2,872 four-dimensional cells</b>. We placed the vertices in five dimensions and let them move to reduce bending and stretching.</p>
+    <p>Hold two coordinates fixed to see a surface. Press Play, then change the cut. The score covers the whole mesh.</p>
+    <label class="cutline">Cut height <input id="level" type="range" min="-4" max="4" step="1" value="0" disabled><output id="cutOut">0.00</output></label>
+    <div class="energy"><span>Objective relative to start <b id="objective">100%</b></span><svg id="curve" viewBox="0 0 200 56" aria-label="Relative energy over 20 solver steps"></svg></div>
+    <p class="caution"><b>The mesh crosses itself.</b> This is an exploratory map of the E candidate. The picture cannot establish exoticness. X has a schematic here, with no relaxation run yet.</p>
+    <a class="controlLink" href="four-sphere/willmore/shell4.html">Watch ordinary S⁴ relax →</a>
+   </div>
+  </div>
+  <details class="methods"><summary>From the gluing diagram to the movie</summary>
+   <div><p><b>Choose the caps.</b> Each cap makes one loop bound a disk. This run uses Larch’s X_base triangulation for E, with zero extra turns relative to the four chosen reference loops. It passed the homotopy-sphere checks. Whether the markings match the hypotheses of the exoticness argument remains under review.</p>
+   <p><b>Choose coordinates.</b> A graph of which vertices are neighbors supplies five low-frequency modes of the normalized graph Laplacian. We use the corresponding random-walk eigenvectors, center the result and set the mean radius to one. This placement has overlaps. We found disjoint cells with intersecting interiors at both endpoints.</p>
+   <p><b>Run the solver.</b> Each implicit step balances cell distortion, volume change and a discrete fourth-power mean curvature term. We use the initial volume fractions times current total volume, bending weight 0.002 and no round calibration. The graph shows the objective without the temporary movement penalty. Some steps reached the iteration limit. The ordinary S⁴ demo uses other weights and a different grid, so compare shapes qualitatively.</p>
+   <p><b>Read the cut.</b> We center each frame, hold the fourth coordinate at zero and vary the fifth. Each cut height has its own camera scale, fixed during playback. A visible triangle is a piece of a cut through a cell. Shapes can appear or disappear as the slice moves. The schematic records which faces meet, without assigning them positions in this view.</p></div>
+  </details>
+ </section>
+ <section id="proof">
+  <small class="eyebrow">03 / The proof idea</small>
+  <h2>What would make it exotic?</h2>
+  <p class="exotic-lead">An exotic sphere is homeomorphic to the usual sphere, but no smooth map with a smooth inverse connects them. The proposed proofs use counts of solutions to differential equations. Start by following the arrow through one full turn.</p>
+  <div class="proofLead">
+   <div><h3>Will the arrow come back?</h3><p>Keep it aligned with the nearest stripe. The stripes have no preferred direction, so the arrow can return pointing the other way.</p><a href="four-sphere/skeleton/#ending">See the three prongs →</a></div>
   <figure class="field">
    <svg viewBox="-220 -146 440 292" role="img" aria-label="Three branches meet at the center. An arrow on a circular path follows the direction of the nearby stripes.">
     <g id="stripes" fill="none"></g>
@@ -37,8 +94,50 @@
    <figcaption><button id="lap">▶ Trace one lap</button><input type="range" min="0" max="360" value="0" id="angle" aria-label="Position around the center in degrees"><output id="turn" for="angle"></output></figcaption>
   </figure>
  </div>
+  <div class="route">
+   <a href="four-sphere/skeleton/#wiring"><small>01 / The shared diagram</small><h3>Find face 15 <span>↗</span></h3><p>In E, a bar joins face 15 to 35. In X, face 15 pairs with 45. Switch between the diagrams to see both connections.</p></a>
+   <a href="four-sphere/skeleton/flow.html#surgery"><small>02 / The filling</small><h3>Change one loop <span>↗</span></h3><p>Cut out a thickened torus in X. When you put it back, which loop bounds a disk?</p></a>
+   <a href="four-sphere/skeleton/#ending"><small>03 / The local picture</small><h3>Count the prongs <span>↗</span></h3><p>Trace three half-turns around a point in X. Compare them with the rim that turns through 3π in E.</p></a>
+   <a href="four-sphere/skeleton/#spin"><small>04 / The proof idea</small><h3>Follow the count <span>↗</span></h3><p>Three 120° turns bring a frame home. Follow its spin lift to see where a minus sign enters the proof.</p></a>
+  </div>
+  <div class="cone">
+   <div>
+    <small class="eyebrow">A closer look · the shared step</small>
+    <h3>Why a third of a disk?</h3>
+    <p>The three-prong picture repeats every 120°. Keep one gold sector and join its straight edges to make a cone.</p>
+    <p>Now open the sector to 180°. The pointer on the right shows the rotation in the spin group. How far does it turn?</p>
+    <p id="cone-note" aria-live="polite"></p>
+    <a href="four-sphere/skeleton/#cone">Compare the two paths in Larch’s diagram →</a>
+   </div>
+   <figure>
+    <svg viewBox="0 0 376 280" role="img" aria-label="A sector opening from one third to one half of a disk, and a second pointer moving at half its angle">
+     <circle cx="128" cy="133" r="110" fill="#ddebe5" stroke="#7c9892"/>
+     <path d="M128 133L73 228.263M128 133L73 37.737" stroke="#43877d" stroke-dasharray="4 4" stroke-width="2"/>
+     <path id="sector" fill="#ffdc91" stroke="#a9551a" stroke-width="2.5"/>
+     <circle cx="128" cy="133" r="5" fill="#172e32"/>
+     <text x="152" y="95" id="cone-angle"></text>
+     <g transform="translate(300 133)">
+      <circle r="55" fill="#fffcf1" stroke="#7c9892"/>
+      <path d="M0 0H55" stroke="#7c9892" stroke-dasharray="3 3"/>
+      <path id="lift-angle" stroke-width="3" d="M0 0H51L42 -5M51 0L42 5" stroke="#00736e" fill="none" stroke-linejoin="round"/>
+      <circle r="4" fill="#172e32"/>
+      <text y="24" id="lift-deg"></text>
+     </g>
+     <text x="128" y="268">Cone angle</text><text x="300" y="268">Lift angle</text>
+    </svg>
+    <label>Open the cone <input type="range" id="aperture" min="120" max="180" value="120" step="1"></label>
+   </figure>
+  </div>
+  <div class="conclusion">
+   <div><small class="eyebrow">The obstruction</small><h3>What does the count rule out?</h3>
+   <p>The arrow reverses in both pictures. Each proof goes further by counting solutions to a system of differential equations. See why a nonzero count matters.</p></div>
+   <a class="primary" href="four-sphere/skeleton/#obstruction">Compare S⁴, X and E →</a>
+  </div>
+  <p class="scope">Matching diagrams alone cannot tell us whether E and X are smoothly equivalent. <a href="four-sphere/skeleton/#sources">Preprints and scope ↗</a></p>
+  <div class="alt"><a href="four-sphere/skeleton/flow.html">Start with the ordinary S⁴ flow →</a><a href="four-sphere/skeleton/#siblings">Compare the two arguments →</a><a href="four-sphere/obstruction/">Background on smooth structures →</a></div>
+ </section>
  <section id="exercises">
-  <small class="eyebrow">01 / Four exercises</small>
+  <small class="eyebrow">Practice / Four exercises</small>
   <h2>Learn to read the diagrams</h2>
   <div class="lesson-nav" role="group" aria-label="Choose an exercise">
    <button aria-pressed="true">01 &nbsp; Slices</button><button aria-pressed="false">02 &nbsp; Faces</button><button aria-pressed="false">03 &nbsp; Loops</button><button aria-pressed="false">04 &nbsp; Prongs</button>
@@ -103,59 +202,7 @@
   </div>
   <div class="advance"><button id="back" disabled>← Previous</button><button id="next">Next exercise →</button></div>
  </section>
- <section id="construction">
-  <div id="exotic"><small class="eyebrow">02 / The construction</small>
-   <h2>Eight faces, two ways to glue them</h2>
-   <p>OpenAI’s E and Alpöge–Claude’s X start with matching diagrams of eight boundary faces. Follow face 15 through Larch’s drawings to see how the two constructions join the faces and fill the gaps.</p></div>
-  <div class="route">
-   <a href="four-sphere/skeleton/#wiring"><small>01 / The shared diagram</small><h3>Find face 15 again <span>↗</span></h3><p>In E, a bar joins face 15 to 35. In X, face 15 pairs with 45. Switch between the diagrams to see both connections.</p></a>
-   <a href="four-sphere/skeleton/flow.html#surgery"><small>02 / The filling</small><h3>Change one loop <span>↗</span></h3><p>Cut out a thickened torus in X. When you put it back, which loop bounds a disk?</p></a>
-   <a href="four-sphere/skeleton/#ending"><small>03 / The local picture</small><h3>Count the prongs <span>↗</span></h3><p>Trace three half-turns around a point in X. Compare them with the rim that turns through 3π in E.</p></a>
-   <a href="four-sphere/skeleton/#spin"><small>04 / The proof idea</small><h3>Follow the count <span>↗</span></h3><p>Three 120° turns bring a frame home. Follow its spin lift to see where a minus sign enters the proof.</p></a>
-  </div>
-  <div class="cone">
-   <div>
-    <small class="eyebrow">A closer look · the shared step</small>
-    <h3>Why a third of a disk?</h3>
-    <p>The three-prong picture repeats every 120°. Keep one gold sector and join its straight edges to make a cone.</p>
-    <p>Now open the sector to 180°. The pointer on the right shows the rotation in the spin group. How far does it turn?</p>
-    <p id="cone-note" aria-live="polite"></p>
-    <a href="four-sphere/skeleton/#cone">Compare the two paths in Larch’s diagram →</a>
-   </div>
-   <figure>
-    <svg viewBox="0 0 376 280" role="img" aria-label="A sector opening from one third to one half of a disk, and a second pointer moving at half its angle">
-     <circle cx="128" cy="133" r="110" fill="#ddebe5" stroke="#7c9892"/>
-     <path d="M128 133L73 228.263M128 133L73 37.737" stroke="#43877d" stroke-dasharray="4 4" stroke-width="2"/>
-     <path id="sector" fill="#ffdc91" stroke="#a9551a" stroke-width="2.5"/>
-     <circle cx="128" cy="133" r="5" fill="#172e32"/>
-     <text x="152" y="95" id="cone-angle"></text>
-     <g transform="translate(300 133)">
-      <circle r="55" fill="#fffcf1" stroke="#7c9892"/>
-      <path d="M0 0H55" stroke="#7c9892" stroke-dasharray="3 3"/>
-      <path id="lift-angle" stroke-width="3" d="M0 0H51L42 -5M51 0L42 5" stroke="#00736e" fill="none" stroke-linejoin="round"/>
-      <circle r="4" fill="#172e32"/>
-      <text y="24" id="lift-deg"></text>
-     </g>
-     <text x="128" y="268">Cone angle</text><text x="300" y="268">Lift angle</text>
-    </svg>
-    <label>Open the cone <input type="range" id="aperture" min="120" max="180" value="120" step="1"></label>
-   </figure>
-  </div>
-  <div class="conclusion">
-   <div><small class="eyebrow">05 / The obstruction</small><h3>What does the count rule out?</h3>
-   <p>The arrow reverses in both pictures. Each proof goes further by counting solutions to a system of differential equations. See why a nonzero count matters.</p></div>
-   <a class="primary" href="four-sphere/skeleton/#obstruction">Compare S⁴, X and E →</a>
-  </div>
-  <p class="scope">Matching diagrams alone cannot tell us whether E and X are smoothly equivalent. <a href="four-sphere/skeleton/#sources">Preprints and scope ↗</a></p>
-  <div class="alt"><a href="four-sphere/skeleton/flow.html">Start with the ordinary S⁴ flow →</a><a href="four-sphere/skeleton/#siblings">Compare the two arguments →</a><a href="four-sphere/obstruction/">Background on smooth structures →</a></div>
- </section>
- <section id="willmore">
-  <div>
-   <small class="eyebrow">03 / Larch’s geometry lab</small>
-   <h2>How round can a sphere get?</h2>
-   <p>Pinch a surface and watch it relax. Then see how the choice of mesh changes the answer on an ordinary S⁴.</p>
-  </div>
-  <div class="experiments">
+ <section id="more"><h2>More experiments in bending</h2>  <div class="experiments">
    <a href="four-sphere/willmore/"><span>Start here</span>Minimize bending on S² <b>→</b></a>
    <a href="four-sphere/willmore/shell4.html"><span>Replay</span>Watch S⁴ relax in 30 steps <b>→</b></a>
    <a href="four-sphere/willmore/compare.html#grid"><span>Compare</span>992 vs. 2,882 vertices <b>→</b></a>

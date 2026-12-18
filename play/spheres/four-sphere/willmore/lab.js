@@ -176,12 +176,12 @@ function replay(D,vertex){
   start(0);
 }
 function core(D){
-  chapter('Research in progress','What is missing for E and X?',
+  chapter('Research in progress','Which faces get joined?',
     'Start with a four-dimensional piece with eight boundary faces. Sweep a cut through its boundary. Switch the coloring to see which faces each construction uses together. Select a color below to isolate its faces.',
     '4D core · boundary slice','What would it take to minimize on E or X?',
     `<p><b>1. Build the core.</b> Larch took the complex coordinate x in a ring and y on a sphere, then removed neighborhoods of the four graphs y = ±x ± 1. The compact model has ${fmt(D.stats.pentachora,0)} four-dimensional simplices. Its boundary contains ${fmt(D.stats.boundary_tets,0)} tetrahedra. Only this boundary is loaded here.</p>
     <p>The slider fixes the angle of x. Each intersected boundary tetrahedron yields a triangle or quadrilateral. Direction in the picture encodes y. Distance from the center encodes the size of x. The view fits the outer shell at each angle. Cutaway removes the front half so you can see inside. These display coordinates distort distances and do not supply a metric for the energy.</p>
-    <p><b>2. Close the manifold.</b> This mesh models the core in Alpöge and Claude’s X construction. The overlay for OpenAI’s E uses the matching face labels. A label such as 13 marks where points 1 and 3 collide. For E, build the four connecting pieces and cap the remaining circuits. For X, implement the pairings, folds, second copy and <a href="../skeleton/flow.html#surgery">torus surgery</a>. Verify the local neighborhoods and the actual smooth gluing maps. Matching a diagram cannot establish smooth equivalence.</p>
+    <p><b>2. Close the manifold.</b> This mesh models the core in Alpöge and Claude’s X construction. The overlay for OpenAI’s E uses the matching face labels. A label such as 13 marks where points 1 and 3 collide. A separate E candidate now has the four connecting pieces and caps. Its markings still need verification. <a href="../../#willmore">See the E candidate relax →</a> For X, implement the pairings, folds, second copy and <a href="../skeleton/flow.html#surgery">torus surgery</a>. Verify the local neighborhoods and the actual smooth gluing maps. Matching a diagram cannot establish smooth equivalence.</p>
     <p><b>3. Choose the geometry.</b> To use the same bound as in step 5, we would need a smooth embedding in ℝ⁵. Whether that model is available for either construction is an additional question. An immersion with crossings or a higher-dimensional ambient space would require a fresh look at the assumptions.</p>
     <p><b>4. Test the energy.</b> First reproduce the known ordinary S⁴ value on finer and finer meshes. Check for collapsed cells, self-intersections and sensitivity to the starting shape. Only then compare runs on closed models. A numerical search alone cannot prove an infimum.</p>`);
   $('controls').innerHTML='<div class="row" id="wiring"></div>'+slider('angle','Cut angle',0,360,1,30)+'<div class="row"><button id="cut" aria-pressed="true">Cutaway</button><button id="sweep">Sweep angle</button></div>';
@@ -211,7 +211,7 @@ function core(D){
     const hit=view?.core(D,angle,cut,groups,focus);
     [...$('metrics').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===focus));
     $('takeaway').innerHTML=(hit?`The full cut crosses ${fmt(hit.count,0)} boundary tetrahedra. `:'')+
-      (focus<0?'The core still needs its joining pieces. ': 'Select the same group again to restore all faces. ')+
+      (focus<0?'This view shows the core before gluing. ': 'Select the same group again to restore all faces. ')+
       '<a href="../skeleton/#wiring">Compare the wirings →</a>';
   }
   buttons('wiring',['E · bars','X · pairs & folds'],0,wiring);

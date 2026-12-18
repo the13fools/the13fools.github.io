@@ -1,0 +1,70 @@
+.opening{padding:32px 0 28px}
+.opening h1{font-size:clamp(48px,6vw,84px)}
+.opening p{font-size:clamp(17px,1.42vw,20px);max-width:80ch;line-height:1.52;margin:14px 0 0;color:var(--copy)}
+#construction,#willmore{display:block;padding:29px 0 36px}
+.spread,.proofLead{display:grid;grid-template-columns:1.22fr 1fr;gap:5%;align-items:center}
+.diagram,.movie{position:relative;border-radius:18px;color:#f3f6ec;background:radial-gradient(#93e4d31a 1px,transparent 1px) center/20px 20px,radial-gradient(ellipse at center,#1b424d,#0e2531 78%);overflow:hidden}
+.paneltop{display:flex;align-items:center;justify-content:space-between;color:#a8d9d5;font:600 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;padding:18px 21px 0;min-height:36px}
+#assembly{width:100%;display:block;fill:none;max-height:404px;text-anchor:middle;font:600 20px ui-monospace,monospace}
+#assembly g{cursor:pointer}
+#assembly g:hover circle,#assembly g:focus circle{stroke:white;stroke-width:4}
+#graphKey,.transport{min-height:63px;background:#0c222d99;border-top:1px solid #ffffff26;display:flex;align-items:center;justify-content:center;color:#d2e5e4;gap:9px;font-size:14px}
+.diagram button,.movie button{padding:8px 14px;border-color:#66999a;color:white}
+.diagram button[aria-pressed=true],.movie #relaxPlay{background:#ffce79;border-color:#ffce79;color:#14333d}
+.guide h2{font-size:clamp(34px,3.45vw,50px);margin:5px 0 20px}
+.recipes,.chapters{display:flex;gap:7px}
+.recipes button{flex:1;padding:11px 5px}
+.chapters{margin:19px 0 22px;border-bottom:1px solid var(--line)}
+.chapters button{flex:1;border:0;border-radius:0;font-size:15px;color:var(--copy)}
+.chapters button[aria-pressed=true]{color:var(--link);background:transparent;box-shadow:inset 0 -3px var(--link)}
+.guide h3{font-size:clamp(25px,2.2vw,34px);margin:0 0 10px}
+.guide p,#willmore .guide p{color:var(--copy);max-width:57ch;font-size:16px;margin:11px 0;line-height:1.52}
+.guide #selection{font-size:15px;min-height:3em;color:#145c56;border-left:3px solid #66aba1;padding-left:13px;margin:18px 0}
+.journey,.cutline,.energy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.journey{flex-wrap:wrap}
+.journey button{background:var(--ink);color:white;padding:12px 18px}
+.journey a,.controlLink,.proofLead a,.methods summary{font-size:15px;color:var(--link);font-weight:600}
+#simulation{display:block;width:100%;height:clamp(365px,33vw,455px);touch-action:none;cursor:grab}
+#loading{position:absolute;top:47%;left:5%;width:90%;text-align:center}
+.movie .paneltop{padding-top:11px}
+.movie .paneltop button{font-size:12px;padding:6px 9px}
+.screenKey{font-size:13px;text-align:center;padding-bottom:12px;color:#cbe7e0}
+.transport{padding:8px 18px;gap:16px}
+.transport input,.cutline input{flex:1}
+.transport input{accent-color:#ffce79}
+.transport button{min-width:95px}
+output{font:14px ui-monospace,monospace}
+.cutline,.energy{border-block:1px solid var(--line);padding:12px 0;font-size:14px}
+.energy{border-top:none;color:var(--copy)}
+.energy b{display:block;font:30px Georgia,serif;color:var(--ink)}
+.energy svg{width:48%}
+#willmore .guide .caution{font-size:14px;margin:15px 0}
+.methods{margin:24px 0 0}
+.methods summary{cursor:pointer}
+.methods div{display:grid;grid-template-columns:1fr 1fr;gap:16px 4%;padding-top:16px}
+#willmore .methods p{font-size:15px}
+.proofLead{grid-template-columns:1fr 1fr;margin:20px 0}
+.proofLead p{max-width:46ch;color:var(--copy);margin:12px 0}
+#more{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:5%}
+@media(max-width:930px){.spread{grid-template-columns:1fr 1fr;gap:3%}.recipes button{font-size:13px}.chapters button{padding:9px 3px}.paneltop{font-size:10px;padding-inline:12px}#graphKey{font-size:12px}.diagram button{padding:7px 8px}}
+@media(max-width:765px){
+.opening{padding:23px 0}.opening h1{font-size:clamp(42px,9.3vw,59px);text-wrap:balance}.opening p{font-size:16px}
+#construction,#willmore{padding:21px 0 29px}
+.spread{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.guide{display:contents}
+.guide small{order:-4;margin:0}
+.guide h2{order:-3;margin:-9px 0 0}
+.recipes{order:-2}.chapters{order:-1;margin:0}
+#assembly{height:clamp(235px,62vw,325px)}
+.paneltop{min-height:25px;padding-top:9px;font-size:10px}
+#graphKey{min-height:46px;gap:5px;text-align:center;padding:3px;font-size:12px}
+.diagram button{font-size:12px;padding:6px 9px}
+.guide h3{margin:2px 0 6px}.guide p,#willmore .guide p{font-size:15px;margin:0}
+.guide #selection{min-height:0;margin:11px 0 0;font-size:14px}
+.journey a{font-size:13px}.journey button{padding:11px 10px;font-size:13px}
+#simulation{height:clamp(250px,73vw,350px)}.screenKey{font-size:11px}
+.transport{gap:8px;padding:7px 10px;min-height:50px}.transport button{min-width:80px}
+#willmore .guide .caution{margin:0}
+.methods div,.proofLead,#more{display:block}
+#willmore .methods p{margin-bottom:12px}
+}
