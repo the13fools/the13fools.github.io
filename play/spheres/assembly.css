@@ -85,3 +85,15 @@ output{font:14px ui-monospace,monospace}
 #sparse .mathLine{color:#175e57;font:italic 24px Georgia,serif}
 #sparse .methods p{font-size:15px;line-height:1.55;margin-bottom:12px}
 @media(max-width:765px){#stats{margin:0}#sparse .transport button{min-width:0}#sparse .guide p{margin:0}.runs button{font-size:12px}header nav{flex-wrap:wrap}}
+.courseReel{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:0 0 34px}
+.courseReel a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;padding-bottom:17px;background:#fffefa}
+.courseReel a:hover{text-decoration:none;border-color:var(--link)}
+.courseReel img{width:100%;display:block;aspect-ratio:2.35;object-fit:cover;background:#102a35}
+.courseReel small,.courseReel strong,.courseReel p{display:block;margin:0 18px}
+.courseReel small{font:600 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#ae4a28;margin-block:16px 6px}
+.courseReel strong{font:clamp(23px,2.1vw,32px)/1.15 Georgia,serif;letter-spacing:-.035em}
+.courseReel p{font-size:15px;color:var(--copy);line-height:1.43;margin-top:9px}
+.guide .introLink{display:block;margin:-6px 0 16px}
+@media(min-width:761px) and (max-width:990px){.courseReel{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:991px){.courseReel img{aspect-ratio:1.83}.courseReel strong{font-size:clamp(21px,1.85vw,27px)}}
+@media(max-width:760px){.courseReel{grid-template-columns:1fr;gap:10px}.courseReel a{display:grid;grid-template-columns:30% 1fr;padding:0}.courseReel img{grid-row:1/4;height:100%;aspect-ratio:auto}.courseReel small,.courseReel p,.courseReel strong{margin-inline:12px}.courseReel small{margin-top:10px;font-size:10px}.courseReel strong{font-size:21px}.courseReel p{font-size:13px;margin-block:5px 10px}.guide .introLink{order:-3;margin:0}}

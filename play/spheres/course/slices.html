@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Slices of a four-sphere · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="../gallery.css"><link rel="stylesheet" href="course.css">
+<link rel="stylesheet" href="slices.css">
+<script defer src="../khovanov/three.min.js"></script><script defer src="slices.js"></script></head>
+<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="./">01 The core</a><a href="proof.html">02 The argument</a><a aria-current="page" href="slices.html">03 Cuts</a><a href="pieces.html">04 Pieces</a></nav></header>
+<main>
+<small class="eyebrow">03 / Computational experiment</small>
+<h1>One level, three cuts</h1>
+<p class="lead">A four-dimensional mesh moves in five coordinates (x, y, z, v, w). Hold v at zero. This leaves a three-dimensional level in four coordinates. Cut that level at three values of w to reveal three surfaces.</p>
+<div class="steps" id="models"><button data-model="round">Round S⁴</button><button data-model="stretched">Stretched S⁴</button><button data-model="candidate">E candidate</button></div>
+<div class="stage" id="viewer">
+<div class="controls" id="focus"><button aria-pressed="true">All cuts</button><button aria-pressed="false">Left</button><button aria-pressed="false">Middle</button><button aria-pressed="false">Right</button><label>Zoom <input id="zoom" type="range" min="70" max="260" value="100"></label></div>
+<div id="labels"><span></span><span></span><span></span></div>
+<canvas id="cuts" tabindex="0" aria-label="Three parallel cuts through a moving level. Drag or use arrow keys to turn all views."></canvas>
+<p id="state" role="status">Loading the level…</p>
+<div class="controls"><button id="play" disabled>▶ Play</button><input type="range" id="frame" aria-label="Solver step" min="0" max="20" value="0"><output id="counter">0 / 20</output><button id="reset">Reset view</button></div></div>
+<div id="settings">
+<label>Move the cuts <output id="offsetValue"></output><input type="range" min="-80" max="80" value="0" id="offset"></label>
+<label>Rotate x into w <output id="xValue"></output><input type="range" min="-180" max="180" value="0" id="x"></label>
+<label>Rotate y into w <output id="yValue"></output><input type="range" min="-180" max="180" value="0" id="y"></label>
+</div>
+<p class="prompt" id="hint"></p>
+<section><h2>What is actually relaxing?</h2>
+<div class="lab"><div><svg viewBox="0 0 480 168" id="chart" role="img" aria-label="Bending and total energy as percentages of their own starting values"></svg>
+<div class="legend"><b>Discrete bending <output id="bend"></output></b><b>Total score <output id="score"></output></b></div></div>
+<article><p>Play the recording. Bending can decrease while stretching increases. The solver balances both over the <b>whole four-dimensional mesh</b>. Changing the cut or rotating the level leaves the scores unchanged.</p>
+<p id="numbers"></p><a href="../#willmore">Compare all three scores on one graph →</a></article></div>
+</section>
+<section><p><a href="pieces.html">Follow the core, bridges and caps in a larger mesh →</a></p><h2>Is the last frame canonical?</h2>
+<div class="path"><article><h3>Test the view</h3><p>Drag a picture. That rotates the camera, keeping the same points. Now turn x into w by 90°. A different set of points makes the cut. Try the stretched sphere first. The long axis can almost disappear from view.</p><p>On a unit round sphere at v = 0, a cut at w = h has radius √(1 − h²) for |h| ≤ 1. At h = 0.45 expect about 0.89. A coarse mesh only approximates this.</p></article>
+<article><h3>Test the endpoint</h3><p>Twenty steps give a snapshot. The rest metric, the initial placement and the mesh can all influence the result. To argue for a preferred shape we would need repeated runs, finer triangulations, a convergence test and a way to compare shapes up to symmetry.</p><p>The E placement already intersects itself. An apparent merger of sheets in a cut is not evidence for a change of topology or an exotic smooth structure.</p></article></div>
+<details><summary>Numerical method and limitations</summary>
+<p>Each run has 86 vertices. The controls have 1,404 four-simplices each and the E candidate has 2,872. The solver uses a discrete fourth-power bending term B = ∑ᵢ ‖(KX)ᵢ‖⁴ / mᵢ³, with stiffness matrix K, coordinates X and initial mass shares scaled by current volume. The score is the elastic term plus 0.002 B. These discrete values have no round calibration. Some steps reached the iteration cap.</p>
+<p>The first cut is computed offline just above zero (v = 0.00000139) to avoid vertices on the plane. The browser rotates that level in four dimensions, intersects its polyhedral cells with parallel planes, and triangulates each polygon. The three views have the same scale within each model. Gold marks higher y in the rotated coordinates. A blank cut may simply miss the mesh. These levels need not form a fibration.</p>
+<a href="proof.html">Read the proposed convergence tests →</a></details></section>
+</main><footer><a href="proof.html">← The argument</a><a href="pieces.html">Next · Follow the pieces →</a></footer></body></html>

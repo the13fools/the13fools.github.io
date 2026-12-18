@@ -10,6 +10,8 @@ const pos=f=>{
   return [280+179*Math.cos(a),207+172*Math.sin(a)];
 };
 let step=0,E=true,selected=15,cap=2,twist=true;
+const requested=Number(new URLSearchParams(location.search).get('face'));
+if(faces.includes(requested))selected=requested;
 const steps=[...document.querySelectorAll('.chapters button')];
 function svgEdge([a,b],color,width,dash=''){
  const [x,y]=pos(a),[u,v]=pos(b);

@@ -10,8 +10,8 @@
 <meta property="og:title" content="Building exotic four-spheres · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
 <link rel="stylesheet" href="gallery.css?v=directory">
-<link rel="stylesheet" href="assembly.css?v=controls">
-<script defer src="assembly.js"></script>
+<link rel="stylesheet" href="assembly.css?v=course">
+<script defer src="assembly.js?v=course"></script>
 <script defer src="khovanov/three.min.js"></script>
 <script defer src="relaxation.js?v=controls"></script>
 <script defer src="heat.js"></script>
@@ -28,7 +28,13 @@
 <div class="opening" id="exotic">
   <small class="eyebrow">Spheres &amp; knots &nbsp; / &nbsp; An interactive guide</small>
   <h1>Building <i>exotic</i> four-spheres</h1>
-  <p>Could a space be topologically a sphere yet have a different smooth structure? Try two ways to glue the pieces together, then watch a mesh from the first construction relax.</p>
+  <p>Could a space be topologically a sphere yet have a different smooth structure? Start with five marks on a sphere. Build a four-dimensional space, follow the proposed obstruction, then explore its geometry in motion.</p>
+</div>
+<div class="courseReel" aria-label="Guided chapters">
+ <a href="course/"><img src="course/core.webp" alt=""><small>01 / The core</small><strong>Why eight faces? →</strong><p>Bring two marks together. Turn ten possible collisions into eight boundary pieces.</p></a>
+ <a href="course/proof.html"><img src="course/proof.webp" alt=""><small>02 / The argument</small><strong>What needs proving? →</strong><p>Follow a face through a bridge, cap a loop and ask what a smooth map must preserve.</p></a>
+ <a href="course/slices.html"><img src="course/level.webp" alt=""><small>03 / The slices</small><strong>Turn a moving mesh →</strong><p>Rotate a three-dimensional level in four dimensions. Compare three cuts as the mesh relaxes.</p></a>
+ <a href="course/pieces.html"><img src="course/pieces.webp" alt=""><small>04 / The pieces</small><strong>Find the bridges →</strong><p>Isolate a bridge or cap in a larger mesh. Watch what changes over 150 rounds.</p></a>
 </div>
 <section id="construction" class="chapter">
   <div class="spread">
@@ -38,8 +44,9 @@
     <div id="graphKey"></div>
    </div>
    <div class="guide">
-    <small class="eyebrow">01 / Schematic construction</small>
+    <small class="eyebrow">Schematic construction</small>
     <h2>Eight faces, two recipes</h2>
+    <a class="controlLink introLink" href="course/">New here? Build the eight faces first →</a>
     <div class="recipes"><button id="recipeE" aria-pressed="true">E · OpenAI</button><button id="recipeX" aria-pressed="false">X · Alpöge–Claude</button></div>
     <div class="chapters" aria-label="Construction steps"><button>1 &nbsp; Core</button><button>2 &nbsp; Join</button><button>3 &nbsp; Fill</button></div>
     <div class="narration" aria-live="polite"><h3 id="storyTitle"></h3><p id="storyBody"></p><p id="selection"></p></div>
@@ -48,7 +55,7 @@
   </div>
   <details class="methods"><summary>Where do the eight faces come from?</summary>
    <div><p>Start with two moving points in a plane. Each needs two coordinates, so one snapshot takes four numbers. All the allowed snapshots together form a four-dimensional space.</p>
-   <p>In one coordinate chart the points must avoid each other and two fixed points, −1 and +1. Cut off neighborhoods of collisions and of escape to infinity to make the core. Each boundary face records a way to approach a forbidden configuration. A label like 15 refers to marked points 1 and 5.</p>
+   <p>There are ten pairs of marks. After a blow-up and two contractions, eight boundary curves remain. A small circle around each point of a truncated curve turns it into a three-dimensional face. <a href="course/#pairs">Follow the construction →</a></p>
    <p>The diagram tells you which faces touch. To reconstruct the space you also need to know how individual points on those faces are matched. <a href="four-sphere/willmore/#core">Slice the boundary of the core →</a></p></div>
   </details>
 </section>
@@ -62,7 +69,7 @@
     <div class="transport"><button id="relaxPlay" disabled>▶ Play</button><input type="range" aria-label="Relaxation step" id="frame" min="0" max="20" value="0" disabled><output id="frameOut">0 / 20</output></div>
    </div>
    <div class="guide">
-    <small class="eyebrow">02 / Simulated relaxation</small>
+    <small class="eyebrow">Simulated relaxation</small>
     <h2>Let the mesh move</h2>
     <div class="recipes runs" role="group" aria-label="Recorded experiment">
      <button aria-pressed="true">E candidate<output>100%</output></button>
@@ -74,7 +81,7 @@
     <label class="cutline">Cut height <input id="level" type="range" min="-4" max="4" step="1" value="0" disabled><output id="cutOut">0.00</output></label>
     <div class="energy"><span>Score relative to start <b id="objective">100%</b></span><svg id="curve" viewBox="0 0 200 56" aria-label="Each score starts at 100% and the plot extends down to 94%"></svg></div>
     <p class="caution">The mesh for E crosses itself. The three scores measure change from different starting geometries. Their order cannot establish exoticness. X has a schematic only.</p>
-    <a class="controlLink" href="#sparse">Try a live sparse solve ↓</a>
+    <a class="controlLink" href="course/slices.html">Rotate three cuts →</a> · <a class="controlLink" href="course/pieces.html">Trace the pieces →</a> · <a class="controlLink" href="#sparse">Live solver ↓</a>
    </div>
   </div>
   <details class="methods"><summary>From the gluing diagram to the movie</summary>
@@ -118,7 +125,7 @@
   </details>
  </section>
  <section id="proof">
-  <small class="eyebrow">03 / The proof idea</small>
+  <small class="eyebrow">The proof idea</small>
   <h2>What would make it exotic?</h2>
   <p class="exotic-lead">An exotic sphere is homeomorphic to the usual sphere, but no smooth map with a smooth inverse connects them. The proposed proofs use counts of solutions to differential equations. Start by following the arrow through one full turn.</p>
   <div class="proofLead">
