@@ -94,19 +94,7 @@ function cube(){
      if(mode===2)rod(xyz(i,s*l,-b,0),xyz(i,s*l,b,0),colors[i],axis===i?8:5);
    }
  }
- for(const [p,q,col,w] of strokes)line([p,q],col,w);
- // Repaint the nearer strand just at a crossing.
- for(const [a,b,c,w] of strokes)for(const [p,q,,v] of strokes){
-   const dx=b[0]-a[0],dy=b[1]-a[1],ex=q[0]-p[0],ey=q[1]-p[1],det=dx*ey-dy*ex;
-   if(abs(det)<.001)continue;
-   const u=((p[0]-a[0])*ey-(p[1]-a[1])*ex)/det;
-   const z=((p[0]-a[0])*dy-(p[1]-a[1])*dx)/det;
-   if(u<.001||z<.001||u>.999||z>.999||mix(a,b,u)[2]>=mix(p,q,z)[2])continue;
-   const d=(v+5)/hypot(dx,dy),seg=[mix(a,b,Math.max(0,u-d)),mix(a,b,Math.min(1,u+d))];
-   line(seg,'#fffef9',w+5);
-   const over=d+4/hypot(dx,dy);
-   line([mix(a,b,Math.max(0,u-over)),mix(a,b,Math.min(1,u+over))],c,w);
- }
+ strands(C.g,900,445,mode===2?99:111,strokes,[mode,axis,yaw,pitch,solo].join('/'));
  if(mode!==2){
    for(const u of [-1,1])for(const v of [-1,1])dot(P(xyz(axis,u,v,0)),v>0?'white':colors[axis],7);
    text('The cube',244,427);

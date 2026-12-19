@@ -42,13 +42,57 @@ function spatial(canvas,paint){
      }
      geo.setIndex(indices);
      const Mat=lit?T.MeshStandardMaterial:T.MeshBasicMaterial;
-     obj=pool[used]=new T.Mesh(geo,new Mat({side:T.DoubleSide,transparent:true}));
+     obj=pool[used]=new T.Mesh(geo,new Mat({side:T.DoubleSide,transparent:opacity<1}));
      Object.assign(obj,{n,l,lit,frustumCulled:false});scene.add(obj);
    }
-   used++;obj.visible=true;obj.material.color.set(col);obj.material.opacity=opacity;obj.material.depthWrite=opacity===1;
+   used++;obj.visible=opacity===1;obj.material.transparent=opacity<1;obj.material.color.set(col);obj.material.opacity=opacity;obj.material.depthWrite=opacity===1;
    const pos=obj.geometry.attributes.position;
    for(let j=0;j<=l;j++)for(let i=0;i<=n;i++)pos.setXYZ(j*(n+1)+i,...f(i/n,j/l));
    pos.needsUpdate=true;if(lit)obj.geometry.computeVertexNormals();
+ }
+ // A folded patch can lie both behind and in front of another patch.
+ // Blend small triangles across patch boundaries, far to near, in one pass.
+ // Solid rods and opaque leaves populate the hardware depth buffer first.
+ const glass=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({
+   vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false
+ }));
+ glass.material.forceSinglePass=true;glass.frustumCulled=false;scene.add(glass);
+ let order,triangles,depths;
+ function prepareGlass(){
+   const patches=pool.slice(0,used).filter(o=>o.material.transparent);
+   glass.visible=patches.length>0;
+   if(!glass.visible)return;
+   let n=0,m=0;
+   for(const {geometry:g} of patches){n+=g.attributes.position.count;m+=g.index.count}
+   const g=glass.geometry;
+   if(!triangles||triangles.length!==m||g.attributes.position.count!==n){
+     g.dispose();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(3*n),3));
+     g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(4*n),4));
+     g.setIndex(new Array(m).fill(n-1));
+     triangles=new Uint32Array(m);order=new Uint32Array(m/3);depths=new Float32Array(m/3);
+   }
+   let offset=0,idx=0;
+   for(const {geometry,material} of patches){
+     const {color,opacity}=material,points=geometry.attributes.position;
+     g.attributes.position.array.set(points.array,offset*3);
+     for(let i=0;i<points.count;i++)g.attributes.color.setXYZW(i+offset,color.r,color.g,color.b,opacity);
+     for(const i of geometry.index.array)triangles[idx++]=i+offset;
+     offset+=points.count;
+   }
+   g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;
+ }
+ function sortGlass(){
+   if(!glass.visible||!triangles)return;
+   const g=glass.geometry,p=g.attributes.position.array,{x,y,z}=camera.position;
+   for(let i=0;i<order.length;i++){
+     const a=3*triangles[3*i],b=3*triangles[3*i+1],c=3*triangles[3*i+2];
+     depths[i]=x*(p[a]+p[b]+p[c])+y*(p[a+1]+p[b+1]+p[c+1])+z*(p[a+2]+p[b+2]+p[c+2]);
+     order[i]=i;
+   }
+   order.sort((a,b)=>depths[a]-depths[b]);
+   let j=0;
+   for(const i of order)for(let k=0;k<3;k++)g.index.array[j++]=triangles[3*i+k];
+   g.index.needsUpdate=true;
  }
  let yaw,pitch,size;
  function view(a,b,s){yaw=a;pitch=b;size=s}
@@ -59,11 +103,12 @@ function spatial(canvas,paint){
    Object.assign(camera,{left:-r*w/h,right:r*w/h,top:r,bottom:-r});
    camera.position.set(-Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(18);
    camera.up.set(0,0,1);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
-   renderer.render(scene,camera);
+   sortGlass();renderer.render(scene,camera);
  }
  function draw(){
    used=rods.count=dots.count=0;paint({path,rod,dot,sheet,view});
    for(let i=used;i<pool.length;i++)pool[i].visible=false;
+   prepareGlass();
    for(const o of [dots,rods]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}
    render();
  }

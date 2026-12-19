@@ -141,15 +141,16 @@ function drawMap(){
  function dot(v,r,col){
    g.beginPath();g.arc(v[0],v[1],r,0,2*PI);g.fillStyle=col;g.fill();g.lineWidth=1.5;g.strokeStyle='#0a202c';g.stroke();
  }
+ const bars=[];
  function cube(c,dim){
    for(let i=0;i<3;i++){
      for(const a of [-.5,.5])for(const b of [-.5,.5])
-       line(P(add(c,xyz(i,-.5,a,b))),P(add(c,xyz(i,.5,a,b))),dim?'#65939c42':'#a2c5ceac',dim?.85:1.4);
+       bars.push([P(add(c,xyz(i,-.5,a,b))),P(add(c,xyz(i,.5,a,b))),dim?'#65939c42':'#a2c5ceac',dim?.85:1.4]);
      if($('solo').checked&&i!==chosen)continue;
      for(const s of [-.5,.5]){
        const a=P(add(c,xyz(i,-.5,s,0))),b=P(add(c,xyz(i,.5,s,0)));
-       line(a,b,dim?colors[i]+'6b':colors[i],dim?1.6:3.6);
-       if(!dim)for(const p of [a,b])dot(p,3.1,colors[i]);
+       bars.push([a,b,dim?colors[i]+'6b':colors[i],dim?1.6:3.6]);
+       if(!dim)for(const p of [a,b])bars.push([p,p,colors[i],6]);
      }
    }
  }
@@ -165,9 +166,9 @@ function drawMap(){
      const at=t=>add(a,sub(b,a),t);
      for(let j=1;j<cuts.length;j++){
        const l=cuts[j-1],r=cuts[j],chart=tile(at((l+r)/2));
-       if(r>l)line(P(fold(at(l),chart)),P(fold(at(r),chart)),col,lw);
+       if(r>l)bars.push([P(fold(at(l),chart)),P(fold(at(r),chart)),col,lw]);
      }
-   }else line(project(a),project(b),col,lw);
+   }else bars.push([project(a),project(b),col,lw]);
  }
  if(guided){
    const length=along?2*PI:PI;
@@ -175,6 +176,7 @@ function drawMap(){
  }
  for(let j=1;j<trail.length;j++)segment(trail[j-1],trail[j],'#ffd476',2.4);
  if(trail.length)segment(trail.at(-1),eye,'#ffd476',2.4);
+ strands(g,w,h,ratio,bars);
  const near=boundary(eye,front);
  const A=project(eye),B=P(unfold?near.hit:near.from);
  line(A,B,'#e9fffa94',1.35,[3,4]);

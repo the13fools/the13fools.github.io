@@ -45,7 +45,7 @@ function drawLink({canvas,angle,pitch,eye,near,trail,colors,solo,chosen,xyz}){
      const points=[-1,-.5,.5,1].map(x=>project(xyz(i,x/2,side,0)));
      for(let n=0;n<3;n++){
        const a=points[n],b=points[n+1];
-       bars.push({a,b,i,z:(a[2]+b[2])/2});
+       bars.push([a,b,colors[i],thick]);
      }
 
 
@@ -57,51 +57,19 @@ function drawLink({canvas,angle,pitch,eye,near,trail,colors,solo,chosen,xyz}){
    for(let j=1;j<=64;j++){
      const next=project(eye.map((x,i)=>x+(near.from[i]-x)*j/64));
      if(prev&&next&&j%4<2&&Math.hypot(prev[0]-next[0],prev[1]-next[1])<scale*.8)
-       line(prev,next,'#f1fafbb0',1.4);
+       bars.push([prev,next,'#f1fafbb0',1.4]);
      prev=next;
    }
  }
- // Rasterize a union of rounded rods. Each subpixel gets the closest
- // depth, including at shallow crossings and shared endpoints.
- const key=[canvas.width,canvas.height,w,h,d,angle,pitch,t,solo,chosen].join('/');
- if(drawLink.key!==key){
-   const layer=drawLink.layer||(drawLink.layer=document.createElement('canvas'));
-   const k=Math.max(d,2),W=layer.width=Math.ceil(w*k),H=layer.height=Math.ceil(h*k);
-   const ctx=layer.getContext('2d'),img=ctx.createImageData(W,H);
-   const depth=new Float32Array(W*H).fill(Infinity),R=k*thick/2;
-   for(const {a,b,i} of bars){
-     const x0=k*a[0],y0=k*a[1],x1=k*b[0],y1=k*b[1];
-     const dx=x1-x0,dy=y1-y0,dz=(b[2]-a[2])*scale*k;
-     const len=dx*dx+dy*dy, rgb=colors[i].slice(1).match(/../g).map(v=>parseInt(v,16));
-     const xmin=Math.max(0,Math.floor(Math.min(x0,x1)-R-1)),xmax=Math.min(W,Math.ceil(Math.max(x0,x1)+R+1));
-     const ymin=Math.max(0,Math.floor(Math.min(y0,y1)-R-1)),ymax=Math.min(H,Math.ceil(Math.max(y0,y1)+R+1));
-     for(let y=ymin;y<ymax;y++)for(let x=xmin;x<xmax;x++){
-       const u=x+.5-x0,v=y+.5-y0;
-       const t=len?(u*dx+v*dy)/len:0;
-       const off=Math.max(0,u*u+v*v-t*t*len);
-       if(off>R*R)continue;
-       const f=len?Math.min(1,Math.max(0,t-dz*Math.sqrt((R*R-off)/(len*(len+dz*dz))))):+(dz<0);
-       const nx=u-dx*f,ny=v-dy*f,h2=R*R-nx*nx-ny*ny;
-       if(h2<0)continue;
-       const nz=Math.sqrt(h2),z=a[2]*scale*k+f*dz-nz,id=y*W+x;
-       if(z>=depth[id])continue;
-       depth[id]=z;
-       const light=.59+.42*nz/R-.12*(nx+ny)/R;
-       for(let c=0;c<3;c++)img.data[4*id+c]=rgb[c]*light;
-       img.data[4*id+3]=255;
-     }
-   }
-   ctx.putImageData(img,0,0);drawLink.key=key;
- }
- g.drawImage(drawLink.layer,0,0,w,h);
  if(t===1){
    let last;
    for(const p of [...trail,eye]){
      const b=project(p);
-     if(last&&b&&Math.hypot(last[0]-b[0],last[1]-b[1])<scale*.85)line(last,b,'#ffd577',2);
+     if(last&&b&&Math.hypot(last[0]-b[0],last[1]-b[1])<scale*.85)bars.push([last,b,'#ffd577',2]);
      last=b;
    }
  }
+ strands(g,w,h,scale,bars);
  dot(project(near.to),5,'#ffb04c');dot(project(near.from),3.6,'white');
  const here=project(eye);
  dot(here,6,'#ffcd59');dot(here,8,'transparent','#ffe09b');
