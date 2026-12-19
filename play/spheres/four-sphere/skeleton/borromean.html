@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Inside the Borromean orbifold · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(95%,1280px);font-size:17px}main{padding:24px 0 60px}
+h1{font-size:clamp(34px,4.25vw,53px);margin:6px 0 10px}
+p{margin:9px 0 14px;max-width:78ch}.row,.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row{justify-content:space-between}button{min-height:39px}
+button[aria-pressed=true],.primary{background:var(--ink);color:#fff}
+#deck{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(310px,1fr);background:#071829;color:#f2f6f0;border-radius:15px;overflow:hidden;margin:12px 0}
+#window{position:relative;min-height:475px}
+canvas{display:block;cursor:grab;touch-action:none;width:100%}
+canvas:active{cursor:grabbing}
+#view{position:absolute;inset:0;height:100%}
+aside{padding:15px;background:#0e2a36;display:flex;flex-direction:column;justify-content:space-between}
+#locator{aspect-ratio:1.12}
+#deck button{background:transparent;border:1px solid #69918f;color:#e3f0ec;min-height:33px;font-size:13px}
+#deck button[aria-pressed=true]{color:var(--ink);background:#cbede1;border-color:transparent}
+#deck button:hover{border-color:#fff}
+#maps button{flex:1;white-space:nowrap}
+#coords,#status{font:13px/1.55 var(--mono);color:#a4e2cf}
+#maptext{font-size:14px;min-height:3em;margin:7px 0 0}
+#deck:fullscreen{border-radius:0;overflow:auto;margin:0}
+#deck:fullscreen #locator{max-height:55vh}
+.hud{position:absolute;left:12px;right:12px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;pointer-events:none;font:13px/1.5 var(--mono)}
+.hud span{padding:4px 9px;background:#041221c7;border-radius:6px}
+.hud button{pointer-events:auto;background:#071829cb!important}
+#legend{top:12px}#bottom{bottom:12px;justify-content:space-between}
+#legend button{margin-left:auto}
+#crosshair{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;width:9px;height:9px;opacity:.75}
+#keys button{touch-action:none;user-select:none}
+#lesson{padding:16px 20px;background:#e8f0e9;border-radius:13px;margin:14px 0}
+h2{font-size:clamp(24px,2.2vw,29px);margin:6px 0}
+#lesson p{margin:7px 0}
+#lesson input{width:100%;accent-color:var(--rust)}
+#lesson output{font:14px var(--mono)}
+#lesson .row{gap:10px}
+#guide{display:grid;grid-template-columns:minmax(160px,1fr) auto;align-items:center;gap:14px;margin-top:10px}
+#axis button::before{content:'●';color:var(--c);margin-right:6px}
+details{margin:14px 0;max-width:80ch}
+summary{color:var(--teal);cursor:pointer;font-weight:600}
+#err{position:absolute;top:17%;left:5%;max-width:83%;color:white}
+#legend span:nth-child(1){color:#ff9a73}#legend span:nth-child(2){color:#60e6c8}#legend span:nth-child(3){color:#c4a5ff}
+#trip{font-weight:600}
+@media(max-width:850px){
+#deck{grid-template-columns:1fr}#window{min-height:300px;height:42vh}
+aside{display:grid;grid-template-columns:48% 52%;grid-template-rows:auto auto;align-items:center;padding:8px}
+#locator{grid-area:1/1/3/2;aspect-ratio:1}#maps{gap:4px}#maps button{padding:5px;min-height:32px;font-size:12px}
+#coords,#status{font-size:11px}#maptext{font-size:13px}#readout{padding:5px}
+.hud{left:6px;right:6px;font-size:11px}#legend{top:6px}#bottom{bottom:6px}.hud span{padding:4px 6px}
+#lesson{padding:12px}#guide{grid-template-columns:1fr;gap:6px}
+button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="pictures.html#cube-study">How the cube folds</a><a href="flight.html">Other flights</a></nav></header>
+<main>
+<small>William P. Thurston · Example 13.1.5</small>
+<h1>Inside the Borromean orbifold</h1>
+<p>Three closed rings look like an endless array of straight lines from inside. The gold dot in the cube is you. Start a flight and follow the white arrow. What happens when it reaches a wall?</p>
+<div id="deck">
+<div id="window">
+<canvas id="view" tabindex="0" aria-label="First-person flight in the Euclidean Borromean orbifold. Drag to look, W A S D to move."></canvas>
+<div id="crosshair"></div>
+<div id="legend" class="hud"><span>X · rust</span><span>Y · jade</span><span>Z · violet</span><button id="full">Expand</button></div>
+<div id="bottom" class="hud"><span id="distance"></span><button id="pilot">Fly straight</button></div>
+<p hidden id="err"></p>
+</div>
+<aside>
+<div class="group" id="maps"><button>Folded cube</button><button>Unfold</button></div>
+<canvas id="locator" aria-label="Drag to rotate the locator. The camera is a gold point with a white heading and a gold up tick."></canvas>
+<div id="readout"><div id="coords"></div><div id="status"></div><p id="maptext"></p></div>
+</aside>
+</div>
+<div class="row">
+<div class="group" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
+<div class="group"><label><input id="edges" type="checkbox"> Cube edges</label><label><input id="solo" type="checkbox"> One color</label><button id="home">Reset</button></div>
+</div>
+<section id="lesson">
+<div class="row"><div class="group" id="routes"><button>Circle a line</button><button>Follow it lengthwise</button></div><div class="group" id="axis"><button style="--c:#ed7146">X</button><button style="--c:#28c8aa">Y</button><button style="--c:#b596fc">Z</button></div></div>
+<p id="instruction">Choose a color. Look along the line and move around it without rolling your head. Predict when you’ll return to the starting point. Try the same trip with the locator unfolded.</p>
+<div id="guide"><div class="row"><button id="orbit" class="primary">Begin guided loop</button><output id="degrees"></output></div><label><span id="measure">Angle traveled in the covering space</span><input type="range" min="0" max="360" value="0" id="angle"></label></div>
+<p id="trip" aria-live="polite"></p>
+</section>
+<p>Drag the sky to look around and the cube to turn the map. Fly with <b>W A S D</b>, rise or sink with <b>R F</b>, and roll with <b>Q E</b>. On touchscreens, hold a direction button. The gold trail marks your recent path. The short gold tick points toward the top of your view. Coordinates always refer to the folded unit cube. Distances use the cube side as one unit.</p>
+<details open><summary>Why does my position jump?</summary>
+<p>The same journey has two drawings. In the unfolded view, you travel continuously among copies of a unit cube in ordinary Euclidean space. In the folded cube, each face is identified with itself by folding across its colored centerline. When you cross the face, your point reappears on the other half of that very face. The orientation of the white arrow changes too.</p>
+<p>Turn on <b>Cube edges</b> for construction lines. A colored line is a lift of the singular locus. The lines have zero thickness in the mathematical space. The glowing tubes and bands make them visible. Use <b>One color</b> to isolate all the images of a single ring.</p>
+</details>
+<details><summary>Why does a half-circle bring me home?</summary>
+<p>Take a tiny disk across a colored line. The half-turn about that line identifies opposite radii. In the quotient you can go all the way around at distance r by traveling πr. A small circle around an ordinary point would take 2πr. The guided loop uses r = 0.21 in a unit cube.</p>
+<p>The camera holds its orientation fixed upstairs in the Euclidean covering space. After 180° of the guided path, you have returned to the same point downstairs, with the transverse directions reversed. After 360°, your view is restored. The second guided route runs parallel to a singular line. It takes two cube widths to pass both segments of that component. Free flight follows straight lines until you steer. The orbifold has an underlying three-sphere with a Euclidean cone metric singular along the Borromean rings.</p>
+</details>
+<details><summary>Read the construction and check the coordinates</summary>
+<p>In <a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=5">Thurston’s notes, pp. 299–300</a>, the group is generated by half-turns about the lines (t, n, m + ½), (m + ½, t, n) and (n, m + ½, t), for integers n and m. The view here uses these three families. Their six segments in one cube are paired into three closed components. At the instant of crossing, the two marked points on a face represent the same location.</p>
+<p>A ray aimed exactly along a singular line has extra symmetry. The flight displays a continuous lift even through that special position. The colored guides are visual markers and can be passed through. The arrows, map and flight are our own interpretation. <a href="pictures.html#cube-study">Trace the matching endpoints and see the link diagram.</a></p>
+</details>
+</main>
+<script src="borromean-three.min.js"></script>
+<script src="borromean.js"></script>
+</body></html>
