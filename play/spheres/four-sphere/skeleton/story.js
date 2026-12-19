@@ -70,6 +70,11 @@
   const SKIN = (() => { const o = []; for (let i = 0; i < 72; i++) for (let j = 0; j < 28; j++) for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const w = TAU * b / 28, t = TAU * a / 72; o.push(...inDoughnut(Math.cos(w), Math.sin(w), a / 72), Math.cos(w) * Math.cos(t), Math.cos(w) * Math.sin(t), Math.sin(w), .45, .66, .63, -9); } return new Float32Array(o); })();
   function filmView(id, z, s, c, yaw) { const G = canvas(id, 'gl'); G.begin(yaw, .75, 1.06, -9); G.draw(keep(id + 'f', 'f' + z, () => film(z).out), 1, 0); G.draw(keep(id + 'e', 'e' + z, () => { const byl = s.rich.map(() => []), o = []; for (const [p, q, k] of s.seg) byl[k].push([p, q]); byl.forEach((L, k) => { for (const [p, q] of L) { const A = [p, q].map(([a, b]) => inDoughnut(1.01 * Math.cos(TAU * a), 1.01 * Math.sin(TAU * a), b)); o.push(...tube(A, .014, c[k], false, 6)); } }); return o; }), 1, 0); G.draw(SKIN, .16, 0); }
 
+  // Share the geometry and clipping code with the dimension walkthrough.
+  if (document.getElementById('slice-lab')) {
+    window.sliceGeometry = {painter, tube, ball, slice, film, SHADOW, FRAME, MID, REACH, inDoughnut, paint};
+    return;
+  }
   /* ---- the steps ---- */
   const A = { gl: null, d2: null }, B = { gl: null, d2: null }; const cvs = {}; function canvas(id, kind) { const k = id + kind; if (!cvs[k]) { const old = $(id), c = cvs[k] = old.cloneNode(); c.removeAttribute('width'); c.removeAttribute('height'); c.ctx = kind === 'gl' ? null : c.getContext('2d'); } if ($(id) !== cvs[k]) $(id).replaceWith(cvs[k]); if (kind === 'gl' && !cvs[k].ctx) cvs[k].ctx = painter(cvs[k]); return cvs[k].ctx; }
   const wave = t => .5 - .5 * Math.cos(TAU * t), LV = v => mix(-.93, .93, v);
