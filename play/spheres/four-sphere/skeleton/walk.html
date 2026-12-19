@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which way is home? · In memory of William P. Thurston</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(94%,1110px);font-size:17px}
+main{padding:30px 0 60px}h1{font-size:clamp(37px,5vw,60px);margin:6px 0 10px}
+h2{font-size:clamp(27px,3vw,36px);margin:12px 0}
+p{margin:10px 0;max-width:70ch}
+.dedication{font:italic 19px var(--serif);color:var(--teal)}
+#study{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(305px,1fr);margin:22px 0 12px}
+#ground{position:relative;background:#092c34;color:#edf6ec;min-width:0;display:flex;flex-direction:column;justify-content:center}
+canvas{display:block;width:100%;aspect-ratio:1.28}
+aside{padding:20px}
+aside h2{font-size:29px}
+#ground .row{padding:12px 14px;justify-content:center}
+#ground button{background:transparent;color:#e2f2ef;border-color:#8aa9a8}
+#ground button[aria-pressed=true]{color:#073333;background:#dbf2e9;border-color:transparent}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{min-height:40px}button[aria-pressed=true],.go{background:var(--ink);color:white}
+button:disabled{opacity:.48;cursor:default}
+input{width:100%;accent-color:var(--teal);margin:8px 0;cursor:ew-resize}
+#pace{border-top:1px solid var(--rule);margin:16px 0 0;padding-top:14px}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+#route{font:14px var(--mono);color:var(--teal)}
+#angleRow{margin:14px 0 0;font-size:15px}
+#feedback{color:var(--teal);font-weight:550}
+#more{border-top:1px solid var(--rule);margin-top:28px;padding-top:26px}
+details{margin:18px 0;max-width:78ch}summary{color:var(--teal);cursor:pointer;font-weight:600}
+#experiment{padding:18px;margin:18px 0;background:#edf3ef;border-radius:14px}
+#loops{margin:14px 0;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.trip{background:#fffffc;border:1px solid var(--rule);padding:14px;border-radius:10px}
+.trip h3{font-size:23px;margin-bottom:10px}
+.trip p{font-size:15px;color:var(--muted)}
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;font-size:15px}
+.path span{padding:7px 0;border-bottom:1px solid #d1ded8;text-align:center;position:relative}
+.path span:nth-child(3n+2)::before,.path span:nth-child(3n)::before{content:'→';position:absolute;left:-8px;color:#61827f}
+.path .lit{background:#fff0ce;color:#713708;font-weight:650}
+.path .heading{font:12px var(--mono);color:#4d6360}
+#selectArrow{margin-top:12px}
+.dials{display:block;width:100%;aspect-ratio:2.35;margin:6px 0 10px}
+#both{min-width:167px}
+#loops details{font-size:15px;margin:7px 0}
+#loops .trip{min-width:0}
+#loops .trip p{margin:2px 0 6px}
+footer{border-top:1px solid var(--rule);padding-top:16px;margin:32px 0 0;font-size:16px}
+@media(max-width:815px){#study,#loops{grid-template-columns:1fr}canvas{max-height:430px}aside{padding:14px}main{padding-top:20px}#ground .row{padding-bottom:0}button{font-size:13px;padding:6px 9px}#experiment{padding:12px}#study{margin-top:14px}body{font-size:16px}}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="#more">Higher dimensions</a><a href="cut.html">Fly a curved slice</a><a href="cut.html#papers">Bibliography</a></nav></header>
+<main>
+<div class="dedication">In memory of William P. Thurston</div>
+<h1>Which way will you be facing?</h1>
+<p>Hold your right arm out. Imagine a line painted on the ground along your arm. You’ll walk away from that line and come back to it. Can you get home with your arm pointing in a different direction, even if you never twist your body?</p>
+<section class="card" id="study">
+<div id="ground">
+<div class="row"><button id="globe" aria-pressed="true">See the whole sphere</button><button id="feet" aria-pressed="false">Look down at your feet</button></div>
+<canvas id="view" aria-label="A spherical triangle with an arrow carried along the path and a fixed painted line at home"></canvas>
+</div>
+<aside>
+<small id="route"></small>
+<h2 id="prompt"></h2>
+<p id="explain"></p>
+<div class="row"><button id="next" class="go">Walk to A</button><button id="back">Step back</button><button id="reset">Start over</button></div>
+<div id="pace">
+<label for="distance">Move at your own pace</label>
+<input id="distance" type="range" min="0" max="3000" value="0" step="1">
+<div class="ends"><span>Home</span><span>A</span><span>B</span><span>Home</span></div>
+</div>
+<div id="ask">
+<p>At the end, will your arm point along the painted arrow, across it, or back along it?</p>
+<div class="row" id="pred"><button>Along</button><button>Across</button><button>Back</button></div>
+</div>
+<p id="feedback" aria-live="polite"></p>
+<div id="angleRow" hidden>
+<label for="width">Change the distance from A to B</label>
+<input id="width" type="range" min="30" max="120" step="15" value="90">
+<div class="ends"><span>30°</span><output id="degrees">90°</output><span>120°</span></div>
+</div>
+</aside>
+</section>
+<p id="legend"><b>Gold</b> is your right arm. <b>White</b> stays painted on the ground at home. The dotted path is where you are going. The solid path is where you have been.</p>
+<p>Try the walk twice. First watch from outside. Then choose <b>Look down at your feet</b> and start over. Rest your right hand along the gold arrow. Keep it still and watch the painted arrow come back into view.</p>
+<details><summary>What does “never twist” mean on a sphere?</summary>
+<p>Imagine taking one very small step. Tip your body just enough to stay upright on the curved ground. Avoid spinning about the local vertical. Even when the path turns at A or B, keep your shoulders steady and change the direction of your steps. This way of carrying a direction is called <b>parallel transport</b>.</p>
+<p>The equator and the two meridians are great circles. On each leg, rotate the traveler and their arm together in the plane of that great circle. Any part of the arm perpendicular to that plane stays fixed. That gives parallel transport exactly on a round sphere.</p>
+<p>The turn you find on returning is called <b>holonomy</b>. For this family of triangles the angle of the turn equals the longitude swept out along the equator. Change the length of the middle leg after your first walk and compare. Reversing the walk undoes the turn.</p>
+<p>The globe foreshortens the arrows, so their angle on your screen can be misleading. To measure the turn at home, switch to the view at your feet. It is a moving map centered on you. The distance to the center measures distance along the sphere. Shapes far from your feet are distorted. The gold arrow stays to your right because the map turns with you.</p>
+</details>
+<section id="more">
+<small>Taking the same walk into higher dimensions</small>
+<h2>What can a second walk change?</h2>
+<p>Stand at home again. Let the first walk carry <b>right into ahead</b>. It also carries ahead into left. Now add a direction that the first walk leaves alone. On a round three-sphere that direction can be up.</p>
+<p>Hold out your right hand again. Imagine that it now points ahead. If a second walk carries ahead into up, where will your hand finish? Would you get the same answer doing the walks in reverse order?</p>
+<div id="experiment">
+<div class="row" id="dims"><button>On S³ · share a direction</button><button>On S⁴ · use separate planes</button></div>
+<p id="planes"></p>
+<div class="row" id="selectArrow"><span>Carry</span><button>Right</button><button>Ahead</button><button>Up</button><button>Fourth</button></div>
+<p style="font-size:15px">Each compass shows one plane at home. The turn summarizes a completed walk. The gold arrow shows how your chosen direction changes between departure and return. A dot means your arrow is perpendicular to that plane.</p>
+<div id="loops"></div>
+<div class="row"><button class="go" id="both">Take the first walks</button><button id="clear">Reset directions</button></div>
+<p id="conclusion" aria-live="polite"></p>
+</div>
+<p>Each walk lies on a round two-sphere inside the larger sphere. In four dimensions you can choose a second pair of perpendicular directions, both perpendicular to the first pair. This gives you a way to reason about a fourth direction through what you can do with it.</p>
+<details><summary>Check the geometry</summary>
+<p>Let H be your home point on the unit sphere in Euclidean space. Choose two perpendicular unit tangent vectors U and V there. H, U and V are three points on the sphere. Walk H → U → V → H along quarter circles. At the end the original U arrow points along V, and the original V arrow points along −U. Every tangent direction orthogonal to both remains unchanged.</p>
+<p>These walks start and finish at the same point. Keep the routes fixed on the ground while your carried frame changes. The comparison uses that precise rule. The two walks on S³ share the ahead direction. The two chosen on S⁴ act in orthogonal planes and commute. You can also choose overlapping planes on S⁴.</p>
+</details>
+</section>
+<footer>
+<h2>Why begin with a walk?</h2>
+<p>In <a href="https://arxiv.org/pdf/math/9404236#page=4"><i>On Proof and Progress in Mathematics</i>, `2, p. 4</a>, William P. Thurston writes about vision, spatial reasoning and the sense of motion. He draws attention to the difference between holding a small object and moving within an environment large enough to surround us.</p>
+<p>That observation inspired the two views of this walk. The exercise and its extension to higher dimensions are our own. For another change of scale, <a href="cut.html">enter a curved three-dimensional slice</a> and try to recognize a room from inside it.</p>
+</footer>
+</main><script src="walk.js"></script>
+</body></html>
