@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>A sky made of slices · A tribute to William Thurston</title>
+<link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(94%,1260px)}main{padding:24px 0 50px}h1{margin:6px 0 10px}
+.lead{max-width:76ch;font-size:17px;margin-bottom:18px}
+.row,.steps,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.row{justify-content:space-between}.steps{margin:14px 0}.steps button{flex:1;min-width:120px}
+button{min-height:39px}button[aria-pressed=true],.go{background:var(--ink);color:white}button:disabled{opacity:.55}
+#world{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(290px,1fr);background:#071726;border-radius:16px;overflow:hidden;margin:12px 0;color:#ecf6f1}
+#inside{position:relative;min-width:0}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#sky{height:100%;min-height:415px;position:absolute;inset:0}
+#piece{aspect-ratio:1.37;max-height:310px}
+aside{background:#102c39;padding:16px 17px;min-height:420px}aside small{color:#8fdfcd}
+aside p{color:#cee1dc;font-size:14px;margin-top:8px}aside h2{margin-top:6px;font-size:25px}
+#info,#below{pointer-events:none;position:absolute;left:14px;right:14px;display:flex;justify-content:space-between;gap:5px;font:13px var(--mono);text-shadow:0 1px 4px #001120}
+#info{top:14px}#below{bottom:14px}
+#info span,#below span{background:#061323cf;border-radius:6px;padding:6px}
+#markers span{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:#0a253bdd;color:#bdedff;border:1px solid #94c4cd88;padding:4px 7px;border-radius:6px;font:bold 13px var(--mono)}
+#markers .chosen{color:#ffcb72;border-color:#ffcb72}
+#aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:10px;height:10px;border:1px solid #fff9;pointer-events:none}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#e9efe9;padding:13px 16px;border-radius:12px;margin:12px 0}
+input[type=range]{accent-color:var(--teal);width:100%;height:23px;margin:5px 0 0}output{font:14px var(--mono);color:var(--teal)}
+label{font-size:15px;font-weight:600}#guide{margin:12px 0;max-width:88ch}
+h2{margin:18px 0 8px}section{margin:22px 0}section p,details p{margin:10px 0;max-width:80ch}
+summary{color:var(--teal);font-weight:600;cursor:pointer}details{margin:18px 0}
+#glue{padding:18px 22px}#glue h2{margin:0 0 9px}#map{width:100%;height:auto;max-width:700px;cursor:crosshair;touch-action:none}
+#glue .tools{margin:12px 0}#rule{font:17px var(--mono);color:var(--teal)}
+#papers li{margin:11px 0;max-width:82ch}#papers{border-top:1px solid var(--rule);padding-top:12px}
+#keys button{touch-action:none;user-select:none}#warn{color:#a03e18}
+@media(max-width:880px){#world{grid-template-columns:1fr}#inside{height:45vh;min-height:305px}#sky{min-height:0}aside{min-height:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:10px}#piece{grid-area:1/1/3/2;aspect-ratio:1}aside h2{font-size:21px}aside p{font-size:13px}#controls{grid-template-columns:1fr}#info,#below{font-size:11px}#below{bottom:6px;left:4px;right:4px}#info{top:6px;left:4px;right:4px}.steps{display:grid;grid-template-columns:1fr 1fr}.lead{font-size:16px}#glue{padding:14px}button{font-size:13px;padding:6px 9px}}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="#glue">Gluing lab</a><a href="#papers">Bibliography</a><a href="flight.html">Flat flight</a></nav></header>
+<main>
+<small>In homage to William P. Thurston</small>
+<h1>A sky made of slices</h1>
+<p class="lead">You’re inside a curved three-dimensional universe. The small model shows the room you occupy. Click a window to fly through it. Drag to look around. Now hold still and move the slice. The windows themselves change shape.</p>
+<div class="steps" id="steps"><button>1 · Eight cubes</button><button>2 · Tilt the cut</button><button>3 · Sweep through 4D</button><button>4 · Fly the movie</button></div>
+<div id="world">
+<div id="inside"><canvas id="sky" aria-label="Inside a round three-sphere. Drag to turn, W and S to fly, A and D to strafe." tabindex="0"></canvas><div id="markers"></div><div id="aim"></div>
+<div id="info"><span id="here"></span><span id="count"></span></div>
+<div id="below"><span id="ahead"></span><span id="travel"></span></div></div>
+<aside><div><small>One cut hypercube</small><h2 id="cell"></h2></div><canvas id="piece" aria-label="The convex polyhedron occupied by the observer. Drag to rotate."></canvas><div><p id="shape"></p><label style="display:block;margin-top:8px;font-size:14px"><input id="cage" type="checkbox"> Show full hypercube</label></div></aside>
+</div>
+<div class="row"><div class="tools"><button class="go" id="fly">Fly forward</button><button id="cross">Next room</button><button id="movie">Play slice</button><button id="reset">Reset</button></div>
+<div class="tools" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button></div></div>
+<div id="controls">
+<div><div class="row"><label for="tilt">Rotate the slicing plane</label><output id="degrees"></output></div><input type="range" min="0" max="1000" id="tilt" value="0"><div class="row"><small>Axis aligned</small><small>Diagonal</small></div></div>
+<div><div class="row"><label for="height">Fourth-dimensional height</label><output id="level"></output></div><input type="range" min="-940" max="940" id="height" value="0"><div class="row"><small>Earlier</small><small>Later</small></div></div>
+</div>
+<div class="row"><div class="tools"><label><input type="checkbox" id="grid" checked> Mesh</label><label><input type="checkbox" id="beacons" checked> Landmarks</label></div><button id="lap">One great circle</button></div>
+<p id="guide" aria-live="polite"></p><p id="warn"></p>
+<details><summary>Why is a hypercube only one room?</summary>
+<p>Start one dimension lower. A plane through a solid cube cuts out a polygon. Where a neighboring cube meets yours, the two polygons share an edge. In four dimensions, a hyperplane cuts a solid hypercube into a solid polyhedron. Two neighboring hypercubes meet along a cube, so the cut pieces share a polygon. A traveler crosses that polygon to enter the next room.</p>
+<p>For the whole world we use the ten hypercubes bounding a five-dimensional cube. Together they make a piecewise linear model of S⁴. Each room name tells you which coordinate is fixed at +1 or −1. The other four coordinates are free. The first cut holds the fifth coordinate still, leaving the eight cubes on the boundary of a 4-cube.</p>
+<p>Tilting the cut mixes the fifth coordinate with the other four equally. Now a given hypercube can be sliced obliquely. The amber polygon on the model is the next door on your line of sight. The gold dot is you. Choose Show full hypercube to draw the 16 corners and 32 edges of the current 4D cell in an oblique projection. Bright points show where the slice cuts its edges. Drag each view independently.</p>
+</details>
+<details><summary>What exactly is curved? Can the slice change topology?</summary>
+<p>Write the five coordinates as X, Y, Z, U, V. The movie uses n · x = h Σ nᵢ inside [−1,1]⁵. The unit vector n rotates from the V axis to (1,1,1,1,1)/√5. The height slider sets h. For −1 &lt; h &lt; 1 the cut is a convex 4-polytope with interior in the cutting plane. Its boundary is our closed 3-manifold. Every ray in the plane from an interior point hits that boundary exactly once, giving a radial identification with S³.</p>
+<p>We put the unit round metric on this S³. The first-person view traces great circles out to the antipode with distance fading. A full trip has length 2π. The small model shows the corresponding flat piece before radial projection. The two views share face labels and incidences. The metric is a visualization choice. The angles of the flat pieces need not match the rounded ones.</p>
+<p>As the movie runs, we transport the camera using the rotating basis of the cutting plane. The observer keeps the same spherical direction until you move. A landmark marks the radial image of a room’s vertex average. These move with the mesh. Every interior slice here is S³, even when a room appears or disappears. This is a standard-sphere example. It does not model the surgery on X<sub>L</sub> or decide its smooth structure.</p>
+<p>Following Larch’s five-cube calculation, try a diagonal cut at h = 0. There are 10 rooms. At h = 0.8 only 5 remain. <a href="flight.html#4">Fly the separate X<sub>L</sub> cubical model</a> for a different, piecewise-flat experiment.</p>
+</details>
+<section id="glue" class="card">
+<small>Gluing lab</small><h2>Which faces can we sew together?</h2>
+<p>Start with a unit cube and glue the left wall to the right, then the front to the back. Every horizontal square is now a torus. Choose how its top copy meets the bottom. Drag the gold point in the left square. The arrows show what happens to two short directions as they cross the seam.</p>
+<div class="tools" id="rules"><button>Straight</button><button>Quarter turn</button><button>Shear</button><button>Reflection</button><button>Double cover</button></div>
+<canvas id="map" width="860" height="370" aria-label="Coordinate grids on two identified torus faces"></canvas>
+<div id="rule"></div><output id="coordinate"></output><p id="diagnosis"></p>
+<p>Coordinates wrap modulo 1. For these integer linear maps a determinant of +1 or −1 gives a smooth inverse on the torus. A negative sign reverses the fiber orientation. In this construction that makes the total space nonorientable. The shear illustrates why it helps to glue the sides first. It acts on a torus and need not preserve the edges of an unwrapped square.</p>
+<p><b>One dimension up</b>, pair three directions of a hypercube first to obtain a 3-torus times an interval. Glue its two ends by one of the same maps, carrying the third coordinate along unchanged. The same determinant test works for this family. This builds a 4-manifold fibering over a circle, a different construction from the S⁴ movie.</p>
+<details><summary>Why check more than the individual faces?</summary>
+<p>For arbitrary face pairings the identifications must also work around edges, corners and their higher-dimensional counterparts. Take a tiny sphere around a point after gluing. In a closed piecewise linear 3-manifold that link must be a 2-sphere. In dimension four it must be a 3-sphere. A nonspherical link can signal a singularity even when individual face matches look fine.</p>
+<p>For example, taking a cone over a torus gives a tip with a torus as its link. No rubber stretching makes that neighborhood an ordinary 3D ball.</p><p>A smooth structure asks for compatible smooth coordinate charts across seams. Preserving a chosen metric is stronger still. The shear has a smooth inverse and stretches lengths. Neither this test nor matching face counts can tell you whether two closed four-manifolds are diffeomorphic.</p>
+</details></section>
+<section id="papers">
+<small>Bibliography · a route through the subject</small>
+<h2>Learning to see from inside</h2>
+<p>For William P. Thurston, in the spirit of asking what an inhabitant could see, predict and check. Start with a film, try the flight, then return to the mathematics.</p>
+<ol>
+<li>The Geometry Center, <a href="https://www.cs.ubc.ca/~tmm/gc/"><i>Not Knot</i> (1991) and <i>The Shape of Space</i> (1995)</a>. Watch how a trip through a space reveals the identifications on its boundary.</li>
+<li>Jeffrey R. Weeks, <a href="https://www.routledge.com/The-Shape-of-Space/Weeks/p/book/9781138061217"><i>The Shape of Space</i>, 3rd ed.</a> and <a href="https://www.geometrygames.org/CurvedSpaces/"><i>Curved Spaces</i></a>. Use the book for the gluing experiments and the simulator to follow light around a universe.</li>
+<li>William P. Thurston, <a href="https://library.slmath.org/books/gt3m/"><i>The Geometry and Topology of Three-Manifolds</i></a>. The lecture notes behind the geometric viewpoint. His essay <a href="https://arxiv.org/abs/math/9404236"><i>On Proof and Progress in Mathematics</i> (1994)</a> asks what it means to communicate mathematical understanding.</li>
+<li>Vi Hart, Andrea Hawksley, Henry Segerman and Marc ten Bosch, <a href="https://archive.bridgesmathart.org/2015/bridges2015-387.html"><i>Hypernom: Mapping VR Headset Orientation to S³</i></a>, Bridges 2015. A way to experience spherical geometry through motion.</li>
+<li>Vi Hart, Andrea Hawksley, Elisabetta A. “Sabetta” Matsumoto and Henry Segerman, <i>Non-euclidean virtual reality</i> (2017). Try <a href="https://arxiv.org/abs/1702.04004">I. Hyperbolic three-space</a> and <a href="https://arxiv.org/abs/1702.04862">II. A hyperbolic plane times a line</a> for contrasting worlds.</li>
+<li>Rémi Coulon, Elisabetta A. Matsumoto, Henry Segerman and Steve J. Trettel, <a href="https://arxiv.org/abs/2010.15801"><i>Ray-marching Thurston geometries</i></a> (2020 preprint). The mathematical and rendering ideas behind seeing all eight geometries from inside.</li>
+<li>Henk Bruin, <a href="https://www.mat.univie.ac.at/~bruin/ET1_lect10.pdf">Toral Automorphisms</a>, and the <a href="https://regina-normal.github.io/docs/tri-analysis.html">Regina handbook on triangulation analysis</a>. Background for the matrix test and for checking neighborhoods after gluing.</li>
+</ol>
+<p>Project note · The slicing construction builds on Larch’s study of the singular graph of the five-cube. The radial flight, synchronized cell view and gluing exercises are specific to this page.</p>
+</section>
+</main><script src="cut.js"></script></body></html>
