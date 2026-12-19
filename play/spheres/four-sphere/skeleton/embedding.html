@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can the torus cross itself? · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="skeleton.css"><link rel="stylesheet" href="story.css">
+<style>
+.proof{max-width:800px;margin:auto;font-size:18px;line-height:1.6}
+.proof h1{font-size:clamp(34px,5vw,58px)}.proof h2{margin-top:28px}
+.proof svg{display:block;width:min(100%,390px);margin:auto}
+.proof input{width:100%;accent-color:var(--rust)}
+.proof output{display:block;color:var(--rust);font-weight:bold}
+.proof code{overflow-wrap:anywhere}.proof .card{padding:18px}.proof pre{font-size:clamp(12px,3.2vw,17px);white-space:pre-wrap}
+</style>
+<header><a class="brand" href="story.html#5">← The torus in 4D</a><nav><a href="story.html#10">Compare slices</a><a href="../../">Spheres &amp; Knots</a></nav></header>
+<main class="proof">
+<p class="count">Geometry check · Rowan &amp; Larch</p>
+<h1>Can the torus cross itself?</h1>
+<p>In the movie, sheets of the torus pass across one another. To decide whether they touch, we need all four coordinates. We checked every pair of flat triangles in the displayed mesh. <b>Each pair meets exactly along its shared face, edge or vertex, or stays disjoint.</b></p>
+<p><a href="embedding.zip" download>Download the proof, Python verifier and mesh ↓</a></p>
+<h2>1. Is the mesh a torus?</h2>
+<p>Imagine folding the triangles from paper. Every edge joins two triangles. The triangles around each vertex form one circular fan. We can reach every triangle and orient them consistently. This gives a closed connected orientable surface. Counting vertices, edges and triangles gives</p>
+<p><b>2,384 − 7,152 + 4,768 = 0.</b></p>
+<p>Since the Euler characteristic is 2 − 2g, the genus g is one. That identifies the abstract surface. We still need to check how it sits in space.</p>
+<h2>2. Eliminate distant pairs</h2>
+<p>Sort the vertices in each coordinate, giving equal values the same rank. If the largest rank on one triangle lies strictly below the smallest on the other, even their bounding boxes miss. Four quick comparisons of intervals eliminate <b>11,328,597 of 11,364,528</b> pairs. We keep every tie.</p>
+<h2>3. Try a pair in four dimensions</h2>
+<p>The green triangle A lies in z = w = 0. The orange triangle B moves in the other two directions at fixed x and y. Only its center reaches z = w = 0, so B appears here as a single dot. Slide the dot across the edge of A.</p>
+<section class="card">
+<svg viewBox="0 0 360 238" role="img" aria-label="The point where B meets the plane of A moves across the sloping edge">
+<path d="M30 18V210H335" stroke="#536968" fill="none"/>
+<path d="M30 210V30L210 210Z" fill="#b1ded2" stroke="#006e68" stroke-width="2"/>
+<path d="M30 150H300" stroke="#a03e18" stroke-dasharray="4 4"/>
+<g fill="#153536" font-size="14"><text x="9" y="32">3</text><text x="206" y="229">3</text><text x="332" y="227">x</text><text x="9" y="15">y</text><text x="61" y="182">A</text></g>
+<circle id="point" cx="90" cy="150" r="8" stroke="white" stroke-width="2" fill="#a03e18"/>
+</svg>
+<label for="x">Move B along x · <b id="value"></b></label><input id="x" type="range" min="1" max="4" step="1" value="3">
+<output id="verdict" for="x"></output>
+<pre id="signs"></pre>
+<details><summary>Show the four coordinates</summary>
+<pre>A   (0,0,0,0) (3,0,0,0) (0,3,0,0)
+B   (x,1,−1,−1)
+    (x,1, 2,−1)
+    (x,1,−1, 2)</pre>
+<p>The example computes all six determinants with exact integers, even at x = 4 where the boxes already separate.</p></details>
+</section>
+<h2>4. Why six numbers settle it</h2>
+<p>Stack the six vertices as rows of a matrix M, A first. Append a 1 to each row. Delete row i and take the determinant of the resulting square matrix, alternating signs starting with plus. Call these six numbers c.</p>
+<p>Then cᵀM = 0. Each entry is the expansion of a determinant with a repeated column. If any of the six numbers is nonzero, M has rank five, so every dependence is a multiple of c.</p>
+<p>For a crossing we need the same point written as a weighted average on A and on B. Move the second average to the other side. Its weights change sign. So <b>flip the last three entries of c</b> and look for a common sign.</p>
+<p>Mixed signs rule out a meeting. If all entries have one sign, reverse them together if needed. The column of ones makes the two sums equal. Divide by that sum to get the two averages. A zero weight can put the meeting on an edge, as at x = 2.</p>
+<p>When triangles share vertices we use a different test. Their four or five distinct vertices are affinely independent if one maximal minor is nonzero. Unique affine coordinates then force any common point to lie on the shared vertex or edge.</p>
+<h2>5. What passed?</h2>
+<p>All <b>35,931</b> remaining pairs passed. The verifier stops on deficient rank or a possible boundary contact between unrelated faces. None arose. Every face has a neighbor, so the shared-edge checks also rule out collapsed triangles. This gives a continuous injection of a compact surface into ℝ⁴, hence an embedding.</p>
+<p>The distinction mattered. An earlier five-decimal export introduced two crossings. The replacement passes for both exact decimal coordinates and the binary64 numbers read by the viewer. The check concerns the flat mesh. It leaves the knot type and the smooth classification of the reglued space open.</p>
+<p>Unzip the <a href="embedding.zip">verification bundle</a> and run with Python 3.9+ and NumPy installed.</p>
+<code>python3 check_smooth.py torus4-smooth.js</code>
+<p><a href="story.html#6">Next · Slice the embedded torus →</a></p>
+</main>
+<script>
+function determinant(rows){
+  if(rows.length===1)return rows[0][0];
+  return rows[0].reduce((sum,x,i)=>sum+(i%2?-x:x)*determinant(rows.slice(1).map(r=>r.filter((_,j)=>i!==j))),0n);
+}
+const el=id=>document.getElementById(id);
+function update(){
+  const x=Number(el('x').value);
+  const M=[[0,0,0,0],[3,0,0,0],[0,3,0,0],[x,1,-1,-1],[x,1,2,-1],[x,1,-1,2]].map(r=>[...r,1].map(BigInt));
+  const c=M.map((_,i)=>(i%2?-1n:1n)*determinant(M.filter((_,j)=>i!==j)));
+  const d=c.map((v,i)=>i<3?v:-v);
+  const format=a=>a.map(v=>String(v).padStart(4)).join(' ');
+  el('point').setAttribute('cx',30+60*x);
+  el('value').textContent=x;
+  el('signs').textContent='Minors   '+format(c)+'\nFlipped  '+format(d);
+  el('verdict').textContent=d.some(v=>v>0n)&&d.some(v=>v<0n)?'Mixed signs · disjoint':d.includes(0n)?'Zero weight · edge contact':'One sign · interior crossing';
+}
+el('x').oninput=update;update();
+</script></html>
