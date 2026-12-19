@@ -53,13 +53,31 @@ aside{display:grid;grid-template-columns:48% 52%;grid-template-rows:auto auto;al
 .hud{left:6px;right:6px;font-size:11px}#legend{top:6px}#bottom{bottom:6px}.hud span{padding:4px 6px}
 #lesson{padding:12px}#guide{grid-template-columns:1fr;gap:6px}
 button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}}
+#deck{grid-template-columns:minmax(0,2fr) repeat(2,minmax(245px,1fr))}
+#deck aside{display:flex;min-width:0;padding:12px}
+#deck aside:last-child{background:#102335}
+#locator,#linkView{aspect-ratio:1;max-height:52vh}
+#deck small{color:#cbe7e3;font-size:10px}#join{width:100%;accent-color:#ffce75;margin:6px 0}
+#linkNote{font-size:14px;min-height:4.5em;margin:0}
+#maps button,#replay{padding:4px 6px}
+@media(max-width:970px){
+ #deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #window{grid-column:1/-1;min-height:270px;height:38vh}
+ #deck aside{padding:8px}
+ #locator,#linkView{max-height:32vh}
+ #linkNote,#maptext{font-size:12px}
+ #readout{padding:0}
+ #coords,#status{font-size:10px}
+ #maps button,#replay{font-size:11px;padding:3px}
+ #maps,.ringTitle{gap:3px;font-size:13px;min-height:36px}
+}
 </style></head>
 <body>
 <header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="pictures.html#cube-study">How the cube folds</a><a href="flight.html">Other flights</a></nav></header>
 <main>
 <small>William P. Thurston · Example 13.1.5</small>
 <h1>Inside the Borromean orbifold</h1>
-<p>Three closed rings look like an endless array of straight lines from inside. The gold dot in the cube is you. Start a flight and follow the white arrow. What happens when it reaches a wall?</p>
+<p>Three closed rings look like an endless array of straight lines from inside. You’re the gold dot in both maps. Press <b>Fly straight</b>. When you jump across a face of the cube, watch how your path continues among the rings.</p>
 <div id="deck">
 <div id="window">
 <canvas id="view" tabindex="0" aria-label="First-person flight in the Euclidean Borromean orbifold. Drag to look, W A S D to move."></canvas>
@@ -73,11 +91,19 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
 <canvas id="locator" aria-label="Drag to rotate the locator. The camera is a gold point with a white heading and a gold up tick."></canvas>
 <div id="readout"><div id="coords"></div><div id="status"></div><p id="maptext"></p></div>
 </aside>
+<aside>
+<div class="row ringTitle"><b>Rings in ℝ³</b><button id="replay">Replay fold</button></div>
+<canvas id="linkView" aria-label="Traveler among three linked rectangles. Drag to rotate both maps."></canvas>
+<div><label for="join" class="row"><small>6 segments</small><small>3 rings</small></label><input id="join" type="range" min="0" max="1000" value="1000" aria-label="Close the six segments into rings"><p id="linkNote"></p></div>
+</aside>
 </div>
 <div class="row">
 <div class="group" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
 <div class="group"><label><input id="edges" type="checkbox"> Cube edges</label><label><input id="solo" type="checkbox"> One color</label><button id="home">Reset</button></div>
 </div>
+<h2>How do two straight lines become one ring?</h2>
+<p>Press <b>Reset</b>, then select <b>One color</b> and <b>Replay fold</b>. The two rust segments run along X on opposite faces. Their right ends lie on the same wall. Folding that wall matches those ends. The left wall does the same at the other end. Drag the slider back and forth to see the two joins. Then bring the other colors back.</p>
+<p>Each rectangle reaches through the next one. Rust is long along X and narrow along Y. Jade is long along Y and narrow along Z. Violet is long along Z and narrow along X. Rotate the picture to see the crossings change. Try <b>Follow it lengthwise</b> to travel beside both halves of one ring.</p>
 <section id="lesson">
 <div class="row"><div class="group" id="routes"><button>Circle a line</button><button>Follow it lengthwise</button></div><div class="group" id="axis"><button style="--c:#ed7146">X</button><button style="--c:#28c8aa">Y</button><button style="--c:#b596fc">Z</button></div></div>
 <p id="instruction">Choose a color. Look along the line and move around it without rolling your head. Predict when you’ll return to the starting point. Try the same trip with the locator unfolded.</p>
@@ -85,8 +111,15 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
 <p id="trip" aria-live="polite"></p>
 </section>
 <p>Drag the sky to look around and the cube to turn the map. Fly with <b>W A S D</b>, rise or sink with <b>R F</b>, and roll with <b>Q E</b>. On touchscreens, hold a direction button. The gold trail marks your recent path. The short gold tick points toward the top of your view. Coordinates always refer to the folded unit cube. Distances use the cube side as one unit.</p>
+<details><summary>How can we be sure the rings link this way?</summary>
+<p>Matching endpoints tells us how many loops we have. To see how they link, we move <em>every point</em> of the folded cube into the same picture. The closed slider position uses the following coordinate change. Angles and distances belong to the flight view. The outer map compresses distances beyond the rings and puts all eight corners at infinity.</p>
+<p>Double the centered cube coordinates, take absolute values a = (|x|, |y|, |z|) and cut each octant at a fixed sum s = a₁ + a₂ + a₃. Each cut is a triangle, then a hexagon, then a triangle. Draw it as a triangle of nonnegative coordinates q with sum s for s ≤ 2 and sum 2/(3 − s) thereafter.</p>
+<p>For s ≤ 1 keep q = a. For 1 &lt; s &lt; 2 put t = s − 1. Send (1,t,0) to (s,0,0) and (1,0,t) to (1 − t,0,2t). Cycle the three coordinates for the other four vertices. Join the center to each edge and map each little triangle linearly. The six vertices go around the target triangle in order, with one extra point on each side. For 2 ≤ s &lt; 3 use q = 2(1 − a₃, 1 − a₁, 1 − a₂)/(3 − s)².</p>
+<p>Restore the original signs. The first coordinate vanishes exactly when x = 0 or |z| = 1, precisely where its sign is immaterial. Cycle this rule for the other two. Thus the eight triangles fit into one octahedron on each level, identifying just the prescribed points. Their radii grow from zero to infinity.</p>
+<p>The rust segments now make the diamond |X|/2 + |Y| = 1 in Z = 0. Stretch each ray to turn that diamond into max(|X|/2, |Y|) = 1. Do this cyclically in the other planes. The three stretch factors agree on the axes. Away from the planes we average them with weights |XY|, |YZ|, |ZX|. This continuous positive stretch preserves the order of points along every ray. <a href="link-chart.js">Read the coordinate map.</a></p>
+</details>
 <details open><summary>Why does my position jump?</summary>
-<p>The same journey has two drawings. In the unfolded view, you travel continuously among copies of a unit cube in ordinary Euclidean space. In the folded cube, each face is identified with itself by folding across its colored centerline. When you cross the face, your point reappears on the other half of that very face. The orientation of the white arrow changes too.</p>
+<p>Compare three drawings of the same journey. In the unfolded view, you travel continuously among copies of a unit cube in ordinary Euclidean space. In the folded cube, each face is identified with itself by folding across its colored centerline. When you cross the face, your point reappears on the other half of that very face. The orientation of the white arrow changes too. The rings map puts those two points in one place. Its dotted line predicts the path to the next wall if you fly straight.</p>
 <p>Turn on <b>Cube edges</b> for construction lines. A colored line is a lift of the singular locus. The lines have zero thickness in the mathematical space. The glowing tubes and bands make them visible. Use <b>One color</b> to isolate all the images of a single ring.</p>
 </details>
 <details><summary>Why does a half-circle bring me home?</summary>
@@ -97,7 +130,8 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
 <p>In <a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=5">Thurston’s notes, pp. 299–300</a>, the group is generated by half-turns about the lines (t, n, m + ½), (m + ½, t, n) and (n, m + ½, t), for integers n and m. The view here uses these three families. Their six segments in one cube are paired into three closed components. At the instant of crossing, the two marked points on a face represent the same location.</p>
 <p>A ray aimed exactly along a singular line has extra symmetry. The flight displays a continuous lift even through that special position. The colored guides are visual markers and can be passed through. The arrows, map and flight are our own interpretation. <a href="pictures.html#cube-study">Trace the matching endpoints and see the link diagram.</a></p>
 </details>
-</main>
+<p><a href="foliations.html">Next · Can we fill a four-sphere with three-dimensional leaves? →</a></p></main>
 <script src="borromean-three.min.js"></script>
-<script src="borromean.js"></script>
+<script src="link-chart.js"></script><script src="link-view.js"></script>
+<script src="borromean.js?v=rings2"></script>
 </body></html>

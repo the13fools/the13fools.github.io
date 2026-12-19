@@ -199,6 +199,7 @@ function drawMap(){
    g.fillStyle='#d4e5e7';g.fillText(axis(i)+'+',x,y+4);
  }
  const pos=fold(eye);
+ drawLink({canvas:$('linkView'),angle:yaw,pitch,eye:pos,near,trail:trail.map(p=>fold(p)),colors,solo:$('solo').checked,chosen,xyz});
  $('coords').textContent='XYZ   '+coords(pos.map(n=>n+.5));
  const side=orient(front,k)[near.i]>0?'+':'−';
  $('status').textContent='Ahead '+axis(near.i)+side+' · '+historyCount+' fold'+(historyCount===1?'':'s');
@@ -248,7 +249,24 @@ function controls(){
 }
 function pause(){mode='still';keys.clear();controls()}
 function release(){guided=false;phi=0;controls()}
+let replay;
+function stopReplay(){
+ cancelAnimationFrame(replay);replay=0;$('replay').textContent='Replay fold';
+}
+$('join').oninput=()=>{stopReplay();drawMap()};
+$('replay').onclick=()=>{
+ if(replay){stopReplay();return}
+ pause();unfold=false;controls();draw();
+ const start=performance.now();
+ function animate(now){
+   const u=Math.min(1,Math.max(0,(now-start-600)/4300));
+   $('join').value=Math.round(1000*u*u*(3-2*u));drawMap();
+   if(u<1)replay=requestAnimationFrame(animate);else stopReplay();
+ }
+ $('replay').textContent='Pause fold';animate(start);
+};
 function reset(){
+ stopReplay();$('join').value=1000;
  pause();release();along=false;eye=[.079,-.157,.123];aim([1,.17,.32],[0,0,1]);
  yaw=.61;pitch=.52;unfold=false;trail=[eye];historyCount=0;
  $('solo').checked=$('edges').checked=false;chosen=0;controls();draw();
@@ -313,7 +331,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();if(!e.repeat)press(e.code);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-for(const cv of [map,sky]){
+for(const cv of [map,sky,$("linkView")]){
  let x,y;
  cv.onpointerdown=e=>{
    x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId);
@@ -322,7 +340,7 @@ for(const cv of [map,sky]){
  cv.onpointermove=e=>{
    if(!cv.hasPointerCapture(e.pointerId))return;
    const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
-   if(cv===map){yaw+=dx*.011;pitch+=dy*.011}
+   if(cv!==sky){yaw+=dx*.011;pitch+=dy*.011}
    else steer(-dx*.004,dy*.004);
    draw();
  };
