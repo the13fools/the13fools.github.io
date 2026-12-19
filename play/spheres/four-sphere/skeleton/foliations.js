@@ -22,16 +22,18 @@ function panel(id,fn){
    fn({i,R,curve,ring,dot,label,Y:H/2-18});g.restore();
  }
 }
+const torus=reebStudy();
 function leaves(){
  const u=+$('radius').value/1000,book=mode===2;
  const radius=v=>book?v:Math.sqrt(Math.log1p(6*tau*v)/(1+Math.log1p(6*tau*v)));
  const r=radius(u);
+ torus(mode,r,6*tau*u);
  $('measure').textContent='r = '+r.toFixed(3)+(book?'':' · '+(6*u).toFixed(2)+' turns');
  panel('leaf',({i,R,curve,ring,dot,label,Y})=>{
    if(!i){
      label(book?'One angle per page':'One radius direction held fixed',-Y);
      function point(v,a=0){
-       const t=a-.7+(book?0:6*tau*v),l=R*(.26+.74*radius(v));
+       const t=a-.7+Number($('phase').value)*tau/360+(book?0:6*tau*v),l=R*(.26+.74*radius(v));
        return [l*Math.cos(t),l*Math.sin(t)];
      }
      for(let j=0;j<12;j++)curve(v=>point(v,j*tau/12),thin,1,600);
@@ -112,6 +114,7 @@ function cap(){
 }
 [...$('levels').children].forEach((b,i)=>b.onclick=()=>{$('level').value=[-100,0,100,175,300][i];cap()});
 $('level').oninput=cap;
+$('phase').addEventListener('input',()=>{if($('match').getAttribute('aria-pressed')!=='true')leaves()});
 buttons[0].click();cap();
 addEventListener('resize',()=>{leaves();cap()});
 })();

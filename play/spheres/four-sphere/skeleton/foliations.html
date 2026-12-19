@@ -13,6 +13,13 @@ section button[aria-pressed=true],section button:hover{background:#a5ebd7;color:
 output{color:#ffcf80;font:14px var(--mono)}canvas{width:100%;display:block;aspect-ratio:2.3}
 details{margin:18px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 @media(max-width:630px){canvas{aspect-ratio:1/1.8}section{padding:12px}button{font-size:13px;padding:6px 9px}}
+#torus{height:clamp(290px,43vw,445px);aspect-ratio:auto;touch-action:none;cursor:grab}
+#torus:active{cursor:grabbing}
+#torusNote{min-height:3em;font-size:15px;color:#bad7db}
+#sliceRow[hidden],#skinControls[hidden]{display:none}
+#model .controls{margin:8px 0}#model label{font-size:15px}
+#leaf{border-top:1px solid #375965;margin-top:18px}
+@media(max-width:630px){#torus{height:auto;aspect-ratio:1}}
 </style></head><body>
 <header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="borromean.html">Borromean flight</a> <a href="cut.html">Slice S⁴</a></nav></header>
 <main>
@@ -20,13 +27,20 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 <h1>Where the leaves meet</h1>
 <p>Imagine moving on a sheet that winds around inside a solid torus. You see a wall ahead. You can get arbitrarily close to it, yet every circuit leaves you on your own sheet. What changes if the sheet has three dimensions?</p>
 <h2>1. Follow one leaf</h2>
-<p>In the first picture, pick a direction out from the core of a solid torus. The distance along that radius and the angle around the torus give an annulus. The gold curve is a path on one leaf. In the second we put back the directions we left out. Each gold circle sweeps out part of the sheet as you advance.</p>
-<section>
+<p>Start at the green core. Press <b>Travel</b>. A circle grows around the core as it goes the long way around the torus. Its whole history is one sheet. The cutaway removes a strip so you can see earlier turns inside. Turn it off to restore the full sheet.</p>
+<section id="model">
 <div class="controls" id="modes"><button>Reeb in S³</button><button>Reeb in S⁴</button><button>Open book in S⁴</button></div>
-<canvas id="leaf" aria-label="Radial section of a Reeb component and the circle or sphere of directions at the current point"></canvas>
+<canvas id="torus" aria-label="Drag to rotate a cutaway of an actual Reeb leaf in a solid torus"></canvas>
+<div class="controls"><button id="match">Glue two solid tori</button><button id="torusHome">Reset view</button><span id="skinControls"><label><input type="checkbox" id="peel" checked> Cutaway</label> <label><input type="checkbox" id="cage" checked> Wall</label></span></div>
+<div class="controls"><label for="phase">Starting angle</label><input id="phase" type="range" min="0" max="360" value="0"><output id="phaseValue"></output></div>
+<div class="controls" id="sliceRow"><label for="depth">Slice height</label><input id="depth" type="range" min="-99" max="99" value="0"><output id="hValue"></output></div>
 <div class="controls"><button id="play">Travel</button><input type="range" id="radius" min="0" max="1000" value="410" aria-label="Progress along one leaf"><output id="measure"></output></div>
+<p id="torusNote"></p>
+<canvas id="leaf" aria-label="Radial section of a Reeb component and the circle or sphere of directions at the current point"></canvas>
 <p id="lesson"></p>
 </section>
+<p>The first diagram below the controls follows the gold path at a fixed direction in the disk. The second restores all directions at the current radius. A circle at each step builds a two-dimensional leaf. Change to <b>Reeb in S⁴</b> and each step carries a sphere, building a three-dimensional leaf.</p>
+<p><b>Try slicing it.</b> Write the solid ball as u² + v² + h² ≤ 1. Holding h fixed leaves a disk times a circle, so the viewer can draw the slice as an ordinary solid torus. At h = 0 you recover the earlier spiral. Increase h and the inner turns disappear first. When |h| exceeds the current radius, the whole visible patch disappears. The torus you’re seeing is one 3D slice of a 4D region.</p>
 <p><b>In S³</b> the piece is D² × S¹. Its boundary torus is a leaf. Take another copy and swap the two circle directions when you glue the boundaries. This gives the Reeb foliation of S³. The swap is visible in S³ = { (z,w) ∈ ℂ² with |z|² + |w|² = 1 }. On one side of |z| = |w| the disk coordinate is z. On the other side it is w.</p>
 <p><b>In S⁴</b> replace the disk by a ball. The same spiral works inside D³ × S¹. Now the boundary leaf is S² × S¹. There’s only one circle factor, so the old swap has disappeared. To build S⁴, the missing piece is S² × D². These two pieces form the boundary of D³ × D², a 5-ball after rounding the corners.</p>
 <details><summary>What equation draws the spiral?</summary>
@@ -55,4 +69,4 @@ details{margin:18px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 <p><b>What data survive a change of picture?</b> Start with the crossings of the <a href="borromean.html">Borromean rings</a> for the Jones polynomial. For Reidemeister torsion, keep track of cells and a representation of the fundamental group. For Seiberg–Witten theory the input changes again to a smooth four-manifold and a spinᶜ structure. None of these invariants is computed by the spiral.</p>
 <h2>Reading</h2>
 <p><a href="https://math.uchicago.edu/~dannyc/courses/foliations_2016/foliations_notes.pdf#page=12">Danny Calegari on Reeb components</a> · <a href="https://web.math.princeton.edu/facultypapers/Gabai/Commentary-Thurston-Foliations.pdf">David Gabai on Thurston’s foliation theorems</a> · <a href="https://www2.mathematik.hu-berlin.de/~schmascf/tri.pdf#page=23">The standard open book on a sphere</a></p>
-</main><script src="foliations.js"></script></body></html>
+</main><script src="borromean-three.min.js?v=faces"></script><script src="spatial.js"></script><script src="reeb.js"></script><script src="foliations.js?v=torus"></script></body></html>

@@ -26,7 +26,7 @@ function drawLink({canvas,angle,pitch,eye,near,trail,colors,solo,chosen,xyz}){
    if(!p)return;
    g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle=col;g.fill();g.strokeStyle=edge;g.lineWidth=1.6;g.stroke();
  }
- const bars=[],tips=[],joints=[],thick=Math.max(4,scale*.14);
+ const bars=[],thick=Math.max(4,scale*.14);
  for(let i=0;i<3;i++){
    if(t<1){
      g.globalAlpha=.4*(1-t);
@@ -47,8 +47,8 @@ function drawLink({canvas,angle,pitch,eye,near,trail,colors,solo,chosen,xyz}){
        const a=points[n],b=points[n+1];
        bars.push({a,b,i,z:(a[2]+b[2])/2});
      }
-     joints.push([points[1],i],[points[2],i]);
-     tips.push([points[0],i],[points[3],i]);
+
+
    }
  }
  // Show where straight flight would take the observer up to the next face.
@@ -61,26 +61,39 @@ function drawLink({canvas,angle,pitch,eye,near,trail,colors,solo,chosen,xyz}){
      prev=next;
    }
  }
- // Overpaint the nearer strand at each projected intersection.
- function tube(a,b,i){
-   line(a,b,'#081826',thick+3);line(a,b,colors[i],thick);
+ // Rasterize a union of rounded rods. Each subpixel gets the closest
+ // depth, including at shallow crossings and shared endpoints.
+ const key=[canvas.width,canvas.height,w,h,d,angle,pitch,t,solo,chosen].join('/');
+ if(drawLink.key!==key){
+   const layer=drawLink.layer||(drawLink.layer=document.createElement('canvas'));
+   const k=Math.max(d,2),W=layer.width=Math.ceil(w*k),H=layer.height=Math.ceil(h*k);
+   const ctx=layer.getContext('2d'),img=ctx.createImageData(W,H);
+   const depth=new Float32Array(W*H).fill(Infinity),R=k*thick/2;
+   for(const {a,b,i} of bars){
+     const x0=k*a[0],y0=k*a[1],x1=k*b[0],y1=k*b[1];
+     const dx=x1-x0,dy=y1-y0,dz=(b[2]-a[2])*scale*k;
+     const len=dx*dx+dy*dy, rgb=colors[i].slice(1).match(/../g).map(v=>parseInt(v,16));
+     const xmin=Math.max(0,Math.floor(Math.min(x0,x1)-R-1)),xmax=Math.min(W,Math.ceil(Math.max(x0,x1)+R+1));
+     const ymin=Math.max(0,Math.floor(Math.min(y0,y1)-R-1)),ymax=Math.min(H,Math.ceil(Math.max(y0,y1)+R+1));
+     for(let y=ymin;y<ymax;y++)for(let x=xmin;x<xmax;x++){
+       const u=x+.5-x0,v=y+.5-y0;
+       const t=len?(u*dx+v*dy)/len:0;
+       const off=Math.max(0,u*u+v*v-t*t*len);
+       if(off>R*R)continue;
+       const f=len?Math.min(1,Math.max(0,t-dz*Math.sqrt((R*R-off)/(len*(len+dz*dz))))):+(dz<0);
+       const nx=u-dx*f,ny=v-dy*f,h2=R*R-nx*nx-ny*ny;
+       if(h2<0)continue;
+       const nz=Math.sqrt(h2),z=a[2]*scale*k+f*dz-nz,id=y*W+x;
+       if(z>=depth[id])continue;
+       depth[id]=z;
+       const light=.59+.42*nz/R-.12*(nx+ny)/R;
+       for(let c=0;c<3;c++)img.data[4*id+c]=rgb[c]*light;
+       img.data[4*id+3]=255;
+     }
+   }
+   ctx.putImageData(img,0,0);drawLink.key=key;
  }
- bars.sort((a,b)=>b.z-a.z);
- for(const {a,b,i} of bars)tube(a,b,i);
- const delta=({a,b})=>a.map((v,i)=>b[i]-v);
- const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
- const at=(b,u)=>b.a.map((v,i)=>v+u*(b.b[i]-v));
- for(const [p,i] of joints)line(p,p,colors[i],thick+.2);
- for(const b of bars)for(const l of bars){
-   if(b.i===l.i)continue;
-   const u=delta(b),v=delta(l),d=cross(u,v);
-   if(Math.abs(d)<1e-6)continue;
-   const offset=delta({a:b.a,b:l.a}),s=cross(offset,v)/d,r=cross(offset,u)/d;
-   if(Math.min(s,r)<0||Math.max(s,r)>1||at(b,s)[2]>=at(l,r)[2])continue;
-   const e=(thick+2)*Math.hypot(v[0],v[1])/Math.abs(d);
-   tube(at(b,Math.max(0,s-e)),at(b,Math.min(1,s+e)),b.i);
- }
- for(const [a,i] of tips)dot(a,thick*.69,colors[i]);
+ g.drawImage(drawLink.layer,0,0,w,h);
  if(t===1){
    let last;
    for(const p of [...trail,eye]){

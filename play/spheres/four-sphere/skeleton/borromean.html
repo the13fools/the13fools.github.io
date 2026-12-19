@@ -71,13 +71,21 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
  #maps button,#replay{font-size:11px;padding:3px}
  #maps,.ringTitle{gap:3px;font-size:13px;min-height:36px}
 }
+#study{border-radius:15px;background:#102735;color:#eafbff;padding:18px;display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:18px}
+#study button{color:#eafbff;background:#183948;border-color:#47807e}
+#study button[aria-pressed=true],#study button:hover{background:#bae8d8;color:#102735}
+#faces{height:clamp(345px,36vw,485px)}
+#foldTime{min-width:80px;flex:1;accent-color:#ffd16c}
+#word{color:#ffd16c;font:600 22px var(--mono);display:block;margin:8px 0}
+#study p{font-size:16px}#foldSteps{margin-bottom:14px}
+@media(max-width:780px){#study{display:flex;flex-direction:column;padding:12px;align-items:stretch}#faces{height:310px}}
 </style></head>
 <body>
 <header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="pictures.html#cube-study">How the cube folds</a><a href="flight.html">Other flights</a></nav></header>
 <main>
 <small>William P. Thurston · Example 13.1.5</small>
 <h1>Inside the Borromean orbifold</h1>
-<p>Three closed rings look like an endless array of straight lines from inside. You’re the gold dot in both maps. Press <b>Fly straight</b>. When you jump across a face of the cube, watch how your path continues among the rings.</p>
+<p>Three closed rings look like an endless array of straight lines from inside. You’re the gold dot in both maps. Press <b>Fly straight</b>. Watch your path continue as you cross a face. <a href="#folding">Fold the faces yourself ↓</a></p>
 <div id="deck">
 <div id="window">
 <canvas id="view" tabindex="0" aria-label="First-person flight in the Euclidean Borromean orbifold. Drag to look, W A S D to move."></canvas>
@@ -101,9 +109,24 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
 <div class="group" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
 <div class="group"><label><input id="edges" type="checkbox"> Cube edges</label><label><input id="solo" type="checkbox"> One color</label><button id="home">Reset</button></div>
 </div>
-<h2>How do two straight lines become one ring?</h2>
-<p>Press <b>Reset</b>, then select <b>One color</b> and <b>Replay fold</b>. The two rust segments run along X on opposite faces. Their right ends lie on the same wall. Folding that wall matches those ends. The left wall does the same at the other end. Drag the slider back and forth to see the two joins. Then bring the other colors back.</p>
-<p>Each rectangle reaches through the next one. Rust is long along X and narrow along Y. Jade is long along Y and narrow along Z. Violet is long along Z and narrow along X. Rotate the picture to see the crossings change. Try <b>Follow it lengthwise</b> to travel beside both halves of one ring.</p>
+<h2 id="folding">Why do the rings have to link?</h2>
+<p>Two dots can tell us which ends meet. To see what threads through what, keep the whole face. Start with one wall, then fit all six together. Drag the model to look from another side.</p>
+<div id="study">
+<div><canvas id="faces" aria-label="Rotate the folding face, six gridded faces and two spanning disks"></canvas>
+<div class="group"><span id="foldStart"></span><input aria-label="Progress through the fold or circuit" id="foldTime" type="range" min="0" max="1000"><span id="foldEnd"></span></div></div>
+<div><div class="group" id="foldSteps"><button>1 · One face</button><button>2 · All six</button><button>3 · Test the link</button></div>
+<p id="foldNote"></p>
+<div id="wallControls" hidden><label><input type="checkbox" id="focusWall"> Isolate +X wall</label></div><div id="diskControls" hidden><label><input type="checkbox" id="disks" checked> Show spanning disks</label><output id="word"></output></div>
+<button id="foldPlay">Play fold</button></div></div>
+<p><b>What forces the arrangement?</b> On the X walls we pair opposite Y coordinates, leaving Z fixed. So our map flattens those walls into the XZ plane. Cycle the rule for the Y and Z walls. The creases become three rectangles. Each is long in the direction where the next is narrow. The coordinate check below explains why this drawing respects the entire glued space.</p>
+<p>The first move is a rigid hinge. For all six walls we let the grid stretch. The animation interpolates to the exact identification, and only the last frame represents the quotient. Small corner patches are trimmed because the eight corners go to infinity.</p>
+<details open><summary>Read the four crossings in “Test the link”</summary>
+<p>Remove rust. Jade and violet bound separate disks, so they come apart. Rotate the model cyclically and the same is true for either other pair. Now put rust back. It passes through violet, then jade, then back through violet, then back through jade. Each disk is crossed twice in opposite directions. Counting alone gives zero.</p>
+<p><b>Order matters.</b> Write B A B⁻¹ A⁻¹ for that journey. A crossing can cancel an immediate return through the same disk. No such pair occurs, even around the end. If rust could shrink to a point away from the other rings, the record would have to reduce to nothing.</p>
+<p>Why? Thicken the two disjoint disks slightly in the complement of jade and violet. Collapse everything outside their collars to a single point. Crossing each collar traces one of two loops joined at that point. A contraction of rust would contract its image in this figure eight. The fundamental group of the figure eight is free on A and B, so the reduced word above cannot contract. This is the Borromean obstruction.</p>
+<p>To check the disks, jade spans x = 0, |y| ≤ 2, |z| ≤ 1. Violet spans y = 2.5(1 − |x|) min(1, 2 − |z|) on |x| ≤ 1, |z| ≤ 2. Where x = 0 and |z| ≤ 1, violet lies at y = 2.5, beyond jade. Rust meets it at x = ±0.6, y = 1.</p></details>
+<h2>Try the same journey from inside</h2>
+<p>In the flight, select <b>One color</b> and <b>Follow it lengthwise</b>. You’ll travel beside both halves of a rectangle while looking straight down a single line. <a href="#deck">Return to the flight ↑</a></p>
 <section id="lesson">
 <div class="row"><div class="group" id="routes"><button>Circle a line</button><button>Follow it lengthwise</button></div><div class="group" id="axis"><button style="--c:#ed7146">X</button><button style="--c:#28c8aa">Y</button><button style="--c:#b596fc">Z</button></div></div>
 <p id="instruction">Choose a color. Look along the line and move around it without rolling your head. Predict when you’ll return to the starting point. Try the same trip with the locator unfolded.</p>
@@ -131,7 +154,7 @@ button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}
 <p>A ray aimed exactly along a singular line has extra symmetry. The flight displays a continuous lift even through that special position. The colored guides are visual markers and can be passed through. The arrows, map and flight are our own interpretation. <a href="pictures.html#cube-study">Trace the matching endpoints and see the link diagram.</a></p>
 </details>
 <p><a href="foliations.html">Next · Can we fill a four-sphere with three-dimensional leaves? →</a></p></main>
-<script src="borromean-three.min.js"></script>
-<script src="link-chart.js"></script><script src="link-view.js"></script>
+<script src="borromean-three.min.js?v=faces"></script>
+<script src="link-chart.js"></script><script src="link-view.js?v=depth"></script>
 <script src="borromean.js?v=rings2"></script>
-</body></html>
+<script src="spatial.js"></script><script src="faces.js"></script></body></html>
