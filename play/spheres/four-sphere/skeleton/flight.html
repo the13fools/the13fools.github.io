@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Through the same sky · Spheres &amp; Knots</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(94%,1200px)}main{padding:22px 0 60px}
+h1{font-size:clamp(34px,4vw,54px)}
+.intro{max-width:800px;margin:9px 0 18px;font-size:17px}
+#choices,.actions,.row,.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#choices button{flex:1;padding:11px 6px}button[aria-pressed=true],#step{color:white;background:var(--ink)}
+#choices{margin:12px 0}
+#stage{background:#061422;position:relative;border-radius:14px;overflow:hidden;isolation:isolate}
+canvas{display:block;width:100%;height:clamp(360px,53vh,660px);cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.hud{position:absolute;inset:16px 18px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;color:#defcf3;font:13px/1.65 var(--mono);pointer-events:none;text-shadow:0 1px 4px #031324}
+.hud span{padding:5px 10px;border-radius:6px;background:#061420bd}
+#marker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:12px;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 0 1px #11263480;pointer-events:none}
+#stage .tip{position:absolute;bottom:13px;left:0;right:0;text-align:center;font:13px var(--mono);color:#c8e9e3;text-shadow:0 1px 5px #000;pointer-events:none}
+#stage:fullscreen canvas{height:100%}
+.row{margin:12px 0;justify-content:space-between}
+button{min-height:40px}button:disabled{opacity:.5;cursor:default}
+#step{background:#086d63}#tip{margin:6px 0;max-width:72ch}
+.explain{display:grid;grid-template-columns:1fr auto;gap:18px;padding:18px;border:1px solid var(--rule);background:white;border-radius:12px}
+#extra{background:#e9f1eb;border-radius:10px;padding:10px 15px;margin:12px 0}
+#extra[hidden]{display:none}#extra input{flex:1;min-width:100px;accent-color:var(--teal)}
+#extra output{font:14px var(--mono)}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:center}
+#pad button{min-width:55px;touch-action:none;user-select:none}
+#pad button:active{color:white;background:var(--teal)}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+details{margin-top:18px;max-width:850px}details p{margin:10px 0}
+#lesson{margin:6px 0}#err{color:#fff;background:#8c310e;padding:10px}
+@media(max-width:760px){.explain{grid-template-columns:1fr;gap:10px;padding:14px}#choices{display:grid;grid-template-columns:1fr 1fr}.hud{font-size:11px;inset:8px}.hud span{padding:4px 6px}#stage .tip{font-size:10px}canvas{height:43vh;min-height:290px}.keys{font-size:13px}.intro{font-size:15px}.actions button{font-size:13px;padding:6px 9px}#pad button{min-width:0}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="rooms.html">See the rooms from outside</a><a href="dimensions.html">Tube surgery</a></nav></header>
+<main>
+<h1>Through the same sky</h1>
+<p class="intro">There’s just one golden planet in the first universe. How can you see it in so many directions? Fly straight ahead and watch where it comes back.</p>
+<nav id="choices" aria-label="Universe"><button>1 · Straight wrap</button><button>2 · Half-turn wrap</button><button>3 · Standard S⁴</button><button>4 · Larch’s X<sub>L</sub></button></nav>
+<div id="stage">
+<canvas id="sky" tabindex="0" aria-label="First-person view. Drag to look around, W A S D to fly, R and F for up and down."></canvas>
+<div id="marker"></div><div class="hud"><span id="place"></span><span id="record"></span></div>
+<div class="tip">Drag to look around &nbsp; · &nbsp; W A S D to fly</div>
+<p id="err" hidden></p>
+</div>
+<div class="row">
+<div class="actions"><button id="step">Fly one cell</button><button id="lap">Home loop</button><button id="cruise">Cruise</button><button id="home">Reset</button><button id="full">Full screen</button></div>
+<div class="keys"><label><input type="checkbox" id="lines" checked> Show seams</label></div>
+</div>
+<div class="row" id="extra" hidden><label for="turn">Turn toward W</label><input id="turn" type="range" min="-90" max="90" value="0"><output id="angle">0°</output><button id="swap">Face W</button></div>
+<section class="explain">
+<div><small id="goal"></small><h2 id="lesson"></h2><p id="tip"></p><p id="result" aria-live="polite"></p></div>
+<div id="pad" aria-label="Hold to fly"><button data-key="KeyR">Rise</button><button data-key="KeyW">Forward</button><button data-key="KeyF">Sink</button><button data-key="KeyA">Left</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right</button></div>
+</section>
+<details><summary>What am I seeing?</summary>
+<p>Each ray of light travels through a box. When it reaches a wall, we continue it into the box glued to that wall, carrying its direction along. Your flight follows the same rule. The glowing lines mark the edges of the boxes. The planets and stars are landmarks you can pass through. The renderer fades distant views and traces up to 14 cells per ray.</p>
+<p><b>Straight wrap.</b> Identify opposite faces of a cube by translation. The result is a flat three-torus. You can see the same planet by looking along different routes. A straight trip one box length along an axis takes you home.</p>
+<p><b>Half-turn wrap.</b> Rotate one face by 180° before joining the front to the back. The other two pairs still match by translation. Start in the center and fly straight along the twist axis. You return to the same point after one length with your frame rotated, and recover your original view after two.</p>
+<p><b>Four dimensions.</b> Your camera uses three of four available directions. Turning toward W rotates the forward direction into the hidden fourth direction. At 90° your former forward direction has dropped out of view. You can fly along W and then turn back. A tiny planet can disappear because the new view misses it.</p>
+<p>Each 4-simplex contributes five cubical cells. We give each an illustrative flat cube metric and glue the faces by their coordinate maps. There are 30 cells on the triangulated standard sphere and 17,500 on Larch’s candidate. This realizes the adjacency of the meshes. The cubical metric can have singularities at corners and along lower-dimensional faces. Exact edge hits use a fixed tie break. These views do not represent the round metric or test exoticness. <a href="rooms.html#4">Inspect the same cells from outside.</a></p>
+</details>
+<details><summary>Flight controls and inspiration</summary>
+<p>Drag, or use the arrow keys, to turn. W and S move forward and back, A and D strafe, R and F rise and sink. Q and E roll the camera. On a phone, hold a direction button. Reset restores the starting point and directions. Home loop resets you, then flies the straight route that restores both position and view. In the mesh examples, its length depends on the subdivision and starting direction. In 4D, turn the slider or press Face W. The keyboard W always means forward.</p>
+<p>Inspired by Jeff Weeks’s <a href="https://www.geometrygames.org/CurvedSpaces/">Curved Spaces</a> and <i>The Shape of Space</i>. This viewer uses a custom ray tracer with Larch’s triangulation and the same cell connections as the room explorer.</p></details>
+</main>
+<script src="rooms-data.js"></script><script src="atlas.js"></script><script src="flight.js"></script>
+</body></html>
