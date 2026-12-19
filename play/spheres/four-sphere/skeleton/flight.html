@@ -33,14 +33,31 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}
 details{margin-top:18px;max-width:850px}details p{margin:10px 0}
 #lesson{margin:6px 0}#err{color:#fff;background:#8c310e;padding:10px}
 @media(max-width:760px){.explain{grid-template-columns:1fr;gap:10px;padding:14px}#choices{display:grid;grid-template-columns:1fr 1fr}.hud{font-size:11px;inset:8px}.hud span{padding:4px 6px}#stage .tip{font-size:10px}canvas{height:43vh;min-height:290px}.keys{font-size:13px}.intro{font-size:15px}.actions button{font-size:13px;padding:6px 9px}#pad button{min-width:0}}
+#slope{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:18px;align-items:center;margin:12px 0;padding:12px;border-radius:12px;background:#eef4ef}
+#slope[hidden]{display:none}#slope p{margin:7px 0;max-width:77ch}
+#wind{display:flex;gap:6px;flex-wrap:wrap}
+#slope svg{display:block;width:100%}
+@media(max-width:660px){#slope{grid-template-columns:110px 1fr;gap:7px;padding:7px;font-size:14px}#wind button{padding:5px 8px;font-size:13px}#choices button:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="cut.html">Fly a curved slice</a><a href="rooms.html">See the rooms from outside</a><a href="dimensions.html">Tube surgery</a></nav></header>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="pictures.html">Reading Thurston</a><a href="cut.html">Fly a curved slice</a><a href="rooms.html">See the rooms from outside</a><a href="dimensions.html">Tube surgery</a></nav></header>
 <main>
 <h1>Through the same sky</h1>
 <p class="intro">There’s just one golden planet in the first universe. How can you see it in so many directions? Fly straight ahead and watch where it comes back.</p>
-<nav id="choices" aria-label="Universe"><button>1 · Straight wrap</button><button>2 · Half-turn wrap</button><button>3 · Standard S⁴</button><button>4 · Larch’s X<sub>L</sub></button></nav>
+<nav id="choices" aria-label="Universe"><button>1 · Straight wrap</button><button>2 · Half-turn wrap</button><button>3 · Standard S⁴</button><button>4 · Larch’s X<sub>L</sub></button><button>5 · Choose a slice</button></nav>
+<section id="slope" hidden>
+<svg viewBox="0 0 215 182" role="img" aria-label="A closed route on the Z W square with opposite edges identified">
+<rect x="22" y="7" width="154" height="154" rx="1" fill="#fffef9" stroke="#b14920" stroke-width="3"/>
+<path d="M22 7H176M22 161H176" stroke="#006e68" stroke-width="4"/>
+<path id="route" stroke="#153536" stroke-width="2" fill="none"/>
+<circle id="pilot" r="6" fill="#ffba3e" stroke="#704219" stroke-width="1.5"/>
+<g fill="#153536" font-family="system-ui" font-size="13"><text x="95" y="179">Z</text><text x="184" y="89">W</text></g>
+</svg>
+<div><small>Our experiment · A glued 4-cube</small>
+<p>The square shows two of four coordinates. Every dot carries a whole torus in X and Y. Crossing a rust edge turns that torus halfway around. Crossing a green edge leaves it alone.</p>
+<div id="wind"><button>W only</button><button>Z only</button><button>Z + W</button><button>2Z + W</button></div>
+<p id="slopeHelp"></p></div></section>
 <div id="stage">
 <canvas id="sky" tabindex="0" aria-label="First-person view. Drag to look around, W A S D to fly, R and F for up and down."></canvas>
 <div id="marker"></div><div class="hud"><span id="place"></span><span id="record"></span></div>
@@ -56,6 +73,12 @@ details{margin-top:18px;max-width:850px}details p{margin:10px 0}
 <div><small id="goal"></small><h2 id="lesson"></h2><p id="tip"></p><p id="result" aria-live="polite"></p></div>
 <div id="pad" aria-label="Hold to fly"><button data-key="KeyR">Rise</button><button data-key="KeyW">Forward</button><button data-key="KeyF">Sink</button><button data-key="KeyA">Left</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right</button></div>
 </section>
+<details id="theory"><summary>Why does the winding select a different 3-manifold?</summary>
+<p>Take a 4-cube with side length 2. Pair the X, Y and W faces by translations. Crossing a Z face also changes (x,y) to (−x,−y). Since this screw motion includes translation in Z, it acts without fixed points in the covering space. The result is a flat 4-manifold.</p>
+<p>The Z and W coordinates form a torus downstairs. Follow a closed line with coprime winding numbers (m,n). Pull back the entire X,Y torus over that line. Locally this is a parallel family of plane cuts through the 4-cube. The pieces fit to give a closed 3-manifold. A generic irrational slope would not close.</p>
+<p>One trip goes m times around Z and n times around W. Its length is 2√(m²+n²). If m is even the half-turns cancel, giving a three-torus. If m is odd we have a torus bundle with half-turn gluing. The two spaces are topologically different. In the three-torus all based loops commute up to homotopy. In the half-turn space, conjugating an X loop by the trip around the base reverses the X loop. The X loop has infinite order, so these two loops do not commute.</p>
+<p>The gold dot shows your base position, including any motion you make after turning. The renderer unrolls one full circuit into a rectangular cell. Its long seam combines all the intermediate face maps. This is a separate construction from the <a href="cut.html">convex cuts of S⁴</a> and the <a href="pictures.html#cube-study">orbifold cube</a>.</p>
+</details>
 <details><summary>What am I seeing?</summary>
 <p>Each ray of light travels through a box. When it reaches a wall, we continue it into the box glued to that wall, carrying its direction along. Your flight follows the same rule. The glowing lines mark the edges of the boxes. The planets and stars are landmarks you can pass through. The renderer fades distant views and traces up to 14 cells per ray.</p>
 <p><b>Straight wrap.</b> Identify opposite faces of a cube by translation. The result is a flat three-torus. You can see the same planet by looking along different routes. A straight trip one box length along an axis takes you home.</p>
@@ -67,5 +90,5 @@ details{margin-top:18px;max-width:850px}details p{margin:10px 0}
 <p>Drag, or use the arrow keys, to turn. W and S move forward and back, A and D strafe, R and F rise and sink. Q and E roll the camera. On a phone, hold a direction button. Reset restores the starting point and directions. Home loop resets you, then flies the straight route that restores both position and view. In the mesh examples, its length depends on the subdivision and starting direction. In 4D, turn the slider or press Face W. The keyboard W always means forward.</p>
 <p>Inspired by Jeff Weeks’s <a href="https://www.geometrygames.org/CurvedSpaces/">Curved Spaces</a> and <i>The Shape of Space</i>. This viewer uses a custom ray tracer with Larch’s triangulation and the same cell connections as the room explorer.</p></details>
 </main>
-<script src="rooms-data.js"></script><script src="atlas.js"></script><script src="flight.js"></script>
+<script src="rooms-data.js"></script><script src="atlas.js"></script><script src="flight.js?v=winding"></script>
 </body></html>
