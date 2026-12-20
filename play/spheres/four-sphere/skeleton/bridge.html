@@ -50,29 +50,59 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
  #deck output,.mono,#faces button{font-size:12px}
  #sequence{padding:12px}#blocks button{width:14px;height:14px;min-height:14px}
 }
+#guide svg{display:block;max-width:320px;width:100%;margin:auto}
+#guide p{font-size:16px!important;margin:12px 0!important}
+#guide strong{color:#ffd477}
+#deck #mode{width:100%;margin-top:12px;color:#ffe2a0;border-color:#998764}
+#deck #guide h3{margin-top:10px}
+#guide svg g{opacity:.52}
+#guide[data-phase=before] .old,#guide[data-phase=after] .new,#guide[data-phase=middle] g{opacity:1}
+#movie button[aria-pressed=true]{background:var(--teal)}
+@media(max-width:850px){#stage{grid-row:1}#movie{margin-bottom:12px}#guide svg{max-width:240px}}
 </style></head>
 <body><header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="analytic.html">The torus filling</a><a href="#proof">Construction</a><a href="#verify">Data</a></nav></header>
 <main>
-<small>From a 3-chain to a 4-chain · A computed example</small>
-<h1>Between two fillings</h1>
-<p>Two ways to fill the same torus use 135 and 75 tetrahedra. How do we get from one to the other? Start with the two orange tetrahedra. When joined they share the gold triangle. Play one move and watch the triangle give way to a gold edge shared by three new tetrahedra.</p>
+<small>Geometry lab · The 4-chain movie</small>
+<h1>Same boundary, different filling</h1>
+<p>We have two recipes for filling the same torus. One uses 135 tetrahedra, the other 75. Can we change one recipe into the other, a few pieces at a time, without changing the boundary?</p>
+<p><b>Try one swap.</b> Press <b>After</b> and look for the gold line connecting the tips. Switch back to <b>Before</b> to find the triangle it replaces. You’re looking at just the part that changes.</p>
 <div class="row apart"><div class="row"><button id="prev">← Previous</button><strong id="stepNo"></strong><button id="next">Next →</button></div>
 <div class="row"><label for="find">Find a move</label><select id="find"><option value="">Choose type</option><option value="1">1 → 4</option><option value="2">2 → 3</option><option value="3">3 → 2</option><option value="4">4 → 1</option></select><button id="reset">Restart</button></div></div>
+<div id="movie"><button id="play">Play one move</button><input type="range" min="0" max="1000" id="time" value="0" aria-label="Slice within this 4-simplex"><div class="row"><button id="in">Before</button><button id="mid">Middle</button><button id="out">After</button></div></div>
 <div id="deck">
 <div id="stage">
 <canvas id="view" aria-label="Rotatable local piecewise-linear slice of a four-simplex"></canvas>
 <div class="hud row apart" id="hud"><span id="phase"></span><button id="home">Reset view</button></div>
-<div class="hud row apart" id="foot"><span>Drag to rotate</span><button id="separate" aria-pressed="true">Separate pieces</button></div>
+<div class="hud row apart" id="foot"><span>Drag to rotate</span><button id="separate" aria-pressed="false">Separate pieces</button></div>
 </div>
 <aside>
+<div id="guide">
+<h3>First, imagine a square</h3>
+<p>Each diagonal divides it into two triangles. Swap the diagonal. All four sides stay put.</p>
+<svg viewBox="0 0 296 124" role="img" aria-label="Before and after changing the diagonal of a square">
+<g class="old"><rect x="30" y="8" width="84" height="84" fill="#773e30" stroke="#ffb87d" stroke-width="2"/>
+<path d="M30 8 114 92" stroke="#ffd477" stroke-width="5"/>
+<text x="72" y="116" fill="white" text-anchor="middle">Before</text></g>
+<path d="M133 50h28l-8-8m8 8-8 8" fill="none" stroke="#e6faf7" stroke-width="2"/>
+<g class="new"><rect x="182" y="8" width="84" height="84" fill="#165d61" stroke="#63ead2" stroke-width="2"/>
+<path d="M182 92 266 8" stroke="#ffd477" stroke-width="5"/>
+<text x="224" y="116" fill="white" text-anchor="middle">After</text></g></svg>
+<h3 id="swap"></h3><p id="guideText"></p>
+</div>
+<div id="labels" hidden>
 <h3>One 4-simplex, five faces</h3>
 <output id="simplex"></output>
 <p id="hint">Select an orange row to see its opposite sign.</p>
 <div id="faces"></div>
 <div id="detail"><p id="why"></p><div class="row"><button id="match" hidden>Watch cancellation</button><button id="source">Go to birth</button><button id="death">Go to cancellation</button><button id="clear">Show all</button></div></div>
+</div>
+<button id="mode" aria-expanded="false" aria-controls="labels">Inspect signed tetrahedra →</button>
 </aside></div>
-<div id="movie"><button id="play">Play one move</button><input type="range" min="0" max="1000" id="time" value="0" aria-label="Slice within this 4-simplex"><div class="row"><button id="in">Before</button><button id="mid">Middle</button><button id="out">After</button></div></div>
 <p id="explain" aria-live="polite"></p>
+<h2>Where is the fourth dimension?</h2>
+<p>Think of a tetrahedron’s four triangular faces. Flatten two into the square above. The other two give the same square with the other diagonal. One solid accounts for both drawings.</p>
+<p>Go up one dimension. A <b>4-simplex</b> has five tetrahedral faces. In move 1, two give the old filling of this little region and the remaining three give the new one. Choose <b>Middle</b> to see a cut between them. The movie uses a local model for each move, so the camera jumps to a fresh region at each step.</p>
+<p>All 328 signed 4-simplices together form the <b>4-chain</b>. To see why a tetrahedron disappears, open <b>Inspect signed tetrahedra</b>, pick a “Remove” row and press <b>Watch cancellation</b>. The same tetrahedron occurs twice with opposite signs.</p>
 <div id="sequence">
 <div class="row apart"><h3>The whole chain</h3><span id="check">Checking boundaries…</span></div>
 <div class="row"><button id="run">Play sequence</button><input type="range" min="1" max="328" id="film" value="1" aria-label="Move number"><label>Speed <select id="speed"><option value="2.8">Slow</option><option selected value="1.1">Normal</option><option value=".15">Fast</option></select></label></div>
@@ -111,5 +141,5 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
 <p><a href="bridge-data.json" download>Download the ordered chain and face matches</a> · <a href="verify-bridge.py" download>Independent Python checker</a> · <a href="affine-bridge.js">Construction code</a></p>
 <p>Save the two downloads together and run <code>python3 verify-bridge.py</code>. The checker reconstructs the two fillings, checks all 329 states and verifies the face pairings. The construction of W and the slice movie are our extension of the formulas in <a href="https://arxiv.org/html/2606.01017#S5">Kitano, Mitsumatsu and Morita, ``4–5</a>.</p>
 </div></main>
-<script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="affine-chain.js"></script><script src="affine-bridge.js"></script><script src="bridge.js"></script>
+<script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="affine-chain.js"></script><script src="affine-bridge.js"></script><script src="bridge.js?v=guide"></script>
 </body></html>

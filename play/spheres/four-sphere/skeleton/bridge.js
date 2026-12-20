@@ -15,7 +15,7 @@ const sign=k=>k>0?'+':'−';
 const label=([k,...x])=>sign(k)+'['+x.map(fmt).join(' | ')+']';
 const lineages=items.map(({born,dies})=>(born?'Born in move '+born:'From C')+(dies?' · removed in move '+dies:' · survives to C′'));
 let pairTime=null;
-let index=0,u=0,focus=-1,apart=true,seq=false,raf=0,last,phase='',shown='',layout;
+let index=0,u=0,focus=-1,apart=false,seq=false,raf=0,last,phase='',shown='',layout;
 function positions(s){
  const [small,large]=s.I.length<s.J.length?[s.I,s.J]:[s.J,s.I],v=[];
  if(small.length===2){
@@ -47,7 +47,7 @@ function paint({sheet,rod,dot}){
  if(pairTime!==null){
    const raw=without(focus).map(i=>v[i]),center=avg(raw);
    const d=Math.max(0,1-pairTime/.76),r=Math.min(1,(1-pairTime)/.17);
-   const x=Math.cos(.38),y=-Math.sin(.38);
+   const x=Math.cos(.04),y=-Math.sin(.04);
    if(r>0)for(const j of [-1,1]){
      const p=raw.map(q=>add(mix([0,0,0],add(q,center,-1),r*.74),[x,y,0],j*d*1.05));
      tet(p,j<0?'#ffa075':'#b69bff',.36,.018);
@@ -95,8 +95,16 @@ function paint({sheet,rod,dot}){
 }
 layout=positions(steps[0]);
 const viewer=spatial($('view'),paint);
-function home(){viewer?.view(.38,.34,2.05);viewer?.draw()}
+function home(){viewer?.view(.04,.41,2.05);viewer?.draw()}
+function showLabels(on){
+ $('labels').hidden=!on;
+ $('guide').hidden=on;
+ $('mode').textContent=on?'← Back to the picture guide':'Inspect signed tetrahedra →';
+ $('mode').setAttribute('aria-expanded',on);
+}
+$('mode').onclick=()=>{showLabels($('labels').hidden);if($('labels').hidden)jump(index,-1,u)};
 function itemInfo(id){
+ showLabels(true);
  const o=items[id];
  $('inspect').textContent='#'+(id+1)+'  '+label(o.term)+' · '+lineages[id];
  const term=o.term,opposite=[-term[0],...term.slice(1)];
@@ -124,7 +132,7 @@ function faces(){
    const btn=document.createElement('button'),old=s.I.includes(i);
    btn.dataset.i=i;
    const term=items[s.faces[i].index].term;
-   btn.innerHTML=`<i class="${old?'in':'out'}">${old?'OUT':'IN'} · f${i}</i> <span>${label(term)}</span>`;
+   btn.innerHTML=`<i class="${old?'in':'out'}">${old?'Remove':'Add'} · f${i}</i> <span>${label(term)}</span>`;
    btn.onclick=()=>selectFace(i);$('faces').append(btn);
  }
  $('why').textContent='Orange leaves the filling. Green enters it. Face fᵢ omits vertex i.';
@@ -140,12 +148,24 @@ function refresh(){
  for(const b of $('faces').children)b.setAttribute('aria-pressed',String(+b.dataset.i===focus));
  if(phase!==now){
    phase=now;
+   $('guide').dataset.phase=now;
+   for(const [key,state] of [['in','before'],['mid','middle'],['out','after']])
+     $(key).setAttribute('aria-pressed',state===now);
+   $('swap').textContent='In 3D · '+s.I.length+' → '+s.J.length+' tetrahedra';
+   const guides=[
+    '',
+    'A new point inside one tetrahedron connects to all four outer faces.',
+    'Two tetrahedra share a gold triangle. Replace it with a gold edge. Each of the triangle’s three sides now forms a tetrahedron with that edge.',
+    'Three tetrahedra meet along a gold edge. Replace it with a triangle shared by just two tetrahedra, one on each side.',
+    'Four tetrahedra share a point. Remove the internal walls to leave one tetrahedron.'
+   ];
+   $('guideText').textContent=guides[s.I.length]+(apart?' Turn off “Separate pieces” to see the shared parts.':' The same '+s.I.length*s.J.length+' triangles stay on the outside.');
    const shape=['','a point','an edge','a triangle','a tetrahedron'];
    const before=frames[index].length;
-   $('phase').textContent=middle?'Inside the 4-simplex':(after?'After · '+s.J.length+' added':'Before · '+s.I.length+' removed');
+   $('phase').textContent=middle?'Inside the 4-simplex':(after?'After · '+s.J.length+' added':'Before · '+s.I.length+' to remove');
    $('explain').textContent=middle?
      'The gold point sweeps from the center of '+shape[s.J.length]+' to the center of '+shape[s.I.length]+'. The cut now consists of '+s.I.length*s.J.length+' small tetrahedra. Its outer triangles stay fixed.':
-     ((after?s.J:s.I).length===1?'A single tetrahedron fills this region':(after?'The new tetrahedra meet along ':'The old tetrahedra meet along ')+shape[after?s.I.length:s.J.length])+'. Remove '+s.I.length+' and add '+s.J.length+'. The filling goes from '+before+' to '+s.total+' tetrahedra. Its boundary stays [a|b] − [b|a].';
+     ((after?s.J:s.I).length===1?'A single tetrahedron fills this region':(after?'The new tetrahedra meet along ':'The old tetrahedra meet along ')+shape[after?s.I.length:s.J.length])+'. Remove '+s.I.length+' and add '+s.J.length+'. The filling goes from '+before+' to '+s.total+' tetrahedra. The torus boundary stays fixed.';
  }
  const state=index+(after?1:0);
  if(shown!==state){
@@ -170,7 +190,7 @@ function jump(n,f=-1,v=0){
 function watch(id){
  const o=items[id],k=o.term[0];
  jump(index,o.removedBy,0);
- viewer?.view(.38,.34,2.25);
+ viewer?.view(.04,.41,2.25);
  const start=performance.now();
  function meeting(now){
    pairTime=Math.min(1,(now-start)/3300);
@@ -212,7 +232,7 @@ $('play').onclick=()=>play(false);$('run').onclick=()=>play(true);
 $('film').oninput=e=>jump(+e.target.value-1);
 $('time').oninput=e=>{stop();focus=-1;u=+e.target.value/1000;refresh()};
 $('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
-$('reset').onclick=()=>{jump(0);home()};$('home').onclick=home;
+$('reset').onclick=()=>{showLabels(false);apart=false;$('separate').setAttribute('aria-pressed',false);jump(0);home()};$('home').onclick=home;
 $('find').onchange=e=>{
  const count=+e.target.value;
  for(let k=1;k<=steps.length;k++){
@@ -221,7 +241,7 @@ $('find').onchange=e=>{
  }
  e.target.value='';
 };
-$('separate').onclick=()=>{$('separate').setAttribute('aria-pressed',apart=!apart);refresh()};
+$('separate').onclick=()=>{$('separate').setAttribute('aria-pressed',apart=!apart);phase='';refresh()};
 $('clear').onclick=()=>jump(index,-1,u);
 for(const [id,v] of [['in',0],['mid',.5],['out',1]])$(id).onclick=()=>jump(index,-1,v);
 $('check').textContent='✓ All '+frames.length+' boundaries equal σ';
