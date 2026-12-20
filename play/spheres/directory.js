@@ -1,4 +1,5 @@
-// Keep each topic reachable by its old fragment, including #knots.
+// Keep each topic reachable by its old fragment, including #knots,
+// and provide a lightweight scroll-hide fallback for browsers without CSS scroll-state queries.
 (() => {
   const directory = document.getElementById('demos');
   const links = [...directory.querySelectorAll('.topics a')];
@@ -43,4 +44,17 @@
   window.addEventListener('pageshow', () => requestAnimationFrame(() => {
     if (location.hash === '#gallery') document.getElementById('gallery').scrollIntoView();
   }));
+
+  // Progressive-enhancement fallback for sticky header auto-hide on scroll-down
+  if (!window.CSS || !CSS.supports('container-type', 'scroll-state')) {
+    const bar = document.querySelector('.site-header');
+    let lastY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, maxY));
+      if (Math.abs(y - lastY) < 4) return;
+      bar?.classList.toggle('is-hidden', y > lastY && y > (bar?.offsetHeight || 60));
+      lastY = y;
+    }, { passive: true });
+  }
 })();
