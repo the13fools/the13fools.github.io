@@ -38,17 +38,51 @@ input[type=range]{width:100%;margin:9px 0 5px;accent-color:var(--teal)}
  button,#deck button{font-size:12px;padding:5px 8px}header{flex-wrap:wrap;gap:6px}header nav{gap:12px}
  #controls{grid-template-columns:1fr;gap:8px}.hud{left:6px;right:6px;font-size:11px}#deck:fullscreen #inside{height:56vh}
 }
+#lessonHead,#steps,#guideBar,#outside,#insideTag,#resume{display:none}
+body.tour #lessonHead,body.tour #guideBar,body.tour #outside,body.tour #insideTag{display:block}
+body.tour #steps{display:flex}body:not(.tour) #resume{display:inline-block}
+body.tour #freeIntro,body.tour #labTools,body.tour #deck aside,body.tour #controls,body.tour #note,body.tour #keys,body.tour #manual,body.tour .hud,body.tour #aim{display:none}
+body.tour #deck{grid-template-columns:1fr 1fr;margin:12px 0 0;border-radius:14px 14px 0 0}
+body.tour #inside,#outside{height:clamp(300px,28vw,394px);min-height:0;position:relative;min-width:0}
+#outside{background:#102b38}#profile{height:100%}
+#insideTag,#outside b{position:absolute;left:15px;top:12px;color:#d5efea;z-index:1;font-size:14px;pointer-events:none;background:#0a2330d9;padding:4px 8px;border-radius:5px}
+body.tour #sky{cursor:default;touch-action:auto}
+#lessonHead h1{font-size:clamp(32px,4vw,49px)}
+#steps button{font-size:14px;padding:6px 12px}#steps #lab{margin-left:auto;color:var(--teal)}
+#lessonHead p{margin:8px 0 14px;max-width:85ch}
+#guideBar{border:1px solid var(--rule);border-top:0;background:#f0f4ef;padding:15px 19px;border-radius:0 0 14px 14px;margin-bottom:22px}
+#guideBar .row:has(#result){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
+#example{background:#e9f1eb;border-radius:13px;padding:14px;margin:14px 0 22px}
+#example canvas{height:clamp(175px,29vw,230px);touch-action:auto}
+#example label{font-weight:600}#example input{width:62%;margin:0}
+#guideBar input{margin:0;flex:1;min-width:95px}
+#guideBar #runLesson{background:var(--ink);color:white;min-width:112px}
+#lessonStops{justify-content:space-between;margin:7px 0 4px}
+#lessonStops button{font-size:13px;min-height:30px;padding:4px 12px}
+#result{font-size:17px;margin:8px 0 0;max-width:84ch;min-height:3em}
+#nextLesson{color:white;background:var(--teal)}#gloss{padding:10px 0}
+@media(max-width:740px){
+ body.tour #inside,#outside{height:clamp(192px,46vw,285px)}
+ #outside b,#insideTag{font-size:11px;left:3px;top:3px;padding:3px 4px}
+ #steps{gap:4px}#steps button,#lessonStops button{font-size:12px;padding:4px 7px}
+ #steps #lab{margin-left:0}#guideBar{padding:10px}#result{font-size:15px}
+ #guideBar .row:has(#result){display:flex;gap:6px}
+#guideBar #runLesson{min-width:auto}#progressText{font-size:12px}
+}
 </style></head>
-<body>
+<body class="tour">
 <header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="reeb-sphere.html">Fly through S³</a><a href="foliations.html#cap">Build the cap</a></nav></header>
 <main>
 <small>Singular Reeb model · The round four-sphere</small>
-<h1>Two singularities in S⁴</h1>
-<p>You’re flying in a round 3-sphere cut from S⁴. The teal surface is where a three-dimensional leaf meets your slice. Press <b>Play slice movie</b> and watch the opening ahead. What happens when you reach the pinch?</p>
-<div class="row spread"><div class="row" id="stops"><button>1 · Minimum</button><button>2 · Pinch</button></div>
+<div id="lessonHead"><h1 id="question"></h1><p id="task"></p></div>
+<div id="steps" class="row"><button>1 · Open</button><button>2 · Fly</button><button>3 · Slice</button><button>4 · Minimum</button><button id="lab">Free exploration</button></div>
+<div id="freeIntro"><h1>Two singularities in S⁴</h1><button id="resume">← Guided view</button>
+<p>You’re flying in a round 3-sphere cut from S⁴. The teal surface is where a three-dimensional leaf meets your slice. Press <b>Play slice movie</b> and watch the opening ahead. What happens when you reach the pinch?</p></div>
+<div id="labTools" class="row spread"><div class="row" id="stops"><button>1 · Minimum</button><button>2 · Pinch</button></div>
 <div class="row"><label><input type="checkbox" id="open" checked> Open grid</label><label><input type="checkbox" id="context" checked> Surroundings</label><button id="reset">Reset</button></div></div>
 <div id="deck">
-<div id="inside"><canvas id="sky" tabindex="0" aria-label="First-person view in a moving spherical slice of the four-sphere. Drag to look around."></canvas>
+<div id="outside"><b>Side cut · gold is you</b><canvas id="profile" aria-label="Cut through the middle of the surface. Gold is your eye, facing the white beacon."></canvas></div>
+<div id="inside"><b id="insideTag">What you see</b><canvas id="sky" tabindex="0" aria-label="First-person view in a moving spherical slice of the four-sphere. Drag to look around."></canvas>
 <div id="aim"></div><div id="top" class="hud"><span id="status"></span><button id="axis">Look down passage</button><button id="expand">Expand</button></div>
 <div id="bottom" class="hud"><button id="flight">Fly forward</button><span id="heightText"></span><button id="home">Return to view</button></div>
 <p hidden id="err">The first-person view needs WebGL 2. The maps still work.</p></div>
@@ -57,6 +91,11 @@ input[type=range]{width:100%;margin:9px 0 5px;accent-color:var(--teal)}
 <div id="smallmap"><canvas id="overview" aria-label="Entire slice with disk angle suppressed. Gold marks your eye."></canvas>
 <div><b>Whole slice</b><div id="stats"></div></div></div>
 </aside></div>
+<div id="guideBar">
+<div class="row"><button id="runLesson">Play</button><input id="scrub" type="range" min="0" max="1000" step="1" aria-label="Guided experiment"><output id="progressText"></output></div>
+<div class="row" id="lessonStops"><button></button><button></button><button></button></div>
+<div class="row spread"><p id="result" aria-live="polite"></p><button id="nextLesson"></button></div>
+</div>
 <div id="controls">
 <fieldset><legend>Slice height in S⁴　<output id="hOut"></output></legend>
 <input type="range" id="height" min="-680" max="680" step="1" aria-label="Height of spherical slice">
@@ -69,9 +108,18 @@ input[type=range]{width:100%;margin:9px 0 5px;accent-color:var(--teal)}
 <p id="note"></p>
 <div id="keys" class="row"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
 <div id="more">
-<p>Drag the sky to look around. Fly with <b>W A S D</b> and rise or sink with <b>R F</b>. You can fly while the slice moves. The gold dot is your eye and the white arrow shows your heading. Drag the upper map to rotate the local view. <b>Return to view</b> brings you back to the featured point.</p>
-<h2>Two ways to move</h2>
-<p><b>Change height h</b> to carry your whole 3D world through the fourth dimension. The movie pauses at the special slice. Uncheck Close-up to sweep through both critical heights. You can hold the leaf level fixed and slice the very same leaf many ways.</p>
+<p id="manual">Drag the sky to look around. Fly with <b>W A S D</b> and rise or sink with <b>R F</b>. You can fly while the slice moves. The gold dot is your eye and the white arrow shows your heading. Drag the upper map to rotate the local view. <b>Return to view</b> brings you back to the featured point.</p>
+<div id="gloss"><h2>What does this have to do with four dimensions?</h2>
+<p>Imagine passing a flat sheet through a ball. Someone living on the sheet sees a disk appear, grow, then shrink. The circle around it is where the sheet cuts the ball’s surface. The ball can stay still the whole time.</p>
+<div id="example">
+<div class="row spread"><label for="cutHeight">Move the flat sheet</label><output id="cutResult"></output></div>
+<canvas id="ballCut" aria-label="A flat sheet cutting a ball and the circle seen by someone living on the sheet"></canvas>
+<div class="row spread"><span>Below</span><input type="range" id="cutHeight" min="-110" max="110" value="-60"><span>Above</span></div>
+</div>
+<p>Here your world is a <strong>3D slice</strong> of the four-sphere. A <strong>leaf</strong> is one of the three-dimensional layers filling the four-sphere. Where your world cuts a leaf, you see a two-dimensional surface. That’s the teal shape. The side cut takes one more step down to show its outline as curves. The two white marks on an open passage indicate its narrowest ring.</p>
+<p>The first two experiments keep your world in place. In the third, the same leaf stays put and your whole world moves. The white beacon and the dotted line of sight are viewing aids. The coral dot marks a singular point. The guided views show only the neighborhood of the event, so another fold farther away can’t block the view.</p></div>
+<h2>Try the full controls</h2>
+<p>In <a id="openLab" href="#deck">free exploration</a>, you can change all three things independently.</p><p><b>Change height h</b> to carry your whole 3D world through the fourth dimension. The movie pauses at the special slice. Uncheck Close-up to sweep through both critical heights. You can hold the leaf level fixed and slice the very same leaf many ways.</p>
 <p><b>Change level c</b> to choose a different leaf in the cap. With the height fixed at the pinch, try Before, Critical and After. The two tips meet, then a passage opens between them. Press <b>Look down passage</b>, then <b>Fly forward</b> to see the opening from inside. The surfaces are guides you can move through.</p>
 <p><b>At the minimum</b> the special level is just a point. The movie initially follows a nearby regular leaf so you can see a little sphere appear, grow, and disappear. At the pause, switch to Critical and back to After.</p>
 <h2>Why these two points?</h2>
@@ -82,5 +130,5 @@ input[type=range]{width:100%;margin:9px 0 5px;accent-color:var(--teal)}
 <p>The sky uses the round metric of the slice. The upper map is a local stereographic projection centered on the selected pole’s direction. The lower disk shows all of the slice with the angle of u suppressed. Each interior point represents a circle. Along the outer rim that circle shrinks to a point. The gold inner circle is the shared wall. In this lower disk the cap is the annulus outside the circle and the Reeb region fills its interior. Amber marks a sample of the spiral side, blue marks a reference level in the cap, and coral marks an actual critical point only when it lies in the slice.</p>
 <p>Write a point on unit S⁴ as (X,Y,Z,U,V). Put h = (√3 X + Z)/2 and x = (−X + √3 Z)/2. At fixed h, (x,Y,U,V) has length ρ = √(1 − h²). The tilt puts the south and north singularities at h = −½ and +½. The displayed range −0.68 ≤ h ≤ 0.68 keeps both regions in the slice. On the cap, u = √2 (U,V) and z = Z / √(1 − U² − V²). For each angular direction in the x,Y plane the app solves f = c for U² + V². The other region shows three turns of one Reeb leaf starting where that slice reaches it.</p>
 <p>Free movement follows great circles with parallel transport in each slice. Moving h keeps your normalized position and frame in the four slice coordinates. The marked points have visual size so you can find them. Open grid removes parts of the drawing to expose deeper layers.</p>
-</details></div></main>
-<script src="strand-depth.js"></script><script src="reeb-four.js"></script></body></html>
+</details><p>For another use of paired views, see <a href="../alder/X_L-two-gears.html">Alder’s two torus diagrams</a>. Those compare two gluings in a different construction.</p></div></main>
+<script src="strand-depth.js"></script><script src="reeb-four.js?v=guide"></script></body></html>

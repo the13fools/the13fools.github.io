@@ -10,6 +10,7 @@ const unit=a=>a.map(x=>x/hypot(...a));
 const rot=(a,b,t)=>a.map((x,i)=>x*cos(t)+b[i]*sin(t));
 const point=(a,p,t)=>[sin(a)*cos(p),sin(a)*sin(p),cos(a)*cos(t),cos(a)*sin(t)];
 
+let guided=true;
 const sky=$('sky'),gl=sky.getContext('webgl2',{antialias:true,alpha:false});
 function setup(){
  if(!gl){$('err').hidden=false;return ()=>{}}
@@ -29,12 +30,12 @@ function setup(){
  uniform vec2 scale;
  out vec2 grid;
  out vec4 local;
- out float diskRadius;
+ out float diskRadius,side;
  void main(){
    float w=dot(X,eye),f=dot(X,front);
    vec2 xy=vec2(dot(X,rightward),dot(X,up));
    gl_Position=vec4(xy*scale,.989*f-.008*w,f);
-   grid=uv;diskRadius=length(X.zw);local=vec4(xy,f,w);
+   side=X.x;grid=uv;diskRadius=length(X.zw);local=vec4(xy,f,w);
  }`);
  shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
@@ -42,7 +43,9 @@ function setup(){
  uniform bool wall,windows,marker,reference;
  in vec2 grid;
  in vec4 local;
- in float diskRadius;
+ in float diskRadius,side;
+ uniform float pole;
+ uniform bool beacon;
  out vec4 outColor;
  float lineAt(vec2 p,float width){
    vec2 fw=max(fwidth(p),vec2(.0001));
@@ -62,6 +65,8 @@ function setup(){
    float wire=max(major,small*.62);
    float halfWidth=min(.082,fwidth(grid.x)*6.0);
    float weave=1.-smoothstep(halfWidth,halfWidth+max(.00001,fwidth(grid.x)),band);
+   if(pole!=0. && side*pole<.62)discard;
+   if(beacon){outColor=vec4(.96,.99,1.,1.);return;}
    if(marker){outColor=vec4(1.,.25+.48*abs(n.z),.23,1.);return;}
    if(reference && major<.62) discard;
    if(wall && major<.32 && small<.46 && band>min(.048,fwidth(grid.x)*4.))discard;
@@ -69,6 +74,10 @@ function setup(){
    vec3 col=hue*(lighting+.27*small+.14*fine)+major*.24;
    if(windows)col*=.65+.35*max(major,weave);
    if(wall)col=mix(vec3(.72,.41,.12),vec3(1.,.91,.52),major);
+   if(pole!=0.){
+     float light=.42+.33*abs(n.z)+.12*cos(grid.x*1.57);
+     col=hue*(light+.28*major+.08*small)+major*.12;
+   }
    float fade=exp(-d*(wall?.55:1.14));
    outColor=vec4(mix(vec3(.022,.074,.12),col,fade),1.);
  }`);
@@ -103,10 +112,14 @@ function setup(){
  }
  function update(){
    for(const [id,level] of [[0,selected],[1,reference]]){
-     fill(id,240,72,level.rows&&((u,i)=>{
+     fill(id,240,72,(!guided||!id)&&level.rows&&((u,i)=>{
        const [a,p]=level.rows[i];return t=>point(a,p,t);
      }));
    }
+   fill(5,16,32,guided&&focus===1&&(u=>t=>{
+     const a=.029,b=PI*u;
+     return [cos(.58)*cos(a)-sin(.58)*sin(a)*cos(b),sin(.58)*cos(a)+cos(.58)*sin(a)*cos(b),sin(a)*sin(b)*cos(t),sin(a)*sin(b)*sin(t)];
+   }));
    fill(2,112,80,u=>t=>point(wall,T*u,t));
    fill(3,320,60,u=>{
      const turn=base+3*T*u*u,q=Math.log1p(turn),a=Math.asin(sqrt(Math.max(0,.5*q/(1+q)-h*h))/rho);
@@ -123,11 +136,14 @@ function setup(){
    for(const [key,v] of Object.entries({eye,front,rightward:right,up}))gl.uniform4fv(uniform(key),v);
    const f=Math.min(1.06,1.52*sky.width/sky.height);
    gl.uniform2f(uniform('scale'),f*sky.height/sky.width,f);
-   gl.uniform1i(uniform('windows'),+$('open').checked);
+   gl.uniform1i(uniform('windows'),+(!guided&&$('open').checked));
+   gl.uniform1f(uniform('pole'),guided?focus:0);
    draws.forEach(({active,vao,count},i)=>{
-     if(!active||i>0&&i<4&&!$('context').checked)return;
+     if(!active||i>0&&i<4&&(guided||!$('context').checked))return;
+     if(i===4&&guided&&c!==focus/3)return;
+     gl.uniform1i(uniform('beacon'),+(i===5));
      for(const [k,n] of [['wall',2],['reference',1],['marker',4]])gl.uniform1i(uniform(k),+(n===i));
-     gl.uniform3fv(uniform('hue'),colors[i]);
+     gl.uniform3fv(uniform('hue'),colors[i]||[1,1,1]);
      gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
    });
  }
@@ -261,7 +277,7 @@ function map(front){
  dot(eye,6,gold);
 }
 function draw(){
- const [f,r,b]=frame();gpu.render?.(P,f,r,b);map(f);overview();
+ const [f,r,b]=frame();gpu.render?.(P,f,r,b);if(guided)profile();else{map(f);overview();}
 }
 let playing=false,moving=false,raf=0,last=0,moviePos=0;
 const keys=new Set();
@@ -326,7 +342,7 @@ for(const cv of [sky,$('model')]){
  let x,y;
  cv.onpointerdown=e=>{x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId)};
  cv.onpointermove=e=>{
-   if(!cv.hasPointerCapture(e.pointerId))return;
+   if(guided||!cv.hasPointerCapture(e.pointerId))return;
    const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
    if(cv===sky){look-=dx*.005;tilt=clamp(tilt+dy*.005,-1.55,1.55)}
    else{spin+=dx*.011;elev=clamp(elev+dy*.011,-1.55,1.55)}
@@ -339,7 +355,7 @@ for(const b of $('keys').children){
  b.onlostpointercapture=()=>keys.delete(b.dataset.key);
 }
 addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(guided||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)flight()}
  if(/^Key[WASDRF]$/.test(e.code)){e.preventDefault();if(!e.repeat)press(e.code)}
 });
@@ -353,7 +369,167 @@ function resize(){
  if(!w||!h)return;
  sky.width=Math.round(w*d);sky.height=Math.round(h*d);draw();
 }
-select(1);resize();
+// The profile and the eye use the same level rows. Great-circle positions
+// along the camera axis project to 2 tan(angle/2) on the side cut.
+let lesson=0,step=0,run=0,profileReady=false;
+const action=$('runLesson'),scrub=$('scrub'),tabs=[...$('steps').children],stages=[...$('lessonStops').children];
+function profile(){
+ const {g,w,H,line,dot}=context('profile'),k=w/1.54,mid=H*.51;
+ const x=v=>w/2+k*v,y=v=>mid-k*v;
+ const label=(text,u,v,col)=>{
+   g.fillStyle=col;g.textAlign='center';g.font=(w<310?'11':'14')+'px system-ui';g.fillText(text,u,v);
+ };
+ const eye=x(2*P[1]/(1+focus*P[0])),lamp=x(2*Math.tan(.58/2));
+ const contact=c===focus/3&&h===focus/2;
+ const rows=(selected.rows||[]).map(([a,p])=>{
+   const d=2/(1+focus*sin(a)*cos(p));
+   return [d*sin(a)*sin(p),d*cos(a),focus*sin(a)*cos(p)];
+ });
+ // Separate the distant side of the same closed surface from the two
+ // local tips. No line joins the cut edges of this cropped view.
+ const arcs=[];let prev=false;
+ for(const [s,r,X] of rows){
+   if(X<.62){prev=false;continue}
+   if(!prev)arcs.push([]);
+   arcs.at(-1).push([s,r]);prev=true;
+ }
+ const rings=arcs.map(arc=>arc.slice().sort((a,b)=>a[0]-b[0]));
+ for(const arc of rings){
+   g.beginPath();
+   for(const [s,r] of arc)g.lineTo(x(s),y(r));
+   for(const [s,r] of arc.slice().reverse())g.lineTo(x(s),y(-r));
+   g.closePath();g.fillStyle='#16414b';g.fill();
+   for(const sign of [-1,1]){
+     g.beginPath();for(const [s,r] of arc)g.lineTo(x(s),y(sign*r));
+     g.strokeStyle=teal;g.lineWidth=3;g.stroke();
+   }
+ }
+ const through=selected.type==='torus';
+ const near=rings.flat().filter(([s])=>s<0).map(([s])=>x(s));
+ const stop=through?lamp:contact?w/2:lesson===3?Math.min(w/2,...near):Math.max(eye,...near);
+ g.setLineDash([4,5]);line([eye,mid],[stop,mid],'#f6cf80',1.6);g.setLineDash([]);
+ if(lesson!==3){
+   dot([lamp,mid],w<300?4:6,'white');
+   label('Beacon',Math.min(w-26,lamp),mid+24,'#e9f3f9');
+ }
+ if(contact)dot([w/2,mid],5,red);
+ if(through&&lesson!==3){
+   const r=2*Math.tan((PI/2-selected.rows[0][0])/2);
+   for(const s of [-1,1])dot([w/2,y(s*r)],3.6,'#ffffff');
+ }
+ dot([eye,mid],6,gold);
+ for(const m of [-1,1])line([eye+16,mid],[eye+10,mid+m*4],gold,2);
+ label('You',eye,mid-15,gold);
+ label(lesson===3?(contact?'One point':'A closed surface'):through?'Passage open':contact?'Tips touching':'Two closed tips',w/2,H-13,'#b8e8dd');
+}
+const lessons=[
+ ['Can you see the white beacon?', 'The left picture cuts a tube lengthwise. You’re the gold dot, looking right. The right picture is your view from inside. Press Change layer and watch for the white light.', 'Change layer', ['Two tips','Touching','Open'], 'Fly through →'],
+ ['What moves when you fly?', 'The opening stays the same size. Move the gold eye toward the beacon. Compare the width of the passage in the side cut with what you see from inside.', 'Move eye', ['Approach','At the neck','Beyond'], 'Move the slice →'],
+ ['Can the opening close and come back?', 'Keep one layer fixed. Now slide your entire three-dimensional world through the fourth dimension. Watch the same opening from the same direction.', 'Move slice', ['Below','At the pinch','Above'], 'Visit the minimum →'],
+ ['Where does a new leaf begin?', 'At the other singularity, start with the lowest possible level. Raise it a little. The side cut shows a closed outline, and the view from your eye shows the surface it encloses.', 'Raise level', ['Point','Small sphere','Larger sphere'], 'Free exploration →']
+];
+function explain(){
+ const half=step===500,left=step<500;
+ const texts=[
+  ['The near tip blocks your view. The far tip belongs to the same surface, which joins up outside this close-up.', 'The two tips meet at one point. There is still no opening with room to pass through.', 'A passage joins the two sides. Light from the beacon can now reach your eye. This is the view we’ll fly through.'],
+  ['Watch the eye approach the narrowest part. The opening looks bigger as you get closer.', 'You’re in the narrowest ring. Its walls are beside you now. The beacon is straight ahead.', 'The narrowest part is behind you. Only your position changed. The surface and the slice stayed still.'],
+  ['You’re looking through a hole in a cross-section of one fixed layer. Move the slice closer to the pinch.', 'The hole closes in this slice. Keep going. Will the tips stay separate, or will the hole return?', 'The opening returns. In step 1 we chose different layers. This time we saw different cuts of the same layer.'],
+  ['At the minimum the entire level is one coral point. There is no smaller level in this cap.', 'A small surface now encloses the point. The teal outline on the left is a cut through that surface.', 'The full leaf is a three-sphere. Your three-dimensional world cuts it in a two-sphere, like the surface of a ball.']
+ ];
+ const msg=lesson===3&&step>0?texts[3][step<=500?1:2]:texts[lesson][half?1:left?0:2];
+ if($('result').textContent!==msg)$('result').textContent=msg;
+ $('progressText').textContent=lesson===1?Math.round(step/10)+'%':lesson===2?'h = '+h.toFixed(3):'c = '+$('cOut').textContent;
+ stages.forEach((b,i)=>b.setAttribute('aria-pressed',String(step===500*i)));
+}
+function advance(v){
+ step=clamp(Math.round(v),0,1000);scrub.value=step;
+ const t=step/1000;
+ let level=lesson===0?(t<=.5?975+50*t:1000+160*(t-.5)):lesson===1?1080:lesson===2?1000:-1000+30*t;
+ $('height').value=lesson===2?Math.round(340+320*t):500*focus;
+ $('level').value=Math.round(level);
+ if(lesson===0&&step!==500&&+$('level').value===1000)$('level').value=step<500?999:1001;
+ if(lesson===3&&step>0&&+$('level').value===-1000)$('level').value=-999;
+ if(lesson===2&&step!==500&&+$('height').value===500)$('height').value=step<500?499:501;
+ const d=lesson===1?.52*(1-2*t)*(t>.5?.65:1):.52;
+ P=[focus*cos(d),-sin(d),0,0];F=[focus*sin(d),cos(d),0,0];R=[0,0,0,1];U=[0,0,1,0];look=tilt=0;
+ if(lesson===1&&c===.36&&h===.5)draw();else rebuild();
+ explain();
+}
+function halt(){
+ cancelAnimationFrame(run);run=0;
+ action.textContent=step===1000?'Replay':step===500?'Continue':lessons[lesson][2];
+}
+function choose(i){
+ pause();halt();
+ guided=i!==4;
+ document.body.classList.toggle('tour',guided);
+ if(!guided){
+   $('context').checked=$('open').checked=true;
+   const side=focus,oldHeight=$('height').value,oldLevel=$('level').value;
+   select(side);
+   if(profileReady){$('height').value=oldHeight;$('level').value=oldLevel;rebuild()}
+   resize();return;
+ }
+ lesson=i;focus=i===3?-1:1;
+ const [title,task,button,names,next]=lessons[i];
+ $('question').textContent=title;$('task').textContent=task;
+ $('nextLesson').textContent=next;action.textContent=button;
+ scrub.setAttribute('aria-label',button);
+ stages.forEach((b,j)=>b.textContent=names[j]);
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ advance(0);profileReady=true;resize();
+}
+tabs.forEach((b,i)=>b.onclick=()=>choose(i));
+$('resume').onclick=()=>{
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ choose(lesson);
+};
+$('openLab').onclick=()=>choose(4);
+$('nextLesson').onclick=()=>choose(lesson+1);
+stages.forEach((b,i)=>b.onclick=()=>{advance(500*i);halt()});
+scrub.oninput=()=>{advance(+scrub.value);halt()};
+action.onclick=()=>{
+ if(run)return halt();
+ const initial=step===1000?0:step,end=initial<500?500:1000,start=performance.now();
+ action.textContent='Pause';
+ function animate(now){
+   advance(Math.min(end,initial+(now-start)/7));
+   if(step>=end)halt();else run=requestAnimationFrame(animate);
+ }
+ run=requestAnimationFrame(animate);
+};
+addEventListener('blur',halt);
+
+// A lower-dimensional slice one can inspect independently of the flight.
+function ballCut(){
+ const {g,w,H,line,dot}=context('ballCut'),v=+$('cutHeight').value/100;
+ if(!w)return;
+ const a=w*.25,b=w*.75,Y=H*.55,r=Math.min(H*.34,w*.173),q=Math.sqrt(Math.max(0,1-v*v)),y=Y-r*v;
+ function oval(x,y,R,h,fill,stroke){
+   g.beginPath();g.ellipse(x,y,R,h,0,0,T);g.fillStyle=fill;g.fill();g.lineWidth=2;g.strokeStyle=stroke;g.stroke();
+ }
+ const ink='#143637',green='#00786b';
+ g.fillStyle=ink;g.textAlign='center';g.font='600 '+(w<420?11:14)+'px system-ui';g.fillText('Ball from outside',a,18);g.fillText('View in the sheet',b,18);
+ oval(a,Y,r,r,'#b8d9ce','#5e867d');
+ oval(a,Y,r,.18*r,'transparent','#95b9af');
+ const depth=.19*r;
+ g.beginPath();
+ for(const [x,z] of [[-1.35,1],[-1,-1],[1.35,-1],[1,1]])g.lineTo(a+x*r,y+z*depth);
+ g.closePath();g.fillStyle='#fff9e1b5';g.fill();g.strokeStyle='#bc8841';g.lineWidth=1.3;g.stroke();
+ if(q>0){
+   oval(a,y,r*q,r*q*.18,'#48ceb093',green);
+   oval(b,Y,r*q,r*q,'#83d2c164',green);
+ }else if(Math.abs(v)===1){dot([a,y],3,green);dot([b,Y],3,green)}
+ else {g.fillStyle=ink;g.fillText('Empty',b,Y)}
+ $('cutResult').textContent=q>0?'Radius '+q.toFixed(2):Math.abs(v)===1?'One point':'No intersection';
+}
+$('cutHeight').oninput=ballCut;
+new ResizeObserver(ballCut).observe($('ballCut'));
+addEventListener('hashchange',()=>{
+ if(location.hash==='#lab'&&guided)choose(4);
+ else if(!location.hash&&!guided)choose(lesson);
+});
+choose(location.hash==='#lab'?4:0);
 const observer=new ResizeObserver(resize);
 for(const cv of [sky,$('model'),$('overview')])observer.observe(cv);
 })();
