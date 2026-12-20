@@ -28,6 +28,7 @@ function flightModel(mode,a,b,h){
 function draw(){
  const t=+$('flight').value/1000,a=+$('spin').value*rad,h=+$('heading').value*rad;
  const three=mode===2,b=three?+$('spin2').value*rad:0;
+ if(three)$('continue').href='frames.html?'+new URLSearchParams({a:$('spin').value,b:$('spin2').value,h:$('heading').value,time:Math.round(250*t)});
  const {path,vectors}=flightModel(mode,a,b,h),arrows=vectors(t);
  for(const [id,value] of [['single',0],['equal',145],['unequal',65]]){
   $(id).setAttribute('aria-pressed',+$('spin').value===145&&+$('spin2').value===value);
@@ -141,7 +142,7 @@ function select(i){
  mode=i;
  for(const id of ['fixed','rider'])$(id).classList.toggle('rotatable',i===2);
  worlds.forEach((id,k)=>$(id).setAttribute('aria-pressed',i===k));
- for(const id of ['experiments','mapKey','w0','w1','second'])$(id).hidden=i!==2;
+ for(const id of ['experiments','mapKey','long','w0','w1','second'])$(id).hidden=i!==2;
  $('intro').textContent=[intro,'Launch from the north pole along a great circle. The ground rotates underneath the glider. Compare the same flight in two frames.','A point on S³ has four coordinates. Now the ground can turn in two independent planes, xy and zw. Follow the gold glider while the coral spoke turns underneath it.'][i];
  draw();
 }

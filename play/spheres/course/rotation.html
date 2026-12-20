@@ -40,8 +40,8 @@ button[aria-pressed=true]{color:white;background:var(--ink)}
 #pair .meter i:first-child{right:105%}#pair .meter i:last-child{left:105%}
 #experiments button[aria-pressed=true]{background:#146967;color:white}
 @media(max-width:640px){#arrows{font-size:12px;gap:6px 9px}#arrows output{font-size:12px}#pair .meter{font-size:12px;min-height:0}#settings{gap:10px}.steps button,#experiments button{font-size:13px;padding:7px 9px}}
-</style><script defer src="rotation.js?v=double"></script></head>
-<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="slices.html">Cut a sphere →</a></nav></header>
+</style><script defer src="rotation.js?v=long"></script></head>
+<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="frames.html">Long flight →</a><a href="slices.html">Cut a sphere →</a></nav></header>
 <main><small class="eyebrow">Visual warm-up · Rotating frames</small>
 <h1>Who turned?</h1>
 <p class="lead" id="intro">Launch a glider from the center of a spinning disk. It coasts without friction. A friend rides on the disk and marks the glider’s position as it passes. What shape will those marks make?</p>
@@ -59,7 +59,7 @@ button[aria-pressed=true]{color:white;background:var(--ink)}
 <div class="controls"><button id="go">Play</button><input id="flight" type="range" min="0" max="1000" value="660" aria-label="Flight time"><output id="elapsed"></output><button id="reset">Restart</button></div></div>
 <div id="settings"><label>xy spin <input type="range" id="spin" min="-300" max="300" step="5" value="145"><output id="angle"></output></label><label id="second" hidden>zw spin <input type="range" id="spin2" min="-300" max="300" step="5" value="145"><output id="angle2"></output></label><label>Heading <input type="range" id="heading" min="-180" max="180" step="5" value="0"><output id="bearing"></output></label></div>
 <p id="note" class="prompt"></p>
-<p id="mapKey" hidden>Each ball shows x, y and z. The gold dot below each ball tracks w from −1 to +1. The white ring marks the original launch site on the moving ground. A point with w = 0 is on the ball’s outer sphere. Positive and negative w can project to the same spot. Drag either ball to turn both cameras.</p>
+<p id="long" hidden><a id="continue" href="frames.html">Continue this flight through the two balls and Hopf fibers →</a></p><p id="mapKey" hidden>Each ball shows x, y and z. The gold dot below each ball tracks w from −1 to +1. The white ring marks the original launch site on the moving ground. A point with w = 0 is on the ball’s outer sphere. Positive and negative w can project to the same spot. Drag either ball to turn both cameras.</p>
 <p id="read"></p>
 <section class="path" id="guide"><article><h3>Why does a straight flight bend?</h3>
 <p>On the disk, imagine tossing a puck straight out from the center. As it coasts, the floor turns underneath it. Your friend on the floor sees the puck slip sideways. Check the coral spoke to see which way the floor turns.</p>
