@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<title>Two singularities · Flight through S⁴</title>
+<style>
+body{width:min(95%,1260px);padding-bottom:60px}main{padding-top:22px}
+h1{margin:6px 0 10px}p{max-width:84ch;margin:8px 0 16px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+button[aria-pressed=true],#movie{background:var(--ink);color:white}
+#deck{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);margin:12px 0;border-radius:15px;overflow:hidden;background:#071827;color:#ebf7f4}
+#deck:fullscreen{margin:0;border-radius:0;overflow:auto}
+#inside{position:relative;min-width:0;min-height:450px}
+canvas{display:block;width:100%;touch-action:none}#sky,#model{cursor:grab}#sky:active,#model:active{cursor:grabbing}
+#sky{position:absolute;inset:0;height:100%}
+aside{background:#102b38;min-width:0;padding:12px;display:flex;flex-direction:column}
+#model{height:clamp(225px,20vw,288px);flex:1}
+#overview{width:43%;aspect-ratio:1}#smallmap{display:flex;align-items:center;gap:12px;border-top:1px solid #3b5967;padding-top:7px}
+#stats{color:#bde4e3;font:13px/1.7 var(--mono);white-space:pre}
+#deck button,.hud span{color:white;background:#051524df;border-radius:6px;padding:6px 9px}
+#deck button{pointer-events:auto;font-size:13px;min-height:32px;border-color:#608d94}
+.hud{position:absolute;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:5px;font:13px var(--mono);pointer-events:none}
+#top{top:12px}#bottom{bottom:12px}#top #status{color:#ffcd71}
+#aim{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #fff;box-shadow:0 0 3px #07212d;width:9px;height:9px;pointer-events:none}
+#err{position:absolute;top:30%;left:10%}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+fieldset{border:1px solid #bbcfc7;border-radius:12px;padding:8px 14px 13px;min-width:0}
+legend{padding:0 5px;font-weight:600}output{font:14px var(--mono);color:var(--teal)}
+input[type=range]{width:100%;margin:9px 0 5px;accent-color:var(--teal)}
+#note{background:#e4eee7;max-width:none;padding:14px;border-radius:12px;margin:13px 0}
+#keys button{touch-action:none;user-select:none}
+#more{max-width:84ch}h2{margin:24px 0 11px}summary{cursor:pointer;color:var(--teal);font-weight:600}
+@media(max-width:810px){
+ #deck{grid-template-columns:1fr}#inside{height:38vh;min-height:265px}
+ aside{display:grid;grid-template-columns:58% 42%;padding:8px}aside>.row{grid-column:1/-1}
+ #model{height:190px}#smallmap{flex-direction:column;border:none;gap:2px;text-align:center}
+ #overview{width:100px}#stats{font-size:11px}aside b{font-size:13px}
+ button,#deck button{font-size:12px;padding:5px 8px}header{flex-wrap:wrap;gap:6px}header nav{gap:12px}
+ #controls{grid-template-columns:1fr;gap:8px}.hud{left:6px;right:6px;font-size:11px}#deck:fullscreen #inside{height:56vh}
+}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="reeb-sphere.html">Fly through S³</a><a href="foliations.html#cap">Build the cap</a></nav></header>
+<main>
+<small>Singular Reeb model · The round four-sphere</small>
+<h1>Two singularities in S⁴</h1>
+<p>You’re flying in a round 3-sphere cut from S⁴. The teal surface is where a three-dimensional leaf meets your slice. Press <b>Play slice movie</b> and watch the opening ahead. What happens when you reach the pinch?</p>
+<div class="row spread"><div class="row" id="stops"><button>1 · Minimum</button><button>2 · Pinch</button></div>
+<div class="row"><label><input type="checkbox" id="open" checked> Open grid</label><label><input type="checkbox" id="context" checked> Surroundings</label><button id="reset">Reset</button></div></div>
+<div id="deck">
+<div id="inside"><canvas id="sky" tabindex="0" aria-label="First-person view in a moving spherical slice of the four-sphere. Drag to look around."></canvas>
+<div id="aim"></div><div id="top" class="hud"><span id="status"></span><button id="axis">Look down passage</button><button id="expand">Expand</button></div>
+<div id="bottom" class="hud"><button id="flight">Fly forward</button><span id="heightText"></span><button id="home">Return to view</button></div>
+<p hidden id="err">The first-person view needs WebGL 2. The maps still work.</p></div>
+<aside><div class="row spread"><b id="modelTitle">Near the pinch</b><button id="turn">Reset map</button></div>
+<canvas id="model" aria-label="Local three-dimensional wireframe with your eye and heading. Drag to rotate."></canvas>
+<div id="smallmap"><canvas id="overview" aria-label="Entire slice with disk angle suppressed. Gold marks your eye."></canvas>
+<div><b>Whole slice</b><div id="stats"></div></div></div>
+</aside></div>
+<div id="controls">
+<fieldset><legend>Slice height in S⁴　<output id="hOut"></output></legend>
+<input type="range" id="height" min="-680" max="680" step="1" aria-label="Height of spherical slice">
+<div class="row spread"><button id="movie">Play slice movie</button><button id="event">At singularity</button><label><input type="checkbox" id="near" checked> Close-up</label></div>
+</fieldset>
+<fieldset><legend>Leaf level in the cap　<output id="cOut"></output></legend>
+<input type="range" id="level" min="-1000" max="2400" step="1" aria-label="Level of highlighted leaf">
+<div class="row spread" id="levels"><button>Before</button><button>Critical</button><button>After</button></div>
+</fieldset></div>
+<p id="note"></p>
+<div id="keys" class="row"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
+<div id="more">
+<p>Drag the sky to look around. Fly with <b>W A S D</b> and rise or sink with <b>R F</b>. You can fly while the slice moves. The gold dot is your eye and the white arrow shows your heading. Drag the upper map to rotate the local view. <b>Return to view</b> brings you back to the featured point.</p>
+<h2>Two ways to move</h2>
+<p><b>Change height h</b> to carry your whole 3D world through the fourth dimension. The movie pauses at the special slice. Uncheck Close-up to sweep through both critical heights. You can hold the leaf level fixed and slice the very same leaf many ways.</p>
+<p><b>Change level c</b> to choose a different leaf in the cap. With the height fixed at the pinch, try Before, Critical and After. The two tips meet, then a passage opens between them. Press <b>Look down passage</b>, then <b>Fly forward</b> to see the opening from inside. The surfaces are guides you can move through.</p>
+<p><b>At the minimum</b> the special level is just a point. The movie initially follows a nearby regular leaf so you can see a little sphere appear, grow, and disappear. At the pause, switch to Critical and back to After.</p>
+<h2>Why these two points?</h2>
+<p>The four-sphere splits into D³ × S¹ and S² × D². A Reeb component fills the first region. Its leaves wind toward the shared wall S² × S¹. In the second region, the cap, we take levels of f = |u|² + (1 − |u|²) z/3, where z is height on the unit two-sphere and u lies in a unit disk.</p>
+<p>At the south pole and u = 0, f has a minimum. A nearby level is a small S³. At the north pole and u = 0, two directions bend up and two bend down. This index-two critical point changes the full leaf from S³ to S² × S¹. In the special 3D slice, its singular level looks like two cones meeting at their tips.</p>
+<p>These are singularities of this particular foliation. The standard round S⁴ stays smooth everywhere. <a href="foliations.html#cap">See the filling and its two critical levels.</a></p>
+<details><summary>Read the maps and check the geometry</summary>
+<p>The sky uses the round metric of the slice. The upper map is a local stereographic projection centered on the selected pole’s direction. The lower disk shows all of the slice with the angle of u suppressed. Each interior point represents a circle. Along the outer rim that circle shrinks to a point. The gold inner circle is the shared wall. In this lower disk the cap is the annulus outside the circle and the Reeb region fills its interior. Amber marks a sample of the spiral side, blue marks a reference level in the cap, and coral marks an actual critical point only when it lies in the slice.</p>
+<p>Write a point on unit S⁴ as (X,Y,Z,U,V). Put h = (√3 X + Z)/2 and x = (−X + √3 Z)/2. At fixed h, (x,Y,U,V) has length ρ = √(1 − h²). The tilt puts the south and north singularities at h = −½ and +½. The displayed range −0.68 ≤ h ≤ 0.68 keeps both regions in the slice. On the cap, u = √2 (U,V) and z = Z / √(1 − U² − V²). For each angular direction in the x,Y plane the app solves f = c for U² + V². The other region shows three turns of one Reeb leaf starting where that slice reaches it.</p>
+<p>Free movement follows great circles with parallel transport in each slice. Moving h keeps your normalized position and frame in the four slice coordinates. The marked points have visual size so you can find them. Open grid removes parts of the drawing to expose deeper layers.</p>
+</details></div></main>
+<script src="strand-depth.js"></script><script src="reeb-four.js"></script></body></html>
