@@ -1,6 +1,14 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),m=buildBridge(),{steps,items,frames}=movie(m);
+let tracking=false;
+const overview=fillingMap($('map'),m,{steps,items,frames},id=>{
+ stop();
+ const item=items[id];
+ if(item.dies)jump(item.dies-1,item.removedBy,0);
+ else if(item.born)jump(item.born-1,item.facet,1);
+ else itemInfo(id);
+},()=>tracking);
 const parts=['H₂H₃σ','H₂B₃','−H₃B₂','K(a) × P₆B','6 A × K(b)','2 L₃(a) × P₃L₂(b)','−3 L₂(a) × P₂L₃(b)'];
 const ids=[0,1,2,3,4],colorIn=['#ff9357','#ffc08b','#eb7049','#ffd09c'],colorOut=['#56ebbc','#6ecbff','#39c5bf','#96fada'];
 const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]);
@@ -98,7 +106,7 @@ const viewer=spatial($('view'),paint);
 function home(){viewer?.view(.04,.41,2.05);viewer?.draw()}
 function showLabels(on){
  $('labels').hidden=!on;
- $('guide').hidden=on;
+ $('analogy').hidden=on;
  $('mode').textContent=on?'← Back to the picture guide':'Inspect signed tetrahedra →';
  $('mode').setAttribute('aria-expanded',on);
 }
@@ -118,7 +126,7 @@ function itemInfo(id){
 }
 function selectFace(i){
  stop();
- const s=steps[index];focus=i;
+ const s=steps[index];focus=i;phase='';
  u=s.I.includes(i)?0:1;
  refresh();itemInfo(s.faces[i].index);
 }
@@ -126,6 +134,13 @@ function faces(){
  const s=steps[index];
  $('simplex').textContent=label(s.term);
  $('stepNo').textContent='Move '+(index+1)+' / '+steps.length;
+ $('thread').replaceChildren('Where do the new pieces go? ');
+ for(const j of s.J){
+   const o=items[s.faces[j].index],b=document.createElement('button');
+   b.textContent='#'+(o.index+1)+' → '+(o.dies?'move '+o.dies:'finish');
+   b.onclick=()=>o.dies?jump(o.dies-1,o.removedBy,0):jump(index,j,1);
+   $('thread').append(b);
+ }
  $('film').value=index+1;$('prev').disabled=!index;$('next').disabled=index===steps.length-1;
  $('faces').replaceChildren();
  for(const i of [...s.I,...s.J]){
@@ -147,7 +162,9 @@ function refresh(){
  $('clear').hidden=focus===-1;
  for(const b of $('faces').children)b.setAttribute('aria-pressed',String(+b.dataset.i===focus));
  if(phase!==now){
-   phase=now;
+   phase=now;overview(index,after,focus);
+   if(!tracking)$('traceNote').textContent='Try five moves. Watch #136 appear in move 1, wait through three swaps, then cancel in move 5.';
+   if(tracking)$('traceNote').textContent=index===0&&!after?'Two orange tetrahedra will be replaced by three. Watch for the white ring.':index===4?(after?'#136 has cancelled. The two gold boundary faces remain.':'Now #136 is orange. Move 5 removes it.'):'The white ring marks #136. It stays put as other pieces change.';
    $('guide').dataset.phase=now;
    for(const [key,state] of [['in','before'],['mid','middle'],['out','after']])
      $(key).setAttribute('aria-pressed',state===now);
@@ -162,7 +179,7 @@ function refresh(){
    $('guideText').textContent=guides[s.I.length]+(apart?' Turn off “Separate pieces” to see the shared parts.':' The same '+s.I.length*s.J.length+' triangles stay on the outside.');
    const shape=['','a point','an edge','a triangle','a tetrahedron'];
    const before=frames[index].length;
-   $('phase').textContent=middle?'Inside the 4-simplex':(after?'After · '+s.J.length+' added':'Before · '+s.I.length+' to remove');
+   $('phase').textContent=focus>=0?'Selected tetrahedron #'+(s.faces[focus].index+1):middle?'Inside the 4-simplex':(after?'After · '+s.J.length+' added':'Before · '+s.I.length+' to remove');
    $('explain').textContent=middle?
      'The gold point sweeps from the center of '+shape[s.J.length]+' to the center of '+shape[s.I.length]+'. The cut now consists of '+s.I.length*s.J.length+' small tetrahedra. Its outer triangles stay fixed.':
      ((after?s.J:s.I).length===1?'A single tetrahedron fills this region':(after?'The new tetrahedra meet along ':'The old tetrahedra meet along ')+shape[after?s.I.length:s.J.length])+'. Remove '+s.I.length+' and add '+s.J.length+'. The filling goes from '+before+' to '+s.total+' tetrahedra. The torus boundary stays fixed.';
@@ -203,6 +220,12 @@ function watch(id){
  meeting(start);
 }
 function stop(){
+ if(tracking){
+  tracking=false;
+  $('follow').textContent='Follow #136';
+  $('traceNote').textContent=index===4&&u>=.78?'#136 has cancelled. The two gold boundary faces remain.':'Replay moves 1–5 to trace the white ring.';
+  overview(index,u>=.78,focus);
+ }
  if(pairTime!==null){pairTime=null;phase='';refresh()}
  cancelAnimationFrame(raf);raf=0;$('play').textContent=u===1?'Replay move':'Play one move';$('run').textContent='Play sequence';
 }
@@ -220,17 +243,21 @@ function play(all){
  function animate(now){
    const dt=Math.max(0,Math.min(.12,(now-last)/1000));last=now;
    if(u===1){
-     if(!seq||index===steps.length-1)return stop();
+     if(!seq||index===steps.length-1||(tracking&&index===4))return stop();
      index++;u=0;layout=positions(steps[index]);faces();
    }
-   u=Math.min(1,u+dt/(seq?Number($('speed').value):4.4));
+   u=Math.min(1,u+dt/(tracking?2.3:seq?Number($('speed').value):4.4));
    refresh();raf=requestAnimationFrame(animate);
  }
  raf=requestAnimationFrame(animate);
 }
+$('follow').onclick=()=>{
+ if(tracking)return stop();
+ $('reset').click();tracking=true;$('follow').textContent='Stop tracing';play(true);
+};
 $('play').onclick=()=>play(false);$('run').onclick=()=>play(true);
 $('film').oninput=e=>jump(+e.target.value-1);
-$('time').oninput=e=>{stop();focus=-1;u=+e.target.value/1000;refresh()};
+$('time').oninput=e=>{stop();if(focus>=0)phase='';focus=-1;u=+e.target.value/1000;refresh()};
 $('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 $('reset').onclick=()=>{showLabels(false);apart=false;$('separate').setAttribute('aria-pressed',false);jump(0);home()};$('home').onclick=home;
 $('find').onchange=e=>{

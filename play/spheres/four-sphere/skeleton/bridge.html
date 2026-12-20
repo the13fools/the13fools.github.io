@@ -59,23 +59,44 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
 #guide[data-phase=before] .old,#guide[data-phase=after] .new,#guide[data-phase=middle] g{opacity:1}
 #movie button[aria-pressed=true]{background:var(--teal)}
 @media(max-width:850px){#stage{grid-row:1}#movie{margin-bottom:12px}#guide svg{max-width:240px}}
+#deck{grid-template-columns:1fr 1fr}
+#deck aside{grid-column:1/-1;padding:10px 16px}
+#deck #mode{margin:0;width:auto;float:right}
+#analogy{margin:4px 0}#analogy summary{color:#c6e8e6}
+#guide{max-width:560px;margin:auto;clear:both}
+#labels{clear:both;padding-top:10px}
+#overview{min-width:0;padding:14px;background:#102c39;align-self:center}
+#overview small{color:#99cfcf}#map{width:100%;display:block;cursor:pointer}
+#mapInfo{color:#bde1e4;font:14px var(--mono)}
+#trace{font-size:15px;margin:0 0 10px}#traceNote{flex:1;min-width:190px}
+#sweep{background:#def0e9;padding:10px;border-radius:9px;margin-bottom:12px}
+#run{background:var(--teal);color:white}#film{flex:1;min-width:100px}
+@media(max-width:850px){#deck{grid-template-columns:1fr}#stage{grid-row:2;min-height:260px;height:33vh}
+#overview{padding:8px}#map{max-width:390px;margin:auto}#deck #mode{float:none}#sweep label{font-size:13px}}
 </style></head>
 <body><header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="analytic.html">The torus filling</a><a href="#proof">Construction</a><a href="#verify">Data</a></nav></header>
 <main>
 <small>Geometry lab · The 4-chain movie</small>
 <h1>Same boundary, different filling</h1>
 <p>We have two recipes for filling the same torus. One uses 135 tetrahedra, the other 75. Can we change one recipe into the other, a few pieces at a time, without changing the boundary?</p>
-<p><b>Try one swap.</b> Press <b>After</b> and look for the gold line connecting the tips. Switch back to <b>Before</b> to find the triangle it replaces. You’re looking at just the part that changes.</p>
+<p>Press <b>Play sequence</b>. Each dot is a tetrahedron. Lines pair matching triangle faces. Watch the orange dots leave and green ones arrive. The two gold triangles are the torus boundary.</p>
+<div class="row" id="trace"><button id="follow">Follow #136</button><span id="traceNote">Try five moves. Watch #136 appear in move 1, wait through three swaps, then cancel in move 5.</span></div>
+<div class="row" id="sweep"><button id="run">Play sequence</button><input type="range" min="1" max="328" id="film" value="1" aria-label="Move number"><label>Speed <select id="speed"><option value="2.8" selected>Slow</option><option value="1.1">Normal</option><option value=".15">Fast</option></select></label></div>
 <div class="row apart"><div class="row"><button id="prev">← Previous</button><strong id="stepNo"></strong><button id="next">Next →</button></div>
 <div class="row"><label for="find">Find a move</label><select id="find"><option value="">Choose type</option><option value="1">1 → 4</option><option value="2">2 → 3</option><option value="3">3 → 2</option><option value="4">4 → 1</option></select><button id="reset">Restart</button></div></div>
 <div id="movie"><button id="play">Play one move</button><input type="range" min="0" max="1000" id="time" value="0" aria-label="Slice within this 4-simplex"><div class="row"><button id="in">Before</button><button id="mid">Middle</button><button id="out">After</button></div></div>
 <div id="deck">
+<div id="overview">
+<div class="row apart"><b>Whole filling</b><small>Face connections</small></div>
+<canvas id="map" aria-label="Face adjacency of the entire filling. Pick a dot to inspect its history."></canvas>
+<div id="mapInfo"></div></div>
 <div id="stage">
 <canvas id="view" aria-label="Rotatable local piecewise-linear slice of a four-simplex"></canvas>
 <div class="hud row apart" id="hud"><span id="phase"></span><button id="home">Reset view</button></div>
 <div class="hud row apart" id="foot"><span>Drag to rotate</span><button id="separate" aria-pressed="false">Separate pieces</button></div>
 </div>
-<aside>
+<aside><button id="mode" aria-expanded="false" aria-controls="labels">Inspect signed tetrahedra →</button>
+<details id="analogy"><summary>How does a single swap work?</summary>
 <div id="guide">
 <h3>First, imagine a square</h3>
 <p>Each diagonal divides it into two triangles. Swap the diagonal. All four sides stay put.</p>
@@ -89,29 +110,31 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
 <text x="224" y="116" fill="white" text-anchor="middle">After</text></g></svg>
 <h3 id="swap"></h3><p id="guideText"></p>
 </div>
-<div id="labels" hidden>
+</details><div id="labels" hidden>
 <h3>One 4-simplex, five faces</h3>
 <output id="simplex"></output>
 <p id="hint">Select an orange row to see its opposite sign.</p>
 <div id="faces"></div>
 <div id="detail"><p id="why"></p><div class="row"><button id="match" hidden>Watch cancellation</button><button id="source">Go to birth</button><button id="death">Go to cancellation</button><button id="clear">Show all</button></div></div>
 </div>
-<button id="mode" aria-expanded="false" aria-controls="labels">Inspect signed tetrahedra →</button>
 </aside></div>
+<div class="row" id="thread"></div>
 <p id="explain" aria-live="polite"></p>
+<p><b>Follow a piece.</b> Pick a dot to jump to its removal, or to its birth if it survives. The buttons above follow the outputs of the current swap to their next use. The 3D close-up shows only the current swap. The map waits for the swap to finish, then updates the connections.</p>
+<details><summary>Why a map instead of a solid doughnut?</summary><p>The filling is a signed sum of tetrahedra with labeled faces. It gives no unique positions in space. We pair equal triangle labels with opposite signs, reserving the two boundary faces. Repeated labels allow choices. The close-up shows the five faces of one abstract 4-simplex. Its inputs can be far apart or paired with other neighbors in this particular map. Each move carries these pairings along the triangular ridges of its 4-simplex. Surviving dots stay still. Short distances on this map have no geometric meaning. The data need not form a solid torus or even a manifold.</p></details>
 <h2>Where is the fourth dimension?</h2>
-<p>Think of a tetrahedron’s four triangular faces. Flatten two into the square above. The other two give the same square with the other diagonal. One solid accounts for both drawings.</p>
+<p>Think of a tetrahedron’s four triangular faces. Flatten two into the square in the single-swap guide. The other two give the same square with the other diagonal. One solid accounts for both drawings.</p>
 <p>Go up one dimension. A <b>4-simplex</b> has five tetrahedral faces. In move 1, two give the old filling of this little region and the remaining three give the new one. Choose <b>Middle</b> to see a cut between them. The movie uses a local model for each move, so the camera jumps to a fresh region at each step.</p>
 <p>All 328 signed 4-simplices together form the <b>4-chain</b>. To see why a tetrahedron disappears, open <b>Inspect signed tetrahedra</b>, pick a “Remove” row and press <b>Watch cancellation</b>. The same tetrahedron occurs twice with opposite signs.</p>
-<div id="sequence">
+<details><summary>Inspect every signed term</summary><div id="sequence">
 <div class="row apart"><h3>The whole chain</h3><span id="check">Checking boundaries…</span></div>
-<div class="row"><button id="run">Play sequence</button><input type="range" min="1" max="328" id="film" value="1" aria-label="Move number"><label>Speed <select id="speed"><option value="2.8">Slow</option><option selected value="1.1">Normal</option><option value=".15">Fast</option></select></label></div>
+
 <div class="row apart"><span>135 · C</span><b id="population"></b><span>C′ · 75</span></div>
 <div id="blocks"></div>
 <p>Each square stands for one signed tetrahedron in the current filling. Orange squares leave, green squares enter. Choose any square to find the move that created it or the one that removes it.</p>
 <div id="inspect"></div>
 </div>
-<div id="math">
+</details><div id="math">
 <h2>Follow a single cancellation</h2>
 <p>In move 1, select orange face f₀. The label −[2a|D2|b] is already in C. Subtracting the boundary of the first 4-simplex supplies +[2a|D2|b]. Click <b>Watch cancellation</b> to bring the identical shapes together. Their coefficients sum to zero. This close-up illustrates addition of signed terms. Return to <b>Play one move</b> for the actual slice.</p>
 <p>Here a and b translate a line, D2 and D3 dilate it, and (2a)D2 means double, then translate by 2a. The four entries between the brackets label the successive edges of a 4-simplex. Removing a vertex gives the three entries on one of its faces.</p>
@@ -141,5 +164,5 @@ summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
 <p><a href="bridge-data.json" download>Download the ordered chain and face matches</a> · <a href="verify-bridge.py" download>Independent Python checker</a> · <a href="affine-bridge.js">Construction code</a></p>
 <p>Save the two downloads together and run <code>python3 verify-bridge.py</code>. The checker reconstructs the two fillings, checks all 329 states and verifies the face pairings. The construction of W and the slice movie are our extension of the formulas in <a href="https://arxiv.org/html/2606.01017#S5">Kitano, Mitsumatsu and Morita, ``4–5</a>.</p>
 </div></main>
-<script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="affine-chain.js"></script><script src="affine-bridge.js"></script><script src="bridge.js?v=guide"></script>
+<script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="affine-chain.js"></script><script src="affine-bridge.js"></script><script src="filling-map.js"></script><script src="bridge.js?v=map"></script>
 </body></html>

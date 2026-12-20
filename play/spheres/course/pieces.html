@@ -3,18 +3,20 @@
 <link rel="icon" href="data:,"><title>Follow the pieces · Spheres &amp; Knots</title>
 <link rel="stylesheet" href="../gallery.css"><link rel="stylesheet" href="course.css">
 <link rel="stylesheet" href="slices.css">
-<script defer src="../khovanov/three.min.js"></script><script defer src="pieces.js"></script></head>
+<script defer src="../khovanov/three.min.js"></script><script defer src="pieces.js?v=context"></script></head>
 <body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="./">01 The core</a><a href="proof.html">02 The argument</a><a href="slices.html">03 Cuts</a><a aria-current="page" href="pieces.html">04 Pieces</a></nav></header>
 <main>
 <small class="eyebrow">04 / The labeled mesh</small>
-<h1>Where did the bridges go?</h1>
-<p class="lead">In the diagram, bridge B connects faces 15 and 35. Here it is a collection of 4,163 four-dimensional cells. Isolate B, turn the slice, then play the relaxation. Can you recognize it when the other pieces return?</p>
+<h1>Follow one bridge</h1>
+<p class="lead">In the construction, bridge B joins faces 15 and 35. Here it’s made of 4,163 four-dimensional cells. The gold patches are where the slice meets that bridge. Play the recording to follow them as the whole mesh relaxes.</p>
 <div class="steps" id="models"><button data-model="marked">E candidate</button><button data-model="plain">S⁴ · μ</button><button data-model="spin">S⁴ · μ + σ</button></div>
 <div class="lab">
 <div class="stage"><canvas id="cuts" class="solo" tabindex="0" aria-label="Section through the labeled four-dimensional mesh. Drag or use arrow keys to rotate."></canvas>
 <p id="state" role="status">Loading the slice…</p>
 <div class="controls"><button id="play" disabled>▶ Play</button><input type="range" id="frame" aria-label="Recorded snapshot" min="0" max="12" value="0"><output id="counter"></output><button id="reset">Reset view</button></div></div>
-<article><div id="parts" aria-label="Isolate a piece"></div><p id="pieceNote" class="prompt"></p>
+<article><div id="linkage" style="display:flex;align-items:center;gap:12px;margin:0 0 18px;font:600 19px Georgia;color:#185050"><span>Face 15</span><span style="text-align:center;flex:1;background:#ffda65;padding:10px;border-radius:18px">Bridge B</span><span>Face 35</span></div>
+<div class="steps" style="margin:0 0 16px"><button id="context">In place</button><button id="alone">Zoom to piece</button></div>
+<div id="parts" aria-label="Isolate a piece"></div><p id="pieceNote" class="prompt"></p>
 <div class="legend"><b>Bending term<output id="bend"></output></b><b>Mean ray hits<output id="hits"></output></b></div>
 <svg id="plot" viewBox="0 0 400 84" role="img" aria-label="Bending term at the thirteen recorded rounds"></svg>
 <p id="result"></p></article></div>
@@ -22,7 +24,7 @@
 <article><h3>Change the gluing</h3><p>Spin a trefoil knot around a circle to make a torus in the ordinary four-sphere. Remove its thickened neighborhood, T² × D². On the boundary, μ goes around the missing disk and σ follows the spin.</p><p>Filling along μ puts the tube back as it was. Filling along μ + σ adds a turn. In this example the turn extends over the outside by rotating along the spin as you travel around the meridian. Both give the ordinary sphere.</p></article>
 <article><h3>Look for overlapping layers</h3><p>Imagine looking in random directions from a point inside a round sphere. Each ray meets it once. More hits can indicate folds or concavity. The result depends on the chosen center.</p><p>At round 150 the two ordinary controls average about 1.07 and 1.31 hits. The candidate averages 4.84. Even the two ordinary examples end differently, so these runs give no evidence of a unique canonical shape.</p></article></div>
 <details><summary>How to read this experiment</summary>
-<p>Larch’s larger E candidate has 1,694 vertices and 64,238 cells. Its four bridges and four caps retain their piece labels. The image shows only their intersections with v ≈ 0.08 and w ≈ 0.14. A piece can be disconnected or missing in a slice. With all pieces visible the camera fits the first two rounds individually, then keeps a fixed scale. Isolated pieces are centered and fitted at every snapshot. Dragging rotates the picture in three dimensions.</p>
+<p>Larch’s larger E candidate has 1,694 vertices and 64,238 cells. Its four bridges and four caps retain their piece labels. The image shows only their intersections with v ≈ 0.08 and w ≈ 0.14. A piece can be disconnected or missing in a slice. With all pieces visible the camera fits the first two rounds individually, then keeps a fixed scale. In place mode draws the selected piece over a shaded silhouette, even through occluding layers. Zoomed pieces are centered and fitted at every snapshot. Dragging rotates the picture in three dimensions.</p>
 <p>Thirteen snapshots cover rounds 1 to 150. Each round allows 80 optimization iterations, then the refill’s elastic reference moves toward its current shape while preserving each cell’s reference volume. The core keeps its reference metric. Bending uses initial mass fractions scaled by current volume and enters the objective with weight 0.05. The graph shows the unweighted term over the entire mesh at equally spaced snapshot indices. Round intervals vary. These values are not directly comparable with the smaller, fixed-reference experiment.</p>
 <p>The controls have different triangulations. The radial diagnostic averages intersections with sampled rays from a volume centroid or a vertex mean, depending on how much signed volume survives. Neither a low score nor a simple outline establishes an embedding.</p></details>
 </section></main><footer><a href="slices.html">← Rotate the level</a><a href="../#construction">Back to the boundary map →</a></footer></body></html>

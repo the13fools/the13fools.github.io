@@ -31,7 +31,7 @@ const views=Array.from({length:3},()=>{
  scene.add(mesh);return {scene,mesh};
 });
 const cache={},buttons=[...document.querySelectorAll('#models button')];
-let focusCut=-1,active,data,drag,timer,turn=.34,tilt=.21;
+let focusCut=1,active,data,drag,timer,turn=.34,tilt=.21;
 function draw(){
  if(!data)return;
  const width=canvas.clientWidth/(focusCut<0?3:1),height=canvas.clientHeight;
@@ -101,16 +101,56 @@ function cut(f,p,h){
  g.computeVertexNormals();
  return g;
 }
+let scan=0,low=-1,high=1;
+function halt(){
+ cancelAnimationFrame(scan);scan=0;$('scan').textContent='Sweep';
+}
+function locator(p,h){
+ const c=$('plane').getContext('2d');
+ low=Infinity;high=-Infinity;
+ let span=1.1;
+ for(let j=0;j<p.length;j+=4){
+  low=Math.min(low,p[j+3]);high=Math.max(high,p[j+3]);
+  span=Math.max(span,Math.abs(p[j]),Math.abs(p[j+3]));
+ }
+ $('offset').min=Math.min(-120,Math.floor(low*100)-5,Math.floor(h*100));
+ $('offset').max=Math.max(120,Math.ceil(high*100)+5,Math.ceil(h*100));
+ const scale=227/Math.max(span,Math.abs(h)+(focusCut<0?.48:.03));
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,600,520);c.translate(300,260);
+ c.fillStyle='#91c8d2aa';
+ for(let j=0;j<p.length;j+=4){
+  c.beginPath();c.arc(p[j]*scale,-p[j+3]*scale,4,0,7);c.fill();
+ }
+ for(let j=0;j<3;j++)if(focusCut<0||j===focusCut){
+  c.fillStyle='#ffda78';c.fillRect(-258,-(h+.45*(j-1))*scale-2,516,4);
+ }
+}
+$('center').onclick=()=>{halt();$('offset').value=0;focusOn(1)};
+$('scan').onclick=()=>{
+ if(scan)return halt();
+ if(!data)return;
+ stop();focusOn(1);
+ const start=performance.now(),a=low-.03,b=high+.03;
+ function sweep(now){
+  const t=Math.min(1,(now-start)/7000);
+  $('offset').value=Math.round(100*(a+(b-a)*t));
+  update();
+  if(t<1)scan=requestAnimationFrame(sweep);else halt();
+ }
+ $('scan').textContent='Pause sweep';scan=requestAnimationFrame(sweep);
+};
 function update(){
  if(!data)return;
  const i=+slider.value,f=data[i],p=rotate(f),center=+$('offset').value/100;
  for(const k of ['x','y'])$(k+'Value').value=$(k).value+'°';
+ locator(p,center);
  $('offsetValue').value=center.toFixed(2);
  views.forEach(({mesh},j)=>{
   const h=center+(j-1)*.45;
   mesh.geometry.dispose();mesh.geometry=cut(f,p,h+2.17e-6);
   $('labels').children[j].textContent='w = '+h.toFixed(2)+(mesh.geometry.attributes.position.count?'':' · empty');
  });
+ $('state').textContent=views.every(({mesh},j)=>focusCut>=0&&j!==focusCut||!mesh.geometry.attributes.position.count)?'The cut missed the mesh. Press Center to bring it back.':'Drag to turn the surface · Warm colors mark higher y';
  $('counter').value=i+' / 20';
  const x=j=>48+20*j;
  let html=[100,95,90].map(k=>`<text x="5" y="${21+12*(100-k)}">${k}%</text><path stroke="#cedbd3" d="M48 ${16+12*(100-k)}h400"/>`).join('');
@@ -126,7 +166,7 @@ function update(){
  draw();
 }
 function stop(){clearInterval(timer);timer=null}
-play.onclick=()=>{
+play.onclick=()=>{halt();
  if(timer)stop();
  else{
   if(+slider.value===20)slider.value=0;
@@ -134,14 +174,14 @@ play.onclick=()=>{
  }
  update();
 };
-slider.oninput=()=>{stop();update()};
-for(const k of ['x','y','offset'])$(k).oninput=update;
+slider.oninput=()=>{halt();stop();update()};
+for(const k of ['x','y','offset'])$(k).oninput=()=>{halt();update()};
 function focusOn(k){
- focusCut=k;
+ halt();focusCut=k;
  document.querySelectorAll('#focus button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k+1));
  canvas.classList.toggle('solo',k>=0);
  [...$('labels').children].forEach((s,i)=>s.hidden=k>=0&&i!==k);
- draw();
+ update();
 }
 document.querySelectorAll('#focus button').forEach((b,i)=>b.onclick=()=>focusOn(i-1));
 $('zoom').oninput=draw;
@@ -159,17 +199,17 @@ canvas.onkeydown=e=>{
  if(!e.key.startsWith('Arrow'))return;
  e.preventDefault();turn+=.1*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));tilt+=.1*((e.key==='ArrowDown')-(e.key==='ArrowUp'));draw();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();update()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();stop();update()}});
 async function load(key){
- stop();active=key;data=null;play.disabled=true;
+ halt();stop();active=key;data=null;play.disabled=true;
  renderer.setScissorTest(false);renderer.clear();
  buttons.forEach(b=>b.setAttribute('aria-pressed',key===b.dataset.model));
  $('state').textContent='Loading level…';
  try{
   const frames=cache[key]??=await fetch(key+'.json').then(r=>r.json());
   if(key!==active)return;
-  data=frames;update();play.disabled=false;
-  $('state').textContent='Drag to turn the camera · Gold is higher in y';
+  data=frames;$('offset').value=key==='round'?-50:0;slider.value=0;update();play.disabled=false;
+
   $('hint').textContent={
    round:'Try moving the cuts. On a perfect sphere, equally spaced cuts on opposite sides of the center have equal radii.',
    stretched:'Pause at step 0. Rotate x into w by 90°. Where did the long axis go? Return to zero and press Play.',
@@ -178,4 +218,4 @@ async function load(key){
  }catch(err){if(key===active)$('state').textContent='Could not load the level. Select a model to retry.';console.error(err)}
 }
 buttons.forEach(b=>b.onclick=()=>load(b.dataset.model));
-load('round');
+focusOn(1);load('round');

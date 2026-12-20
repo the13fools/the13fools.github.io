@@ -47,7 +47,7 @@ function filter(){
   group.hidden=!group.querySelector('a:not([hidden])');
   group.open=!!q&&!group.hidden;
  }
- document.querySelector('.feature').hidden=!!q;
+ document.querySelector('.features').hidden=!!q;
  $('empty').hidden=groups.some(g=>!g.hidden);
 }
 $('search').oninput=filter;
