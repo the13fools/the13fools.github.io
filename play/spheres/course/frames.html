@@ -35,9 +35,12 @@ canvas{display:block;width:100%}#views canvas{height:clamp(265px,28vw,346px);tou
 #notes p{line-height:1.55}#notes details{margin:20px 0}
 #notes a{color:#006a69}#notes h2{margin-top:24px}
 @media(max-width:820px){#views,#instruments{grid-template-columns:1fr}#views canvas{height:235px}#views>div+div{border-top:1px solid #ffffff30}#views strong{font-size:20px}#knobs{gap:10px;font-size:14px}.controls{padding:9px}#views>div{padding:9px 0}.steps button{padding:7px}#knobs label{display:flex;flex-direction:column}.instrument h3{font-size:21px}}
+#experiment{border-radius:14px;background:#e9eef0;padding:12px 16px}
+#experiment p{margin:0 0 8px;line-height:1.45}#density{background:#102a35;border-radius:8px;height:70px}
+#experiment .steps{margin-bottom:0}#release{background:#153744;color:white}
 </style>
-<script defer src="transport.js"></script><script defer src="frames.js"></script></head>
-<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="rotation.html#s3">Coriolis</a><a href="#rod">Moving frames</a><a href="#rotor">Rotor</a></nav></header>
+<script defer src="transport.js"></script><script defer src="twist.js"></script><script defer src="frames.js?v=rod"></script></head>
+<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="rotation.html#s3">Coriolis</a><a href="#rod">Moving frames</a><a href="#rotor">Rotor</a><a href="compass.html">Compass →</a></nav></header>
 <main><small class="eyebrow">S³ · The rotating observer</small>
 <h1>Carry a ribbon around S³</h1>
 <p class="lead">The gold bead follows a great circle seen from a spinning world. Follow it across the seam between two balls. The same bead sits on the bright blue Hopf circle in the other picture.</p>
@@ -51,7 +54,12 @@ canvas{display:block;width:100%}#views canvas{height:clamp(265px,28vw,346px);tou
 </div>
 <div id="knobs"><label>xy spin <output id="aVal"></output><input type="range" id="a" min="-300" max="300" step="1" value="58"></label><label>zw spin <output id="bVal"></output><input type="range" id="b" min="-300" max="300" step="1" value="58"></label><label>Outside laps <output id="lapsVal"></output><input type="range" id="laps" min="1" max="12" value="4"></label></div>
 <p class="prompt">Spin is in degrees per quarter lap, as in the <a href="rotation.html#s3">short flight</a>. Drag either picture to turn it. The two balls share a camera. White seam marks can appear inside the outline because you’re looking through a transparent ball. Scroll over the fibers to zoom.</p>
-<div class="steps"><b>Ribbon</b><button id="bishop">Bishop</button><button id="frenet">Frenet–Serret</button><button id="material">Material</button><button id="off">Trail only</button><label><input id="all" type="checkbox" checked> All history</label></div>
+<div class="steps" id="twist-lab"><b>Ribbon</b><button id="bishop">Bishop</button><button id="frenet">Frenet–Serret</button><button id="material">Material</button><button id="elastic">Relax twist</button><button id="off">Trail only</button><label><input id="all" type="checkbox" checked> All history</label></div>
+<div id="experiment" hidden>
+<p>One full turn is squeezed into the first half of the ribbon. Both ends of this lap are clamped. Press <b>Release</b> to let the twist spread out. Scrub the flight time to follow the violet stripe. Each bar shows the twist in one segment, from start to finish.</p>
+<canvas id="density" width="1000" height="96" aria-label="Twist distribution along the first lap"></canvas>
+<div class="steps"><button id="release">Release</button><button id="squeeze">Reset twist</button><label><input id="soft" type="checkbox"> Softer gold section</label><output id="energy"></output></div>
+</div>
 <div id="instruments">
 <div class="instrument"><canvas id="dial" width="400" height="400" aria-label="Normal plane viewed along the tangent"></canvas><div><h3>Looking down the tangent</h3><p id="frameInfo"></p><output id="angle"></output><div><button id="framePlay">Play</button></div><label id="twistLabel" hidden>Twist per unit arc <output id="twistVal"></output><input id="twist" type="range" min="-180" max="180" value="45"></label></div></div>
 <div class="instrument"><canvas id="base" width="400" height="400" aria-label="Hopf base point in body coordinates"></canvas><div><h3>The Hopf base S²</h3><p id="physical"></p><output id="address"></output></div></div>
@@ -64,7 +72,10 @@ canvas{display:block;width:100%}#views canvas{height:clamp(265px,28vw,346px);tou
 <p>Imagine threading a painted wire through the bead. Its tangent tells you which way to go. You still have to choose which way the paint faces. Watch the dial in the plane perpendicular to the tangent.</p>
 <p><b style="color:#00716a">Bishop</b> carries the stripe forward with no instantaneous spin about the tangent. We use that stripe as twelve o’clock. <b style="color:#b44118">Frenet–Serret</b> points into the bend. Its rotation relative to Bishop measures accumulated torsion, modulo a full turn. With no spin the path is intrinsically straight, so there’s no preferred Frenet normal.</p>
 <p><button id="match">Try matched speed</button> Set both spins to 90° per quarter lap. The rider’s curve bends, yet the coral and mint hands line up. Here the bending direction itself is a Bishop normal. Compare with <b>Equal spins</b> at 58°, where the hands separate.</p>
-<p><b>Material</b> adds a twist you control. In a discrete elastic rod, the angle of the material frame relative to a transported frame lets you measure twist separately from bending. Try setting twist to zero. The material and Bishop stripes coincide. This experiment prescribes the centerline and twist. It does not solve for an elastic equilibrium.</p>
+<p><b>Material</b> adds a twist you control. In a discrete elastic rod, the angle of the material frame relative to a transported frame lets you measure twist separately from bending. Try setting twist to zero. The material and Bishop stripes coincide. Switch to <b>Relax twist</b> to let the paint move while the centerline stays fixed.</p>
+<p>With uniform stiffness the turn spreads evenly. With the softer section enabled, more twist collects there. The end angles are fixed relative to the Bishop frame. We treat one lap as an open segment, even when its ends coincide in space.</p>
+<details><summary>What does this relaxation solve?</summary><p>Divide the first lap into 64 equal arc lengths ℓ. The discrete energy is Σ kᵢ(θᵢ₊₁ − θᵢ)²/(2ℓ). The angle starts at 0 and ends at 2π. Each step moves an interior angle toward its neighbors in proportion to the two stiffnesses. At equilibrium the torque is constant, so a section with one fifth the stiffness takes five times the twist per length. The plot reports energy relative to the initial distribution. This is a torsion-only model with no bending response or self-contact.</p></details>
+<p><a href="compass.html">Carry a direction around a hyperbolic triangle →</a> Compare the no-spin rule with following one star in Larch’s film.</p>
 <h2 id="rotor">A laboratory version</h2>
 <div class="stage" id="machine">
 <canvas id="motor" aria-label="The same painted spherical rotor in the laboratory and in the platform camera"></canvas>
@@ -77,10 +88,10 @@ canvas{display:block;width:100%}#views canvas{height:clamp(265px,28vw,346px);tou
 <details><summary>Equations, transport and projection limits</summary>
 <p>Let u measure outside arc length, h the launch heading, and p = (sin u cos h, sin u sin h, 0, cos u). The rider sees q = Rxy(−au) Rzw(−bu) p. A full outside lap is 2π. Rates a and b are the displayed angles divided by 90°. The seam is cos u cos(bu) = 0. Simultaneous zeros may touch the seam without crossing.</p>
 <p>Write q = x + yi + zj + wk. The Hopf map is q⁻¹ i q. When a = b, q = exp(−iau) p. The platform’s physical angle is 2au. For general rates the left and right factors are exp(−i(a+b)u/2) and exp(−i(a−b)u/2). The single rotating platform describes the common-spin case.</p>
-<p>The blue circle is the orbit exp(iφ)q. We use stereographic projection from a pole chosen off the equal-spin trajectory. A circle through that pole projects to a line. Parts near the pole can leave the viewport. Faint circles sample other fibers, not a solid surface.</p>
+<p><a href="../four-sphere/hopf/">Explore the Hopf fibration</a>. The blue circle is the orbit exp(iφ)q. We use stereographic projection from a pole chosen off the equal-spin trajectory. A circle through that pole projects to a line. Parts near the pole can leave the viewport. Faint circles sample other fibers, not a solid surface.</p>
 <p>For nonzero equal rates a = b, the speed is √(1 + a²), the curvature is 2|a|/(1 + a²) and the absolute torsion is |1 − a²|/(1 + a²). One way to check this is to differentiate q twice. The normal is proportional to i exp(−iau)p′. Differentiate this unit normal, remove the tangent component and divide its remaining length by the speed.</p>
 <p>All normals are computed on S³ before projection. Normalize q′ to get T and remove the q and T components from q″ to get the bending direction. For Bishop transport we carry the normals along a short great-circle arc, then minimally rotate the transported tangent onto the new tangent. Both normal axes undergo the same rotations. This approximates smooth parallel transport in the normal bundle. Ribbon edges are small geodesic offsets. The ribbon is split at the centerline seam. The dots on the rotor mark its three body axes. Their signed heights along the platform axis are the three components of the Hopf address.</p>
 <p>Read <a href="https://www.cs.columbia.edu/cg/rods/">Bergou et al., Discrete Elastic Rods</a>, <a href="https://quantum.lvc.edu/lyons/pubs/lyons.jmm2023.pdf">Lyons on Hopf geometry</a> and <a href="https://pa.ucla.edu/faculty-websites/dhoker-lecture-notes/graduate-courses/mechanics2015.pdf#page=82">Euler’s equations for rigid bodies</a>.</p></details>
 </div>
-<div class="advance"><a href="rotation.html#s3">← Short flight</a><a href="../four-sphere/hopf/">Explore the Hopf fibration →</a></div>
+<div class="advance"><a href="rotation.html#s3">← Short flight</a><a href="compass.html">Next · The compass and the star →</a></div>
 </main></body></html>

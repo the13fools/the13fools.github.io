@@ -48,6 +48,7 @@ function filter(){
   group.open=!!q&&!group.hidden;
  }
  document.querySelector('.features').hidden=!!q;
+ document.querySelector('.transport').hidden=!!q;
  $('empty').hidden=groups.some(g=>!g.hidden);
 }
 $('search').oninput=filter;

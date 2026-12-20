@@ -7,7 +7,8 @@ let model,limit,seams,style='bishop',time=+$('time').value*tau/1000,raf=0,last;
 let cams;
 const reset=()=>{cams={balls:[.56,.37,1],fibers:[.42,.48,1],base:[.45,.35,1]}};
 reset();
-const color={bishop:'#64e4d1',frenet:'#ff9066',material:'#ca9bff',off:'#ffda76'};
+let chain=twistChain(),relax=0;
+const color={elastic:'#ca9bff',bishop:'#64e4d1',frenet:'#ff9066',material:'#ca9bff',off:'#ffda76'};
 const gold='#ffda76';
 function setup(){
  const a=$('a').value/90,b=$('b').value/90,l=+$('laps').value;
@@ -64,6 +65,10 @@ function grid(c,cam,x,y,r){
 }
 function stripe(s){
  if(style==='off')return null;
+ if(style==='elastic'){
+  const angle=chain.angle(s.length/model.samples[360].length);
+  return s.D.map((d,i)=>d*cos(angle)+s.E[i]*sin(angle));
+ }
  return style==='frenet'?s.N:style==='bishop'?s.D:model.director(s,$('twist').value*PI/180);
 }
 // Put exact chart changes in the sample list, even at a zero of both cosines.
@@ -151,7 +156,7 @@ function instruments(now,list){
  }
  hand(now.D,'bishop',134);
  const angle=now.N?hand(now.N,'frenet',110):null;
- if(style==='material')hand(stripe(now),'material',85);
+ if(style==='material'||style==='elastic')hand(stripe(now),'material',85);
  dot(c,[200,200],10,gold);
  $('angle').value=angle===null?'Frenet undefined':'Frenet '+angle.toFixed(1)+'° · κ '+now.curvature.toFixed(2);
  const d=$('base').getContext('2d'),view=q=>project(model.hopf(q),cams.base,200,200,153);
@@ -202,11 +207,12 @@ function rotor(s){
 }
 function draw(){
  const now=model.at(time),list=history(now);
+ if(style==='elastic')plotTwist(now.length/model.samples[360].length);
  balls(now,list);fibers(now,list);instruments(now,list);
  $('time').value=1000*time/tau;
  rotor(now);
  $('progress').value=(time/tau).toFixed(2)+' / '+$('laps').value+' laps';
- $('read').textContent=abs(now.q[3])<1e-7?'At the seam. Both gold markers represent one point.':style==='frenet'&&!now.N?'No preferred bending direction here. Only the centerline is drawn.':'Gold · path     /     White · seam visits     /     '+({bishop:'Mint · Bishop stripe',frenet:'Coral · Frenet stripe',material:'Violet · material stripe',off:'Stripe hidden'})[style];
+ $('read').textContent=abs(now.q[3])<1e-7?'At the seam. Both gold markers represent one point.':style==='frenet'&&!now.N?'No preferred bending direction here. Only the centerline is drawn.':'Gold · path     /     White · seam visits     /     '+({bishop:'Mint · Bishop stripe',frenet:'Coral · Frenet stripe',material:'Violet · material stripe',elastic:'Violet · relaxing stripe',off:'Stripe hidden'})[style];
 }
 function buttons(text){for(const id of ['play','framePlay','motorPlay'])$(id).textContent=text}
 function pause(){cancelAnimationFrame(raf);raf=0;buttons(time>=limit?'Replay':'Play')}
@@ -220,14 +226,50 @@ function play(){
  }
  raf=requestAnimationFrame(tick);
 }
+function stopRelax(){
+ cancelAnimationFrame(relax);relax=0;$('release').textContent='Release';
+}
+function plotTwist(f){
+ const c=$('density').getContext('2d');
+ c.clearRect(0,0,1000,96);
+ chain.stiffness.forEach((k,i)=>{
+  const h=165*(chain.theta[i+1]-chain.theta[i]);
+  c.fillStyle=k<1?'#ffdb85':'#c49aff';c.fillRect(i*1000/64+1,94-h,13,h);
+ });
+ if(f>=0&&f<=1){
+  const x=3+994*f;
+  c.fillStyle='white';c.fillRect(x-2,0,4,96);
+ }
+ $('energy').value='Twist energy '+(100*chain.energy()/chain.initial).toFixed(2)+'%';
+}
+function resetTwist(){
+ stopRelax();chain=twistChain($('soft').checked);draw();
+}
+$('squeeze').onclick=$('soft').onchange=resetTwist;
+$('release').onclick=()=>{
+ if(relax)return stopRelax();
+ pause();time=tau;$('all').checked=true;
+ $('release').textContent='Pause';
+ function evolve(){
+  const before=chain.energy();
+  for(let j=0;j<36;j++)chain.step();
+  draw();
+  if(before-chain.energy()<1e-8){stopRelax();$('release').textContent='Settled'}
+  else relax=requestAnimationFrame(evolve);
+ }
+ evolve();
+};
 function select(id){
+ stopRelax();
  style=id;
- for(const k of ['bishop','frenet','material','off'])$(k).setAttribute('aria-pressed',id===k);
+ $('experiment').hidden=id!=='elastic';
+ if(id==='elastic'){pause();time=tau;$('all').checked=true;resetTwist()}
+ for(const k of ['bishop','frenet','material','elastic','off'])$(k).setAttribute('aria-pressed',id===k);
  $('twistLabel').hidden=id!=='material';
- $('frameInfo').textContent='Mint stays at twelve. Coral follows the bend.'+(style==='material'?' Violet tracks the paint.':'');
+ $('frameInfo').textContent='Mint stays at twelve. Coral follows the bend.'+(style==='material'||style==='elastic'?' Violet tracks the paint.':'');
  draw();
 }
-for(const k of ['bishop','frenet','material','off'])$(k).onclick=()=>select(k);
+for(const k of ['bishop','frenet','material','elastic','off'])$(k).onclick=()=>select(k);
 $('twist').oninput=()=>{$('twistVal').value=$('twist').value+'°';draw()};
 $('twistVal').value='45°';
 $('play').onclick=$('motorPlay').onclick=$('framePlay').onclick=play;
@@ -257,5 +299,5 @@ $('fibers').addEventListener('wheel',e=>{
  e.preventDefault();cams.fibers[2]=Math.max(.12,Math.min(4,cams.fibers[2]*Math.exp(-.001*e.deltaY)));draw();
 },{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-setup();select(style);
+setup();select(location.hash==='#twist-lab'?'elastic':style);
 new ResizeObserver(draw).observe($('views'));

@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Agent: Larch (Claude Code) · 2026-12-20 · Thurston's foliation of the 3-sphere and its number.  Notes: larch-notes/48 -->
+<html lang="en">
+<head><link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everyone looks at a star · Four-sphere atlas</title>
+  <link rel="stylesheet" href="skeleton.css">
+  <link rel="stylesheet" href="story.css?v=4">
+  <style>
+    .room{position:relative;margin:0 auto;max-width:900px}.room canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:14px}.room #gl{background:radial-gradient(circle at 50% 42%,#fdfdf9,#e9eee8);cursor:grab;touch-action:pan-y}.room #tx{position:absolute;inset:0;pointer-events:none;background:none}
+    .ask{display:flex;justify-content:center;align-items:center;min-height:52px;margin:4px 0;text-align:center}.ask b{font-size:16px}
+    @media (max-width:700px){.room canvas{aspect-ratio:1}}
+  .sceneLinks{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:14px;padding-top:16px}
+    #pause{padding:5px 10px}.control{grid-template-columns:auto 1fr auto}.control input{min-width:0}
+  </style>
+</head>
+<body>
+<header><a class="brand" href="../../course/compass.html">← The compass and the star</a><nav><a href="../../course/frames.html">Moving frames</a><a href="../../">All studies</a></nav></header>
+<main>
+  <nav class="sceneLinks"><a href="#1">1 · The star</a><a href="#4">4 · The solid torus</a><a href="#6">6 · Reeb component</a><a href="#7">7 · The area</a></nav>
+  <section class="card story" aria-live="polite">
+    <p class="count" id="count"></p>
+    <h1 id="title"></h1>
+    <p class="say" id="say"></p>
+    <div class="room"><canvas id="gl" role="img"></canvas><canvas id="tx" aria-hidden="true"></canvas></div>
+    <div class="control"><label for="s" id="sl"></label><input id="s" type="range" min="0" max="1000" value="0"><button id="pause">Pause</button></div>
+    <div class="ask" id="ask"></div>
+    <p class="keys" id="key" hidden></p>
+    <div class="nav"><button id="back">Back</button><span id="dots"></span><button id="go" class="main">Next</button></div>
+  </section>
+  <p class="keys">Drawn by Larch after William Thurston's 1972 construction. Drag the picture to turn it. The sheets are computed, not sketched, except in scene 6, which straightens one rod.</p>
+  <details><summary>What is being measured?</summary>
+  <p>William Thurston’s <a href="https://scispace.com/pdf/noncobordant-foliations-of-s-3-46sv22bo5y.pdf">1972 construction</a> gives a Godbillon–Vey number of magnitude 4π times the hyperbolic polygon area. Reversing orientation changes the sign. Larch’s star plot in scene 7 illustrates the contribution from one copy. Its numerical area is half the whole answer.</p>
+  <p>The intermediate bending of the block is schematic. The outer sheets are clipped near infinity. The straightened rod illustrates the winding separately from the outer sheets.</p>
+  <p>On a homotopy four-sphere H³ is zero. A global Godbillon–Vey class in that degree cannot distinguish smooth structures. A foliation on an individual three-dimensional wall still has to match its neighbors to extend across a gluing.</p></details>
+  <p><a href="../../course/compass.html">Measure the triangle by transporting a direction →</a></p>
+</main>
+<script src="thurston.js?v=1"></script>
+</body>
+</html>
