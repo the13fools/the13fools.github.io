@@ -15,25 +15,67 @@ canvas{width:100%;display:block;max-height:46vh;object-fit:contain;aspect-ratio:
 #settings output{min-width:56px}
 .steps button{padding:9px 14px}
 button[aria-pressed=true]{color:white;background:var(--ink)}
-@media(max-width:640px){#pair span{font-size:13px;min-height:36px}#pair b{font-size:17px}.controls{padding:8px}#settings{gap:8px}}
-</style><script defer src="rotation.js"></script></head>
+@media(max-width:640px){#pair span{font-size:13px;min-height:36px}#pair b{display:block;font-size:16px;min-height:42px}#pair span:not(.meter){min-height:39px}.controls{padding:8px}#settings{gap:8px}}
+
+#experiments{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0}
+[hidden]{display:none!important}
+#pair canvas{touch-action:pan-y}
+#pair .meter{color:#ffe1a3;font:14px monospace;margin-top:6px}
+#settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+#settings input{width:90px}
+#arrows{display:flex;align-items:center;justify-content:center;gap:8px 22px;flex-wrap:wrap;padding:12px 5px;color:white;font-size:14px}
+#arrows label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#arrows input{accent-color:currentColor}
+#arrows output{font:14px monospace}
+#intro{margin-bottom:8px}
+.steps{margin:12px 0}
+#mapKey{font-size:15px;color:var(--copy);line-height:1.5}
+#read{border-radius:12px;background:#e7f2ee;padding:15px;margin:14px 0;color:#153b3b;line-height:1.5}
+#guide{margin-bottom:20px}
+#pair .rotatable{cursor:grab;touch-action:none}
+#pair .meter{position:relative;width:66%;margin:10px auto 0;padding-top:10px;border-top:2px solid #7bafb9}
+#pair .meter::before{content:"";position:absolute;top:-6px;left:var(--mark);transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#ffd180}
+#pair .meter::after{content:"";position:absolute;top:-7px;left:50%;width:1px;height:11px;background:#d2f1e6}
+#pair .meter i{font-style:normal;color:#c4dfdf;position:absolute;top:-10px}
+#pair .meter i:first-child{right:105%}#pair .meter i:last-child{left:105%}
+#experiments button[aria-pressed=true]{background:#146967;color:white}
+@media(max-width:640px){#arrows{font-size:12px;gap:6px 9px}#arrows output{font-size:12px}#pair .meter{font-size:12px;min-height:0}#settings{gap:10px}.steps button,#experiments button{font-size:13px;padding:7px 9px}}
+</style><script defer src="rotation.js?v=double"></script></head>
 <body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="slices.html">Cut a sphere →</a></nav></header>
 <main><small class="eyebrow">Visual warm-up · Rotating frames</small>
 <h1>Who turned?</h1>
-<p class="lead">Launch a glider from the center of a spinning disk. It coasts without friction. A friend rides on the disk and marks the glider’s position as it passes. What shape will those marks make?</p>
-<div class="steps"><button id="flat" aria-pressed="true">1 · Flat disk</button><button id="globe" aria-pressed="false">2 · Sphere</button><button id="reverse">Reverse spin</button><button id="still">Stop spin</button></div>
+<p class="lead" id="intro">Launch a glider from the center of a spinning disk. It coasts without friction. A friend rides on the disk and marks the glider’s position as it passes. What shape will those marks make?</p>
+<div class="steps"><button id="flat" aria-pressed="true">1 · Flat disk</button><button id="globe" aria-pressed="false">2 · Sphere S²</button><button id="three" aria-pressed="false">3 · Three-sphere S³</button><button id="reverse">Reverse spin</button><button id="still">Stop spin</button></div>
+<div id="experiments" hidden><b>Try</b><button id="single">One spin</button><button id="equal">Equal spins</button><button id="unequal">Unequal spins</button><button id="camera">Reset camera</button></div>
 <div class="stage">
 <div id="pair">
-<div><b>Watching from outside</b><canvas width="936" height="720" id="fixed" aria-label="Inertial view of the flight"></canvas><span id="left"></span></div>
-<div><b>Riding along</b><canvas width="936" height="720" id="rider" aria-label="Trail in rotating coordinates"></canvas><span id="right"></span></div>
+<div><b>Watching from outside</b><canvas width="936" height="720" id="fixed" aria-label="Inertial view of the flight"></canvas><span id="left"></span><span class="meter" id="w0" hidden></span></div>
+<div><b>Riding along</b><canvas width="936" height="720" id="rider" aria-label="Trail in rotating coordinates"></canvas><span id="right"></span><span class="meter" id="w1" hidden></span></div>
 </div>
+<div id="arrows">
+<label style="color:#a2d4ff"><input type="checkbox" id="speed" checked>Velocity <output id="v"></output></label>
+<label style="color:#68f2b5"><input type="checkbox" id="cor" checked>Coriolis <output id="c"></output></label>
+<label style="color:#fba7e8"><input type="checkbox" id="cent">Centrifugal <output id="f"></output></label></div>
 <div class="controls"><button id="go">Play</button><input id="flight" type="range" min="0" max="1000" value="660" aria-label="Flight time"><output id="elapsed"></output><button id="reset">Restart</button></div></div>
-<div id="settings"><label>Spin per flight <input type="range" id="spin" min="-300" max="300" step="5" value="145"><output id="angle"></output></label><label>Launch direction <input type="range" id="heading" min="-180" max="180" step="5" value="0"><output id="bearing"></output></label></div>
+<div id="settings"><label>xy spin <input type="range" id="spin" min="-300" max="300" step="5" value="145"><output id="angle"></output></label><label id="second" hidden>zw spin <input type="range" id="spin2" min="-300" max="300" step="5" value="145"><output id="angle2"></output></label><label>Heading <input type="range" id="heading" min="-180" max="180" step="5" value="0"><output id="bearing"></output></label></div>
 <p id="note" class="prompt"></p>
-<section class="path"><article><h3>Follow the coral line</h3><p>It’s painted on the ground. Outside, the line turns beneath the gold glider. On board, the line stays still and the trail curves. Stop the spin to make the two pictures agree.</p></article>
-<article><h3>Now curve the ground</h3><p>On the sphere the glider starts at the north pole and follows a great circle to the equator. That’s straight motion on a curved surface. A dim segment passes behind the globe.</p></article></section>
-<details><summary>What part is the Coriolis effect?</summary>
-<p>For constant angular velocity Ω the rotating observer sees extra acceleration −2Ω × v − Ω × (Ω × r), where v is the velocity in that frame. The first term is Coriolis, the second centrifugal. On the sphere there’s also inward acceleration keeping the glider on the surface.</p>
-<p>For flight fraction t, radius 1 and initial direction θ, the disk path has polar coordinates (t, θ). The sphere path has colatitude πt/2 and longitude θ. Both rotating views subtract Ωt from the angle. The camera is above the disk and slightly tilted for the globe. The launch direction is measured in the outside frame at t = 0.</p></details>
+<p id="mapKey" hidden>Each ball shows x, y and z. The gold dot below each ball tracks w from −1 to +1. The white ring marks the original launch site on the moving ground. A point with w = 0 is on the ball’s outer sphere. Positive and negative w can project to the same spot. Drag either ball to turn both cameras.</p>
+<p id="read"></p>
+<section class="path" id="guide"><article><h3>Why does a straight flight bend?</h3>
+<p>On the disk, imagine tossing a puck straight out from the center. As it coasts, the floor turns underneath it. Your friend on the floor sees the puck slip sideways. Check the coral spoke to see which way the floor turns.</p>
+<p>Scrub back to launch. The blue arrow shows velocity relative to the rider’s grid. Green shows the Coriolis acceleration. Reverse the spin. Which arrow flips?</p></article>
+<article><h3>What does the green arrow do?</h3>
+<p>It turns the rider’s velocity sideways. At every instant the Coriolis acceleration is perpendicular to that velocity, so it contributes no change in speed. The pink centrifugal term depends on position and can change speed.</p>
+<p>The arrows show directions on the rider’s side. Their lengths are normalized before projection. The numbers give magnitudes in unit radii per flight for speed and per flight squared for acceleration. Projection can hide a vector or distort right angles.</p></article></section>
+<section><h2>What changes on S³?</h2>
+<p>Our glider follows a great circle, the straightest path on a sphere. On S² the north pole stays put as the world turns in the xy plane. On S³ the launch point is (0, 0, 0, 1). A second rotation in the zw plane can move the ground even there.</p>
+<p>Try <button id="demo">Equal spins on S³</button>. Both coordinate pairs turn through the same angle. Every ground point now travels at the same speed. The pink term points straight out of S³, so none of it pulls sideways along the surface. Switch to unequal spins to see it return.</p></section>
+<details><summary>Why the factor of two? Derive the arrows</summary>
+<p>Let R(t) turn the ground and q be the glider’s coordinates on that ground. The outside position is p = Rq. Write A for the constant rotation generator, so R′ = RA. Differentiating once gives p′ = R(q′ + Aq). Differentiating again gives</p>
+<p><b>p″ = R(q″ + 2Aq′ + A²q).</b></p>
+<p>One Aq′ comes from turning the moving velocity vector. The other comes from moving through the ground’s velocity field Aq. Solving for q″ gives Coriolis −2Aq′ and centrifugal −A²q. In three ambient dimensions Av is the familiar Ω × v.</p>
+<p>For S³, A(x,y,z,w) = (−αy, αx, −βw, βz), with angles in radians per flight. Thus −A²q = (α²x, α²y, β²z, β²w). For |α| = |β| this is α²q. We display the tangent part of each acceleration by subtracting its component along the unit vector q. The outside great circle’s acceleration is entirely normal.</p>
+<p>With heading h and flight fraction t, put s = πt/2. The outside path is (sin s cos h, sin s sin h, 0, cos s). Apply rotations by −αt and −βt to recover q. S² uses β = 0 and suppresses z. The disk uses (t cos h, t sin h) and no normal correction.</p>
+<p>Further reading · <a href="https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter31.pdf">MIT on rotating frames</a> · <a href="https://www2.cose.isu.edu/~perealba/documents/CayleyFactorization-Draft.pdf">Four-dimensional rotations</a></p></details>
 <div class="advance"><a href="../">All studies</a><a href="slices.html">Next · Turn the cutting plane →</a></div>
 </main></body></html>
