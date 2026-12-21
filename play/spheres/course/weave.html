@@ -1,51 +1,97 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Weave of Space · Spheres &amp; Knots</title><link rel="icon" href="data:,">
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1350px;background:#f8f3e8;color:#1c3038;font:16px/1.48 system-ui;padding:0 3vw 48px}
+:root{--paper:#f8f3e8;--card:#fffdf6;--ink:#1c3038;--copy:#42565c;--accent:#94402d;--teal:#156e5c;--line:#d3c6af;--gold:#ffd589}
+*,*::before,*::after{box-sizing:border-box}
+body{margin-inline:auto;max-inline-size:1350px;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:0 3vw 48px}
 header,nav,.row,.toolbar,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header,footer{padding:16px 0;border-bottom:1px solid #cebfaa}footer{border-top:1px solid #cebfaa;border-bottom:none;margin-top:30px}
-a,summary{color:#94402d;font-weight:600;text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
-small,header,output,.overline{font:600 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-h1,h2,h3{font:normal 54px/1.06 Georgia;letter-spacing:-.04em;margin:0}h2{font-size:34px;margin:10px 0}h3{font-size:26px}
-.heading{margin:22px 0}button{background:none;color:inherit;border:1px solid #c1b7a6;cursor:pointer;border-radius:7px;font:600 14px/1.2 system-ui;padding:10px 14px}button:hover{border-color:#bb6b44}nav{gap:0}nav button{padding:11px 20px;border-radius:0;border-width:0 0 2px}nav [aria-current=true]{background:#eddfcf;color:#8d3927;border-color:#a04529}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;background:#fffdf6;border:1px solid #d3c6af;border-radius:15px;overflow:hidden}
-.stage{background:#101f2c;color:#f6f2de;display:flex;flex-direction:column;min-width:0}
-#world{flex:1;position:relative;min-height:clamp(420px,40vw,580px);background:radial-gradient(ellipse at 48% 43%,#304956,#112635 63%,#0b1c2c)}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-#mark,#hint{position:absolute;left:16px;top:16px;color:#e7ddc8;pointer-events:none;text-shadow:0 1px 5px black}#hint{top:auto;bottom:13px;font:13px system-ui}
-#reset{position:absolute;right:12px;top:11px;background:#0c223281;border-color:#b4d4d455;padding:7px 10px;font-size:12px}
-.toolbar{padding:13px 16px;gap:12px}#play{background:#ffd589;border:none;color:#222f32;min-width:84px}#axis{min-width:40px;flex:1;accent-color:#ffd589}
-#pos{min-width:78px;text-align:right;font:14px monospace;letter-spacing:0;text-transform:none}
-aside{padding:22px;display:flex;flex-direction:column;gap:12px}aside p{margin:0}aside small{color:#93462d}
-#caption{font:18px/1.36 Georgia}#keys{display:flex;gap:6px}#keys button{flex:1;padding:9px 4px;font-size:13px}#keys [aria-pressed=true]{background:#1a3440;color:white;border-color:#1a3440}
-i{display:inline-block;width:10px;height:10px;background:var(--col);border-radius:50%;margin-right:5px}
-label{cursor:pointer;font-size:14px}input{accent-color:#91412c;cursor:pointer}
-#read{font-size:14px;line-height:1.4;min-height:60px}#diagram{border-top:1px solid #e4dac9;width:100%;height:132px}#next{margin-top:auto;background:#8f402d;color:white;border:none}
-.notes{display:grid;grid-template-columns:1fr 1fr;gap:6vw;margin:30px 2vw 0}
-.notes p{margin:10px 0}summary{margin:10px 0}
-@media(max-width:950px){h1{font-size:42px}nav button{padding:10px}main{grid-template-columns:minmax(0,1fr) 292px}aside{padding:15px}}
-@media(max-width:760px){.heading{display:block;margin:14px 0}nav{margin-top:12px}nav button{flex:1;padding:8px 2px}main,.notes{display:block}#world{flex:none;min-height:0;height:clamp(310px,98vw,470px)}header{font-size:10px}.toolbar{padding:10px;gap:7px}.toolbar button{padding:9px}#play{min-width:66px}#pos{min-width:65px;font-size:12px}#mark{font-size:10px;left:10px}#hint{font-size:11px;left:10px;bottom:8px}h2{font-size:29px}#diagram{height:116px}.notes>div{margin-bottom:24px}footer{font-size:13px}}
-
-#travel:not([hidden]){display:flex;gap:4px}
-#travel button{padding:10px 4px;flex:1}
-#travel [aria-pressed=true]{background:#174e48;color:white}
+header,footer{padding-block:15px;border-block-end:1px solid #cebfaa}
+footer{border-block-start:1px solid #cebfaa;border-block-end:none;margin-block-start:32px;flex-wrap:wrap}
+a,summary{color:var(--accent);font-weight:600;text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible,svg:focus-visible{outline:3px solid #d96b38;outline-offset:3px}
+small,header,output,.overline{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{font:400 clamp(2.1rem,1.4rem + 2.6vw,3.35rem)/1.06 Georgia,"Iowan Old Style",serif;letter-spacing:-.035em;margin:0}
+h2{font-size:clamp(1.65rem,1.25rem + 1.2vw,2.15rem);margin:6px 0 8px}
+h3{font-size:clamp(1.3rem,1.1rem + .6vw,1.6rem)}
+.heading{margin-block:20px 18px;flex-wrap:wrap;gap:12px}
+button{background:none;color:inherit;border:1px solid #c1b7a6;cursor:pointer;border-radius:8px;font:600 14px/1.2 system-ui,sans-serif;padding:9px 14px;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:#bb6b44;background:#f2eadb}
+nav{gap:4px;background:#efe6d6;padding:4px;border-radius:11px;border:1px solid #d9ccb6}
+nav button{padding:9px 16px;border-radius:8px;border:none;color:var(--copy)}
+nav button:hover{background:#e5d8c3;color:var(--ink)}
+nav [aria-current=true]{background:var(--ink);color:#fffdf6}
+nav [aria-current=true]:hover{background:#25404b;color:#fffdf6}
+main{display:grid;grid-template-columns:minmax(0,1fr) 348px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:clip;box-shadow:0 10px 30px rgba(28,48,56,.06)}
+.stage{background:#101f2c;color:#f6f2de;display:flex;flex-direction:column;min-inline-size:0}
+#world{flex:1;position:relative;min-block-size:clamp(430px,42vw,595px);background:radial-gradient(ellipse at 48% 43%,#304956,#112635 63%,#0b1c2c)}
+canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#glyph{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+#glyph.orbitable{pointer-events:auto;cursor:grab;touch-action:none}
+#glyph.orbitable:active{cursor:grabbing}
+#mark,#hint{position:absolute;inset-inline-start:14px;color:#efe6d2;pointer-events:none}
+#mark{inset-block-start:12px;background:#0a1c29b3;border:1px solid #9cc2c838;padding:5px 10px;border-radius:99px;backdrop-filter:blur(4px)}
+#hint{inset-block-end:12px;font:12.5px system-ui,sans-serif;color:#dbe8e4cc;text-shadow:0 1px 4px #000}
+#reset{position:absolute;inset-inline-end:12px;inset-block-start:11px;background:#0c2232b8;color:#f3ebd9;border-color:#b4d4d455;padding:6px 11px;font-size:12px;border-radius:99px;backdrop-filter:blur(4px)}
+#reset:hover{background:#17384e;border-color:#ffd589;color:#fff}
+.toolbar{padding:12px 16px;gap:11px;background:#0b1925;border-block-start:1px solid #ffffff1a}
+#play{background:var(--gold);border:none;color:#1b2a30;min-inline-size:84px}
+#play:hover{background:#ffe2a8}
+#jump{border-color:#688c96;color:#f1ebdc}
+#jump:hover{background:#183345;border-color:var(--gold)}
+#axis{min-inline-size:40px;flex:1;accent-color:var(--gold)}
+#pos{min-inline-size:78px;text-align:end;font:600 13.5px ui-monospace,monospace;letter-spacing:0;text-transform:none;color:#ffe4a8}
+aside{padding:20px 22px;display:flex;flex-direction:column;gap:11px;border-inline-start:1px solid #e6dccb}
+aside p{margin:0}aside small{color:#93462d}
+#caption{font:17.5px/1.38 Georgia,serif;color:var(--ink)}
+#keys{display:flex;gap:6px}#keys button{flex:1;padding:9px 4px;font-size:13px}
+#keys [aria-pressed=true]{background:#1a3440;color:#fff;border-color:#1a3440}
+i{display:inline-block;inline-size:10px;block-size:10px;background:var(--col);border-radius:50%;margin-inline-end:5px}
+label{cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+input{accent-color:#91412c;cursor:pointer}
+#read{font-size:13.8px;line-height:1.45;min-block-size:60px;color:var(--copy);background:#f7f2e7;border-inline-start:3px solid #c99252;padding:8px 10px;border-radius:0 7px 7px 0}
+#diagram{border-block-start:1px solid #e4dac9;inline-size:100%;block-size:136px;cursor:ew-resize;touch-action:none}
+#next{margin-block-start:auto;background:#8f402d;color:#fff;border:none;padding:11px 14px}
+#next:hover{background:#a64b35}
+.kbd-hint{font:11.5px ui-monospace,monospace;color:#6c7576;text-align:center;margin-block-start:2px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:4.5vw;margin:28px 1vw 0}
+.notes p{margin:10px 0;color:var(--copy)}
+details{margin-block-start:10px;border-block-start:1px solid #ded4c2;padding-block-start:8px}
+summary{list-style:none;display:flex;align-items:center;gap:6px;margin:4px 0}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";inline-size:7px;block-size:7px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open]>summary::before{transform:rotate(45deg)}
+details::details-content{interpolate-size:allow-keywords;overflow:clip;contain:layout}
+details:not([open])::details-content{block-size:0}
+@media(prefers-reduced-motion:no-preference){details::details-content{transition:block-size .24s ease,content-visibility .24s ease;transition-behavior:allow-discrete}}
+#travel:not([hidden]){display:flex;gap:5px}
+#travel button{padding:9px 4px;flex:1;font-size:13px}
+#travel [aria-pressed=true]{background:#174e48;color:#fff;border-color:#174e48}
 #travel i{background:#57e8b4}
 #level:not([hidden]){display:flex;gap:8px;align-items:center}
-#level input{min-width:30px;flex:1;accent-color:#157b60}
+#level input{min-inline-size:30px;flex:1;accent-color:#157b60}
 #level output{text-transform:none;letter-spacing:0}
+#roads{background:#f5efe2;border-color:#c9b89c}
+#roads:hover{background:#ece2cf;border-color:var(--accent)}
+@media(max-width:980px){nav button{padding:8px 11px;font-size:13px}main{grid-template-columns:minmax(0,1fr) 304px}aside{padding:16px}}
+@media(max-width:760px){.heading{display:block;margin:14px 0}nav{margin-block-start:10px}nav button{flex:1;padding:8px 4px}main,.notes{display:block}aside{border-inline-start:none;border-block-start:1px solid #e6dccb}#world{flex:none;min-block-size:0;block-size:clamp(310px,94vw,460px)}header{font-size:10.5px}.toolbar{padding:10px;gap:7px}.toolbar button{padding:8px 10px}#play{min-inline-size:66px}#pos{min-inline-size:65px;font-size:12px}#mark{font-size:10.5px;inset-inline-start:10px}#hint{font-size:11px;inset-inline-start:10px;inset-block-end:8px}#diagram{block-size:122px}.notes>div{margin-block-end:22px}footer{font-size:13px}}
+@media(prefers-reduced-motion:reduce){button,summary::before{transition:none}}
 </style>
-<header><a href="https://foolzone.com/play/spheres/">← Spheres &amp; Knots</a><span>Moving frames &nbsp; / &nbsp; III</span></header>
-<div class="row heading"><h1>The Weave of Space</h1><nav><button>S² · Surface</button><button>S³ · Fibers</button><button>S⁴ · Movie</button></nav></div>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><span>Moving frames &nbsp; / &nbsp; III</span></header>
+<div class="row heading"><h1>The Weave of Space</h1><nav aria-label="Sphere chapters"><button type="button">S² · Surface</button><button type="button">S³ · Fibers</button><button type="button">S⁴ · Movie</button></nav></div>
 <main>
-<div class="stage"><div id="world"><canvas aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true"></svg><small id="mark"></small><button id="reset">Reset view</button><span id="hint">Drag to orbit · Scroll to zoom</span></div>
-<div class="toolbar"><button id="play">Play</button><input type="range" min="0" max="1000" id="axis" aria-label="Position along the path"><output id="pos"></output><button id="jump"></button></div></div>
+<div class="stage"><div id="world"><canvas tabindex="0" aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" aria-hidden="true"></svg><small id="mark" aria-live="polite"></small><button type="button" id="reset">Reset view</button><span id="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
+<div class="toolbar"><button type="button" id="play">Play</button><input type="range" min="0" max="1000" id="axis" aria-label="Position along the path"><output id="pos"></output><button type="button" id="jump"></button></div></div>
 <aside><div><small id="num"></small><h2></h2><p id="caption"></p></div>
-<div id="travel" hidden><button id="across"><i></i>Across slices</button><button id="within">Inside slice</button></div>
+<div id="travel" hidden><button type="button" id="across"><i></i>Across slices</button><button type="button" id="within">Inside slice</button></div>
 <label id="magnify" hidden><input id="pin" type="checkbox" checked> Keep weave in view</label>
 <label id="level" hidden>Height<input type="range" min="0" max="1000" id="height"><output id="heightval"></output></label>
-<button hidden id="roads">Compare two paths to the pole</button><div id="keys"></div><div class="row"><label><input type="checkbox" id="solo"> Isolate family</label><label><input type="checkbox" checked id="frame"> Local frame</label></div>
-<svg viewBox="0 0 280 130" id="diagram" role="img" aria-label="Position in the sphere"></svg>
-<p id="read"></p><button id="next"></button></aside>
+<button type="button" hidden id="roads">Compare two paths to the pole</button><div id="keys"></div><div class="row"><label><input type="checkbox" id="solo"> Isolate family</label><label><input type="checkbox" checked id="frame"> Local frame</label></div>
+<svg viewBox="0 0 280 134" id="diagram" role="img" aria-label="Position in the sphere. Drag horizontally to scrub."></svg>
+<p id="read" aria-live="polite"></p><button type="button" id="next"></button><div class="kbd-hint">Keys: Space play · 1–3 chapter · ←/→ step · R reset</div></aside>
 </main>
 <div class="notes"><div><h3 id="try"></h3><p id="task"></p></div><div><h3 id="math"></h3><p id="explain"></p><details><summary>See the construction</summary><p id="eq"></p></details></div></div>
 <footer><a href="frames.html">← Carry a ribbon</a><a href="../">Spheres &amp; Knots</a><a href="../four-sphere/skeleton/thurston.html">Thurston’s foliation →</a></footer>
@@ -125,7 +171,13 @@ const light=new T.DirectionalLight(0xffefd6,.62);light.position.set(4,7,6);
 world.add(light,new T.HemisphereLight(0xf2f7ff,0xa79cb0,.36));
 const weave=new T.Group(),cursor=new T.Group();world.add(weave,cursor);
 let frozen=root,roads=false,inside=false,lap=0;
-let n=0,k=0,t=.5,anchor=root,longitude=0,zoom=1,yaw=.34,pitch=.24,drag,raf=0;
+let n=0,k=0,t=.5,anchor=root,longitude=0,zoom=1,yaw=.34,pitch=.24,secYaw=.52,secPitch=.36,drag,raf=0;
+const pointers=new Map();let pinchDist=0;
+// Glowing progress trail along the active S³ / S⁴-slice Hopf fiber (0 -> active lap)
+const trailGeo=new T.BufferGeometry(),trailPts=new Float32Array(121*3);
+trailGeo.setAttribute('position',new T.BufferAttribute(trailPts,3));
+const trailLine=new T.Line(trailGeo,new T.LineBasicMaterial({color:0xfff4c2,transparent:true,opacity:.92}));
+trailLine.renderOrder=10;world.add(trailLine);
 const keys=['Gold','Blue','Red'];
 const dot=(p,r,c,group,lit=false)=>{
  const m=new T.Mesh(new T.SphereGeometry(r,20,14),lit?new T.MeshStandardMaterial({color:c,metalness:.22}):new T.MeshBasicMaterial({color:c}));
@@ -201,17 +253,24 @@ function build(){
 function diagram(a){
  const red='#ab412e',green='#09775c',ink='#274754',gold='#bc7411';
  const line=(x,y,u,v,col,w=2)=>`<path d="M${x} ${y}L${u} ${v}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
- const point=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
- const text=(x,y,s,col=ink)=>`<text x="${x}" y="${y}" fill="${col}" font-family="system-ui" font-weight="550" font-size="12">${s}</text>`;
+ const point=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4.2" fill="${c}"/>`;
+ const text=(x,y,s,col=ink,sz=12)=>`<text x="${x}" y="${y}" fill="${col}" font-family="system-ui" font-weight="600" font-size="${sz}">${s}</text>`;
  const arrow=(x,y,u,v,col)=>line(x,y,x+u,y+v,col)+line(x+u,y+v,x+.66*u-.2*v,y+.66*v+.2*u,col)+line(x+u,y+v,x+.66*u+.2*v,y+.66*v-.2*u,col);
  const X=63,Y=66,R=46,x=R*cos(a),y=Y-R*sin(a);
  let svg='<circle cx="63" cy="66" r="46" stroke="#8d9e9e" stroke-width="1.6" fill="#f4eee0"/>';
  if(n===1){
-  svg+=line(X,Y,X+x,y,gold)+point(X+x,y,red)+point(X+R,Y,ink)+text(132,43,'Along one fiber')+text(132,67,Math.round(360*t)+'° of 360°',red)+text(132,91,'One lap returns');
+  const deg=Math.round(360*t);
+  svg+=`<path d="M${X+R} ${Y} A ${R} ${R} 0 ${t>.5?1:0} 0 ${X+x} ${y}" fill="none" stroke="${colors[k]}" stroke-width="3.2" opacity=".85"/>`;
+  svg+=line(X,Y,X+x,y,gold)+point(X+x,y,red)+point(X+R,Y,ink)+text(126,34,'Along '+keys[k].toLowerCase()+' fiber')+text(126,57,deg+'° of 360°',red,13)+text(126,80,'qi ⊥ qj ⊥ qk  (90°)',green,11.5)+text(126,102,'One lap returns home',ink,11.5);
  }else{
   svg+=line(X,Y-R,X,Y+R,'#cdc2ae',1)+line(X-x,y,X+x,y,ink,3)+point(X-x,y,red)+point(X+x,y,red);
-  if(!n)svg+=point(X,Y-R,red)+point(X,Y+R,red)+text(132,42,'Latitude')+text(132,66,(a*180/pi).toFixed(1)+'°',red)+text(132,90,'Two missing poles');
-  else svg+=arrow(X+x,y,-19*sin(a),-19*cos(a),green)+text(131,27,'S³ radius  '+cos(a).toFixed(3))+text(131,48,'↗ Fourth direction',green)+text(131,77,'Gold at q and −q')+arrow(137,99,39,0,gold)+arrow(241,99,-39,0,gold);
+  if(!n){
+   const pole=t===0||t===1;
+   const spinDeg=pole?'∞':Math.round((k?-1:1)*Math.asinh(Math.tan(a))*180/pi)+'°';
+   svg+=point(X,Y-R,red)+point(X,Y+R,red)+text(126,34,'Latitude  '+(a*180/pi).toFixed(1)+'°')+text(126,58,'Frame spin  '+spinDeg,red,13)+text(126,82,pole?'No limit at pole!':'Winds → ∞ at poles',ink,11.5)+text(126,104,'Drag diagram to scrub','#6b7678',10.5);
+  }else{
+   svg+=arrow(X+x,y,-19*sin(a),-19*cos(a),green)+text(126,27,'S³ radius  '+cos(a).toFixed(3))+text(126,48,'↗ Fourth direction',green)+text(126,76,'Gold at q and −q')+arrow(132,98,39,0,gold)+arrow(238,98,-39,0,gold);
+  }
  }
  $('diagram').innerHTML=svg;
 }
@@ -219,7 +278,7 @@ function track(){return orbit(anchor,k,2*pi*t)}
 // Intersect S4 with span{(q,0),(qi,0),(0,1)}. Coordinates in the section are q,w,qi.
 function section(w,h,a,pole){
  const cx=w/2,cy=h/2,R=Math.min(w,h)*.324;
- const u=.52,v=.36;
+ const u=secYaw,v=secPitch;
  const screen=([x,y,z])=>[cx+R*(x*cos(u)-z*sin(u)),cy-R*(y*cos(v)-(x*sin(u)+z*cos(u))*sin(v))];
  function path(f,col,thick,opacity=1){
   let d='';
@@ -232,8 +291,11 @@ function section(w,h,a,pole){
   svg+=path(t=>[cos(l)*cos(2*pi*t),sin(l),cos(l)*sin(2*pi*t)],'#adcbd4',1,.25);
   svg+=path(t=>[cos(l)*cos(2*pi*t),sin(2*pi*t),sin(l)*cos(2*pi*t)],'#adcbd4',1,.19);
  }
- svg+=path(t=>[cos(a)*cos(2*pi*t),sin(a),cos(a)*sin(2*pi*t)],'#fff4d7',2);
- svg+=path(t=>[cos(2*pi*t),sin(2*pi*t),0],colors[3],3);
+ svg+=path(t=>[cos(a)*cos(2*pi*t),sin(a),cos(a)*sin(2*pi*t)],'#fff4d7',2.2);
+ svg+=path(t=>[cos(2*pi*t),sin(2*pi*t),0],colors[3],3.2);
+ const [npx,npy]=screen([0,1,0]),[spx,spy]=screen([0,-1,0]);
+ svg+=`<text x="${npx}" y="${npy-12}" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="600" fill="#9fffe0" stroke="#102532" stroke-width="3" paint-order="stroke">North pole</text>`;
+ svg+=`<text x="${spx}" y="${spy+18}" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="600" fill="#9fffe0" stroke="#102532" stroke-width="3" paint-order="stroke">South pole</text>`;
  for(const b of [-1,1]){
   const [x,y]=screen([b*cos(a),sin(a),0]),[px,py]=screen([0,b,0]);
   const theta=Math.atan2(b*cos(u)*sin(v),-b*sin(u))*180/pi;
@@ -242,8 +304,9 @@ function section(w,h,a,pole){
  for(const b of [-1,1]){
   const [x,y]=screen([b*cos(a),sin(a),0]);
   svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fffdf4" stroke="#182e36" stroke-width="2"/>`;
+  if(!pole)svg+=`<text x="${x+(b>0?12:-12)}" y="${y-10}" text-anchor="${b>0?'start':'end'}" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#fff7dc" stroke="#102532" stroke-width="3" paint-order="stroke">${b>0?'+q (+qi)':'−q (−qi)'}</text>`;
  }
- svg+=`<text x="${cx}" y="${cy+R+24}" text-anchor="middle" font-family="system-ui" font-size="13" fill="#fff4dd">${pole?'Two limiting arrows at one point':'Two paths · One latitude'}</text>`;
+ svg+=`<text x="${cx}" y="${cy+R+26}" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="600" fill="#fff4dd">${pole?'Collision at one pole: +qi and −qi disagree!':'Two green paths · S³ slice r = '+cos(a).toFixed(2)+' · Drag to orbit'}</text>`;
  return svg;
 }
 function meridian(w,h,a,pole){
@@ -294,6 +357,17 @@ function draw(){
  const p=!n?globe(u,l).multiplyScalar(1.068):project(q).multiplyScalar(scale);
  const dirs=!n?[0,1].map(i=>tangent(u,l,i)):basis(q).map(b=>direction(q,b));
  weave.scale.setScalar(scale);weave.visible=!pole||!n||pin;
+ // Update live traced progress trail on S³ / S⁴-within-slice
+ const activeLap=n===1?t:inside?lap:0;
+ trailLine.visible=(n===1||inside)&&!roads&&activeLap>.002&&(!pole||pin);
+ if(trailLine.visible){
+  const Ntr=120;
+  for(let i=0;i<=Ntr;i++){
+   const pt=project(left(chart,orbit(anchor,k,2*pi*activeLap*(i/Ntr)))).multiplyScalar(scale);
+   trailPts[3*i]=pt.x;trailPts[3*i+1]=pt.y;trailPts[3*i+2]=pt.z;
+  }
+  trailGeo.attributes.position.needsUpdate=true;
+ }
  if(n===2){
   canvas.style.opacity=pin&&pole?'.53':'1';
   $('mark').textContent=roads?'S² section inside S⁴':pin&&pole?'Pole · limiting weave':(inside?'Inside S³':'Across S⁴')+' · r '+(pole?'0':cos(a).toFixed(3));
@@ -373,7 +447,7 @@ function choose(i){
  k=i;if(n)fitChart(anchor);build();set(t);
 }
 function reset(){
- yaw=n?.5:.34;pitch=n?.37:.24;zoom=1;
+ yaw=n?.5:.34;pitch=n?.37:.24;zoom=1;secYaw=.52;secPitch=.36;
  if(!n&&t>0&&t<1){pitch=pi*(t-.5)*.87;yaw=longitude+(k?-1:1)*Math.asinh(Math.tan(pi*(t-.5)))+.24}
  draw();
 }
@@ -398,24 +472,25 @@ function showRoads(on){
  $('roads').textContent=roads?'Back to the woven slice':'Compare two paths to the pole';
  $('keys').style.display=on?'none':'';
  $('frame').parentElement.parentElement.style.display=on?'none':'';
- $('reset').hidden=on;
- $('hint').textContent=on?'Drag the time slider':'Drag to orbit · Scroll to zoom';
+ $('glyph').classList.toggle('orbitable',on);
+ $('hint').textContent=on?'Drag to orbit S² section · Scrub slider':'Drag to orbit · Scroll or pinch to zoom';
  $('mark').textContent=on?'S² section inside S⁴':words[n][2];
 }
 $('roads').onclick=()=>{showRoads(!roads);mode(false);set(t)};
-function open(i){
+function open(i,syncHash=true){
  showRoads(false);$('roads').hidden=i!==2;
  const back=n===2&&i===1,carry=n===1&&i===2;
  if(carry){frozen=track();lap=t}
  else if(back){t=lap}
  else{chart=[1,0,0,0];lap=0;frozen=anchor=root;k=0;longitude=0;$('solo').checked=false}
  n=i;t=back?lap:n===1?0:.5;
+ if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4'][n];if(location.hash!==h)history.replaceState(null,'',h)}
  const [title,caption,mark,label,jump,next,taskTitle,task,math,explain,eq]=words[n];
  document.querySelector('h2').textContent=title;
  for(const [id,value] of Object.entries({caption,mark,jump,next,try:taskTitle,task,math,explain,eq,num:'0'+(n+1)+'  /  '+label}))$(id).textContent=value;
  $('keys').replaceChildren();
  keys.slice(0,n?3:2).forEach((name,i)=>{
-  const b=document.createElement('button');b.innerHTML=`<i style="--col:${colors[i]}"></i>${name}`;
+  const b=document.createElement('button');b.type='button';b.innerHTML=`<i style="--col:${colors[i]}"></i>${name}`;
   b.onclick=()=>choose(i);$('keys').append(b);
  });
  nav.forEach((b,j)=>b.setAttribute('aria-current',j===n));
@@ -423,20 +498,72 @@ function open(i){
 }
 nav.forEach((b,i)=>b.onclick=()=>open(i));
 $('next').onclick=()=>open((n+1)%3);$('play').onclick=play;
-function seek(v){if(!inside)return set(v);lap=v;frozen=orbit(anchor,k,2*pi*lap);set(t)}
+function seek(v){v=Math.max(0,Math.min(1,v));if(!inside)return set(v);lap=v;frozen=orbit(anchor,k,2*pi*lap);set(t)}
 $('axis').oninput=e=>seek(e.target.value/1000);
 $('jump').onclick=()=>seek(inside?0:[1,0,.5][n]);$('reset').onclick=reset;
 $('pin').onchange=$('frame').onchange=draw;$('solo').onchange=()=>{build();draw()};
-canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId)};
+
+// Drag-to-orbit + two-finger pinch-to-zoom on WebGL canvas
+canvas.onpointerdown=e=>{pointers.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);if(pointers.size===1)drag=e;else if(pointers.size===2){drag=null;const [a,b]=[...pointers.values()];pinchDist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}};
 canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,e);
+ if(pointers.size===2){
+  const [a,b]=[...pointers.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  if(pinchDist>0){zoom=Math.min(6,Math.max(n?.76:.25,zoom*(d/pinchDist)));draw()}
+  pinchDist=d;return;
+ }
  if(!drag)return;
  yaw-=(e.clientX-drag.clientX)*.009;pitch=Math.max(-1.55,Math.min(1.55,pitch+(e.clientY-drag.clientY)*.009));drag=e;draw();
 };
-canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;if(pointers.size===1)drag=[...pointers.values()][0];else drag=null};
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(6,Math.max(n?.76:.25,zoom*Math.exp(-e.deltaY*.001)));draw()};
+
+// Drag-to-orbit on S⁴ "Compare two paths" SVG section!
+let secDrag=null;
+$('glyph').onpointerdown=e=>{if(!roads)return;secDrag=e;$('glyph').setPointerCapture(e.pointerId)};
+$('glyph').onpointermove=e=>{if(!secDrag||!roads)return;secYaw-=(e.clientX-secDrag.clientX)*.01;secPitch=Math.max(-1.35,Math.min(1.35,secPitch+(e.clientY-secDrag.clientY)*.01));secDrag=e;draw()};
+$('glyph').onpointerup=$('glyph').onpointercancel=()=>{secDrag=null};
+
+// Direct click/drag scrubbing on the #diagram circle!
+let diagDrag=false;
+function scrubDiag(e){
+ const rect=$('diagram').getBoundingClientRect();
+ const cx=rect.left+rect.width*(63/280),cy=rect.top+rect.height*(66/134);
+ if(n===1){
+  let ang=Math.atan2(-(e.clientY-cy),e.clientX-cx);if(ang<0)ang+=2*pi;
+  seek(ang/(2*pi));
+ }else{
+  const dy=Math.max(-1,Math.min(1,-(e.clientY-cy)/(rect.height*(46/134))));
+  const v=Math.asin(dy)/pi+.5;
+  if(inside){mode(false);set(v)}else seek(v);
+ }
+}
+$('diagram').onpointerdown=e=>{diagDrag=true;$('diagram').setPointerCapture(e.pointerId);scrubDiag(e)};
+$('diagram').onpointermove=e=>{if(diagDrag)scrubDiag(e)};
+$('diagram').onpointerup=$('diagram').onpointercancel=()=>{diagDrag=false};
+
+// Keyboard shortcuts (Space play/pause, 1-3 chapter, Left/Right step, R reset)
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const tag=document.activeElement?.tagName;
+ if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ else if(e.key==='1')open(0);
+ else if(e.key==='2')open(1);
+ else if(e.key==='3')open(2);
+ else if(e.key==='r'||e.key==='R')reset();
+ else if(e.key==='ArrowRight'){e.preventDefault();seek((inside?lap:t)+.02)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();seek((inside?lap:t)-.02)}
+});
+
+window.addEventListener('hashchange',()=>{
+ const idx=location.hash==='#s4'?2:location.hash==='#s3'?1:0;
+ if(idx!==n)open(idx,false);
+});
 // Resize after a change of caption or panel width.
 new ResizeObserver(draw).observe($('world'));
 document.onvisibilitychange=()=>{if(document.hidden)set(t)};
-open(location.hash==='#s4'?2:location.hash==='#s3'?1:0);
+open(location.hash==='#s4'?2:location.hash==='#s3'?1:0,false);
 
-</script></html>
+</script></body></html>
