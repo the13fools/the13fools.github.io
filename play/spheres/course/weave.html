@@ -157,7 +157,7 @@ const words=[
 ];
 const root=[-.5,.5,.5,.5];
 function basis([a,b,c,d]){return [[-b,a,d,-c],[-c,-d,a,b],[-d,c,-b,a]]}
-let rotA=0,rotB=0,activePsi=0,activeSeed=root,lastWeaveKey='';
+let rotA=0,rotB=0,activePsi=0,activeDPhi=0,activeSeed=root,lastWeaveKey='';
 function rotBasis(q,psi=activePsi){
  const b=basis(q);
  if(Math.abs(psi)<1e-6)return b;
@@ -176,7 +176,11 @@ function left(q,v){
  return q.map((x,j)=>x*v[0]+b[0][j]*v[1]+b[1][j]*v[2]+b[2][j]*v[3]);
 }
 function spinQ(i,ang){const s=[cos(ang/2),0,0,0];s[1+i]=sin(ang/2);return s}
-function viewChart(){return n===1&&rotA?left(spinQ(k,rotA),chart):chart}
+function viewChart(){
+ if(n===1&&rotA)return left(spinQ(k,rotA),chart);
+ if(n===2&&!inside&&Math.abs(rotA)>1e-4&&Math.abs(activeDPhi)>1e-6)return left(spinQ(k,activeDPhi),chart);
+ return chart;
+}
 function drift(a){
  if(n!==2||inside||Math.abs(rotA)<1e-4)return 0;
  const ac=Math.max(-1.555,Math.min(1.555,a));
@@ -246,8 +250,9 @@ function family(i){
    },340,m===0&&k===i);
   }
  }else{
-  const vc=viewChart(),sp=n===1&&rotA?spinQ(k,rotA):null;
+  const vc=viewChart();
   const s4Tilt=n===2&&!inside&&Math.abs(rotA)>1e-4;
+  const sp=n===1&&rotA?spinQ(k,rotA):s4Tilt&&Math.abs(activeDPhi)>1e-6?spinQ(k,activeDPhi):null;
   const seeds=[left(vc,s4Tilt?activeSeed:anchor)];
   for(let j=0;j<7;j++){
    const a=.55*(j%3===0?.6:1)+.12,l=2*pi*j/7+.45;
@@ -418,6 +423,7 @@ function draw(){
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){r.setPixelRatio(d);r.setSize(w,h,false)}
  const pole=n!==1&&(t===0||t===1),a=n===1?2*pi*t:pi*(t-.5),pin=n===2&&!roads&&$('pin').checked,scale=n===2&&!pin?cos(a):1;
  const u=pole?0:Math.asinh(Math.tan(a)),l=longitude+(k?-u:u),dPhi=pole?0:drift(a);
+ activeDPhi=dPhi;
  activePsi=pole?rotB:psiNow(a);
  const qBase=n===1?track():n===2&&!inside?orbit(frozen,k,dPhi):frozen;
  activeSeed=qBase;
@@ -574,14 +580,14 @@ function showRoads(on){
 $('roads').onclick=()=>{showRoads(!roads);mode(false);set(t)};
 $('rotA').oninput=e=>{rotA=+e.target.value*pi/180;$('rotAval').value=e.target.value+'°';lastWeaveKey='';if(n===1)build();draw()};
 $('rotB').oninput=e=>{rotB=+e.target.value*pi/180;$('rotBval').value=e.target.value+'°';activePsi=rotB;lastWeaveKey='';build();draw()};
-$('rotZero').onclick=()=>{rotA=0;rotB=0;activePsi=0;lastWeaveKey='';syncRotUI();build();draw()};
+$('rotZero').onclick=()=>{rotA=0;rotB=0;activePsi=0;activeDPhi=0;lastWeaveKey='';syncRotUI();build();draw()};
 function open(i,syncHash=true){
  showRoads(false);$('roads').hidden=i!==2;
  const back=n===2&&i===1,carry=n===1&&i===2;
  if(carry){frozen=track();lap=t}
  else if(back){t=lap}
  else{chart=[1,0,0,0];lap=0;frozen=anchor=root;k=0;longitude=0;$('solo').checked=false}
- rotA=0;rotB=0;activePsi=0;lastWeaveKey='';
+ rotA=0;rotB=0;activePsi=0;activeDPhi=0;lastWeaveKey='';
  n=i;t=back?lap:n===1?0:.5;
  syncRotUI();
  if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4'][n];if(location.hash!==h)history.replaceState(null,'',h)}
