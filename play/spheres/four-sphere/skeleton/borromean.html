@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Inside the Borromean orbifold · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(95%,1280px);font-size:17px}main{padding:24px 0 60px}
+h1{font-size:clamp(34px,4.25vw,53px);margin:6px 0 10px}
+p{margin:9px 0 14px;max-width:78ch}.row,.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row{justify-content:space-between}button{min-height:39px}
+button[aria-pressed=true],.primary{background:var(--ink);color:#fff}
+#deck{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(310px,1fr);background:#071829;color:#f2f6f0;border-radius:15px;overflow:hidden;margin:12px 0}
+#window{position:relative;min-height:475px}
+canvas{display:block;cursor:grab;touch-action:none;width:100%}
+canvas:active{cursor:grabbing}
+#view{position:absolute;inset:0;height:100%}
+aside{padding:15px;background:#0e2a36;display:flex;flex-direction:column;justify-content:space-between}
+#locator{aspect-ratio:1.12}
+#deck button{background:transparent;border:1px solid #69918f;color:#e3f0ec;min-height:33px;font-size:13px}
+#deck button[aria-pressed=true]{color:var(--ink);background:#cbede1;border-color:transparent}
+#deck button:hover{border-color:#fff}
+#maps button{flex:1;white-space:nowrap}
+#coords,#status{font:13px/1.55 var(--mono);color:#a4e2cf}
+#maptext{font-size:14px;min-height:3em;margin:7px 0 0}
+#deck:fullscreen{border-radius:0;overflow:auto;margin:0}
+#deck:fullscreen #locator{max-height:55vh}
+.hud{position:absolute;left:12px;right:12px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;pointer-events:none;font:13px/1.5 var(--mono)}
+.hud span{padding:4px 9px;background:#041221c7;border-radius:6px}
+.hud button{pointer-events:auto;background:#071829cb!important}
+#legend{top:12px}#bottom{bottom:12px;justify-content:space-between}
+#legend button{margin-left:auto}
+#crosshair{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;width:9px;height:9px;opacity:.75}
+#keys button{touch-action:none;user-select:none}
+#lesson{padding:16px 20px;background:#e8f0e9;border-radius:13px;margin:14px 0}
+h2{font-size:clamp(24px,2.2vw,29px);margin:6px 0}
+#lesson p{margin:7px 0}
+#lesson input{width:100%;accent-color:var(--rust)}
+#lesson output{font:14px var(--mono)}
+#lesson .row{gap:10px}
+#guide{display:grid;grid-template-columns:minmax(160px,1fr) auto;align-items:center;gap:14px;margin-top:10px}
+#axis button::before{content:'●';color:var(--c);margin-right:6px}
+details{margin:14px 0;max-width:80ch}
+summary{color:var(--teal);cursor:pointer;font-weight:600}
+#err{position:absolute;top:17%;left:5%;max-width:83%;color:white}
+#legend span:nth-child(1){color:#ff9a73}#legend span:nth-child(2){color:#60e6c8}#legend span:nth-child(3){color:#c4a5ff}
+#trip{font-weight:600}
+@media(max-width:850px){
+#deck{grid-template-columns:1fr}#window{min-height:300px;height:42vh}
+aside{display:grid;grid-template-columns:48% 52%;grid-template-rows:auto auto;align-items:center;padding:8px}
+#locator{grid-area:1/1/3/2;aspect-ratio:1}#maps{gap:4px}#maps button{padding:5px;min-height:32px;font-size:12px}
+#coords,#status{font-size:11px}#maptext{font-size:13px}#readout{padding:5px}
+.hud{left:6px;right:6px;font-size:11px}#legend{top:6px}#bottom{bottom:6px}.hud span{padding:4px 6px}
+#lesson{padding:12px}#guide{grid-template-columns:1fr;gap:6px}
+button{font-size:13px;padding:6px 9px}main{padding-top:18px}body{font-size:16px}}
+#deck{grid-template-columns:minmax(0,2fr) repeat(2,minmax(245px,1fr))}
+#deck aside{display:flex;min-width:0;padding:12px}
+#deck aside:last-child{background:#102335}
+#locator,#linkView{aspect-ratio:1;max-height:52vh}
+#deck small{color:#cbe7e3;font-size:10px}#join{width:100%;accent-color:#ffce75;margin:6px 0}
+#linkNote{font-size:14px;min-height:4.5em;margin:0}
+#maps button,#replay{padding:4px 6px}
+@media(max-width:970px){
+ #deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #window{grid-column:1/-1;min-height:270px;height:38vh}
+ #deck aside{padding:8px}
+ #locator,#linkView{max-height:32vh}
+ #linkNote,#maptext{font-size:12px}
+ #readout{padding:0}
+ #coords,#status{font-size:10px}
+ #maps button,#replay{font-size:11px;padding:3px}
+ #maps,.ringTitle{gap:3px;font-size:13px;min-height:36px}
+}
+#study{border-radius:15px;background:#102735;color:#eafbff;padding:18px;display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:18px}
+#study button{color:#eafbff;background:#183948;border-color:#47807e}
+#study button[aria-pressed=true],#study button:hover{background:#bae8d8;color:#102735}
+#faces{height:clamp(345px,36vw,485px)}
+#foldTime{min-width:80px;flex:1;accent-color:#ffd16c}
+#word{color:#ffd16c;font:600 22px var(--mono);display:block;margin:8px 0}
+#study p{font-size:16px}#foldSteps{margin-bottom:14px}
+@media(max-width:780px){#study{display:flex;flex-direction:column;padding:12px;align-items:stretch}#faces{height:310px}}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="pictures.html#cube-study">How the cube folds</a><a href="flight.html">Other flights</a></nav></header>
+<main>
+<small>William P. Thurston · Example 13.1.5</small>
+<h1>Inside the Borromean orbifold</h1>
+<p>Three closed rings look like an endless array of straight lines from inside. You’re the gold dot in both maps. Press <b>Fly straight</b>. Watch your path continue as you cross a face. <a href="#folding">Fold the faces yourself ↓</a></p>
+<div id="deck">
+<div id="window">
+<canvas id="view" tabindex="0" aria-label="First-person flight in the Euclidean Borromean orbifold. Drag to look, W A S D to move."></canvas>
+<div id="crosshair"></div>
+<div id="legend" class="hud"><span>X · rust</span><span>Y · jade</span><span>Z · violet</span><button id="full">Expand</button></div>
+<div id="bottom" class="hud"><span id="distance"></span><button id="pilot">Fly straight</button></div>
+<p hidden id="err"></p>
+</div>
+<aside>
+<div class="group" id="maps"><button>Folded cube</button><button>Unfold</button></div>
+<canvas id="locator" aria-label="Drag to rotate the locator. The camera is a gold point with a white heading and a gold up tick."></canvas>
+<div id="readout"><div id="coords"></div><div id="status"></div><p id="maptext"></p></div>
+</aside>
+<aside>
+<div class="row ringTitle"><b>Rings in ℝ³</b><button id="replay">Replay fold</button></div>
+<canvas id="linkView" aria-label="Traveler among three linked rectangles. Drag to rotate both maps."></canvas>
+<div><label for="join" class="row"><small>6 segments</small><small>3 rings</small></label><input id="join" type="range" min="0" max="1000" value="1000" aria-label="Close the six segments into rings"><p id="linkNote"></p></div>
+</aside>
+</div>
+<div class="row">
+<div class="group" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
+<div class="group"><label><input id="edges" type="checkbox"> Cube edges</label><label><input id="solo" type="checkbox"> One color</label><button id="home">Reset</button></div>
+</div>
+<h2 id="folding">Why do the rings have to link?</h2>
+<p>Two dots can tell us which ends meet. To see what threads through what, keep the whole face. Start with one wall, then fit all six together. Drag the model to look from another side.</p>
+<div id="study">
+<div><canvas id="faces" aria-label="Rotate the folding face, six gridded faces and two spanning disks"></canvas>
+<div class="group"><span id="foldStart"></span><input aria-label="Progress through the fold or circuit" id="foldTime" type="range" min="0" max="1000"><span id="foldEnd"></span></div></div>
+<div><div class="group" id="foldSteps"><button>1 · One face</button><button>2 · All six</button><button>3 · Test the link</button></div>
+<p id="foldNote"></p>
+<div id="wallControls" hidden><label><input type="checkbox" id="focusWall"> Isolate +X wall</label></div><div id="diskControls" hidden><label><input type="checkbox" id="disks" checked> Show spanning disks</label><output id="word"></output></div>
+<button id="foldPlay">Play fold</button></div></div>
+<p><b>What forces the arrangement?</b> On the X walls we pair opposite Y coordinates, leaving Z fixed. So our map flattens those walls into the XZ plane. Cycle the rule for the Y and Z walls. The creases become three rectangles. Each is long in the direction where the next is narrow. The coordinate check below explains why this drawing respects the entire glued space.</p>
+<p>The first move is a rigid hinge. For all six walls we let the grid stretch. The animation interpolates to the exact identification, and only the last frame represents the quotient. Small corner patches are trimmed because the eight corners go to infinity.</p>
+<details open><summary>Read the four crossings in “Test the link”</summary>
+<p>Remove rust. Jade and violet bound separate disks, so they come apart. Rotate the model cyclically and the same is true for either other pair. Now put rust back. It passes through violet, then jade, then back through violet, then back through jade. Each disk is crossed twice in opposite directions. Counting alone gives zero.</p>
+<p><b>Order matters.</b> Write B A B⁻¹ A⁻¹ for that journey. A crossing can cancel an immediate return through the same disk. No such pair occurs, even around the end. If rust could shrink to a point away from the other rings, the record would have to reduce to nothing.</p>
+<p>Why? Thicken the two disjoint disks slightly in the complement of jade and violet. Collapse everything outside their collars to a single point. Crossing each collar traces one of two loops joined at that point. A contraction of rust would contract its image in this figure eight. The fundamental group of the figure eight is free on A and B, so the reduced word above cannot contract. This is the Borromean obstruction.</p>
+<p>To check the disks, jade spans x = 0, |y| ≤ 2, |z| ≤ 1. Violet spans y = 2.5(1 − |x|) min(1, 2 − |z|) on |x| ≤ 1, |z| ≤ 2. Where x = 0 and |z| ≤ 1, violet lies at y = 2.5, beyond jade. Rust meets it at x = ±0.6, y = 1.</p></details>
+<h2>Try the same journey from inside</h2>
+<p>In the flight, select <b>One color</b> and <b>Follow it lengthwise</b>. You’ll travel beside both halves of a rectangle while looking straight down a single line. <a href="#deck">Return to the flight ↑</a></p>
+<section id="lesson">
+<div class="row"><div class="group" id="routes"><button>Circle a line</button><button>Follow it lengthwise</button></div><div class="group" id="axis"><button style="--c:#ed7146">X</button><button style="--c:#28c8aa">Y</button><button style="--c:#b596fc">Z</button></div></div>
+<p id="instruction">Choose a color. Look along the line and move around it without rolling your head. Predict when you’ll return to the starting point. Try the same trip with the locator unfolded.</p>
+<div id="guide"><div class="row"><button id="orbit" class="primary">Begin guided loop</button><output id="degrees"></output></div><label><span id="measure">Angle traveled in the covering space</span><input type="range" min="0" max="360" value="0" id="angle"></label></div>
+<p id="trip" aria-live="polite"></p>
+</section>
+<p>Drag the sky to look around and the cube to turn the map. Fly with <b>W A S D</b>, rise or sink with <b>R F</b>, and roll with <b>Q E</b>. On touchscreens, hold a direction button. The gold trail marks your recent path. The short gold tick points toward the top of your view. Coordinates always refer to the folded unit cube. Distances use the cube side as one unit.</p>
+<details><summary>How can we be sure the rings link this way?</summary>
+<p>Matching endpoints tells us how many loops we have. To see how they link, we move <em>every point</em> of the folded cube into the same picture. The closed slider position uses the following coordinate change. Angles and distances belong to the flight view. The outer map compresses distances beyond the rings and puts all eight corners at infinity.</p>
+<p>Double the centered cube coordinates, take absolute values a = (|x|, |y|, |z|) and cut each octant at a fixed sum s = a₁ + a₂ + a₃. Each cut is a triangle, then a hexagon, then a triangle. Draw it as a triangle of nonnegative coordinates q with sum s for s ≤ 2 and sum 2/(3 − s) thereafter.</p>
+<p>For s ≤ 1 keep q = a. For 1 &lt; s &lt; 2 put t = s − 1. Send (1,t,0) to (s,0,0) and (1,0,t) to (1 − t,0,2t). Cycle the three coordinates for the other four vertices. Join the center to each edge and map each little triangle linearly. The six vertices go around the target triangle in order, with one extra point on each side. For 2 ≤ s &lt; 3 use q = 2(1 − a₃, 1 − a₁, 1 − a₂)/(3 − s)².</p>
+<p>Restore the original signs. The first coordinate vanishes exactly when x = 0 or |z| = 1, precisely where its sign is immaterial. Cycle this rule for the other two. Thus the eight triangles fit into one octahedron on each level, identifying just the prescribed points. Their radii grow from zero to infinity.</p>
+<p>The rust segments now make the diamond |X|/2 + |Y| = 1 in Z = 0. Stretch each ray to turn that diamond into max(|X|/2, |Y|) = 1. Do this cyclically in the other planes. The three stretch factors agree on the axes. Away from the planes we average them with weights |XY|, |YZ|, |ZX|. This continuous positive stretch preserves the order of points along every ray. <a href="link-chart.js">Read the coordinate map.</a></p>
+</details>
+<details open><summary>Why does my position jump?</summary>
+<p>Compare three drawings of the same journey. In the unfolded view, you travel continuously among copies of a unit cube in ordinary Euclidean space. In the folded cube, each face is identified with itself by folding across its colored centerline. When you cross the face, your point reappears on the other half of that very face. The orientation of the white arrow changes too. The rings map puts those two points in one place. Its dotted line predicts the path to the next wall if you fly straight.</p>
+<p>Turn on <b>Cube edges</b> for construction lines. A colored line is a lift of the singular locus. The lines have zero thickness in the mathematical space. The glowing tubes and bands make them visible. Use <b>One color</b> to isolate all the images of a single ring.</p>
+</details>
+<details><summary>Why does a half-circle bring me home?</summary>
+<p>Take a tiny disk across a colored line. The half-turn about that line identifies opposite radii. In the quotient you can go all the way around at distance r by traveling πr. A small circle around an ordinary point would take 2πr. The guided loop uses r = 0.21 in a unit cube.</p>
+<p>The camera holds its orientation fixed upstairs in the Euclidean covering space. After 180° of the guided path, you have returned to the same point downstairs, with the transverse directions reversed. After 360°, your view is restored. The second guided route runs parallel to a singular line. It takes two cube widths to pass both segments of that component. Free flight follows straight lines until you steer. The orbifold has an underlying three-sphere with a Euclidean cone metric singular along the Borromean rings.</p>
+</details>
+<details><summary>Read the construction and check the coordinates</summary>
+<p>In <a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=5">Thurston’s notes, pp. 299–300</a>, the group is generated by half-turns about the lines (t, n, m + ½), (m + ½, t, n) and (n, m + ½, t), for integers n and m. The view here uses these three families. Their six segments in one cube are paired into three closed components. At the instant of crossing, the two marked points on a face represent the same location.</p>
+<p>A ray aimed exactly along a singular line has extra symmetry. The flight displays a continuous lift even through that special position. The colored guides are visual markers and can be passed through. The arrows, map and flight are our own interpretation. <a href="pictures.html#cube-study">Trace the matching endpoints and see the link diagram.</a></p>
+</details>
+<p><a href="reeb-flight.html">Next flight · Inside a Reeb component →</a></p>
+<p><a href="foliations.html"> Can we fill a four-sphere with three-dimensional leaves? →</a></p></main>
+<script src="borromean-three.min.js?v=faces"></script>
+<script src="strand-depth.js"></script><script src="link-chart.js"></script><script src="link-view.js?v=depth2"></script>
+<script src="borromean.js?v=depth2"></script>
+<script src="spatial.js?v=layers"></script><script src="faces.js"></script></body></html>

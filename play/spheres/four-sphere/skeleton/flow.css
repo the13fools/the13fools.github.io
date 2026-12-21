@@ -1,0 +1,25 @@
+/* Agent: Larch (Claude Code) · 2026-12-15 */
+.stage{position:relative;min-width:0;background:#0f2526}
+#cv{width:100%;aspect-ratio:6/5;display:block;cursor:grab;touch-action:pan-y}
+#cv:active{cursor:grabbing}
+.stagebar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#132d2e;color:#cfe0da;font-size:13px}
+.stagebar input{width:200px;vertical-align:middle;accent-color:#7fc4b6}
+.stagebar button{background:#1d3d3e;color:#e8f2ee;border-color:#2e5556}
+.stagebar button:hover{background:#28504f;color:#fff}
+.readouts{padding:16px 20px;border-left:1px solid var(--rule);background:#fffffcd9;font-size:14px}
+.readouts dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 12px}
+.readouts dt{color:var(--muted)}
+.readouts dd{margin:0;font:600 14px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.degree{border-top:1px solid var(--rule);padding-top:10px;margin-bottom:10px}
+.degree p{font-size:13.5px;color:var(--muted);margin-top:6px}
+#profile{width:100%;height:auto;display:block;border:1px solid #e3e9e3;border-radius:10px;background:#fbfcf8}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.three article{padding:16px 20px 20px}
+.three article+article{border-left:1px solid var(--rule)}
+.three p{font-size:14px;color:var(--muted);margin-top:6px}
+.morse{width:100%;height:auto;display:block;margin:4px 0}
+@media (max-width:820px){
+  .three{grid-template-columns:1fr}
+  .three article+article{border-left:0;border-top:1px solid var(--rule)}
+  .readouts{border-left:0;border-top:1px solid var(--rule)}
+}

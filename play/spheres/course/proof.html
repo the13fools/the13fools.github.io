@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>The argument · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="../gallery.css"><link rel="stylesheet" href="course.css?v=geometry">
+<script defer src="geometry.js?v=2"></script><script src="count.js" defer></script></head>
+<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="./">01 The core</a><a aria-current="page" href="proof.html">02 The argument</a><a href="slices.html">03 Cuts</a><a href="pieces.html">04 Pieces</a></nav></header>
+<main>
+<small class="eyebrow">02 / Reading the argument</small>
+<h1>What would make it exotic?</h1>
+<p class="lead">There are two jobs. Show the assembled space is topologically a four-sphere. Then find a smooth property that the ordinary sphere cannot share. Follow E first, then see where X takes a different route.</p>
+<nav style="display:flex;flex-wrap:wrap;gap:1em;margin:1em 0" aria-label="Torus surgery">
+ <a href="../four-sphere/skeleton/dimensions.html">How a surface changes a 3D slice →</a>
+ <a href="../four-sphere/skeleton/story.html"><strong>From a doughnut to X<sub>L</sub> →</strong></a>
+ <a href="../four-sphere/skeleton/story.html#5">The torus in 4D</a>
+ <a href="../four-sphere/skeleton/story.html#10">Compare 63 slices</a>
+ <a href="../four-sphere/skeleton/embedding.html">Embedding proof</a>
+</nav>
+<section id="geometry">
+ <small class="eyebrow">Visual introduction</small>
+ <h2>The obstruction in 3D</h2>
+ <p>Press Play to compare two ways a surface might simplify. Drag either picture to turn it. Then try the cork twist and the Whitney trick. These models illustrate what can go wrong. To rule out every smooth identification, we need the global argument below.</p>
+ <iframe title="Three interactive models of smooth obstructions" src="../four-sphere/obstruction/index.html?inline=1#surfaces" id="geometryFrame"></iframe>
+ <p><a href="../four-sphere/obstruction/index.html#pretzel">Work through the pretzel knot obstruction →</a> See why a topological disk can exist even when a smooth disk is impossible.</p>
+ <p><a id="openGeometry" href="../four-sphere/obstruction/index.html#surfaces">Open this scene with the full explanation →</a></p>
+</section>
+<section><h2>First, close the space</h2>
+<div class="path">
+<article><small class="eyebrow">01 / A corner</small><h3>Follow face 15</h3>
+<p>Marks 1 and 5 approach one another. The face has three torus boundaries, shared with 23, 24 and 25. The last one is special. The half-turn there changes which loops count as a full turn.</p>
+<a href="./#faces">Find the three neighbors →</a></article>
+<article><small class="eyebrow">02 / A bridge</small><h3>Where does 15 go?</h3>
+<p>In E a four-dimensional bridge joins 15 to 35. Its two ends are three-dimensional. The sides join the torus boundaries to the next pieces. Three bridges use a pair of pants. The fourth, from 23 to 25, uses two curves on a punctured torus that cross once.</p>
+<a href="../?face=15#construction">Choose E and join the faces →</a><p><a href="pieces.html?piece=B">Isolate bridge B in the relaxation →</a></p></article>
+<article><small class="eyebrow">03 / A cap</small><h3>Which loop disappears?</h3>
+<p>Follow a torus through the bridges until it comes back. In E the four circuits have trivial return maps up to isotopy, giving four T³ boundaries. Glue T² × D² onto each. The loop that becomes the rim of D² can now shrink to a point. Changing that choice can change the space.</p>
+<a href="../four-sphere/families/comparison.html#viewer">Trace the disk boundary →</a></article>
+<article><small class="eyebrow">04 / Topology</small><h3>Why a sphere?</h3>
+<p>For E the topology argument in `4 uses the specified gluings to show that every loop contracts and the Euler characteristic is 2. Knowing only the first homology vanishes would leave open the possibility of a nontrivial fundamental group.</p>
+<p>For a closed, simply connected four-manifold, duality gives b₁ = b₃ = 0. Thus χ = 2 + b₂ forces b₂ = 0. The second homology is torsion-free here, so the intersection form is trivial. The topological classification gives a homeomorphism to S⁴.</p>
+<a href="../four-sphere/skeleton/#sources">Read the source for the group argument →</a></article></div></section>
+<section><h2>Then test the smooth structure</h2>
+<div class="lab" id="count">
+ <div class="stage"><svg id="roots" viewBox="0 0 500 295" role="img" aria-label="Graph with positively and negatively oriented roots"></svg>
+ <div class="controls"><button aria-pressed="true">x² − t</button><button aria-pressed="false">x³ − tx</button><label>t <input id="parameter" type="range" min="-10" max="10" value="6"><output id="parameterOut"></output></label></div></div>
+ <article><small class="eyebrow">Warm-up / A signed count</small><h3>Can a pair cancel?</h3>
+ <p>Slide t from negative to positive. Count a crossing going up as +1 and a crossing going down as −1. When two roots appear together, their signs cancel. Try the cubic. One more upward crossing survives.</p>
+ <p class="prompt" id="result" aria-live="polite"></p>
+ <p>In this example no roots escape through the ends of the interval. The difficult analogue for a differential equation is controlling what happens to entire families of solutions. The graph only illustrates the counting rule.</p></article>
+</div>
+<div class="path">
+<article><small class="eyebrow">05 / The comparison</small><h3>Assume a smooth identification</h3>
+<p>If E were diffeomorphic to S⁴, we could pull the round metric back to E. Its scalar curvature would be positive everywhere. To rule that out it suffices to prove that <em>every</em> metric on E has some negative scalar curvature.</p>
+<a href="../four-sphere/obstruction/#viewer">Explore the geometric models →</a></article>
+<article><small class="eyebrow">06 / The hard step</small><h3>Count solutions</h3>
+<p>The Yamabe preprint uses a nonzero monopole count to obtain a bound ∫(R⁻)² dV &gt; 128π² for every metric, where R⁻ = max(0, −R) measures how far scalar curvature falls below zero. The round metric would make that integral zero. That is the contradiction.</p>
+<p>The diagrams of branches and lifted angles explain a local ingredient. They do not establish the global count. Compactness, orientation, gluing and the curvature estimate are essential parts of the paper.</p>
+<a href="../four-sphere/skeleton/?case=e#obstruction">Walk through the count model →</a></article>
+<article><small class="eyebrow">07 / The other construction</small><h3>Switch to X</h3>
+<p>Now 15 joins 45. X uses two copies, pairings, folds and a quotient. A final torus surgery changes the disk boundary from z to 3z − δ. The authors’ separate degree argument gives twice an odd integer for their construction, while the standard smooth sphere would force zero. The two arguments use different equations.</p>
+<a href="../four-sphere/skeleton/flow.html#surgery">Change the filling slope →</a></article>
+<article><small class="eyebrow">08 / The experiment</small><h3>What can bending tell us?</h3>
+<p>Scalar curvature belongs to a metric on the manifold. The bending score below also depends on how we place a mesh in five-dimensional space. A good-looking endpoint is useful for comparison. It cannot certify a smooth structure.</p>
+<a href="slices.html">Cut the moving mesh →</a></article>
+</div></section>
+<section><h2>Chapters still to build</h2>
+<p><b>1. From a torus to a relation.</b> Carry a basis of loops across every corner and through the crossing bridge. Show the return matrices, meridian choices and the fundamental group calculation, one relation at a time.</p>
+<p><b>2. From a local picture to a global count.</b> Build on the signed roots exercise with a deformation of a two-dimensional map. Identify exactly where each preprint needs a gluing theorem or a compactness result.</p>
+<p><b>3. Inside a three-dimensional level.</b> Compare neighboring cuts with a flow of tangent vectors. Use circle fibers only when a fibration is available, starting with the <a href="../four-sphere/hopf/">Hopf example</a>. Mark critical levels where the description changes.</p>
+<p><b>4. Test a candidate canonical shape.</b> Repeat runs on finer meshes from different placements, align by rigid motions and scale, and compare curvature, crossings and residuals. Even agreement across runs would be evidence of reproducibility, short of a uniqueness theorem.</p>
+<p class="prompt">This is a reading guide to the <a href="../four-sphere/skeleton/#sources">two preprints</a>. The Khovanov construction is a separate route. <a href="../khovanov/">Explore its background in the appendix →</a></p></section>
+</main><footer><a href="./">← The core</a><a href="slices.html">Next · The moving mesh →</a></footer></body></html>

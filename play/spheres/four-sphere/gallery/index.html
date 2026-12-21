@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exotic four-spheres · Four-sphere atlas</title>
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="../nav.css">
+</head>
+<body>
+<div class="series-bar series-bar-full" role="navigation" aria-label="Four-sphere pages">
+  <a class="series-home" href="../../">← Spheres &amp; knots</a>
+  <div class="series-steps">
+    <a href="../skeleton/index.html">Construction</a>
+    <a href="../obstruction/index.html">Obstruction</a>
+    <a href="../willmore/index.html">Willmore</a>
+    <a href="../film/index.html">Film</a>
+    <a href="index.html" aria-current="page">Gallery</a>
+    <a href="../families/index.html">Families</a>
+  </div>
+</div>
+<header>
+  <a class="brand" href="../index.html#compare">
+    <svg viewBox="-25 -25 50 50" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle r="21"/><ellipse rx="21" ry="8" transform="rotate(28)"/><ellipse rx="21" ry="8" transform="rotate(-28)"/>
+      <ellipse rx="8" ry="21"/><circle cx="18" cy="-10" r="3.5" fill="#d66032" stroke="white"/>
+    </svg>Exotic sphere gallery
+  </a>
+  <nav><a href="#differences">Which are different?</a><a href="#script">Script</a><a href="#sources">Sources</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <small>Construction gallery &nbsp; / &nbsp; S⁴</small>
+      <h1>Exotic four-spheres</h1>
+      <p>Can two spaces agree about which points are close, yet disagree about calculus? That’s what makes a sphere exotic. Start with a circle and a disk, then try the two constructions.</p>
+    </div>
+    <div class="actions"><button class="primary" id="start">▶ &nbsp; Play captioned tour <span></span></button><a href="narration.md" download>Download narration ↓</a></div>
+  </section>
+  <section id="guide">
+    <details open>
+    <summary>Start here · Two ways to use a disk</summary>
+    <p>On a map, a continuous change of coordinates keeps nearby points nearby. A smooth change also lets you carry derivatives across. Think of x ↦ x³. You can undo it continuously, but its inverse has a vertical tangent at zero. That’s one bad match. For an exotic sphere, <b>every possible</b> continuous match with the ordinary sphere fails to be smooth in both directions.</p>
+    <div class="teach">
+      <div>
+        <small>01 / E · OpenAI</small><h3>Give a loop somewhere to go</h3>
+        <svg id="capDemo" viewBox="0 0 420 201" role="img" aria-label="An empty rim and a gold loop contracting across a filled disk"></svg>
+        <label>Shrink the loop<input id="shrink" type="range" min="0" max="100" value="72" dir="rtl"><output id="shrinkValue"></output></label>
+        <p>Imagine a rubber band confined to a circular wire. It can’t shrink to a point while it winds around the wire. Stretch a soap film across the wire and the band can slide across the film to the center.</p>
+        <p>In E, four bridges join eight faces of a central piece. Four openings remain. Each has three circular directions. Choose one direction and fill that circle with a disk. Repeat at every position in the other two directions. That makes a four-dimensional cap.</p>
+        <p><b>Why exotic?</b> The particular gluings let every loop shrink. A second calculation and a classification theorem identify the underlying sphere. Then the authors count solutions to differential equations with signs. The count is zero on the standard sphere and nonzero on E. A smooth match would have to respect that test.</p>
+        <button id="watchE">▶ Build E</button>
+      </div>
+      <div>
+        <small>02 / X · Alpöge–Claude</small><h3>Make two points count as one</h3>
+        <svg id="foldDemo" viewBox="0 0 420 201" role="img" aria-label="Two opposite points rotating together map to a single point at twice the angle"></svg>
+        <label>Turn the pair<input id="turn" type="range" min="0" max="180" value="28"><output id="turnValue"></output></label>
+        <p>Start at zero and turn the colored points halfway around. They swap places. The white point makes a full lap. Away from the center each output has two inputs. At the center it has just one. This is a <b>branched cover</b>.</p>
+        <p>Join two trimmed pieces along paired faces and cap the gaps. Swapping the copies leaves a doughnut surface fixed. The picture shows a disk cutting across that surface. Merge exchanged points, then remove a thick layer around the doughnut. Glue it back so a disk rim now runs three times around the tube and once backward along it.</p>
+        <p><b>Why exotic?</b> Suppose the result matched the ordinary sphere smoothly. The authors could then compare the two geometries along a path. One calculation forces a signed count to vanish. A second forces the same count to be nonzero. So the supposed match is impossible.</p>
+        <button id="watchX">▶ Build X</button>
+      </div>
+    </div>
+    <p>These are local pictures and proof sketches. The hard part is proving what the gluings and counts do in the whole space. In the <a href="../hopf/index.html">Hopf picture</a>, one address has a circle of points above it. In the branched cover shown here it has two points, or just one at the center.</p>
+    </details>
+  </section>
+  <section aria-label="Six construction portraits">
+    <div class="strip"><span>Choose a model to rotate it or see the steps</span><span>01 — 06</span></div>
+    <div id="grid"></div>
+    <noscript>Enable JavaScript for the interactive gallery. <a href="narration.md">Read the illustrated tour’s script.</a></noscript>
+  </section>
+  <section class="lesson" id="differences">
+    <div>
+      <small>Reading the gallery</small>
+      <h2>Which are different?</h2>
+      <p>E, E # E and E # E # E are pairwise distinct as smooth manifolds. The two knot groups also differ from each other. We can’t count six distinct types from these results alone.</p>
+      <p>Choose two entries to check their relationship.</p>
+      <div class="choose"><select id="left" aria-label="First sphere"></select><span>and</span><select id="right" aria-label="Second sphere"></select></div>
+      <div id="answer" aria-live="polite"></div>
+    </div>
+    <div class="guide">
+      <small>Look closer</small>
+      <h3>Why can’t the list of sums repeat?</h3>
+      <p>If one copy of E matched three with orientation preserved, adding two more to both sides would make three match five. Keep going and a certain nonconstant polynomial would take the same value infinitely often.</p>
+      <a href="../families/index.html#copies">Test the repetition argument →</a>
+      <h3>What do the colors mean?</h3>
+      <p>The coral and violet knots stand for ingredients in different groups. The drawings omit the exact satellite knots and group sizes. In X, the gold path shows the actual winding with one coordinate held fixed.</p>
+      <a href="../families/comparison.html">Compare the fillings of E and X →</a>
+      <details class="inside"><summary>Where does Khovanov homology enter?</summary>
+        <p>Zoom in on one of the selected knot-bar spheres, before forming the groups. Inside a cap, add pairs of parallel tori with opposite orientations. A construction using Khovanov homology assigns independent classes to these configurations. On the standard sphere, every such class is a multiple of the empty surface.</p>
+        <p>This detects something unusual inside a single sphere. Adding more tori leaves that sphere unchanged. Separating sums of the Y groups takes a further argument.</p>
+        <a href="../film/index.html#pairs">Watch the torus pairs appear →</a>
+      </details>
+    </div>
+  </section>
+  <section id="script">
+    <small>Voice-over &nbsp; / &nbsp; <span id="length"></span></small>
+    <h2>Narration script</h2>
+    <p>Each scene includes a visual cue and the words to read aloud. Select a time to open that scene.</p>
+    <details><summary>Read all 17 scenes</summary><div id="text"></div></details>
+    <a href="narration.md" download>Download the full script (.md) ↓</a>
+  </section>
+  <section id="sources">
+    <small>Reading notes</small>
+    <h2>Sources</h2>
+    <p>We use E for the sphere called X in the Yamabe preprint, and X for the Alpöge–Claude sphere. The comparisons follow the results in these preprints and outline.</p>
+    <ul></ul>
+  </section>
+  <div class="series-pager" role="navigation" aria-label="Adjacent pages">
+    <a href="../film/index.html">← Film</a>
+    <a class="next" href="../families/index.html">Infinite families →</a>
+  </div>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="scene">
+    <div id="stage" class="plate">
+      <canvas aria-label="Interactive construction model"></canvas>
+      <img hidden alt="Static construction diagram" id="still">
+      <div class="top"><span id="model"></span><button id="close" aria-label="Close viewer">×</button></div>
+      <div id="annotation"></div>
+      <div class="bottom"><span id="hint">Drag to rotate</span><button id="reset">Reset view</button></div>
+    </div>
+    <div class="caption">
+      <small id="number"></small>
+      <h2 id="heading"></h2>
+      <p id="speech"></p>
+      <div id="cue"></div>
+    </div>
+  </div>
+  <div class="transport">
+    <button id="back" aria-label="Previous scene">←</button>
+    <button id="play" class="primary">Play</button>
+    <button id="next" aria-label="Next scene">→</button>
+    <input id="seek" type="range" min="0" step=".01" aria-label="Tour time">
+    <output for="seek" id="clock"></output>
+  </div>
+</dialog>
+<script src="../../khovanov/three.min.js"></script>
+<script src="story.js"></script>
+<script src="models.js"></script>
+<script src="gallery.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,73 +1,177 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spheres &amp; knots · Foolzone Play</title>
-<meta name="description" content="From great circles on a sphere to the gluing of exotic 4-spheres. Interactive geometry demos, knot diagrams and two short films.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Spheres &amp; Knots · Foolzone Play</title>
+<meta name="description" content="Follow two ways to assemble a four-sphere, explore torus surgery and Reeb foliations in 3D, inspect the solved cone PDE, and run live relaxations and WebAssembly solvers.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
-<meta property="og:title" content="Spheres &amp; knots · Foolzone Play">
-<meta property="og:image" content="https://foolzone.com/play/spheres/previews/geodesics.webp">
-<link rel="stylesheet" href="gallery.css">
-<script src="slices.js" defer></script>
+<meta property="og:title" content="Spheres &amp; Knots · Foolzone Play">
+<meta property="og:image" content="https://foolzone.com/play/spheres/course/core.webp">
+<link rel="stylesheet" href="spheres.css">
+<link rel="stylesheet" href="home.css?v=transport">
+<script defer src="home.js?v=transport"></script>
 </head>
 <body id="top">
-<header><a href="../" class="home"><span>←</span> Foolzone Play</a>
-<nav aria-label="On this page"><a href="#spheres">Spheres</a><a href="#knots">Knots</a><a href="#films">Films</a></nav></header>
+<header class="site-header"><div class="header-inner">
+<a class="home" href="../">← Foolzone Play</a>
+<nav class="site-nav" aria-label="Guide"><a href="#course">Course</a><a href="#tracks">Explore</a><a href="workshop.html">Workshop</a><a href="#gallery">Gallery</a></nav>
+</div></header>
 <main>
- <div class="hero">
-  <div class="intro">
-   <h1>Spheres <i>&amp;</i> knots</h1>
-   <p>What does a four-dimensional sphere look like? Start with an ordinary sphere, then add one dimension at a time. Follow a particle, cut a slice, or tie a knot along the way.</p>
-   <div class="actions"><a class="primary" href="two-sphere/">Start with the 2-sphere <span>→</span></a><a href="#films">Watch the films <span>↓</span></a></div>
+<section id="exotic">
+<div>
+<small class="eyebrow">Spheres &amp; Knots</small>
+<h1>Building <i>exotic</i><br>four-spheres</h1>
+<p>What would make a sphere exotic? It would look like an ordinary sphere topologically, yet no smooth change of coordinates could turn one into the other.</p>
+<p>Explore a proposed construction with five points on a sphere. Their entire arrangement represents <b>one point</b> in the four-dimensional space we’ll build.</p>
+<a class="start" href="course/">Start the course →</a>
+</div>
+<figure>
+<svg viewBox="0 0 480 268" role="img" aria-label="Five numbered points on a sphere. Point 5 approaches point 1 along the dashed arc.">
+<defs><radialGradient id="glow" cx=".35" cy=".26" r=".78"><stop stop-color="#357980"/><stop offset=".75" stop-color="#184452"/><stop offset="1" stop-color="#0b2636"/></radialGradient></defs>
+<circle cx="240" cy="134" r="120" fill="url(#glow)" stroke="#84beb9"/>
+<g id="grid" fill="none" stroke="#b4e5dc" opacity=".32" stroke-width=".8"></g>
+<path id="arc" fill="none" stroke="#ffda93" stroke-width="2" stroke-dasharray="4 5"/>
+<g id="points"></g>
+</svg>
+<label for="distance">Bring 5 toward 1 <input type="range" id="distance" min="0" max="100" value="18"></label>
+<figcaption id="readout" aria-live="polite">Slide right to see how a pair gives a face its name.</figcaption>
+</figure>
+</section>
+<section id="course">
+<small class="eyebrow">Guided course</small><h2>From five points to four dimensions</h2>
+<p class="route">First build the space and ask what would make it exotic. Then test what a slice of a simulated mesh can actually show.</p>
+  <div class="courseReel" aria-label="Guided chapters">
+    <a href="course/">
+      <img src="course/core.webp" width="480" height="270" fetchpriority="high" alt="">
+      <small>01 / The core</small>
+      <strong>Why eight faces? →</strong>
+      <p>There are ten pairs of points. See why two get special treatment.</p>
+    </a>
+    <a href="course/proof.html">
+      <img src="course/proof.webp" width="480" height="270" alt="">
+      <small>02 / The argument</small>
+      <strong>What needs proving? →</strong>
+      <p>Follow a face through a bridge, cap a loop and ask what a smooth map must preserve.</p>
+    </a>
+    <a href="course/slices.html">
+      <img src="course/sweep-preview.png" width="480" height="270" alt="">
+      <small>03 / The slices</small>
+      <strong>Sweep a cut →</strong>
+      <p>Move one cut through an ordinary sphere. Then try the same cut on the candidate.</p>
+    </a>
+    <a href="course/pieces.html">
+      <img src="course/bridge-preview.png" width="480" height="270" alt="">
+      <small>04 / The pieces</small>
+      <strong>Follow bridge B →</strong>
+      <p>Find faces 15 and 35 again. Track the piece joining them as the mesh relaxes.</p>
+    </a>
   </div>
-  <figure>
-   <svg id="slices" role="img" aria-label="An orange and blue sphere divided into parallel slices" viewBox="0 0 490 322">
-    <defs><linearGradient id="light" x1="0" y1="0" x2="1" y2=".16"><stop stop-color="#14323c" stop-opacity=".32"/><stop offset=".34" stop-color="white" stop-opacity=".20"/><stop offset=".58" stop-color="white" stop-opacity=".04"/><stop offset="1" stop-color="#191927" stop-opacity=".33"/></linearGradient>
-    <linearGradient id="globe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ea4f2d"/><stop offset=".5" stop-color="#ffe6bf"/><stop offset="1" stop-color="#017497"/></linearGradient></defs>
-    <g transform="translate(245 160) rotate(29)">
-     <g id="layers"><circle r="108" fill="url(#globe)"/></g>
-    </g>
-   </svg>
-   <label id="spacing" hidden>Slice spacing <input id="gap" type="range" min="0" max="15" value="10" step=".1"></label>
-  </figure>
- </div>
- <section id="spheres"><h2>Spheres</h2>
-  <div class="grid">
-   <article><a href="two-sphere/"><div class="art"><img src="previews/two.webp" alt="Two colored disks showing opposite hemispheres"></div>
-    <h3>The 2-sphere <span>↗</span></h3></a><p>Drag to launch a particle. Switch between the globe and two flat disks where color gives the missing height.</p></article>
-   <article><a href="three-sphere/"><div class="art"><img src="previews/three.webp" alt="A geodesic crossing two cutaway balls"></div>
-    <h3>The 3-sphere <span>↗</span></h3></a><p>Click a particle and follow its moving sphere as it switches between two balls at their shared boundary.</p>
-    <div class="alt"><a href="three-sphere/#both">Compare projections →</a></div></article>
-   <article><a href="four-sphere/"><div class="art"><img src="previews/four.webp" alt="A height map next to two halves of a 3-sphere"></div>
-    <h3>The 4-sphere <span>↗</span></h3></a><p>Sweep from pole to pole through a family of 3-spheres. Drag the height map to pick a 2-sphere inside one of them.</p></article>
-  </div>
- </section>
- <section id="knots"><h2>Knots &amp; smooth structures</h2>
-  <div class="grid">
-   <article><a href="khovanov/radius.html?mode=slice"><div class="art"><img loading="lazy" src="previews/ball.webp" alt="A slice meeting a trefoil at six gold points"></div>
-    <h3>A knot in the 3-sphere <span>↗</span></h3></a><p>Slide a sphere through a trefoil. Watch the gold points appear in pairs where the moving surface meets the knot.</p>
-    <div class="alt"><a href="khovanov/radius.html">Grow a solid 3-ball →</a></div></article>
-   <article><a href="khovanov/"><div class="art"><img loading="lazy" src="previews/knot.webp" alt="A trefoil diagram and the corresponding spatial knot"></div>
-    <h3>Khovanov homology <span>↗</span></h3></a><p>Resolve crossings into circles, change their labels, and see how they contribute to the homology of a knot or link.</p></article>
-   <article><a href="four-sphere/#assembly"><div class="art"><img loading="lazy" src="previews/torus.webp" alt="The seam diagram and two winding curves on a torus"></div>
-    <h3>Exotic 4-spheres <span>↗</span></h3></a><p>Trace the gluing maps in a proposed construction. The diagrams show how pieces fit together and where the key tori sit.</p>
-    <div class="alt"><a href="four-sphere/#knots">Knot inputs →</a><a href="four-sphere/#detector">Torus pairs →</a><a href="four-sphere/#compare">Compare S⁴ →</a><a href="four-sphere/film/">Interactive film →</a></div></article>
-  </div>
- </section>
- <section id="films"><h2>Short films</h2>
-  <div class="grid">
-   <article>
-    <video controls preload="none" playsinline poster="previews/geodesics.webp" aria-label="Great circles on the 3-sphere" src="three-sphere/great-circles.mp4"></video>
-    <h3>Great circles on S³ <small>0:18</small></h3><div class="alt"><a href="three-sphere/great-circles.mp4" download>Download MP4 ↓</a></div>
-   </article>
-   <article>
-    <video controls preload="none" playsinline poster="previews/radius.webp" aria-label="The 3-ball and 3-sphere" src="khovanov/radius-movie.mp4"></video>
-    <h3>The 3-ball and 3-sphere <small>0:20</small></h3><div class="alt"><a href="khovanov/radius-movie.mp4" download>Download MP4 ↓</a></div>
-   </article>
-  </div>
- </section>
+
+  </section>
+<section id="tracks">
+<small class="eyebrow">Independent study</small>
+<div class="browse"><h2>Explore by topic</h2><input id="search" type="search" aria-label="Filter studies" placeholder="Find a study…"></div>
+<div class="features">
+<a class="feature" href="course/weave.html" style="grid-column:1/-1">
+<svg width="150" height="108" viewBox="-75 -54 150 108" aria-hidden="true" fill="none" stroke-width="4">
+<g transform="rotate(-30)"><ellipse rx="46" ry="21" stroke="#ffbd59"/><ellipse rx="19" ry="48" stroke="#6bbaf3"/><ellipse rx="51" ry="15" transform="rotate(55)" stroke="#ff826d"/><path d="M-46 0 A46 21 0 0 1 46 0" stroke="#ffbd59"/></g>
+<path d="M-70 20 Q0 -31 70 20" stroke="#57e8b4" stroke-width="2.5"/><circle cy="-5.5" r="5" fill="white"/></svg>
+<div><small>Moving frames · S², S³ and S⁴</small><h3>The Weave of Space</h3>Follow a spiral on a sphere, switch between Hopf circles, then ride the green thread through the fourth dimension.</div></a>
+<a class="feature" href="course/rotation.html">
+<svg width="150" height="108" viewBox="-70 -54 140 108" aria-hidden="true"><g stroke="#8bccc5" fill="none"><circle r="50"/><circle r="32"/><circle r="15"/><path d="M-50 0H50M0 -50V50M-35 -35L35 35M-35 35L35 -35"/></g><path d="M0 0H50" stroke="#ff9168" stroke-width="3"/><path d="M0 0Q19 -11 3 -25T-41 -20" stroke="#ffdc86" stroke-width="4" fill="none"/><circle cx="-41" cy="-20" r="6" fill="#ffdc86"/></svg>
+<div><small>Rotating frames · Coriolis effect</small><h3>Why did my straight flight bend?</h3>Go from a disk to S² and try two simultaneous spins on S³.</div></a>
+<a class="feature" href="four-sphere/skeleton/bridge.html">
+<svg width="186" height="90" viewBox="0 0 186 90" aria-hidden="true">
+<g stroke="#a4ccc9" stroke-width="1.6" fill="none" id="shell"><path d="M39 6 6 48 39 84 72 48Z M39 6V37M6 48 39 37 72 48H6M39 37V84"/></g>
+<use href="#shell" x="108"/><path d="M6 48 39 37 72 48Z M147 6V84" fill="#f8c75c" stroke="#f8c75c" stroke-width="3"/>
+<path d="M84 45h18l-6-6m6 6-6 6" stroke="white" fill="none"/></svg>
+<div><small>Torus filling · 4-chain movie</small><h3>How do the swaps fit together?</h3>
+Follow 328 local changes on a map of the whole filling.</div></a></div>
+<nav class="transport" aria-label="From moving frames to foliations"><b>Follow a direction</b>
+<a href="course/frames.html">1 · Carry a ribbon</a>
+<a href="course/compass.html">2 · Aim at a star</a>
+<a href="four-sphere/skeleton/thurston.html">3 · Build Thurston’s foliation →</a></nav>
+<div id="groups">
+<details><summary>Learn to see in 4D</summary>
+<a href="course/weave.html#s4">The Weave of Space · Hopf fibers and S⁴ slices →</a>
+<a href="course/rotation.html#s3">Coriolis on the disk, S² and S³ →</a>
+<a href="course/frames.html">Bishop frames, Hopf fibers and a spinning rotor →</a>
+<a href="course/frames.html#twist-lab">Relax twist in an elastic ribbon →</a>
+<a href="workshop.html#exercises">Practice with lower dimensions →</a>
+<a href="four-sphere/skeleton/rooms.html">Where is the fourth dimension? →</a>
+<a href="four-sphere/skeleton/dimensions.html">How a surface changes a slice →</a>
+<a href="four-sphere/skeleton/flight.html">Fly through flat space →</a>
+<a href="four-sphere/skeleton/flight.html#5">Choose a 3-manifold →</a>
+<a href="four-sphere/skeleton/walk.html">Track your orientation →</a>
+<a href="four-sphere/skeleton/cut.html">Fly through a curved slice →</a>
+</details>
+<details><summary>Explore foliations</summary>
+<a href="course/compass.html">Transport a compass around a triangle →</a>
+<a href="four-sphere/skeleton/thurston.html">Larch’s film · Everyone looks at a star →</a>
+<a href="four-sphere/skeleton/reeb-flight.html">Inside a Reeb component →</a>
+<a href="four-sphere/skeleton/reeb-sphere.html">Cross the two solid tori of S³ →</a>
+<a href="four-sphere/skeleton/reeb-four.html">Fly through slices of S⁴ →</a>
+<a href="four-sphere/skeleton/foliations.html">Follow leaves from S³ to S⁴ →</a>
+<a href="four-sphere/skeleton/borromean.html">Fold the Borromean cube →</a>
+<a href="four-sphere/skeleton/pictures.html">Read Thurston’s drawings →</a>
+<a href="four-sphere/skeleton/cut.html#papers">Bibliography →</a>
+</details>
+<details><summary>Follow the construction</summary>
+<a href="four-sphere/skeleton/story.html">From a doughnut to Xₗ →</a>
+<a href="four-sphere/skeleton/story.html#5">A torus in four dimensions →</a>
+<a href="four-sphere/skeleton/story.html#10">Compare 63 slices →</a>
+<a href="four-sphere/skeleton/embedding.html">The embedding argument →</a>
+<a href="four-sphere/alder/X_L-two-gears.html">Two gears and a twist →</a>
+<a href="four-sphere/alder/X_L-real-room.html">The 3D spin ribbon →</a>
+<a href="four-sphere/alder/X_L-pde-cone.html">Solve the cone PDE →</a>
+<a href="four-sphere/alder/X_L-knots.html">Knots hidden in a slice →</a>
+</details>
+<details><summary>Study the proof</summary>
+<a href="four-sphere/obstruction/index.html">The 3D obstruction viewer →</a>
+<a href="four-sphere/obstruction/index.html#surfaces">Which surfaces are allowed? →</a>
+<a href="four-sphere/obstruction/index.html#cork">Twist a cork →</a>
+<a href="four-sphere/obstruction/index.html#whitney">The Whitney trick →</a>
+<a href="four-sphere/families/comparison.html">Compare the two constructions →</a>
+<a href="four-sphere/families/">Explore infinite families →</a>
+<a href="workshop.html#proof">Proof outline →</a>
+</details>
+<details><summary>Run the experiments</summary>
+<a href="workshop.html#construction">Assemble the eight faces →</a>
+<a href="workshop.html#willmore">Relax a mesh with Willmore energy →</a>
+<a href="workshop.html#sparse">Try the sparse solver →</a>
+<a href="four-sphere/skeleton/analytic.html">Fill a foliated torus →</a>
+<a href="four-sphere/skeleton/bridge.html">Watch the 4-chain movie →</a>
+</details>
+<details><summary>Appendix</summary>
+<a href="workshop.html#spheres">Spheres and particle motion →</a>
+<a href="khovanov/">Khovanov homology →</a>
+<a href="khovanov/radius.html">Grow a solid 3-ball →</a>
+<a href="workshop.html#seven">Exotic seven-spheres →</a>
+<a href="workshop.html#reading">Further reading →</a>
+<a href="workshop.html#films">Short films →</a>
+</details>
+</div><p id="empty" hidden>No matching studies. Try “torus” or “mesh”.</p></section>
+  <!-- PART VI · PORTRAIT GALLERY -->
+  <section id="gallery" class="chapter">
+    <small class="eyebrow">Gallery</small>
+    <a href="four-sphere/gallery/">
+      <h2>Six construction portraits →</h2>
+      <p>Rotate the models, compare a pair, or play the four-minute tour.</p>
+      <div class="portraits">
+        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/e1.webp" alt="Portrait of E">
+        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/y1.webp" alt="Portrait of knot bars">
+        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/x.webp" alt="Portrait of X">
+      </div>
+    </a>
+  </section>
 </main>
-<footer><a href="../">← Foolzone Play</a><span>The interactive demos use WebGL 2.</span><a href="#top">Back to top ↑</a></footer>
+
+<footer class="site-footer">
+  <a href="../">← Foolzone Play</a>
+  <span>Interactive 3D demos use WebGL 2 &amp; WebAssembly.</span>
+  <a href="#top">Back to top ↑</a>
+</footer>
 </body>
 </html>

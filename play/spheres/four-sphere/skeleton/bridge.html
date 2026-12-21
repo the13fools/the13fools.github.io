@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between two fillings · Spheres &amp; Knots</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(95%,1140px);font-size:17px}main{padding:23px 0 64px}
+h1{margin:6px 0 10px}h2{margin:25px 0 12px}p{margin:10px 0 16px;max-width:81ch}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.apart{justify-content:space-between}
+button[aria-pressed=true],#play{background:var(--ink);color:white}
+button:disabled{opacity:.46}select{border:1px solid var(--rule);padding:7px;border-radius:7px;font:inherit;font-size:14px}
+#deck{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);background:#081c2d;color:#e7f7f5;border-radius:14px;overflow:hidden;margin:11px 0}
+#stage{position:relative;min-height:405px;background:radial-gradient(ellipse,#15384a,transparent 75%)}
+#view{position:absolute;display:block;width:100%;height:100%;cursor:grab;touch-action:none}#view:active{cursor:grabbing}
+.hud{position:absolute;left:13px;right:13px;pointer-events:none;font-size:14px}
+.hud button{pointer-events:auto}#hud{top:12px}#foot{bottom:12px}
+#deck button{background:#112c3e;color:#d6e9e7;border-color:#466779;font-size:13px;min-height:31px;padding:6px 9px}
+#deck button:hover{border-color:white}#deck button[aria-pressed=true]{background:#274555;border-color:#ffd477}
+#deck aside{padding:16px;background:#102c39;min-width:0}
+#deck aside p{font-size:14px;margin:7px 0;line-height:1.4}
+#deck h3{font-size:24px;color:#fff;margin:0 0 7px}
+#deck output,.mono,#faces button{font:14px/1.5 var(--mono)}
+#deck output{color:#ffd27a}#faces{display:grid;gap:4px;margin:10px 0}
+#faces button{text-align:left;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+#faces button i{font-style:normal;font-weight:bold;flex:none}
+.in{color:#ff9e72}.out{color:#63ead2}
+#detail{min-height:92px;border-top:1px solid #45606d;padding-top:3px}
+#explain{background:#e4eee8;padding:14px 17px;border-radius:12px;margin:10px 0 14px;max-width:none}
+input[type=range]{accent-color:#00756b;min-width:85px;flex:1}
+#movie{display:grid;grid-template-columns:auto minmax(130px,1fr) auto;gap:10px;align-items:center}
+#time{width:100%;margin:0}
+#sequence{border:1px solid var(--rule);padding:14px 17px;background:#fffffc;border-radius:12px}
+#sequence p{font-size:15px;margin:6px 0}
+#film{flex:1;min-width:85px}#blocks{display:flex;gap:3px;flex-wrap:wrap;margin:9px 0}
+#blocks button{min-height:12px;width:13px;height:13px;padding:0;border-radius:2px;border:none;background:#b0c6c3}
+#blocks button.active{background:#006d67}#blocks button.leave{background:#db6437}#blocks button.enter{background:#31bba1}
+#blocks button:hover,#blocks button:focus-visible{outline:2px solid var(--ink)}
+#inspect{font:14px/1.6 var(--mono);overflow-wrap:anywhere}
+#math{max-width:84ch}#math p{max-width:none}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}details{margin:16px 0}
+.equation{margin:10px 0;padding:11px 16px;border-left:3px solid var(--teal);background:#edf3ef;overflow:auto;font:16px/1.7 var(--mono)}
+#check{font-size:15px;color:var(--teal)}#phase{font-weight:bold}
+@media(max-width:850px){
+ #deck{grid-template-columns:1fr}#stage{min-height:320px;height:38vh}
+ #deck aside{padding:11px}#deck h3{font-size:21px}
+ #movie{display:flex;flex-wrap:wrap}#time{flex-basis:100%;order:-1}
+ #detail{min-height:0}header{flex-wrap:wrap;gap:7px}header nav{gap:10px}
+ button,#deck button,select{padding:6px 8px;font-size:12px}
+ .hud{font-size:12px;left:7px;right:7px}body{font-size:16px}
+ #deck output,.mono,#faces button{font-size:12px}
+ #sequence{padding:12px}#blocks button{width:14px;height:14px;min-height:14px}
+}
+#guide svg{display:block;max-width:320px;width:100%;margin:auto}
+#guide p{font-size:16px!important;margin:12px 0!important}
+#guide strong{color:#ffd477}
+#deck #mode{width:100%;margin-top:12px;color:#ffe2a0;border-color:#998764}
+#deck #guide h3{margin-top:10px}
+#guide svg g{opacity:.52}
+#guide[data-phase=before] .old,#guide[data-phase=after] .new,#guide[data-phase=middle] g{opacity:1}
+#movie button[aria-pressed=true]{background:var(--teal)}
+@media(max-width:850px){#stage{grid-row:1}#movie{margin-bottom:12px}#guide svg{max-width:240px}}
+#deck{grid-template-columns:1fr 1fr}
+#deck aside{grid-column:1/-1;padding:10px 16px}
+#deck #mode{margin:0;width:auto;float:right}
+#analogy{margin:4px 0}#analogy summary{color:#c6e8e6}
+#guide{max-width:560px;margin:auto;clear:both}
+#labels{clear:both;padding-top:10px}
+#overview{min-width:0;padding:14px;background:#102c39;align-self:center}
+#overview small{color:#99cfcf}#map{width:100%;display:block;cursor:pointer}
+#mapInfo{color:#bde1e4;font:14px var(--mono)}
+#trace{font-size:15px;margin:0 0 10px}#traceNote{flex:1;min-width:190px}
+#sweep{background:#def0e9;padding:10px;border-radius:9px;margin-bottom:12px}
+#run{background:var(--teal);color:white}#film{flex:1;min-width:100px}
+@media(max-width:850px){#deck{grid-template-columns:1fr}#stage{grid-row:2;min-height:260px;height:33vh}
+#overview{padding:8px}#map{max-width:390px;margin:auto}#deck #mode{float:none}#sweep label{font-size:13px}}
+</style></head>
+<body><header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="analytic.html">The torus filling</a><a href="#proof">Construction</a><a href="#verify">Data</a></nav></header>
+<main>
+<small>Geometry lab · The 4-chain movie</small>
+<h1>Same boundary, different filling</h1>
+<p>We have two recipes for filling the same torus. One uses 135 tetrahedra, the other 75. Can we change one recipe into the other, a few pieces at a time, without changing the boundary?</p>
+<p>Press <b>Play sequence</b>. Each dot is a tetrahedron. Lines pair matching triangle faces. Watch the orange dots leave and green ones arrive. The two gold triangles are the torus boundary.</p>
+<div class="row" id="trace"><button id="follow">Follow #136</button><span id="traceNote">Try five moves. Watch #136 appear in move 1, wait through three swaps, then cancel in move 5.</span></div>
+<div class="row" id="sweep"><button id="run">Play sequence</button><input type="range" min="1" max="328" id="film" value="1" aria-label="Move number"><label>Speed <select id="speed"><option value="2.8" selected>Slow</option><option value="1.1">Normal</option><option value=".15">Fast</option></select></label></div>
+<div class="row apart"><div class="row"><button id="prev">← Previous</button><strong id="stepNo"></strong><button id="next">Next →</button></div>
+<div class="row"><label for="find">Find a move</label><select id="find"><option value="">Choose type</option><option value="1">1 → 4</option><option value="2">2 → 3</option><option value="3">3 → 2</option><option value="4">4 → 1</option></select><button id="reset">Restart</button></div></div>
+<div id="movie"><button id="play">Play one move</button><input type="range" min="0" max="1000" id="time" value="0" aria-label="Slice within this 4-simplex"><div class="row"><button id="in">Before</button><button id="mid">Middle</button><button id="out">After</button></div></div>
+<div id="deck">
+<div id="overview">
+<div class="row apart"><b>Whole filling</b><small>Face connections</small></div>
+<canvas id="map" aria-label="Face adjacency of the entire filling. Pick a dot to inspect its history."></canvas>
+<div id="mapInfo"></div></div>
+<div id="stage">
+<canvas id="view" aria-label="Rotatable local piecewise-linear slice of a four-simplex"></canvas>
+<div class="hud row apart" id="hud"><span id="phase"></span><button id="home">Reset view</button></div>
+<div class="hud row apart" id="foot"><span>Drag to rotate</span><button id="separate" aria-pressed="false">Separate pieces</button></div>
+</div>
+<aside><button id="mode" aria-expanded="false" aria-controls="labels">Inspect signed tetrahedra →</button>
+<details id="analogy"><summary>How does a single swap work?</summary>
+<div id="guide">
+<h3>First, imagine a square</h3>
+<p>Each diagonal divides it into two triangles. Swap the diagonal. All four sides stay put.</p>
+<svg viewBox="0 0 296 124" role="img" aria-label="Before and after changing the diagonal of a square">
+<g class="old"><rect x="30" y="8" width="84" height="84" fill="#773e30" stroke="#ffb87d" stroke-width="2"/>
+<path d="M30 8 114 92" stroke="#ffd477" stroke-width="5"/>
+<text x="72" y="116" fill="white" text-anchor="middle">Before</text></g>
+<path d="M133 50h28l-8-8m8 8-8 8" fill="none" stroke="#e6faf7" stroke-width="2"/>
+<g class="new"><rect x="182" y="8" width="84" height="84" fill="#165d61" stroke="#63ead2" stroke-width="2"/>
+<path d="M182 92 266 8" stroke="#ffd477" stroke-width="5"/>
+<text x="224" y="116" fill="white" text-anchor="middle">After</text></g></svg>
+<h3 id="swap"></h3><p id="guideText"></p>
+</div>
+</details><div id="labels" hidden>
+<h3>One 4-simplex, five faces</h3>
+<output id="simplex"></output>
+<p id="hint">Select an orange row to see its opposite sign.</p>
+<div id="faces"></div>
+<div id="detail"><p id="why"></p><div class="row"><button id="match" hidden>Watch cancellation</button><button id="source">Go to birth</button><button id="death">Go to cancellation</button><button id="clear">Show all</button></div></div>
+</div>
+</aside></div>
+<div class="row" id="thread"></div>
+<p id="explain" aria-live="polite"></p>
+<p><b>Follow a piece.</b> Pick a dot to jump to its removal, or to its birth if it survives. The buttons above follow the outputs of the current swap to their next use. The 3D close-up shows only the current swap. The map waits for the swap to finish, then updates the connections.</p>
+<details><summary>Why a map instead of a solid doughnut?</summary><p>The filling is a signed sum of tetrahedra with labeled faces. It gives no unique positions in space. We pair equal triangle labels with opposite signs, reserving the two boundary faces. Repeated labels allow choices. The close-up shows the five faces of one abstract 4-simplex. Its inputs can be far apart or paired with other neighbors in this particular map. Each move carries these pairings along the triangular ridges of its 4-simplex. Surviving dots stay still. Short distances on this map have no geometric meaning. The data need not form a solid torus or even a manifold.</p></details>
+<h2>Where is the fourth dimension?</h2>
+<p>Think of a tetrahedron’s four triangular faces. Flatten two into the square in the single-swap guide. The other two give the same square with the other diagonal. One solid accounts for both drawings.</p>
+<p>Go up one dimension. A <b>4-simplex</b> has five tetrahedral faces. In move 1, two give the old filling of this little region and the remaining three give the new one. Choose <b>Middle</b> to see a cut between them. The movie uses a local model for each move, so the camera jumps to a fresh region at each step.</p>
+<p>All 328 signed 4-simplices together form the <b>4-chain</b>. To see why a tetrahedron disappears, open <b>Inspect signed tetrahedra</b>, pick a “Remove” row and press <b>Watch cancellation</b>. The same tetrahedron occurs twice with opposite signs.</p>
+<details><summary>Inspect every signed term</summary><div id="sequence">
+<div class="row apart"><h3>The whole chain</h3><span id="check">Checking boundaries…</span></div>
+
+<div class="row apart"><span>135 · C</span><b id="population"></b><span>C′ · 75</span></div>
+<div id="blocks"></div>
+<p>Each square stands for one signed tetrahedron in the current filling. Orange squares leave, green squares enter. Choose any square to find the move that created it or the one that removes it.</p>
+<div id="inspect"></div>
+</div>
+</details><div id="math">
+<h2>Follow a single cancellation</h2>
+<p>In move 1, select orange face f₀. The label −[2a|D2|b] is already in C. Subtracting the boundary of the first 4-simplex supplies +[2a|D2|b]. Click <b>Watch cancellation</b> to bring the identical shapes together. Their coefficients sum to zero. This close-up illustrates addition of signed terms. Return to <b>Play one move</b> for the actual slice.</p>
+<p>Here a and b translate a line, D2 and D3 dilate it, and (2a)D2 means double, then translate by 2a. The four entries between the brackets label the successive edges of a 4-simplex. Removing a vertex gives the three entries on one of its faces.</p>
+<h2>What is the fourth dimension here?</h2>
+<p>A triangle has three edges. A tetrahedron has four triangular faces. A 4-simplex has <b>five tetrahedral faces</b>. Attach some of those faces to the current filling. They cancel against matching tetrahedra with opposite signs. The other faces replace them. The torus boundary stays exactly the same.</p>
+<p>The movie follows one 4-simplex at a time. Between the orange and green views you see a moving cut made of flat tetrahedra inside that simplex. Gold highlights the shared part of the tetrahedra at either end. The small gaps at the ends help you count the pieces. Turn off <b>Separate pieces</b> to keep them joined.</p>
+<p>These are labeled group chains. A label tells you how to move a ruler by translating or stretching it. Matching labels and opposite signs are enough for cancellation. We’ve verified a chain identity. This does not establish that the pieces form a smooth four-manifold, or even a manifold. Each new move shows its own local model. The squares below the viewer track all the other pieces.</p>
+<details><summary>How is the moving slice defined?</summary>
+<p>Number the five vertices 0 through 4. Face i omits vertex i. Let I index the incoming facets and J the outgoing ones. The incoming facets share the face spanned by J. The outgoing ones share the face spanned by I.</p>
+<p>Let b(I) and b(J) be the two barycenters. Sweep a point p(t) = (1 − t)b(J) + t b(I) across the simplex. For every i in I and j in J, join p(t) to the triangle omitting i and j. These tetrahedra make the moving three-dimensional cut. At the ends they subdivide the original and replacement facets. The gold point and its spokes appear only during this intermediate subdivision. The face counts below the viewer refer to the signed chain before and after each complete move.</p>
+<p>To check the sweep, write a point in barycentric coordinates λ. Set u = |I| min<sub>i∈I</sub> λᵢ and v = |J| min<sub>j∈J</sub> λⱼ. Removing u b(I) + v b(J) leaves a nonnegative vector supported on one of the triangles. The point belongs to the cut at t = u/(u + v). The common rim has u = v = 0 and stays fixed. The projection into the viewer places the two vertex groups with intersecting relative interiors so the projected pieces tile one ball.</p></details>
+<h2 id="proof">An explicit formula for W</h2>
+<p>In <a href="analytic.html#cancel">the previous experiment</a> the chains F₂ and F₃ have boundaries 3σ and 8σ. Here σ = [a|b] − [b|a] is the labeled torus. The paper gives the first filling. A second Bézout identity gives the other.</p>
+<div class="equation">C = 2F₃ − 5F₂<br>C′ = 3F₂ − F₃<br>∂W = C − C′ = 3F₃ − 8F₂</div>
+<p>We move from C to C′ by <em>subtracting</em> ∂W one simplex at a time. If Wₖ is the partial sum, the current filling is C − ∂Wₖ. Its boundary stays σ because ∂² = 0. The inspector shows the signs in the filling. Every incoming sign is opposite to the face being added from −∂W.</p>
+<details><summary>Build the 328 terms from seven smaller chains</summary>
+<p>Use integral bar chains. Let Pₙ be conjugation by dilation by n, Hₙ the prism of Proposition 4.1, and × the signed shuffle of mutually commuting translations. Put A = [a], B = [b], σ = A × B. For a translation x define</p>
+<div class="equation">Lₙ(x) = Σ [x|jx] &nbsp; (1 ≤ j &lt; n)<br>Bₙ = Lₙ(a) × PₙB − n A × Lₙ(b)<br>Fₙ = Hₙσ + Bₙ.</div>
+<p>Here juxtaposition after P or H means applying the operator to that chain. The signs give ∂Lₙ(x) = n[x] − [nx] and ∂Bₙ = n²σ − Pₙσ. Define the edge correction</p>
+<div class="equation">K(x) = [x|x|2x] + [x|x|4x]<br>　　 − [x|2x|3x] − [x|x|3x].</div>
+<p>Taking the bar boundary gives ∂K = 2L₃ + P₃L₂ − 3L₂ − P₂L₃ on either generator. Our chain is the following sum.</p>
+<div class="equation">W = H₂H₃σ + H₂B₃ − H₃B₂<br>　 + K(a) × P₆B + 6 A × K(b)<br>　 + 2 L₃(a) × P₃L₂(b)<br>　 − 3 L₂(a) × P₂L₃(b).</div>
+<p>Indeed ∂Hₙ + Hₙ∂ = Pₙ − 1. The two dilations commute, so P₂H₃ = H₃P₂ and conversely. The first line has boundary 3H₃σ − 8H₂σ + (P₂ − 1)B₃ − (P₃ − 1)B₂. Expand ∂K and use the signed product rule. The last three lines have boundary (4 − P₂)B₃ − (9 − P₃)B₂. Adding gives 3F₃ − 8F₂.</p>
+<p>The seven parts contribute 24, 96, 36, 16, 96, 24 and 36 oriented simplices, counting repeated terms. The ordering is one choice. No minimality is claimed.</p></details>
+<h2 id="verify">Check the arithmetic</h2>
+<p>Write a label (m,p,q) for x ↦ mx + pa + qb. The product is (m,p,q)(n,r,s) = (mn,p + mr,q + ms). The bar boundary deletes the first or last entry or multiplies adjacent entries, with alternating signs. All calculations use integers and treat a and b as formal translations.</p>
+<p><a href="bridge-data.json" download>Download the ordered chain and face matches</a> · <a href="verify-bridge.py" download>Independent Python checker</a> · <a href="affine-bridge.js">Construction code</a></p>
+<p>Save the two downloads together and run <code>python3 verify-bridge.py</code>. The checker reconstructs the two fillings, checks all 329 states and verifies the face pairings. The construction of W and the slice movie are our extension of the formulas in <a href="https://arxiv.org/html/2606.01017#S5">Kitano, Mitsumatsu and Morita, ``4–5</a>.</p>
+</div></main>
+<script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="affine-chain.js"></script><script src="affine-bridge.js"></script><script src="filling-map.js"></script><script src="bridge.js?v=map"></script>
+</body></html>

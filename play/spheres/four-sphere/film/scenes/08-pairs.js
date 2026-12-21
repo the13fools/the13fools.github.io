@@ -1,18 +1,23 @@
-// Cap 0 local model T² × D²: paired signed points in the normal disk, stacked 3D tori,
-// and an animated smooth-ball evaluation inset for standard S⁴ (s >= 46).
-// Cap count remains fixed at 4.
+// Surface configurations, local replacement and the standard sphere calculation.
 Film.register({
-  id:'pairs', title:'Test with surfaces', end:605, kind:'Surfaces',
-  task:'Zoom into cap 0. Match each signed disk point to one torus. Show the smooth-ball evaluation on standard S⁴.',
+  id:'pairs',title:'Test with surfaces',end:605,kind:'Surfaces',
+  task:'Match each signed disk point to a torus. Compare local replacement with an evaluation on standard S⁴.',
   cues:[
-    [0,'One disk point picks out one whole torus in this cap.'],
-    [14,'Choose two copies with opposite orientations. We have one pair.'],
-    [30,'Add a second pair in the same cap.'],
-    [46,'A surface patch meets the boundary of a four-ball in a link. Its Khovanov label replaces the patch.'],
-    [62,'In standard S⁴ one smooth ball can contain the entire configuration. Its evaluation is a number.']
+    [0,'Return to cap 0. With no surfaces selected we have the empty configuration, F₀.'],
+    [7,'The cap is a product. Choose a point in its disk and you get a whole torus.'],
+    [14,'Pick two points. Orient the two tori in opposite ways. Together they form F₁.'],
+    [22,'The signs tell us the orientations. Follow the white dots in opposite directions.'],
+    [30,'Add a second pair in the same cap. Four tori give F₂.'],
+    [38,'Does adding a pair give a genuinely new class? First we need a rule for comparing surfaces.'],
+    [46,'Zoom in on a single patch. Where it crosses the boundary of a small four-ball, it draws a link L.'],
+    [54,'Keep the outside fixed. Replace the inside with its Khovanov label in Kh(L).'],
+    [62,'Try this on standard S⁴. Remove one point away from the surfaces. What remains is ordinary ℝ⁴.'],
+    [66,'The surfaces are compact, so one large smooth ball can hold them all.'],
+    [70,'Nothing meets the boundary now. The label is a number, so the configuration reduces to a multiple of F₀.'],
+    [76,'On standard S⁴ only one independent class remains. What happens on the sphere we built?']
   ],
-  controls:[{key:'pairs', label:'Pairs in cap 0', min:0, max:3, step:1}],
-  mount({ root, overlay }) {
+  controls:[{key:'pairs',label:'Opposite pairs',min:0,max:3,step:1}],
+  mount({root,overlay,fit,camera,motion}) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const tau = 2 * Math.PI;
     const torusPt = (u, v, minor, major = 0.48) => {
@@ -21,8 +26,7 @@ Film.register({
     };
 
     const stackGroup = new THREE.Group();
-    stackGroup.position.set(0.52, 0.27, 0);
-    stackGroup.rotation.set(-1.18, 0, -0.22);
+    stackGroup.rotation.set(-1.30, 0, 0);
 
     // Pre-allocate up to 6 tori (3 opposite pairs) with meridian lines and flow beads.
     const tori = [];
@@ -59,126 +63,122 @@ Film.register({
     }
     root.add(stackGroup);
 
-    // Left SVG: Cap 0 normal disk D² with 0..6 signed points + animated smooth-ball evaluation inset.
-    const dotMarkup = Array.from({length: 6}, (_, i) => {
-      const pos = i % 2 === 0;
-      return `<g id="disk-pt-${i}" style="display:none">` +
-        `<line id="disk-ldr-${i}" x1="114" y1="110" x2="222" y2="110" stroke="${pos ? '#007c76' : '#d95525'}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>` +
-        `<circle id="disk-dot-${i}" cx="114" cy="110" r="10" fill="${pos ? '#007c76' : '#d95525'}" stroke="#ffffff" stroke-width="1.5"/>` +
-        `<text id="disk-sym-${i}" x="114" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">${pos ? '+' : '−'}</text>` +
-      `</g>`;
-    }).join('');
-
-    overlay.innerHTML =
-      `<svg viewBox="0 0 560 284" width="100%" height="100%" role="img" aria-label="Normal disk D2 in cap 0 paired with parallel oriented tori and smooth-ball evaluation" font-family="system-ui,sans-serif">` +
-      `<text x="114" y="20" text-anchor="middle" font-size="13.5" font-weight="600" fill="#006f65">Normal disk D² (Cap 0)</text>` +
-      `<text x="404" y="20" text-anchor="middle" font-size="13.5" font-weight="600" fill="#006f65">Parallel tori in T² × D²</text>` +
-      `<rect x="194" y="8" width="104" height="20" rx="10" fill="#e6f2ed" stroke="#a6cbc0" stroke-width="1"/>` +
-      `<text x="246" y="21.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#006f65">4 caps fixed</text>` +
-      `<circle cx="114" cy="110" r="70" fill="#eff5f1" stroke="#6f9c90" stroke-width="1.8"/>` +
-      `<line x1="44" y1="110" x2="184" y2="110" stroke="#9db5ad" stroke-dasharray="4 4"/>` +
-      `<line x1="114" y1="40" x2="114" y2="180" stroke="#9db5ad" stroke-dasharray="4 4"/>` +
-      `<circle cx="114" cy="110" r="2.8" fill="#173431"/>` +
-      dotMarkup +
-      `<text id="empty-mark" x="404" y="116" text-anchor="middle" font-size="48" font-family="Georgia,serif" fill="#8ea89f" style="display:none">∅</text>` +
-      `<text id="pairs-note" x="404" y="192" text-anchor="middle" font-size="12" fill="#586c68"></text>` +
-
-      // Animated Smooth-Ball Evaluation Inset (lower right, clear of bottom-left #detail)
-      `<g id="eval-panel" transform="translate(232 200)" style="display:none">` +
-        `<rect x="0" y="0" width="318" height="74" rx="10" fill="rgba(255,255,255,0.94)" stroke="#006f65" stroke-width="1.4"/>` +
-        `<text id="eval-title" x="12" y="16" font-size="10.5" font-weight="600" fill="#006f65"></text>` +
-        // Stage 1: local 4-ball patch meeting ∂B⁴ in a link -> Khovanov label
-        `<g id="eval-patch">` +
-          `<circle cx="48" cy="46" r="21" fill="#edf6f2" stroke="#006f65" stroke-width="1.6" stroke-dasharray="4 3"/>` +
-          `<ellipse cx="48" cy="46" rx="14" ry="7" fill="rgba(217,85,37,0.18)" stroke="#d95525" stroke-width="1.8"/>` +
-          `<circle cx="34" cy="46" r="2.6" fill="#173431"/><circle cx="62" cy="46" r="2.6" fill="#173431"/>` +
-          `<text x="86" y="50" text-anchor="middle" font-size="16" fill="#006f65">→</text>` +
-          `<rect x="102" y="29" width="96" height="34" rx="7" fill="#e4f2ed" stroke="#8ab8ab" stroke-width="1.2"/>` +
-          `<text x="150" y="45" text-anchor="middle" font-size="11.5" font-weight="600" fill="#173431">Kh(L) label</text>` +
-          `<text x="150" y="58" text-anchor="middle" font-size="10" fill="#586c68">replaces patch</text>` +
-          `<text x="256" y="44" text-anchor="middle" font-size="10.5" fill="#586c68">∂B⁴ ∩ surface</text>` +
-          `<text x="256" y="58" text-anchor="middle" font-size="10.5" font-family="ui-monospace,monospace" fill="#ab401c">= boundary link L</text>` +
-        `</g>` +
-        // Stage 2: standard S⁴ smooth ball engulfing all tori -> scalar × F₀
-        `<g id="eval-ball" style="display:none">` +
-          `<circle id="engulf-ring" cx="56" cy="46" r="10" fill="rgba(0,111,101,0.12)" stroke="#006f65" stroke-width="1.8"/>` +
-          `<ellipse cx="56" cy="42" rx="11" ry="4" fill="none" stroke="#d95525" stroke-width="1.7"/>` +
-          `<ellipse cx="56" cy="50" rx="11" ry="4" fill="none" stroke="#007c76" stroke-width="1.7"/>` +
-          `<text x="98" y="50" text-anchor="middle" font-size="16" fill="#006f65">→</text>` +
-          `<rect x="114" y="29" width="94" height="34" rx="7" fill="#feebde" stroke="#d95525" stroke-width="1.3"/>` +
-          `<text x="161" y="45" text-anchor="middle" font-size="12.5" font-family="ui-monospace,monospace" font-weight="600" fill="#173431">c · F₀</text>` +
-          `<text x="161" y="58" text-anchor="middle" font-size="10" fill="#ab401c">scalar × empty</text>` +
-          `<text x="262" y="44" text-anchor="middle" font-size="10.5" fill="#586c68">∂B⁴ ∩ Fⱼ = ∅</text>` +
-          `<text x="262" y="58" text-anchor="middle" font-size="10.5" font-weight="600" fill="#006f65">dim(S⁴) = 1</text>` +
-        `</g>` +
-      `</g>` +
-      `</svg>`;
-
-    const diskPts = Array.from({length: 6}, (_, i) => ({
-      g: overlay.querySelector(`#disk-pt-${i}`),
-      ldr: overlay.querySelector(`#disk-ldr-${i}`),
-      dot: overlay.querySelector(`#disk-dot-${i}`),
-      sym: overlay.querySelector(`#disk-sym-${i}`)
-    }));
-    const emptyMark = overlay.querySelector('#empty-mark');
-    const pairsNote = overlay.querySelector('#pairs-note');
-    const evalPanel = overlay.querySelector('#eval-panel');
-    const evalTitle = overlay.querySelector('#eval-title');
-    const evalPatch = overlay.querySelector('#eval-patch');
-    const evalBall = overlay.querySelector('#eval-ball');
-    const engulfRing = overlay.querySelector('#engulf-ring');
-
-    return function draw(state, s) {
-      const n = state.pairs, count = 2 * n;
-      emptyMark.style.display = count === 0 ? '' : 'none';
-      const spacing = n ? Math.min(0.25, 0.86 / count) : 0;
-      const diskSpan = n ? Math.min(25, 114 / count) : 0;
-
-      for (let i = 0; i < 6; i++) {
-        const visible = i < count;
-        tori[i].g.visible = visible;
-        diskPts[i].g.style.display = visible ? '' : 'none';
-        if (!visible) continue;
-        const offset = i - (count - 1) / 2;
-        const z = offset * spacing;
-        tori[i].g.position.z = z;
-        const scale = n === 3 ? 0.74 : 0.84;
-        tori[i].g.scale.set(scale, scale, scale);
-        for (const b of tori[i].beads) {
-          b.mesh.position.copy(torusPt(tori[i].dir * tau * (s / 7) + b.offset, 0.35, tori[i].minor + 0.015));
-        }
-        const py = 110 - offset * diskSpan;
-        const rad = n === 3 ? 8.5 : 10;
-        diskPts[i].dot.setAttribute('cy', py.toFixed(1));
-        diskPts[i].dot.setAttribute('r', rad);
-        diskPts[i].sym.setAttribute('y', (py + 4).toFixed(1));
-        diskPts[i].ldr.setAttribute('y1', py.toFixed(1));
-        diskPts[i].ldr.setAttribute('y2', py.toFixed(1));
+    const color=i=>i%2?'#c5491c':'#00746e';
+    const repeat=fn=>tori.map((_,i)=>fn(i)).join('');
+    overlay.innerHTML=`
+      <div class="shot pairs-shot">
+        <strong>Disk in cap 0</strong><strong>Selected tori</strong>
+        <div id="disk-slot"></div><div id="stack-slot"></div>
+        <span id="pairs-note"></span>
+      </div>
+      <svg id="pair-guides" width="100%" height="100%" aria-label="Each signed point selects one torus">
+        <circle id="normal-disk" fill="#e1f1ea" stroke="#5f9284" stroke-width="2"/>
+        ${repeat(i=>`<g id="disk-pt-${i}">
+          <line stroke="${color(i)}" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <circle r="10" fill="${color(i)}"/>
+          <text y="5" text-anchor="middle" font-size="16" font-weight="600" fill="white">${i%2?'−':'+'}</text>
+        </g>`)}
+        <text id="empty-mark" fill="#587c72" font-size="50" text-anchor="middle">∅</text>
+      </svg>
+      <div id="eval-patch" class="shot evaluation">
+        <strong>Local rule · one patch in a four-ball</strong>
+        <svg viewBox="0 0 320 180" role="img" aria-label="A surface crosses a ball. The orange intersection stays fixed during replacement.">
+          <circle cx="160" cy="90" r="80" fill="#daf1e9" fill-opacity=".65" stroke="#377f72" stroke-width="2"/>
+          <path fill="#7bc2b1" fill-rule="evenodd" stroke="#286c61"
+            d="M8 124L63 56H312L257 124Z M80 90a80 25 0 1 0 160 0a80 25 0 1 0 -160 0"/>
+          <ellipse id="inner-patch" cx="160" cy="90" rx="80" ry="25" fill="#7bc2b1"/>
+          <path d="M80 90A80 25 0 0 1 240 90" stroke="#b34219" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
+          <path d="M80 90A80 25 0 0 0 240 90" stroke="#cf4817" stroke-width="4" fill="none"/>
+          <path d="M80 90A80 80 0 0 0 240 90" fill="#c4e8da" fill-opacity=".25" stroke="#377f72" stroke-width="2"/>
+          <text x="160" y="96" id="patch-label" font-size="19" text-anchor="middle" fill="#173431"></text>
+        </svg>
+        <span id="patch-note"></span>
+      </div>
+      <div id="eval-ball" class="shot evaluation">
+        <strong>Standard S⁴ with one point removed</strong>
+        <svg viewBox="-34 -25 68 50" role="img" aria-label="A smooth ball expands around the entire configuration">
+          <circle id="engulf-ring" fill="#d9eee8" fill-opacity=".68" stroke="#348577" stroke-width=".5"/>
+          ${repeat(i=>`<ellipse rx="14" ry="2.5" fill="none" stroke="${color(i)}" stroke-width=".86"/>`)}
+          <text id="ball-empty" text-anchor="middle" y="3" font-size="9" fill="#377769">∅</text>
+        </svg>
+        <span id="ball-note"></span>
+      </div>`;
+    const find=s=>overlay.querySelector(s);
+    const panel=find('.pairs-shot'),guides=find('#pair-guides'),disk=find('#normal-disk');
+    const diskSlot=find('#disk-slot'),stack=find('#stack-slot'),empty=find('#empty-mark');
+    const patch=find('#eval-patch'),ball=find('#eval-ball');
+    const rings=ball.querySelectorAll('ellipse');
+    const pts=tori.map((_,i)=>find('#disk-pt-'+i));
+    const anchor=V(0,0,0);
+    return function draw({pairs,signs},s) {
+      const count=signs.length;
+      const showStack=s<46;
+      panel.hidden=!showStack;
+      guides.style.display=showStack?'':'none';
+      stackGroup.visible=showStack;
+      patch.hidden=s<46 || s>=62;
+      ball.hidden=s<62;
+      if (s>=62) {
+        const done=s>=70;
+        find('#engulf-ring').setAttribute('r',(11+12*Film.ramp(s,65,70)).toFixed(1));
+        rings.forEach((ring,i)=>{
+          ring.style.display=i<count?'':'none';
+          ring.setAttribute('cy',(i-(count-1)/2)*5.7);
+        });
+        find('#ball-empty').style.display=count?'none':'';
+        find('#ball-note').textContent=done
+          ? (count?'F'+'₀₁₂₃'[pairs]+' = c · F₀':'F₀ = 1 · F₀')+'   ·   One independent surface class'
+          : s<65?'S⁴ ∖ {point} ≅ ℝ⁴':'Expanding the four-ball';
+        return;
+      }
+      if(s>=46) {
+        const replaced=s>=54;
+        find('#inner-patch').style.display=replaced?'none':'';
+        find('#patch-label').textContent=replaced?'v ∈ Kh(L)':'patch';
+        find('#patch-note').textContent=replaced?'Same orange link, same exterior':'Orange link L = surface ∩ ∂B⁴';
+        return;
       }
 
-      pairsNote.textContent = count === 0
-        ? 'Empty surface F₀ (0 pairs)'
-        : `${n} opposite ${n === 1 ? 'pair' : 'pairs'} · ${count} tori · class F${n}`;
-
-      const showEval = s >= 46;
-      evalPanel.style.display = showEval ? '' : 'none';
-      if (showEval) {
-        const standardBall = s >= 62;
-        evalPatch.style.display = standardBall ? 'none' : '';
-        evalBall.style.display = standardBall ? '' : 'none';
-        evalTitle.textContent = standardBall
-          ? 'STANDARD S⁴ · ONE SMOOTH 4-BALL B⁴ ⊂ ℝ⁴'
-          : 'LOCAL EVALUATION · KHOVANOV SKEIN RULE';
-        if (standardBall) {
-          const rBall = 11 + 12 * Film.ramp(s, 62, 70);
-          engulfRing.setAttribute('r', rBall.toFixed(1));
+      // Project the leftmost point of each torus. The other end of the
+      // leader sits at a signed point in the disk, even after a resize.
+      fit(stackGroup,stack,1.3,Math.max(1.15,.58+.325*(count-1)));
+      const box=overlay.getBoundingClientRect(), d=diskSlot.getBoundingClientRect(), b=stack.getBoundingClientRect();
+      const x=d.x-box.x+d.width/2,y=d.y-box.y+d.height/2;
+      const radius=.485*Math.min(d.width,d.height);
+      disk.setAttribute('cx',x);disk.setAttribute('cy',y);disk.setAttribute('r',radius);
+      empty.setAttribute('x',b.x-box.x+b.width/2);
+      empty.setAttribute('y',y+16);
+      empty.style.display=count?'none':'';
+      find('#pairs-note').textContent=count?'Pair each + with a −':'F₀ · empty configuration';
+      stackGroup.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+      tori.forEach(({g,dir,minor,beads},i)=>{
+        g.visible=i<count;
+        pts[i].style.display=g.visible?'':'none';
+        if(!g.visible)return;
+        const offset=(count-1)/2-i;
+        g.position.z=offset*.325;
+        for(const {mesh,offset:phase} of beads) {
+          mesh.position.copy(torusPt(dir*tau*(motion.matches?0:s/7)+phase,.35,minor+.015));
         }
-      }
+        anchor.set(-.48-minor,0,0);
+        g.localToWorld(anchor).project(camera);
+        const py=y-offset*Math.min(46,(2*radius-26)/Math.max(count-1,1));
+        pts[i].setAttribute('transform',`translate(${x} ${py})`);
+        const line=pts[i].querySelector('line');
+        line.setAttribute('x2',(1+anchor.x)*box.width/2-x);
+        line.setAttribute('y2',(1-anchor.y)*box.height/2-py);
+      });
     };
   },
-  sample(s, edits) {
-    const pairs = edits.pairs ?? (s < 14 ? 0 : s < 30 ? 1 : 2);
-    const signs = Array.from({length:2*pairs}, (_,i)=>i%2 ? -1 : 1);
-    return {pairs,signs,detail:`Cap 0 · ${pairs} pairs · ${signs.length} tori`};
+  sample(s,edits) {
+    const pairs=edits.pairs??(s<14?0:s<30?1:2);
+    const signs=Array.from({length:2*pairs},(_,i)=>i%2?-1:1);
+    const detail=s>=46 && s<62?'Local example · one disk':
+      `F${'₀₁₂₃'[pairs]} · ${pairs} ${pairs===1?'pair':'pairs'} · ${signs.length} tori`;
+    const explanation=s<46?'Choose how many opposite pairs to place in cap 0. Each point in the disk selects one torus.':
+      s<62?'This rule works one patch at a time. The pair count changes the whole configuration shown at 1:02.':
+      'Every finite collection fits in a large enough smooth ball in standard ℝ⁴.';
+    return {pairs,signs,detail,explanation};
   }
 });

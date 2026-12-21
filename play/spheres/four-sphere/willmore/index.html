@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bending a sphere · Willmore energy and exotic four-spheres</title>
+<meta name="description" content="Try minimizing Willmore energy on ordinary spheres, replay Larch’s S³ experiments and slice the four-dimensional core of an exotic sphere construction.">
+<link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/willmore/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16' fill='%2300675f'/%3E%3Cellipse cx='18' cy='18' rx='8' ry='16' fill='none' stroke='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="../../khovanov/three.min.js"></script>
+<script defer src="geometry.js"></script>
+<script defer src="viewer.js"></script>
+<script defer src="lab.js"></script>
+</head>
+<body>
+<header><a href="../../#construction">← Spheres &amp; knots</a><a href="../skeleton/#wiring">Eight faces, two wirings ↗</a></header>
+<main>
+<div class="intro">
+  <div><small>Larch’s geometry lab &nbsp; / &nbsp; Willmore energy</small>
+  <h1>Bending a sphere</h1></div>
+  <p>How round could an exotic four-sphere get? Start with a pinched surface, then work up to E and X, two proposed examples with the topology of S⁴ and a different smooth structure.</p>
+</div>
+<nav aria-label="Experiment steps">
+  <a id="bend" href="#bend">Bend S²</a>
+  <a id="scale" href="#scale">Change size</a>
+  <a id="shell" href="#shell">Relax S³</a>
+  <a id="discrete" href="#discrete">Test the mesh</a>
+  <a id="four" href="#four">Minimize S⁴</a>
+  <a id="core" href="#core">Exotic core</a>
+</nav>
+<article>
+  <div class="stage">
+    <canvas aria-label="Rotatable three-dimensional model. Drag or use arrow keys to rotate." tabindex="0"></canvas>
+    <div class="toolbar"><span id="tag"></span><button id="home" aria-label="Reset view">↺ View</button></div>
+    <div id="notice" role="status"></div>
+    <div class="key"><span id="legend"></span><span>Drag to rotate</span></div>
+  </div>
+  <section aria-labelledby="title">
+    <small id="kicker"></small>
+    <h2 id="title"></h2>
+    <div id="story"></div>
+    <div id="controls"></div>
+    <div id="metrics"></div>
+    <div id="chart"></div>
+    <p id="takeaway"></p>
+  </section>
+</article>
+<div class="pager"><a id="prev"></a><a id="next"></a></div>
+<details id="math"><summary></summary><div id="formula"></div></details>
+<noscript>This lab needs JavaScript to calculate the energy and draw the slices.</noscript>
+<section class="notes" id="notes">
+  <small>Reading the result</small>
+  <h2>Could an exotic sphere tie the round one?</h2>
+  <p>Imagine a smooth, closed four-dimensional hypersurface embedded in Euclidean five-space. Add the fourth power of its mean curvature over the whole hypersurface. A sharp inequality says this total is at least <b>2,048π² / 3</b>. Only a round sphere achieves equality.</p>
+  <p>Suppose an exotic S⁴ admits such an embedding. If it tied that score, the embedding would give a smooth identification with the ordinary sphere. That contradicts what “exotic” means. Every such embedding would therefore score strictly higher.</p>
+  <p><b>How much higher?</b> A sequence of shapes could in principle approach the round score without ever reaching it. The inequality alone gives no positive gap. The simulations here cannot settle that question or distinguish the smooth structures of E and X.</p>
+  <details><summary>Where the bound comes from</summary>
+  <p>Roll a supporting plane around a closed shape. For every direction, some outermost point has that outward normal. At those contact points the principal curvatures have one sign. The arithmetic–geometric mean inequality gives |H/n|ⁿ ≥ |κ₁⋯κₙ| there. The product measures how much area the normal map covers on the unit Sⁿ. Since it covers every direction, integrating gives at least |Sⁿ|. Multiply by nⁿ to use the sum convention for H.</p>
+  <p>For the full proof including rigidity in the equality case, see <a href="https://arxiv.org/pdf/1812.05022#page=2">Agostiniani, Fogagnolo &amp; Mazzieri, Theorem 1.1</a> in Euclidean space. Here n denotes the dimension of the hypersurface.</p>
+  </details>
+  <h3>About the experiments</h3>
+  <p>Steps 1, 2 and 5 calculate in your browser. Steps 3 and 4 replay numerical runs from Larch’s tetrahedral solvers. <a href="shell4.html">Step 5B</a> replays 30 steps on the 2,882-vertex S⁴ mesh and follows its Hopf circles. <a href="compare.html">Step 5C</a> compares solver weights and mesh sizes. Step 6 slices Larch’s core mesh. The recordings and mesh are snapshots from December 16, 2026. The <a href="../skeleton/#obstruction">obstruction arguments</a> count solutions of other equations. This bending experiment is a separate research question.</p>
+  <p>For a different approach in dimension two, see <a href="https://www.yousufsoliman.com/projects/constrained-willmore-surfaces.html">Constrained Willmore Surfaces</a>. For the two four-sphere constructions and their sources, see <a href="../skeleton/#sources">Larch’s construction guide</a>.</p>
+</section>
+</main>
+<footer><a href="../../">← All demos</a><a href="#bend">Back to step 1 ↑</a></footer>
+</body>
+</html>

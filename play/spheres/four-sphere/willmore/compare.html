@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Two ways to smooth S⁴ · Larch’s geometry lab</title>
+<link rel="stylesheet" href="compare.css">
+<script defer src="../../khovanov/three.min.js"></script>
+<script defer src="shell4-data.js"></script>
+<script defer src="shares.js"></script>
+<script defer src="strong.js"></script>
+<script defer src="fine.js?v=30"></script>
+<script defer src="sections.js"></script>
+<script defer src="compare.js?v=30"></script>
+</head>
+<body>
+<header><a href="shell4.html">← Step 5B · The 5-cube</a><a href="./#core">Step 6 · Exotic core →</a></header>
+<main>
+<small>Larch’s lab &nbsp; / &nbsp; 5C &nbsp; / &nbsp; ordinary S⁴</small>
+<h1>Can a mesh be too round?</h1>
+<p class="lede">Start with the same five-dimensional cube. Change how the solver measures bending. One estimate drops below the lowest possible score for a smooth sphere. What went wrong?</p>
+<nav aria-label="Choose a comparison">
+<button data-mode="weights">01 &nbsp; Change the weights</button>
+<button data-mode="force">02 &nbsp; Bend harder</button>
+<button data-mode="grid">03 &nbsp; Refine the mesh</button>
+</nav>
+<p id="prompt"></p>
+<div class="stage">
+  <canvas id="view" tabindex="0" aria-label="Two slices with linked cameras. Drag or use arrow keys to rotate both."></canvas>
+  <div class="titles"><strong id="left"></strong><strong id="right"></strong></div>
+  <div class="missing"><span></span><span></span></div>
+  <div class="legend">Shorter <i></i> Longer than mean radius</div>
+</div>
+<div class="metrics"><div id="first"></div><div id="second"></div></div>
+<section class="controls">
+  <div class="playback">
+    <button id="play">Play</button><button id="start">Start</button><button id="step">+1</button>
+    <label>Step <input id="time" type="range" min="0" value="5"><output id="clock"></output></label>
+    <button id="jump"></button>
+  </div>
+  <div class="slice">
+    <label>Cut v <input id="v" type="range" min="-95" max="95" value="0"><output id="vOut"></output></label>
+    <label>Cut w <input id="w" type="range" min="-95" max="95" value="0"><output id="wOut"></output></label>
+    <button id="match" aria-pressed="false">Match sizes</button><button id="wire" aria-pressed="true">Mesh lines</button><button id="reset">Reset view</button>
+  </div>
+</section>
+<div class="results">
+  <section>
+    <h2>Bending estimate</h2>
+    <p>Both curves use current cell volumes. The dashed line marks the smooth round score of 6,738.</p>
+    <svg id="plot" viewBox="0 0 520 208" role="img" aria-label="Bending estimates by step"></svg>
+    <p class="hint">Select a point on the plot to inspect that step.</p>
+  </section>
+  <section>
+    <small id="mark"></small>
+    <h2 id="headline"></h2>
+    <p id="read"></p>
+    <p id="lesson"></p>
+    <a id="finishLink" href="shell4.html#finish" hidden>See step 30 on the finer mesh →</a>
+  </section>
+</div>
+<details open>
+<summary>What am I looking at?</summary>
+<p>The skin of a solid cube in five dimensions has four dimensions. Hold two coordinates, v and w, fixed. Each little four-dimensional cell can leave a polygon in the three remaining coordinates. Together the polygons show a surface. Drag either shape to rotate both. An empty view means those cuts miss the skin.</p>
+<p>Colors compare each point’s distance from the center in five dimensions with that mesh’s mean vertex radius. Blue marks shorter radii, cream marks the mean, and orange marks longer radii. The colors saturate at about 14% in either direction. Spread is the standard deviation of the vertex radii divided by their mean. Match sizes gives both meshes the same displayed mean radius. This only scales the view. All numbers refer to the entire mesh, even when you move the cuts.</p>
+</details>
+<details>
+<summary>Why do the weights matter?</summary>
+<p>Give each vertex a share of the four-dimensional volume of the cells around it. Call that weight m. In the bending term each vertex contributes a quantity proportional to |Kx|⁴ / m³. Here x lists the vertex positions and K is the finite element stiffness matrix.</p>
+<p><b>Fixed weights.</b> The earlier solver stored the starting weights, normalized to a common total. If the mesh shrinks by half, the numerator falls by a factor of 4,096 and the denominator stays unchanged. Try this in the <a href="shell4.html#terms">shrinking experiment</a>.</p>
+<p><b>Fixed shares.</b> Larch’s new solver remembers each starting fraction, then multiplies it by the current total volume. Now both numerator and denominator fall by 4,096. Rescaling the entire shape leaves this bending term unchanged. Local changes can still affect the estimate.</p>
+<p><b>The comparison.</b> The solver balances its weighted bending term with penalties for stretching and changing cell volume. We evaluate every frame again using each vertex’s actual current volume share. The plotted number can rise while the solver’s objective falls.</p>
+</details>
+<details>
+<summary>Data, numerical limits and the smooth bound</summary>
+<p>These are recorded steps of Larch’s implicit solver. The two grids have 992 and 2,882 vertices, with 19,440 and 61,440 four-dimensional cells respectively. The finer run has 30 steps. The coarse fixed-share runs have 25. Each chart ends at the last step available for both runs. Step durations grow over time. The new runs permit 12 Newton iterations per step and can hit that limit.</p>
+<p>We calibrate each grid on a round mesh. That fixes the value at one reference configuration. It gives no guarantee that the discrete estimate respects the <a href="./#notes">smooth inequality</a> for other vertex positions. These runs use ordinary S⁴. They cannot establish anything exotic about a smooth structure.</p>
+<p>Download the data for <a href="shell4-data.js" download>fixed weights</a>, <a href="shares.js" download>fixed shares</a>, <a href="strong.js" download>stronger bending</a> and <a href="fine.js" download>the finer grid</a>. The two 992-vertex fixed-share runs use the connectivity from the fixed-weight file. The reported metrics precede coordinate compression.</p>
+</details>
+<footer><a href="../../#construction">← Spheres &amp; knots</a><a href="./#core">Inspect the exotic core →</a></footer>
+</main>
+</body></html>

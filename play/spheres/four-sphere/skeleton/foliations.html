@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Where the leaves meet · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="skeleton.css">
+<style>
+body{max-width:960px;font-size:17px}main{padding:35px 0 70px}
+h1{font-size:clamp(39px,6vw,68px);margin:12px 0}h2{font-size:32px;margin:34px 0 12px}
+p{margin:10px 0 17px;max-width:78ch}section{background:#102735;color:#e9f7ef;padding:18px;border-radius:14px;margin:20px 0}
+section p{margin:12px 0 0}section button{border:1px solid #578488;background:#183948;color:#fff}
+section button[aria-pressed=true],section button:hover{background:#a5ebd7;color:#122e36}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}input{flex:1;min-width:95px;accent-color:#ffcb6c}
+output{color:#ffcf80;font:14px var(--mono)}canvas{width:100%;display:block;aspect-ratio:2.3}
+details{margin:18px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}
+@media(max-width:630px){canvas{aspect-ratio:1/1.8}section{padding:12px}button{font-size:13px;padding:6px 9px}}
+#torus{height:clamp(290px,43vw,445px);aspect-ratio:auto;touch-action:none;cursor:grab}
+#torus:active{cursor:grabbing}
+#torusNote{min-height:3em;font-size:15px;color:#bad7db}
+#sliceRow[hidden],#skinControls[hidden]{display:none}
+#model .controls{margin:8px 0}#model label{font-size:15px}
+#leaf{border-top:1px solid #375965;margin-top:18px}
+@media(max-width:630px){#torus{height:auto;aspect-ratio:1}}
+</style></head><body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="borromean.html">Borromean flight</a> <a href="cut.html">Slice S⁴</a></nav></header>
+<main>
+<small>Foliations · A dimensional experiment</small>
+<h1>Where the leaves meet</h1>
+<p>Imagine moving on a sheet that winds around inside a solid torus. You see a wall ahead. You can get arbitrarily close to it, yet every circuit leaves you on your own sheet. What changes if the sheet has three dimensions?</p>
+<p><a href="reeb-flight.html"><b>Fly inside the solid torus →</b></a> Compare following a leaf with crossing through the leaves. Then <a href="reeb-sphere.html"><b>cross the shared boundary in S³ →</b></a></p>
+<h2>1. Follow one leaf</h2>
+<p>Start at the green core. Press <b>Travel</b>. A circle grows around the core as it goes the long way around the torus. Its whole history is one sheet. The cutaway removes a strip so you can see earlier turns inside. Turn it off to restore the full sheet.</p>
+<section id="model">
+<div class="controls" id="modes"><button>Reeb in S³</button><button>Reeb in S⁴</button><button>Open book in S⁴</button></div>
+<canvas id="torus" aria-label="Drag to rotate a cutaway of an actual Reeb leaf in a solid torus"></canvas>
+<div class="controls"><button id="match">Glue two solid tori</button><button id="torusHome">Reset view</button><span id="skinControls"><label><input type="checkbox" id="peel" checked> Cutaway</label> <label><input type="checkbox" id="cage" checked> Wall</label></span></div>
+<div class="controls"><label for="phase">Starting angle</label><input id="phase" type="range" min="0" max="360" value="0"><output id="phaseValue"></output></div>
+<div class="controls" id="sliceRow"><label for="depth">Slice height</label><input id="depth" type="range" min="-99" max="99" value="0"><output id="hValue"></output></div>
+<div class="controls"><button id="play">Travel</button><input type="range" id="radius" min="0" max="1000" value="410" aria-label="Progress along one leaf"><output id="measure"></output></div>
+<p id="torusNote"></p>
+<canvas id="leaf" aria-label="Radial section of a Reeb component and the circle or sphere of directions at the current point"></canvas>
+<p id="lesson"></p>
+</section>
+<p>The first diagram below the controls follows the gold path at a fixed direction in the disk. The second restores all directions at the current radius. A circle at each step builds a two-dimensional leaf. Change to <b>Reeb in S⁴</b> and each step carries a sphere, building a three-dimensional leaf.</p>
+<p><b>Try slicing it.</b> Write the solid ball as u² + v² + h² ≤ 1. Holding h fixed leaves a disk times a circle, so the viewer can draw the slice as an ordinary solid torus. At h = 0 you recover the earlier spiral. Increase h and the inner turns disappear first. When |h| exceeds the current radius, the whole visible patch disappears. The torus you’re seeing is one 3D slice of a 4D region.</p>
+<p><b>In S³</b> the piece is D² × S¹. Its boundary torus is a leaf. Take another copy and swap the two circle directions when you glue the boundaries. This gives the Reeb foliation of S³. The swap is visible in S³ = { (z,w) ∈ ℂ² with |z|² + |w|² = 1 }. On one side of |z| = |w| the disk coordinate is z. On the other side it is w.</p>
+<p><b>In S⁴</b> replace the disk by a ball. The same spiral works inside D³ × S¹. Now the boundary leaf is S² × S¹. There’s only one circle factor, so the old swap has disappeared. To build S⁴, the missing piece is S² × D². These two pieces form the boundary of D³ × D², a 5-ball after rounding the corners.</p>
+<details><summary>What equation draws the spiral?</summary>
+<p>Write q = r² for squared radius in the disk or ball. Use θ = θ₀ + exp(q/(1 − q)) − 1 modulo 2π. Each choice of θ₀ gives one interior leaf. The animation draws the first six turns. The boundary is still infinitely many turns away.</p>
+<p>Equivalently, the tangent planes satisfy dq − (1 − q)² exp(−q/(1 − q)) dθ = 0. At q = 1 the coefficient of dθ vanishes with all derivatives. This gives a smooth plane field tangent to the wall, even when we glue to a different filling with matching derivatives.</p></details>
+<h2>2. Where must a regular foliation fail?</h2>
+<p><a href="reeb-four.html"><b>Fly through moving S³ slices of S⁴ →</b></a> Watch the two singularities from inside.</p>
+<p>Suppose every point in S⁴ had a neighborhood filled with parallel 3D sheets. Locally you could point a unit vector across them. Since every loop contracts, the choice of side cannot reverse on a trip home. You would get a nowhere-zero vector field on S⁴. <b>Its Euler characteristic is 2</b>, so the Poincaré–Hopf theorem rules that out. The same argument works on any smooth homotopy 4-sphere.</p>
+<p>Here’s one way to finish our Reeb example if we allow two exceptions. In the remaining piece S² × D², let z be height on the sphere and u a point of the disk. Sweep the level c of the function <i>f = |u|² + (1 − |u|²) z/3</i>. The two red dots mark the only places where df vanishes.</p>
+<section>
+<div class="controls" id="levels"><button>Minimum</button><button>Before pinch</button><button>Pinch</button><button>After pinch</button><button>Wall</button></div>
+<canvas id="cap" aria-label="Level curve of the filling and two-dimensional section of its three-dimensional leaf"></canvas>
+<div class="controls"><label for="level">Level</label><input id="level" type="range" min="-100" max="300" value="0"><output id="value"></output></div>
+<p id="topology" aria-live="polite"></p>
+</section>
+<p>Read a horizontal row in the stacked picture as a circle in the disk. Each row also carries a hidden circle of longitude on S². That second circle shrinks to a point at either pole. Before the pinch, one circle collapses at one end and the other at the opposite end, just as in the two solid tori above. After the pinch, the disk circle stays open at both ends.</p>
+<details><summary>Check the two singularities and the seam</summary>
+<p>In the disk directions the derivative is 2(1 − z/3)u. It vanishes only at u = 0. There the remaining derivative is dz/3, zero at the two poles. The south pole is a minimum. At the north pole the two sphere directions decrease f and both disk directions increase it, giving Morse index 2.</p>
+<p>Use 1 − f as the inward coordinate near the cap boundary. Its levels are parallel copies of the wall. On the Reeb side the tangent planes approach those of the wall to all orders. This gives a smooth codimension-one foliation away from the two points. The critical level at the pinch is drawn with its singular point included. This particular filling is our illustrative model.</p></details>
+<h2>3. What if we want to travel in a loop?</h2>
+<p>A <b>mapping torus</b> is a movie whose last frame is glued to the first by a diffeomorphism. For a connected fiber, you can travel once around time and close up your route by adjusting your position in the fiber. That loop projects to a circle with winding number one. It cannot contract, so a closed mapping torus cannot be S⁴.</p>
+<p>The fibers are <b>taut</b> in the sense that each meets a closed curve transverse to the leaves. Just take a path through the movie that matches up smoothly at the seam, always moving forward in time. In contrast, a closed transverse traveler cannot cross our separating Reeb wall and come back. Its crossing direction would have to reverse. S⁴ already fails the weaker condition of having any regular codimension-one foliation.</p>
+<p><b>Try Open book in S⁴ above.</b> Write S⁴ as |x|² + |w|² = 1 in ℝ³ × ℂ. Fixing the angle of w gives a 3-ball page when we include its edge. All edges are the very same S² at w = 0. Remove this binding and the remaining space really is an open 3-ball times a circle. A loop at x = 0 meets every page once. Put the binding back and the angle ceases to exist there.</p>
+<p><a href="flight.html#5">Fly a 3D mapping torus</a> · <a href="cut.html">Compare with S³ height slices of S⁴</a></p>
+<h2>Questions to carry forward</h2>
+<p><b>Which way do we divide up space?</b> In a Seifert fibration the pieces are circles. In the Hopf example, each point of a base S² represents an entire circle in S³. Compare this with the two-dimensional Reeb leaves in that same S³.</p>
+<p><b>What data survive a change of picture?</b> Start with the crossings of the <a href="borromean.html">Borromean rings</a> for the Jones polynomial. For Reidemeister torsion, keep track of cells and a representation of the fundamental group. For Seiberg–Witten theory the input changes again to a smooth four-manifold and a spinᶜ structure. None of these invariants is computed by the spiral.</p>
+<h2>A different way to fill the boundary</h2>
+<p><a href="analytic.html">Can you fill a torus with arithmetic?</a> See how Kitano, Mitsumatsu and Morita replace the Reeb filling in a real analytic construction.</p>
+<h2>Reading</h2>
+<p><a href="https://math.uchicago.edu/~dannyc/courses/foliations_2016/foliations_notes.pdf#page=12">Danny Calegari on Reeb components</a> · <a href="https://web.math.princeton.edu/facultypapers/Gabai/Commentary-Thurston-Foliations.pdf">David Gabai on Thurston’s foliation theorems</a> · <a href="https://www2.mathematik.hu-berlin.de/~schmascf/tri.pdf#page=23">The standard open book on a sphere</a></p>
+</main><script src="borromean-three.min.js?v=faces"></script><script src="spatial.js?v=layers"></script><script src="reeb.js"></script><script src="foliations.js?v=torus"></script></body></html>

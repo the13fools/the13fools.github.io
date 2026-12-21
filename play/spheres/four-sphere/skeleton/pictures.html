@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a picture lets you do · Reading William Thurston</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<style>
+body{width:min(93%,1070px);font-size:17px}
+main{padding:32px 0 60px}h1{font-size:clamp(38px,5vw,60px);margin:6px 0 14px}
+p{max-width:73ch;margin:10px 0 14px}
+.lead{font:clamp(21px,2.2vw,26px)/1.35 var(--serif);max-width:62ch}
+section{padding-top:28px;margin-top:28px;border-top:1px solid var(--rule)}
+h2{margin:5px 0 12px;font-size:clamp(28px,3.2vw,38px)}
+.row,.tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.row{justify-content:space-between}
+figure{margin:18px 0 12px;background:#fffef9;padding:16px;border:1px solid var(--rule);border-radius:12px}
+canvas{width:100%;display:block;touch-action:pan-y}
+figcaption{margin-top:10px;font-size:16px}
+button{min-height:40px}button[aria-pressed=true],.go{background:var(--ink);color:white}
+label{font-weight:550;font-size:15px}
+input{accent-color:var(--teal);margin:0;min-width:80px;flex:1}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0}
+.source{font-size:15px;color:#526966}
+#cube{cursor:grab;touch-action:none}
+summary{color:var(--teal);cursor:pointer;font-weight:600}details{margin-top:14px}
+#bill{cursor:crosshair}
+.route{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px}
+#walkthrough{border-left:3px solid var(--teal);padding-left:15px}
+#links{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#links a{font:24px var(--serif)}
+@media(max-width:680px){body{font-size:16px}figure{padding:9px}button{font-size:13px;padding:6px 9px}#links{grid-template-columns:1fr}.row{justify-content:start}main{padding-top:22px}.bar{gap:6px}}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="walk.html">A walk on a sphere</a><a href="cut.html#papers">Bibliography</a></nav></header>
+<main>
+<small>Reading William P. Thurston</small>
+<h1>What a picture lets you do</h1>
+<p class="lead">Aim at a reflection. Fold a cube face like a book. Follow one lane until a road divides. In each case, a drawing gives you a way to work out something you couldn’t see at first.</p>
+<p>These are new interactive diagrams based on three passages in Thurston’s writing. Each links to the original drawing. Try to predict what the next picture will show before moving the controls.</p>
+<nav class="route"><a href="#table">I · The table</a><a href="#cube-study">II · The folded cube</a><a href="#tracks">III · The switch</a><a href="#ours">Our experiment</a></nav>
+<section id="table">
+<small>I · Lecture notes, chapter 13, p. 298</small>
+<h2>Where should you aim?</h2>
+<p>Start at the dark ball. Try to hit the gold one after bouncing off two walls. Which way should you send the ball? Thurston places a little billiard table next to an array of reflected tables. Each gold dot in the array represents the same target.</p>
+<figure>
+<div class="row"><div class="tools" id="tableMode"><button>One table</button><button>Unfold the mirrors</button></div><button id="shoot" class="go">Shoot</button></div>
+<canvas id="bill" aria-label="The same billiard path folded into one table or laid straight in reflected copies"></canvas>
+<div class="bar"><label for="path">Along the shot</label><input id="path" type="range" min="0" max="1000" value="0"></div>
+<figcaption id="shotNote"></figcaption>
+</figure>
+<p id="walkthrough">Unfold the mirrors. Pick a gold dot. A straight segment to that copy crosses some table edges. Fold the mirrors back. Each crossing becomes a bounce. Scrub backward over one of them and check the two angles.</p>
+<p>A mirror edge is different from an ordinary seam. Reflection fixes every point on the edge. At a corner two reflections act. An <b>orbifold</b> remembers these local symmetries along with the shape of the quotient. The model here follows the center of a point ball and ignores spin.</p>
+<p class="source"><a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=4">Thurston, <i>The Geometry and Topology of Three-Manifolds</i>, Examples 13.1.2–4</a>. Compare his diagram of a shot with the two rectangles below it. Keeping only orientation-preserving symmetries gives the rectangular pillow, a sphere with four cone points.</p>
+</section>
+<section id="cube-study">
+<small>II · Lecture notes, chapter 13, pp. 299–300</small>
+<h2>Six creases become three rings</h2>
+<p>Take a cube. Draw a line down the middle of each face. On opposite faces the lines run parallel. In Thurston’s example you fold each face along its own line. Imagine bringing the two covers of a book together. What happens to the ends of those six lines?</p>
+<figure>
+<div class="tools" id="cubeModes"><button>Face pairing</button><button>Trace a component</button><button>The link</button></div>
+<canvas id="cube" aria-label="Draggable cube with color-coded fold axes, matched endpoints and a separate Borromean link diagram"></canvas>
+<div class="tools" id="pick"><button>Rust · X</button><button>Teal · Y</button><button>Violet · Z</button><label><input id="isolate" type="checkbox"> <span id="visibility">Keep only this pair</span></label></div>
+<div class="bar"><label id="traceLabel" for="trace">Fold the face</label><input type="range" id="trace" min="0" max="1000" value="0"></div>
+<figcaption id="cubeNote"></figcaption>
+</figure>
+<p><a href="borromean.html"><b>Fly inside the folded cube →</b></a> Follow one colored axis, then circle it and compare your returning view.</p>
+<p>Each crease stays fixed under a half-turn in three-dimensional space. Cut across it with a small disk. Opposite radii are identified, leaving only 180° around the center. An inhabitant could detect the crease by measuring a tiny circle around it. Its circumference would be π times its radius.</p>
+<p><b>Why the link matters.</b> The underlying space is S³. Its exceptional points form the Borromean rings. Remove any one ring and the other two can be separated. Together the three cannot be pulled apart. Remembering just “three circles” would lose how they sit in space.</p>
+<p class="source"><a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=5">Example 13.1.5, p. 299</a> gives the axes. <a href="https://people.math.osu.edu/davis.12/courses/8800/Thurston13.pdf#page=6">The drawings on p. 300</a> follow the cube through the quotient. Our middle view checks how the ends join. The last view shows the rectangular link. To see why it has these crossings, <a href="borromean.html">replay the fold and follow a point from the cube into the link picture</a>.</p>
+<details><summary>Check the three face maps</summary>
+<p>In the unit cube, the rust segments run parallel to x on y = 0 and y = 1 at z = ½. Their ends land on the x faces. On either x face identify (y,z) with (1 − y,z). This joins the two rust ends. Similarly, on a y face replace z by 1 − z, and on a z face replace x by 1 − x. The midpoint line of each fold is fixed.</p>
+<p>In the link view each component is a long, thin rectangle in a coordinate plane. The long direction cycles from x to y to z. Drag the drawing and hide one component to inspect the crossings. The cube’s boundary is a diagram of the identifications, not an embedding of the quotient into ordinary space.</p>
+</details>
+</section>
+<section id="tracks">
+<small>III · Minimal Stretch Maps Between Hyperbolic Surfaces, pp. 31–33</small>
+<h2>How much room does a curve need?</h2>
+<p>In a drawing of a train track the branches meet tangentially. The thin lines tell you where curves can go. How can the picture also record <em>how much</em> passes through each branch?</p>
+<figure>
+<div class="tools" id="trackModes"><button>Track</button><button>Thicken the branches</button><button>Follow a lane</button></div>
+<canvas id="roads" aria-label="A train-track switch with a wide branch splitting into two measured bands"></canvas>
+<div class="bar"><label for="weight">Upper width</label><input id="weight" type="range" min="0" max="10" value="4"><output id="sum"></output></div>
+<div class="bar" id="laneRow"><label for="lane">Choose a lane</label><input id="lane" type="range" min="1" max="10" value="5"></div>
+<figcaption id="roadNote"></figcaption>
+</figure>
+<p>At a switch, a cross-section through the wide band is partitioned between the two outgoing bands. That is why their widths add. In a measured lamination these widths can be real numbers. The ten lanes here are an exercise in reading the measure. A train track records possible routes and weights on a surface. It does not prescribe which walls of a three-dimensional room to glue.</p>
+<p class="source"><a href="https://arxiv.org/pdf/math/9801039#page=31">Thurston, <i>Minimal Stretch Maps Between Hyperbolic Surfaces</i>, pp. 31–32, Fig. 9</a>. Try shrinking a branch to zero and compare his thin roads. In <a href="https://arxiv.org/pdf/math/9801039#page=33">Fig. 10</a> he adds a third picture, a bundle over a track. Follow the dotted correspondences and see where the vertical orientation reverses. Our local switch illustrates the width rule only.</p>
+</section>
+<section id="comparison">
+<small>A fourth drawing · chapter 3, pp. 29–30</small>
+<h2>How much geometry survives the gluing?</h2>
+<p>Compare the <a href="https://library.slmath.org/books/gt3m/PDF/3.pdf#page=4">marked octagon beside a two-handled surface</a> with the <a href="https://library.slmath.org/books/gt3m/PDF/3.pdf#page=5">octagon inside a disk on the next page</a>. The first keeps track of which sides meet. The second supplies a particular hyperbolic geometry. Why curve those sides?</p>
+<p>All eight corners meet at one point. In the regular hyperbolic octagon each corner contributes 45°, so the angles fit together exactly once around the point. An ordinary regular Euclidean octagon would bring 8 × 135° = 1,080°. You could still glue it as a surface, but its flat metric would have a cone point. This is the distinction between a topological identification and a smooth geometric fit that the two drawings invite us to check.</p>
+<p><a href="cut.html#glue">Try the face-identification experiments →</a></p>
+</section>
+<section id="ours">
+<small>Our own experiment · from four dimensions to three</small>
+<h2>Can the cut choose the world?</h2>
+<p>We take two different approaches. In the first, a changing mesh surrounds you in the same kind of space. In the second, choosing how a slice winds through a glued hypercube changes which three-manifold you inhabit.</p>
+<div id="links"><div><a href="cut.html">A changing mesh on S³ →</a><p>Make an oblique cut through the boundary of a five-cube. Follow one polygon into the next room. Convexity keeps the whole slice a three-sphere.</p></div>
+<div><a href="flight.html#5">Choose a winding →</a><p>Cut a flat four-manifold along different directions. Watch a landmark as you return. Does your view come back upright?</p></div></div>
+<p>These experiments are our extensions of the gluing question. Neither is a reconstruction of a Thurston illustration or a test for an exotic smooth structure.</p>
+</section>
+</main><script src="strand-depth.js"></script><script src="pictures.js?v=depth"></script>
+</body></html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where is the fourth dimension? · Spheres &amp; Knots</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<style>
+main{padding:30px 0 60px}h1{font-size:clamp(32px,4.5vw,54px)}
+.intro{max-width:740px;font-size:18px;margin:12px 0 18px}
+#tabs,.line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#tabs button{flex:1;padding:10px 5px;font-size:15px}
+button[aria-pressed=true],#next{background:var(--ink);border-color:var(--ink);color:white}
+#tabs{margin:20px 0 12px}.card{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr)}
+.scene{background:#edf3ef;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+canvas{width:100%;display:block;aspect-ratio:1.52;touch-action:pan-y;cursor:grab}
+.panel{padding:24px}.panel p,details p{margin:12px 0}.panel h2{margin:9px 0;font-size:29px}
+#hint{min-height:4em;font-size:15px;margin:0 20px 14px}
+label{font-size:14px;font-weight:600}
+input{min-width:0;width:100%;accent-color:var(--teal)}
+#cursor{margin:8px 0;height:22px}output{font:13px var(--mono);color:var(--teal)}
+.line{justify-content:space-between}#actions{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}
+#walk{margin-top:10px}#doors{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+#doors button{padding:5px;font-size:13px}#doors button:nth-child(n+7){color:var(--rust);border-color:#d5a997}
+button:disabled{opacity:.45;cursor:default}
+details{max-width:800px;margin-top:16px}summary{cursor:pointer;color:var(--teal);font-weight:600}
+#status{font:13px/1.6 var(--mono);color:var(--teal)}
+#take{font:23px/1.35 var(--serif);max-width:800px}select{font:inherit;padding:6px;width:100%;border-radius:6px;background:white;color:var(--ink)}
+@media(max-width:840px){.card{display:block}.panel{padding:16px}main{padding-top:18px}.intro{font-size:16px}#tabs{display:grid;grid-template-columns:1fr 1fr}#tabs button{font-size:14px}#hint{font-size:14px;min-height:0;margin:0 14px 12px}.panel h2{font-size:25px}#tabs{margin-top:12px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="cut.html">Fly a curved slice</a><a href="flight.html">Fly inside</a><a href="dimensions.html">Tube surgery</a><a href="story.html">The construction</a></nav></header>
+<main>
+<h1>Where is the fourth dimension?</h1>
+<p class="intro">Imagine a room with a lamp in it. You know where the lamp is from left to right, front to back and floor to ceiling. Now imagine those three measurements can stay fixed while the lamp moves.</p>
+<nav id="tabs" aria-label="Choose a scene"><button>1 · A moving square</button><button>2 · A moving room</button><button>3 · Add the torus</button><button>4 · Walk the mesh</button></nav>
+<section class="card">
+<div class="scene"><canvas id="view" aria-label="A coordinate slice through a cell, with a gold lamp at a marked point"></canvas><p id="hint"></p></div>
+<div class="panel">
+<small id="part"></small><h2 id="title"></h2><p id="text"></p>
+<div id="sweep">
+<div class="line"><label for="cursor" id="label"></label><output id="value"></output></div>
+<input type="range" id="cursor" min="-100" max="100" value="0">
+<div class="line"><button id="play">Play</button><button id="reset">Center</button><button id="stack">Show stack</button></div>
+</div>
+<div id="walk" hidden>
+<label for="space">Choose an entire manifold</label>
+<select id="space"><option>Standard S⁴ · 30 rooms</option><option>Larch’s X_L · 17,500 rooms</option></select>
+<p id="status" aria-live="polite"></p>
+<div id="doors"></div>
+<div class="line"><button id="undo">Retrace</button><button id="home">Start over</button></div>
+</div>
+<div id="actions" class="line"><button id="back">← Back</button><button id="next">Next →</button></div>
+</div>
+</section>
+<p id="take"></p>
+<details><summary>What does a four-dimensional room mean here?</summary>
+<p>A point of a 4-cube has four independent coordinates (x, y, z, w), each between −1 and 1. Holding w still gives one solid cube. The spread-out drawing places selected cubes side by side so we can see the same spot at several w values. That horizontal spacing is a drawing convention. Moving in w leaves x, y and z unchanged.</p>
+<p>In scene 3 we put a simple torus in the room. Its points satisfy z = 0 and (√(x² + y²) − 0.55)² + w² = 0.25². Only a pair of circles lies in a typical slice through the torus. At each extreme they merge into one. Outside those heights the room continues. The surface swept out by the circles is two-dimensional. The space swept out by the rooms is four-dimensional.</p>
+<p>In surgery, every point on the torus gets a small disk in the two directions transverse to it. The entire thickened region has dimension 2 + 2 = 4. Change how that region attaches to its exterior and you can change the surrounding manifold. <a href="dimensions.html">Follow a path through the filling →</a></p></details>
+<details><summary>How do the rooms fit together in scene 4?</summary>
+<p>The boundary of a 5-simplex gives a standard four-sphere made from six 4-simplices. The second example uses Larch’s triangulation built to the proposed X<sub>L</sub> recipe. It has 3,500 4-simplices. We divide each simplex into five 4-cubes, one around each vertex. In barycentric coordinates the cube for vertex c is the region where its weight is largest. The four other weights divided by that largest weight give four independent numbers from 0 to 1.</p>
+<p>When a ratio reaches zero, cross the opposite tetrahedral face to its neighboring simplex. When it reaches one, change which vertex has largest weight. These give eight exits. Each exit is itself a whole 3-cube. The viewer carries the three shared coordinates across and updates the local axes. A step goes from center to center. The highlighted middle slice shows the six spatial exits. The other two exits are full rooms at opposite ends of w.</p>
+<p>The mesh gives adjacency. It has no preferred global height, distances or straight paths. The axes travel with you and can come back permuted or reversed. The simplified triangulation does not retain the location of the surgery torus. A different room count does not distinguish smooth structures.</p>
+</details>
+</main>
+<script src="rooms-data.js"></script><script src="atlas.js"></script><script src="rooms.js?v=flight"></script>
+</body></html>

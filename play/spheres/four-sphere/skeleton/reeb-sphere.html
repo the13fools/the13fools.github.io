@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<title>Across the shared torus · Reeb flight in S³</title>
+<style>
+body{width:min(95%,1260px);padding-bottom:60px}main{padding-top:22px}
+h1{margin:5px 0 10px}p{max-width:81ch;margin:9px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.spread{justify-content:space-between}
+button[aria-pressed=true],#play{background:var(--ink);color:white}
+#deck{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);margin:12px 0;border-radius:15px;overflow:hidden;background:#071826;color:#e3f7f4}
+#deck:fullscreen{margin:0;border-radius:0;overflow:auto}
+#inside{grid-row:span 2;position:relative;min-width:0}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#sky{position:absolute;height:100%;inset:0}
+aside{position:relative;background:#102535;border:2px solid transparent;min-width:0;padding:8px 12px}
+aside.active{border-color:#f4c965;background:#132e3a}
+aside canvas{height:clamp(160px,15vw,210px)}
+#deck:fullscreen aside canvas{height:calc(50vh - 70px)}
+aside b{font-size:14px}aside output{font:12px var(--mono);color:#ffcf73}
+.coords{display:flex;justify-content:space-around;gap:6px;font:12px var(--mono)}
+.a{color:#61efca}.b{color:#ff986d}.seam{color:#ffd36d}
+.hud{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font:13px var(--mono);gap:4px}
+.hud span,#deck button{background:#041422dc;color:white;border-radius:7px;padding:7px 10px}
+#deck button{pointer-events:auto;min-height:32px;border:1px solid #79a5a8;font-size:13px}
+#top{top:12px}#bottom{bottom:12px}
+#sliceBar{background:#061725e3;position:absolute;left:5%;right:5%;bottom:57px;display:flex;align-items:center;gap:2px;padding:1px 9px;border-radius:8px;font:12px var(--mono);pointer-events:none}
+#slice{height:32px;flex:1;min-width:0}
+#deck button[aria-pressed=true]{color:#ffd36d;border-color:#ffd36d}
+#aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:1px solid white;box-shadow:0 0 3px #061521;pointer-events:none}
+#inside.crossing{box-shadow:inset 0 0 0 3px #ffd36d}
+#inside.crossing #where{color:#ffd36d}#err{position:absolute;top:25%;left:8%;right:8%}
+#dial{flex:1;min-width:120px;accent-color:#137a70;width:100%}
+#travel{gap:12px}#mark{flex:1;min-width:145px}
+#labels{font:12px var(--mono);color:var(--muted)}
+#note{background:#e5efe7;border-radius:10px;padding:12px 15px;margin:13px 0;max-width:none}
+#keys button{touch-action:none;user-select:none}
+#more{max-width:84ch}h2{margin:28px 0 12px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+@media(max-width:790px){
+ #deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #inside{grid-column:1/-1;grid-row:auto;height:40vh;min-height:265px}
+ aside{padding:6px}aside canvas,#deck:fullscreen aside canvas{height:clamp(120px,33vw,200px)}
+ .coords{flex-direction:column;font-size:11px;gap:2px}
+ aside b,aside output{font-size:11px}button,#deck button{font-size:12px;padding:5px 8px}
+ header{gap:6px;flex-wrap:wrap}header nav{gap:12px}
+ #travel{gap:5px}.hud{font-size:11px;left:6px;right:6px}.hud span{padding:6px}
+ #labels{font-size:10px}#deck:fullscreen #inside{height:56vh}
+}
+</style></head>
+<body>
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="reeb-four.html">S⁴ flight</a><a href="reeb-flight.html">One solid torus</a><a href="foliations.html">Build the leaves</a></nav></header>
+<main><small>Reeb foliation · The round three-sphere</small>
+<h1>Across the shared torus</h1>
+<p>Fly from the core of one solid torus to the other. The gold dot is you. At the crossing it appears in both maps at once. Watch what happens to the two colored circles.</p>
+<div class="row spread">
+<div class="row" id="modes"><button>Core to core</button><button>On the torus</button><button>Free flight</button></div>
+<div class="row"><label><input id="show" type="checkbox" checked> Leaves</label><label><input id="open" type="checkbox" checked> Open grid</label><button id="reset">Reset</button></div>
+</div>
+<div id="deck">
+<div id="inside"><canvas id="sky" tabindex="0" aria-label="First-person flight across the Clifford torus in a round three-sphere. Drag to look."></canvas>
+<div class="hud" id="top"><span id="where"></span><button id="side">Look sideways</button><button id="expand">Expand</button></div>
+<div id="aim"></div>
+<div id="sliceBar"><span class="a">A</span><canvas id="slice" aria-label="Core to core section. Colored ticks mark the sampled turns, gold line the boundary and gold dot your position."></canvas><span class="b">B</span></div>
+<div class="hud" id="bottom"><button id="play">Start flight</button><span id="distance"></span><button id="ahead">Look ahead</button></div>
+<p hidden id="err">WebGL 2 is needed for the inside view. Both maps still follow the flight.</p></div>
+<aside id="A"><div class="row spread"><b class="a">A · Teal side</b><output></output></div>
+<canvas id="mapA" aria-label="Solid torus A. Drag to rotate both maps."></canvas>
+<div class="coords"><span class="a">Short · φ</span><span class="b">Long · θ</span></div></aside>
+<aside id="B"><div class="row spread"><b class="b">B · Rust side</b><output></output></div>
+<canvas id="mapB" aria-label="Solid torus B with the two circle directions exchanged."></canvas>
+<div class="coords"><span class="b">Short · θ</span><span class="a">Long · φ</span></div></aside>
+</div>
+<div id="travel" class="row"><button id="reverse">Reverse</button>
+<div id="mark"><input id="dial" type="range" min="0" max="2000" value="0" aria-label="Position on the route">
+<div class="row spread" id="labels"><span>A core</span><span>Shared torus</span><span>B core</span></div></div>
+<button id="seam">Stop at seam</button><label>Speed <select id="speed"><option value=".3">Slow</option><option selected value="1">Normal</option><option value="2">Fast</option></select></label></div>
+<p id="note" aria-live="polite"></p>
+<div class="row" id="keys"><button data-key="KeyA">← Left</button><button data-key="KeyW">Forward</button><button data-key="KeyS">Back</button><button data-key="KeyD">Right →</button><button data-key="KeyR">Rise</button><button data-key="KeyF">Sink</button></div>
+<div id="more">
+<p><b>The strip across the sky</b> cuts from core to core at your two angles. Each colored tick is a turn of a visible leaf. The gold line is the shared torus. Drag the sky to look around. Drag either torus to turn both maps. The white arrow projects your gaze into the active chart. Use <b>W A S D</b> to take over, <b>R F</b> to rise or sink, and Space to pause. The open grid lets you see through the sampled leaves.</p>
+<h2>What actually changes at the crossing?</h2>
+<p>Choose <b>Stop at seam</b>. Both gold dots mark one point. The white markers show the same boundary point in the two charts. In A the teal loop circles a disk. In B it goes the long way around. The rust loop makes the opposite exchange. Choose <b>On the torus</b> to follow the teal loop in both pictures.</p>
+<p>The two drawn doughnuts are coordinate maps. Your eye travels smoothly in the round three-sphere. The grid of gold lines is a single torus shared by the two regions. Look sideways as you go through it. There is no jump in your view.</p>
+<h2>Can a leaf carry you across?</h2>
+<p>No. The shared torus is itself a leaf. On each side, an interior leaf winds toward it infinitely often. Our core-to-core route cuts across the leaves. In the rust region you see the winding in reverse, from tight turns toward the core. <a href="reeb-flight.html">Try staying on one leaf instead.</a></p>
+<details><summary>Coordinates, flight geometry and drawing limits</summary>
+<p>Write (z,w) = (sin α e<sup>iφ</sup>, cos α e<sup>iθ</sup>) in ℂ². For α ≤ π/4 use the disk coordinate √2 z and longitude θ = arg w. For α ≥ π/4 use √2 w and longitude φ = arg z. At equality the disk radii are both 1. The switch exchanges the meridian and longitude. At either core the disk angle is undefined. The maps retain a reference direction there.</p>
+<p>On each side, r denotes disk radius. The leaf equation is longitude = initial angle + exp(r²/(1 − r²)) − 1 modulo 2π. We draw the first four turns of one leaf on each side, a single turn after 32 revolutions and another after 4,096. The gold grid is the boundary leaf. The gaps near the gold grid contain infinitely many omitted turns. Open grid cuts windows in the drawing only.</p>
+<p>Free flight takes great-circle steps in ℝ⁴ and parallel transports the camera frame. The two maps use the familiar Euclidean doughnut shape, so apparent lengths and angles there differ from those in the sky. Distance to the seam is |α − π/4| on the unit sphere.</p>
+</details>
+<p><a href="reeb-four.html">Next · Fly through the two singularities in S⁴ →</a></p></div></main>
+<script src="strand-depth.js"></script><script src="reeb-sphere.js"></script></body></html>

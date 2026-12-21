@@ -73,12 +73,26 @@
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
+  // Fit a centered model into the same layout box as its HTML labels.
+  function fit(group, slot, width, height) {
+    const box = slot.getBoundingClientRect(), stage = $('overlay').getBoundingClientRect();
+    const units = 2 * camera.top / stage.height;
+    group.scale.setScalar(units * Math.min(box.width / width, box.height / height));
+    group.position.set((box.x + box.width/2 - stage.x - stage.width/2) * units,
+      (stage.y + stage.height/2 - box.y - box.height/2) * units, 0);
+  }
+
   function mount(c) {
     release();
     current = c;
+    $('stage').dataset.scene = c.id;
+    for(const note of $('notes').children) {
+      note.hidden=!note.dataset.for.split(' ').includes(c.id);
+      if(note.hidden) note.open=false;
+    }
     edits = {};
     setOrtho();
-    draw = renderer && c.mount ? c.mount({root,camera,overlay:$('overlay'),motion,setOrtho,setPerspective}) : null;
+    draw = renderer && c.mount ? c.mount({root,camera,fit,overlay:$('overlay'),motion,setOrtho,setPerspective}) : null;
     $('board').hidden = !!draw;
     screen.hidden = !draw;
     screen.setAttribute('aria-label',c.title);
@@ -130,7 +144,7 @@
     $('time').value = f.local;
     $('stamp').textContent = clock(Math.min(current.duration, Math.round(f.local)))+' / '+clock(current.duration);
     const exploring = Object.keys(edits).length > 0;
-    $('caption').textContent = exploring ? 'Exploring this frame. ' + (f.state.detail || '') : f.caption;
+    $('caption').textContent = exploring ? (f.state.explanation || 'Change the controls to test what stays the same.') : f.caption;
     $('detail').textContent = f.state.detail || '';
     $('detail').hidden = !f.state.detail;
     for (const [key,{input,out}] of inputs) {
@@ -205,10 +219,11 @@
   };
   $('restore').onclick = ()=>{edits={};paint()};
   document.addEventListener('keydown', e=>{
-    if (e.code==='Space' && !e.repeat && !e.target.closest('input,select,a,button')) {
+    if (e.code==='Space' && !e.repeat && !e.target.closest('input,select,a,button,summary')) {
       e.preventDefault();toggle();
     }
   });
+  $('notes').addEventListener('toggle',e=>{if(e.target.open) pause()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
   window.addEventListener('hashchange',()=>select(byId(location.hash.slice(1))));
   screen.addEventListener('webglcontextlost', pause);

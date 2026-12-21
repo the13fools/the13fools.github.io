@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One sphere, infinitely many smooth structures · Four-sphere atlas</title>
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="../nav.css">
+</head>
+<body>
+<div class="series-bar" role="navigation" aria-label="Four-sphere pages">
+  <a class="series-home" href="../../">← Spheres &amp; knots</a>
+  <div class="series-steps">
+    <a href="../skeleton/index.html">Construction</a>
+    <a href="../obstruction/index.html">Obstruction</a>
+    <a href="../willmore/index.html">Willmore</a>
+    <a href="../film/index.html">Film</a>
+    <a href="../gallery/index.html">Gallery</a>
+    <a href="index.html" aria-current="page">Families</a>
+  </div>
+</div>
+<header>
+  <a class="brand" href="../index.html#compare">
+    <svg viewBox="-25 -25 50 50" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle r="21"/><ellipse rx="21" ry="8" transform="rotate(28)"/><ellipse rx="21" ry="8" transform="rotate(-28)"/>
+      <ellipse rx="8" ry="21"/><circle cx="18" cy="-10" r="3.5" fill="#d66032" stroke="white"/>
+    </svg>Infinite families
+  </a>
+  <nav><a href="comparison.html">Compare E vs. X →</a><a href="#references">Sources ↓</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>One sphere, <em>infinitely many</em> smooth structures</h1>
+    <p>All these exotic four-spheres are homeomorphic to S⁴. You can match their points continuously in both directions. A smooth match in both directions is a stronger demand.</p>
+  </section>
+  <nav class="tabs" aria-label="Comparisons">
+    <a href="#copies"><span>01</span> Copies of E</a>
+    <a href="#knots"><span>02</span> Knot families</a>
+    <a href="#topology"><span>03</span> Different topology</a>
+  </nav>
+
+  <section id="viewer" aria-label="Compare two spaces">
+    <div class="toolbar">
+      <div><h2 id="prompt"></h2><p id="instruction"></p></div>
+      <div class="switch" id="modes" role="group" aria-label="Diagram view">
+        <button data-mode="open">Cut apart</button><button data-mode="joined">Join</button><button data-mode="round">Topology</button>
+      </div>
+      <div class="switch" id="factors" role="group" aria-label="Product surface" hidden>
+        <button data-factor="0">Both factors</button><button data-factor="1">Vary first</button><button data-factor="2">Vary second</button>
+      </div>
+    </div>
+    <div class="panels">
+      <article>
+        <div class="diagram"><canvas id="left" role="img"></canvas><span class="tag">A</span><span class="mark"></span></div>
+        <div class="expression"></div><div class="input"></div>
+      </article>
+      <article>
+        <div class="diagram"><canvas id="right" role="img"></canvas><span class="tag">B</span><span class="mark"></span></div>
+        <div class="expression"></div><div class="input"></div>
+      </article>
+    </div>
+    <div class="legend"><span id="legend"></span><button id="reset">↺ &nbsp;Reset view</button></div>
+    <div class="verdict" aria-live="polite" aria-atomic="true">
+      <div><small>Topology</small><b id="continuous"></b></div>
+      <div><small>Smooth structure</small><b id="smooth"></b></div>
+      <p id="reason"></p>
+    </div>
+  </section>
+
+  <section class="lesson" data-page="copies">
+    <div>
+      <small>The building block</small>
+      <h2>What’s inside one E?</h2>
+      <p>E names one particular exotic four-sphere from the Yamabe preprint. Its construction starts with a central piece, joins eight boundary faces in pairs with four bars, then fills four remaining boundaries.</p>
+      <p>The symbol <b>#</b> means <em>connected sum</em>. Cut out a small open 4-ball from each neighbor and glue the exposed 3-spheres together. In the diagram each lobe stands for one piece. We draw the operation two dimensions lower, using disks and circles.</p>
+      <p>Try <b>Topology</b>. The joins disappear because the underlying space is always S⁴. The shape of a neck tells you nothing about smooth equivalence.</p>
+      <p><a href="comparison.html">Compare E with the Alpöge–Claude sphere →</a></p>
+      <button class="link" id="standard">Compare standard S⁴ with E →</button>
+    </div>
+    <div>
+      <small>Why the list never repeats</small>
+      <h2 id="question"></h2>
+      <p id="assumption"></p>
+      <div id="chain" aria-live="polite"></div>
+      <div class="row"><button id="extend" class="dark"></button><button id="restart">Start over</button></div>
+      <p id="deduction"></p>
+      <details><summary>Why does this rule out a smooth match?</summary>
+        <p>The monopole papers give a number P(n) for the oriented sum of n copies. They prove P is polynomial, P(0) = 0 and P(1) ≠ 0. Thus P is nonconstant. A repeated smooth type would force P to take one value at infinitely many inputs. Subtract that value and you have a nonzero polynomial with infinitely many roots, which is impossible.</p>
+        <p id="reverse"></p>
+        <p>Only the copy counts are displayed. The argument does not require numerical values of P beyond the facts above. <a href="#references">See the distinct powers theorem.</a></p>
+      </details>
+    </div>
+  </section>
+  <section class="lesson" data-page="knots" hidden>
+    <div>
+      <small>Another source of infinity</small>
+      <h2>Change which spheres you use</h2>
+      <p>The knot-bar construction uses two satellite knots. The authors choose a sequence of prime pairs subject to extra conditions. They then group selected knot-bar spheres into sums called Y₁, Y₂ and so on. Different groups use disjoint sets of inputs.</p>
+      <p>Here each color stands for one Y. A green Y₁ in A and a green Y₁ in B mean the same ingredient. Only the first four labels are shown. They index the sequence in the preprint, with no guessed prime values.</p>
+      <p><b>One more distinction.</b> In the <a href="../film/index.html#pairs">surface film</a>, F₁ and F₂ are two configurations <em>inside one space</em>. Changing the number of tori there keeps the surrounding four-sphere fixed.</p>
+    </div>
+    <div>
+      <small>The test for disjoint lists</small>
+      <h2>Do the two sides share a label?</h2>
+      <div id="overlap"></div>
+      <p>The separation theorem distinguishes sums with no shared index if at least one sum is nonempty. Repetition on one side is allowed. A shared label can put the comparison outside this theorem.</p>
+      <div class="row"><button id="disjoint">No shared label</button><button id="shared">Share one label</button></div>
+      <details><summary>Why can’t we just cancel a common Y?</summary>
+        <p>Connected sum has no general cancellation law here. Knowing that Y₂ and Y₃ are different does not by itself tell us whether adding Y₁ to both preserves their difference. That is why the first and second families need different arguments.</p>
+      </details>
+    </div>
+  </section>
+  <section class="lesson" data-page="topology" hidden>
+    <div>
+      <small>A genuine change of topology</small>
+      <h2>What does the × mean?</h2>
+      <p>Each point in S² × S² is a pair of positions, one on each ordinary sphere. The two gold dots together specify one point of the product. Two coordinates on each factor give four dimensions in all.</p>
+      <p>Choose <b>Vary first</b>. Keep the second point fixed and let the first point range over its sphere. This picks out one copy of S² in the product. Swap roles to get another.</p>
+    </div>
+    <div>
+      <small>Ordinary homology</small>
+      <h2>Zero versus two</h2>
+      <p>The two factor surfaces meet in exactly one point, the chosen pair. They generate two independent classes in the second homology group, H₂. On S⁴ every closed oriented surface is zero in ordinary H₂.</p>
+      <p>A homeomorphism preserves H₂. This difference rules one out, even before asking about smoothness. The product is a four-dimensional manifold. It lies outside the family of four-spheres.</p>
+      <a href="#copies">Return to the exotic spheres →</a>
+    </div>
+  </section>
+  <div class="series-pager" role="navigation" aria-label="Adjacent pages">
+    <a href="../gallery/index.html">← Gallery</a>
+    <a class="next" href="comparison.html">Two routes: E vs. X →</a>
+  </div>
+  <footer id="references">
+    <h2>What comes from the papers</h2>
+    <p>The diagrams record a construction or a choice of factors. The smooth distinctions come from the results stated in the December 2026 preprints. This page illustrates their arguments and does not independently verify them.</p>
+    <ul>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-connected-sum-monoid-of-smooth-homotopy-four-spheres-December-4-2026/build/M-intro.tex#L48-L131" target="_blank" rel="noopener">The connected-sum monoid of smooth homotopy four-spheres</a> · Both families, including orientation reversal and disjoint supports</li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/The-exact-Yamabe-invariant-of-an-exotic-four-sphere-December-4-2026/build/E-introduction.tex#L85-L95" target="_blank" rel="noopener">The exact Yamabe invariant of an exotic four-sphere</a> · The sphere called E here and X there</li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/Polynomial-monopole-degrees-and-infinitely-many-exotic-four-spheres-December-4-2026/build/D-intro.tex#L133-L145" target="_blank" rel="noopener">Polynomial monopole degrees</a> · Why the count varies polynomially</li>
+      <li><a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/build/X-head.tex#L18-L49" target="_blank" rel="noopener">Exotic four-spheres detected by Khovanov homology</a> · Knot inputs and torus pairs</li>
+      <li><a href="https://abel.math.harvard.edu/~dafr/bordism.pdf#page=95" target="_blank" rel="noopener">Daniel Freed, Bordism: Old and New</a> · Example 11.17 on S² × S²</li>
+    </ul>
+  </footer>
+</main>
+<script src="../../khovanov/three.min.js"></script>
+<script src="model.js"></script>
+<script src="diagram.js"></script>
+<script src="atlas.js"></script>
+</body></html>

@@ -2,7 +2,7 @@ main{width:min(92%,1420px)}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 header{gap:20px}
-header .seg button{padding:0 17px;min-height:36px;font-size:14px}
+header .seg button{padding:0 17px;min-height:36px;font-size:14px;scroll-margin-top:84px}
 button.dark{background:#203e3a;color:white;border-color:#203e3a}
 button.dark:hover:enabled{background:var(--teal)}
 .controls,.settings,.settings>div,.settings label,.values,.stepper,.pairControls,.product,#basis,.intro,.knotTools{display:flex;align-items:center}
@@ -140,6 +140,7 @@ details{max-width:min(66%,760px)}
 @media(max-width:620px){
  header .seg{display:grid;grid-template-columns:1fr 1fr;width:min(385px,100%)}
  header .seg button{font-size:13px}
+ header .seg button:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media(max-width:510px){
  main{width:94%}

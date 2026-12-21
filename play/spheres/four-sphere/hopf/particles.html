@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow one particle · Spheres &amp; knots</title>
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<header><a id="home" href="../../">← Spheres &amp; knots</a><a id="sandbox" href="sandbox.html#s2">Full lab controls ↗</a></header>
+<main>
+<nav id="steps" aria-label="Particle experiments">
+<a href="#s2"><b>1</b>One path</a><a href="#cross"><b>2</b>Two paths</a><a href="#s3"><b>3</b>Linked paths</a><a href="#s4"><b>4</b>Moving slices</a>
+</nav>
+<article>
+<div class="visual">
+<div class="stage">
+<span id="label"></span><button id="reset">Reset view</button>
+<canvas id="scene" aria-label="Drag to rotate the path of the gold particle"></canvas>
+<div class="bottom"><span>Drag to rotate</span><output id="state"></output></div>
+</div>
+<div class="transport">
+<button id="play">▶ Play</button>
+<input type="range" id="phase" min="0" max="1000" step="1" value="0" aria-label="Position on the particle’s path">
+<output for="phase" id="progress"></output>
+</div>
+</div>
+<div class="lesson">
+<small id="chapter"></small>
+<h1 id="heading"></h1>
+<p id="summary"></p>
+<button id="try"></button>
+<p id="result" aria-live="polite"></p>
+</div>
+</article>
+<nav class="pager" aria-label="Continue the tour"><a id="previous"></a><a id="next"></a></nav>
+<details><summary>How does this connect to the full lab?</summary>
+<p id="math"></p><p>The full lab shows several drawings of the same motion. Start with the large view. The dot with a white ring is the one you control. Its color stays the same in every drawing.</p>
+<p><a id="more">Open the full lab on this sphere →</a></p></details>
+</main>
+<script src="orbits.js"></script>
+<script src="tour.js"></script>
+</body></html>

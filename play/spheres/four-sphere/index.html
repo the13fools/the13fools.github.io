@@ -6,16 +6,26 @@
 <title>The 4-sphere · Round sections and exotic constructions</title>
 <link rel="stylesheet" href="../khovanov/style.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="../back.css">
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
 <main>
-<a class="spheres-back" href="../">← Spheres &amp; knots</a>
+<div class="series-bar" role="navigation" aria-label="Four-sphere pages">
+  <a class="series-home" href="../">← Spheres &amp; knots</a>
+  <div class="series-steps">
+    <a href="skeleton/index.html">Construction</a>
+    <a href="obstruction/index.html">Obstruction</a>
+    <a href="willmore/index.html">Willmore</a>
+    <a href="film/index.html">Film</a>
+    <a href="gallery/index.html">Gallery</a>
+    <a href="families/index.html">Families</a>
+    <a href="alder/X_L-two-gears.html">Two gears &amp; Cone PDE</a>
+  </div>
+</div>
 <header>
  <div class="brand"><svg viewBox="-24 -24 48 48" width="46" height="46" fill="none" stroke="#096d6b" stroke-width="1.55" aria-hidden="true">
  <circle r="21"/><ellipse rx="21" ry="9" transform="rotate(30)"/><ellipse rx="21" ry="9" transform="rotate(-30)"/><ellipse rx="9" ry="21"/><circle r="3.2" cx="18.5" cy="-10" fill="#e46836" stroke="#faf9f5"/></svg><h1>The 4-sphere</h1></div>
  <nav class="seg" aria-label="Views"><button id="round">Standard S⁴</button><button id="knots">Knot inputs</button><button id="assembly">Exotic construction</button><button id="detector">Torus pairs</button><button id="compare">Compare S⁴</button></nav>
- <a href="film/index.html">Film study ↗</a>
 </header>
 <section id="standard">
  <div class="controls">
@@ -24,7 +34,7 @@
    <select id="mode" aria-label="Motion"><option value="outer">Sweep S⁴</option><option value="inner">Sweep S³</option><option value="orbit">Great circle</option></select>
    <select id="orbit" aria-label="5D great-circle preset" hidden></select>
    <div class="track"><input id="time" type="range" aria-label="Sweep position" min="-1" max="1" step=".0001"><div id="ticks"></div></div>
-   <span class="math">x² + y² + z² + w² + v² = 1</span>
+   <a style="color:#006861;white-space:nowrap" href="hopf/particles.html#s4">Particle lab ↗</a>
  </div>
  <div class="panes">
   <article class="disk">
@@ -137,7 +147,7 @@
 <section id="comparison" hidden>
  <div class="intro">
    <h2>Two four-spheres side by side</h2>
-   <p>Both are closed, simply connected topological four-spheres (dim 4). Drag either 3D schematic to rotate both in lockstep, and vary the torus pairs <i>j</i> inside cap 0.</p>
+   <p>Both spaces are topological four-spheres. How many independent surface classes can each support? Drag either diagram to rotate both, or change the number of opposite pairs. <a href="gallery/index.html">Exotic sphere gallery →</a> · <a href="families/index.html">Infinite families →</a> · <a href="families/comparison.html">Compare with Alpöge–Claude →</a></p>
  </div>
  <div class="pairControls">
    <button class="dark" id="cmpPlay">Pause animation</button>
@@ -148,23 +158,26 @@
    <article>
      <h3>Standard smooth S⁴</h3>
      <div id="cmp-std" class="stage" role="img" aria-label="Animated standard smooth 4-sphere with engulfing smooth 4-ball"></div>
-     <div class="cmpBadge"><b>Independent surface classes:</b> One (F₀ spans)</div>
-     <p>Removing a point leaves ordinary ℝ⁴. One smooth 4-ball B⁴ encloses all 2j tori with empty boundary link, collapsing every Fⱼ to c · F₀.</p>
+     <div class="cmpBadge"><b>One independent class</b> · F₀ spans</div>
+     <p>Remove a point away from the tori. In the remaining ℝ⁴ a single smooth ball can enclose them all. Its boundary link is empty, so the evaluation gives a number times F₀.</p>
    </article>
    <div class="cmpMid" aria-hidden="true"><span>≈<sub>top</sub></span><span class="neq">≇<sub>diff</sub></span></div>
    <article>
      <h3>Selected knot-bar X(K(p₁), K(p₂))</h3>
      <div id="cmp-exotic" class="stage" role="img" aria-label="Animated exotic knot-bar 4-sphere schematic with two knot bars and four torus caps"></div>
-     <div class="cmpBadge exotic"><b>Independent surface classes:</b> Infinitely many (Theorem 1.1)</div>
-     <p>Schematic assembly of two knot bars, central piece O, and four fixed caps T² × D². On cut pieces Z, opposite pairs yield 1, t, t², … whose images remain linearly independent in X.</p>
+     <div class="cmpBadge exotic"><b>Infinitely many independent classes</b> · Theorem 1.1</div>
+     <p>The knots here stand for the special satellite inputs of the preprint. On the cut side Z, each pair adds a factor of t. The proof shows why the images of 1, t, t², … stay independent after gluing.</p>
    </article>
  </div>
  <p id="cmpSummary" class="cmpNote"></p>
 </section>
+<div class="series-pager" role="navigation" aria-label="Next page">
+  <a class="next" href="film/index.html">Interactive film →</a>
+</div>
 <footer>
  <details id="sources"><summary>Mathematical scope and sources</summary>
-  <p>The standard view uses the exact round equation in ℝ⁵. Great-circle presets use orthonormal pairs (A, B) in ℝ⁵ — including the default oblique orbit A = (0.6, 0, 0, 0, 0.8), B = (0, 0.48, 0.36, 0.8, 0) — projected onto (x, y, z) in each w-hemisphere.</p>
-  <p>The construction views implement selected data from <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf" target="_blank" rel="noopener">Exotic four-spheres detected by Khovanov homology</a>, especially §2, Tables 1–2, equation (2.3), Theorem 1.1 and the torus detection argument. The diagrams show the shared boundary maps and a local model. They omit the knot interiors and do not compute the skein lasagna invariant.</p>
+  <p>The standard view uses the round equation x² + y² + z² + w² + v² = 1 in ℝ⁵. Great-circle presets use orthonormal pairs (A, B) in ℝ⁵ — including the default oblique orbit A = (0.6, 0, 0, 0, 0.8), B = (0, 0.48, 0.36, 0.8, 0) — projected onto (x, y, z) in each w-hemisphere.</p>
+  <p>The comparison uses the rational skein lasagna module. The knot symbols in that view are schematic and independent of the adjustable prime inputs. The construction views implement selected data from <a href="https://github.com/openai/math/blob/main/preprints/Exotic-four-spheres-detected-by-Khovanov-homology-December-4-2026/paper.pdf" target="_blank" rel="noopener">Exotic four-spheres detected by Khovanov homology</a>, especially §2, Tables 1–2, equation (2.3), Theorem 1.1 and the torus detection argument. The diagrams show the shared boundary maps and a local model. They omit the knot interiors and do not compute the skein lasagna invariant.</p>
   <p>An exotic sphere is homeomorphic to the standard sphere but has no diffeomorphism to it. <a href="https://math.mit.edu/~drew/exotic4sphere/" target="_blank" rel="noopener">Andrew Sutherland’s verification files</a> describe separate Lean existence proofs. That check does not establish every claim of the Khovanov preprint.</p>
  </details>
  <nav class="companions" aria-label="Companion studies">
@@ -172,8 +185,10 @@
   <a href="../three-sphere/index.html">S³ ↗</a>
   <a href="../khovanov/index.html">Khovanov ↗</a>
   <a href="../khovanov/radius.html">3-ball movie ↗</a>
+  <a href="gallery/index.html">Exotic sphere gallery ↗</a>
+  <a href="families/index.html">Infinite families ↗</a>
+  <a href="families/comparison.html">E vs. X ↗</a>
   <a href="film/index.html">Film study ↗</a>
-  <a href="film-plan.html">Film plan ↗</a>
  </nav>
 </footer>
 </main>

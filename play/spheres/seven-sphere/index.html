@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://foolzone.com/play/spheres/seven-sphere/">
+<title>The twist you can’t unwind · Spheres &amp; knots</title>
+<meta name="description" content="An interactive guide to Durán’s exotic diffeomorphism, gluing seven-spheres and the proof that there are 28 orientation-preserving isotopy classes on S⁶.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="home" href="../#seven">← Spheres &amp; knots</a>
+<div><a href="#proof">Why 28?</a><a href="#notes">Math notes</a><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Akiva’s article ↗</a></div>
+</header>
+<main>
+<div class="intro">
+<small>Interactive essay &nbsp; / &nbsp; S⁶ and S⁷</small>
+<h1>The twist you can’t <em>unwind</em></h1>
+<p>Imagine twisting a globe. You can turn it back a little at a time. On the six-sphere, there’s a twist you can reverse exactly, yet no gradual untwisting through smooth, reversible maps works. Why?</p>
+</div>
+<div id="chapter-start" aria-hidden="true"><span id="globe"></span><span id="point"></span><span id="turns"></span><span id="break"></span><span id="classes"></span><span id="glue"></span><span id="proof"></span></div>
+<nav id="chapters" aria-label="Chapters">
+<a href="#globe">A globe</a><a href="#point">One point</a><a href="#turns">Two turns</a><a href="#break">Halfway</a><a href="#classes">28 classes</a><a href="#glue">Make S⁷</a><a href="#proof">Why 28?</a>
+</nav>
+<article>
+<div id="picture">
+<div class="stage">
+<canvas id="diagram" aria-label="Interactive geometric model"></canvas>
+<div class="over"><span id="mode"></span><button id="resetView">Reset view</button></div>
+<div id="hint"></div>
+</div>
+<div id="controls"></div>
+</div>
+<section class="story">
+<small id="counter"></small><h2 id="title" tabindex="-1"></h2>
+<div id="explain"></div>
+<div id="finding"></div>
+</section>
+</article>
+<section id="argument" hidden aria-labelledby="proofTitle">
+ <div class="proof-intro">
+  <div>
+   <small>Chapter 7 / 7 · The classification</small>
+   <h2 id="proofTitle" tabindex="-1">Why exactly 28?</h2>
+   <p>We’re counting oriented smooth seven-spheres. We need to show that 28 different types exist <em>and</em> that every one is on the list. We’ll do both by filling a seven-sphere with an eight-dimensional manifold and measuring how its four-dimensional surfaces intersect.</p>
+   <p>The measurement is called the <b>signature</b>. It comes in steps of 8. Changing the filling without changing its boundary can shift the signature by exactly the multiples of 224.</p>
+   <div class="formula">224 ÷ 8 = 28 <span>possible remainders in steps of 8</span></div>
+   <p>Each copy of the eight-dot pattern adds 8. Try 27, 28 and 29 copies. The proof below derives both numbers and explains why equal remainders suffice.</p>
+  </div>
+  <div class="experiment">
+   <div class="signature-board">
+    <svg viewBox="0 0 360 315" role="img" aria-labelledby="circle-title circle-desc">
+     <title id="circle-title">Signatures modulo 224</title>
+     <desc id="circle-desc">Each step adds the signature of one E₈ plumbing. The eight dots in the middle represent intersecting four-spheres.</desc>
+     <circle cx="180" cy="157" r="122" fill="none" stroke="#64939a" stroke-width="1.4"/>
+     <g id="signature-ticks"></g>
+     <g class="scale-numbers"><text x="180" y="18">0</text><text x="326" y="162">56</text><text x="180" y="302">112</text><text x="34" y="162">168</text></g>
+     <g stroke="#85ddcf" stroke-width="2.3"><path d="M99 124H261 M153 124V97"/></g>
+     <g fill="#88e3d1" stroke="#11313b" stroke-width="2">
+      <circle cx="99" cy="124" r="7"/><circle cx="126" cy="124" r="7"/><circle cx="153" cy="124" r="7"/><circle cx="180" cy="124" r="7"/><circle cx="207" cy="124" r="7"/><circle cx="234" cy="124" r="7"/><circle cx="261" cy="124" r="7"/><circle cx="153" cy="97" r="7"/>
+     </g>
+     <text x="180" y="153" class="block-label">ONE E₈ BLOCK · +8</text>
+     <text x="180" y="198" id="signature-value"></text>
+     <text x="180" y="222" class="block-label">REMAINDER MOD 224</text>
+    </svg>
+    <output id="division" for="blocks"></output>
+   </div>
+   <label class="slider" for="blocks">E₈ copies <input id="blocks" type="range" min="0" max="56" value="27"><output for="blocks" id="block-count">27</output></label>
+   <div class="choice" aria-label="Example fillings">
+    <button data-blocks="0">0</button><button data-blocks="1">1</button><button data-blocks="27">27</button><button data-blocks="28">28</button><button data-blocks="29">29</button>
+   </div>
+   <p id="block-result" aria-live="polite"></p>
+  </div>
+ </div>
+ <div class="proof-body">
+  <small>Proof using classical topology theorems</small>
+  <h3>1. Change the question from maps to spheres</h3>
+  <p>Glue two oriented seven-balls along their boundaries, using an orientation-preserving diffeomorphism <i>f</i> of S⁶ and the opposite orientation on the second ball. Call the result Σ<sub>f</sub>. An isotopy of <i>f</i> can be carried out in a collar of the seam, so isotopic maps give the same oriented smooth sphere.</p>
+  <p>We need the converse and we need every sphere. The <a href="https://www.math.stonybrook.edu/~jack/hedrick-notices.pdf#page=7">Smale–Cerf correspondence</a> supplies both in these dimensions. Removing two open balls from a homotopy seven-sphere leaves an h-cobordism, hence a cylinder. The gluing construction initially identifies maps that differ by a map extending smoothly over a ball. In this dimension <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">Cerf’s pseudo-isotopy theorem</a> implies every such extension restricts to a map isotopic to the identity. Composition corresponds to connected sum, the operation of joining spheres along holes cut out of each.</p>
+  <p>So we can count <b>oriented diffeomorphism classes of homotopy seven-spheres</b>. A homotopy sphere has the homotopy type of a sphere. In dimension seven it is homeomorphic to the ordinary sphere.</p>
+  <h3>2. Get a measurement in steps of eight</h3>
+  <p>Every such Σ is the boundary of some compact oriented eight-manifold W with a stable framing. This means its tangent bundle becomes trivial after adding some fixed extra directions. This existence statement is special to the dimension.</p>
+  <details><summary>Why does every Σ admit such a filling?</summary>
+   <p>By <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=6">Kervaire–Milnor, Theorem 3.1 and §4</a>, a homotopy sphere is stably parallelizable. Choose a stable framing. Its framed bordism class lies in the seventh stable stem π₇ˢ by Pontryagin–Thom. Changing the framing by a map to SO changes that class by the stable J-homomorphism.</p>
+   <p>The <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=2">seventh stem calculation</a> gives π₇ˢ ≅ ℤ/240 and the image of J has order 240. We can therefore change the framing to make the class zero. Zero in framed bordism means precisely that a framed filling exists.</p>
+  </details>
+  <p>Inside W, two four-dimensional surfaces can meet in isolated points. Count their intersections with signs. In a basis of the free part of H₄(W; ℤ), these counts give a symmetric matrix. Its <b>signature</b> s(W) is the number of positive eigenvalues minus the number of negative ones.</p>
+  <p>The matrix has determinant ±1 by duality and the homology-sphere boundary. Its diagonal entries are even by the stable framing and the Wu formula. The even unimodular lattice theorem says that such a matrix has signature divisible by 8. So s(W) belongs to 8ℤ.</p>
+  <details><summary>Can we really get a step of exactly 8?</summary>
+   <p>Yes. In the <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/slides/camb.pdf#page=28">E₈ plumbing</a> shown above, take eight tangent disk bundles of S⁴. For each edge, interchange a base disk and a fiber disk in the two adjacent bundles. This makes the core four-spheres intersect once. Choose their orientations so the intersection matrix has 2 on the diagonal, −1 along edges and 0 elsewhere.</p>
+   <p>Order the seven dots on the horizontal line from left to right, then the branch. The leading determinants of the chain are 2, 3, 4, 5, 6, 7, 8. Expanding at the branch gives 2 × 8 − 3 × 5 = 1. All are positive, so all eight eigenvalues are positive. This verifies both determinant 1 and signature 8.</p>
+   <p>Each core sees two copies of the tangent bundle of S⁴, which is stably trivial. The plumbing retracts onto these cores joined along a tree, so it is stably framed. Its boundary is simply connected by the handle description with a zero-handle and eight four-handles. Determinant 1 makes the boundary a homology sphere by the exact sequence of the pair, so it is a homotopy sphere. Joining copies along boundary disks adds their signatures. Reverse orientation to get negative multiples.</p>
+  </details>
+  <h3>3. Find the exact ambiguity in a filling</h3>
+  <p>Suppose W and V fill the same oriented sphere. Glue W to V with V’s orientation reversed. The closed result M has signature s(W) − s(V). Its stable tangent bundle is trivial off a disk. The mismatch of the two framings is a map from the seam to the rotation group. Outside a small disk the seam is contractible, so the framings can be adjusted to agree there.</p>
+  <p>For such a closed eight-manifold the first Pontryagin class vanishes. Two classical results now compute the possible signatures. The first gives both divisibility <em>and existence</em>.</p>
+  <ol>
+   <li><a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=1">Milnor–Kervaire, Theorems 1 and 2</a> give the possible second Pontryagin numbers as multiples of 3! × 240 = 1440, with 1440 attained. The 240 is the order of the image of J from step 2.</li>
+   <li>Hirzebruch’s signature theorem in dimension eight gives 45 s(M) = 7 p₂[M] − p₁²[M]. Since p₁ = 0, the smallest positive signature is <b>7 × 1440 ÷ 45 = 224</b>.</li>
+  </ol>
+  <details><summary>Where do the factor 6 and the existence claim enter?</summary>
+   <p>Once the bundle is trivialized away from a disk, its remaining gluing data give an integer in π₇(SO) ≅ ℤ. Bott integrality converts one unit of this integer into 3! = 6 units of the second Pontryagin number, up to sign. For a stable normal bundle the sign is reversed. Milnor and Kervaire’s Lemma 1 identifies the realizable normal obstructions with the kernel of J. That kernel is 240ℤ. In particular, 240 itself is realizable, giving 1440 after choosing orientation. See <a href="https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kmicm.pdf#page=2">their calculation on pp. 456–457</a>.</p>
+  </details>
+  <p>Conversely, remove a small disk containing the exceptional point of a signature-224 example. This gives a stably framed piece with ordinary S⁷ boundary. Joining it to a filling along boundary disks adds 224 and preserves the boundary’s oriented smooth type. Reversing the piece subtracts 224.</p>
+  <h3>4. Show that the remainder detects everything</h3>
+  <p>So far, different remainders force different spheres. Could two different smooth spheres have the <em>same</em> remainder? This is the essential upper-bound question.</p>
+  <p>If their signatures agree modulo 224, use the piece from step 3 to make the signatures exactly equal. Join one filling to the orientation reverse of the other along boundary disks. The resulting filling has signature zero and boundary Σ₁ # (−Σ₂).</p>
+  <p>By the <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=26">Kervaire–Milnor surgery lemma 7.3</a>, the interior can now be changed to make this filling contractible, keeping its boundary fixed. Removing an interior ball leaves a simply connected h-cobordism to S⁷. Smale’s theorem makes it a cylinder. Hence Σ₁ # (−Σ₂) is standard, which means Σ₁ and Σ₂ represent the same oriented class.</p>
+  <details><summary>What does signature zero let surgery do?</summary>
+   <p>First kill homotopy below the middle dimension by framed surgery. In the resulting 3-connected filling the even unimodular form of signature zero splits into hyperbolic pairs. Choose one member of each pair. These classes have zero self-intersection and zero mutual intersections.</p>
+   <p>The high-dimensional Whitney trick and the normal-bundle calculation in the surgery lemma give disjoint embedded four-spheres with trivial normal bundles. Surgery on those spheres removes the pairs, leaving a simply connected acyclic filling. This is the key geometric input behind <a href="https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor.pdf#page=27">Theorem 7.5</a>.</p>
+  </details>
+  <div class="conclusion">
+   <small>Both bounds</small>
+   <p><b>At least 28.</b> Use the ordinary ball and then one through 27 copies of E₈. Their signatures 0, 8, …, 216 are distinct modulo 224.</p>
+   <p><b>At most 28.</b> Every sphere has a filling. Every signature is divisible by 8, and fillings with the same remainder give equivalent spheres.</p>
+   <div class="formula">8ℤ / 224ℤ ≅ ℤ/28</div>
+   <p>The class of Σ is measured by s(W)/8 modulo 28. Joining fillings adds signatures, so this also proves the group is cyclic.</p>
+  </div>
+  <h3>5. Return to the twist in the demo</h3>
+  <p>The count alone does not tell us which boundary map generates the group. <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">Abresch, Durán, Püttmann and Rigas, §2</a> identify the glued sphere of σ as a generator. Thus [σ⁰], …, [σ²⁷] give the entire list. The demo uses σ as 1. The signature experiment uses the E₈ boundary as 1. Two choices of generator can number the same classes differently.</p>
+  <p>In particular [σ²⁸] = [id] means an isotopy exists. It says nothing about whether a particular point returns after 28 applications.</p>
+  <div class="proof-links"><a href="#catalogue">Explore the 28 classes →</a><a href="#glue">Try gluing the balls →</a><a href="#proof">Back to the proof ↑</a></div>
+ </div>
+</section>
+<nav class="pager" aria-label="Continue the walkthrough">
+<a id="prev"></a><button id="restart">Reset experiment</button><a id="next"></a>
+</nav>
+<section id="catalogue" tabindex="-1" hidden>
+<small>Reference · orientation preserved</small>
+<h2>All 28 classes of diffeomorphisms of S⁶</h2>
+<p>Read σ⁵ as “do Durán’s twist five times.” The brackets [σ⁵] include <em>every</em> map you can smoothly deform to that representative through diffeomorphisms. Among powers of σ, the exponents …, −23, 5, 33, … all land in this one class.</p>
+<p>To compose classes, add their numbers and take the remainder after division by 28. The <b>inverse</b> cancels a class. Its <b>order</b> is the smallest positive number of copies that add up to class 0. Choose a row to try it.</p>
+<div class="selection"><output id="example" aria-live="polite"></output><a id="inspect" href="#classes">See on dial ↑</a></div>
+<div id="rows"></div>
+<p><b>Which twists generate the whole list?</b> Exactly the rows of order 28. For example, stepping by 2 only visits even numbers. Stepping by 3 visits every number before coming home.</p>
+<p><b>How many spheres?</b> Gluing two seven-balls gives one standard and 27 exotic <em>oriented</em> smooth types. Reversing the sphere’s orientation exchanges k and −k. If you forget orientation, 0 and 14 each stand alone, and the other 26 form 13 pairs. That leaves 15 types, including the standard one.</p>
+<div class="proof-links"><a href="#classes">Back to the dial ↑</a><a href="#glue">Glue this class →</a><a href="#proof">Prove there are 28 →</a></div>
+</section>
+<section id="notes" tabindex="-1">
+<a id="resume" href="#globe">↑ Return to the walkthrough</a>
+<small>Math notes</small>
+<h2>What the pictures establish</h2>
+<details><summary>Is reversing a function the same as untwisting it?</summary>
+<p>A <b>diffeomorphism</b> pairs up points smoothly and has a smooth inverse. Applying that inverse undoes the pairing in one operation. An <b>isotopy</b> asks for a whole movie of diffeomorphisms, starting with one pairing and ending with another. At every moment the rule must work on every point at once.</p>
+<p>For the ordinary globe, with height z and longitude φ, the grid shows φ ↦ φ + a sin(πz), keeping z fixed. Rotate each horizontal plane by that amount. Subtracting the same angle gives the inverse. Shrinking a to zero therefore gives an isotopy. Even the poles are fine, since the rotation matrix depends smoothly on z.</p>
+<p>Reflections reverse orientation, so they can never be reached this way from the identity. Durán’s example preserves orientation. That is what makes its obstruction surprising.</p></details>
+<details><summary>How do the arrows encode Durán’s formula?</summary>
+<p>Write a point as (t, u, v) in ℝ × ℝ³ × ℝ³ with t² + |u|² + |v|² = 1. The controls choose r = |v|, θ = atan2(|u|, t), and the angle between u and v. With d = √(1 − r²), take t = d cos θ and |u| = d sin θ. The picture chooses a convenient frame. Rotating both input arrows together just rotates the answer with them.</p>
+<p>Let R(a, α) be a right-handed rotation about a through α radians. Compute W = R(u, 2θ)v. Apply Q = R(W, 2πn|v|) to the <em>original</em> pair. The result is σⁿ(t, u, v) = (t, Qu, Qv). Because Q preserves lengths and fixes W, computing W again gives QW = W. Turns therefore add, and n = −1 gives the inverse.</p>
+<p>If u vanishes and t ≠ 0, the first rotation does nothing. If v vanishes, the second does nothing. Where t and u both vanish, W is undefined, but any integer n gives a whole number of turns so the point stays fixed. Smoothness there needs more than this observation. The <a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf#page=3">quaternion formula in section 2</a> supplies the stronger result.</p></details>
+<details><summary>Why the halfway experiment fails</summary>
+<p>Use perpendicular unit directions y and z. Take v = √(1 − ε²) z for both inputs. Choose (t, u) = (ε, 0) for A and (ε/√2, εy/√2) for B. Both approach (0, 0, z). For A, W points along z. For B it points along x. Half the prescribed angle approaches 180°. That keeps A’s v pointing up and sends B’s v down.</p>
+<p>The output distance approaches 2 while the input distance goes to zero. No choice of value at the limiting point can repair continuity for this proposed halfway rule. This rules out one shortcut. <a href="#proof">The classification argument</a> rules out every smooth isotopy to the identity for this twist.</p></details>
+<details><summary>What do Milnor, the Hopf fibration and the number 28 have to do with this?</summary>
+<p>In the <a href="../four-sphere/hopf/index.html#s3">Hopf picture of S³</a>, a point of S² stands for a circle. The quaternionic version replaces the circle by S³ and the base by S⁴. Milnor changed the way two pieces of such a bundle fit together, producing an exotic seven-sphere. One can also describe a seven-sphere of this kind by matching the boundaries of two seven-balls.</p>
+<p>In this dimension the correspondence between boundary maps and glued spheres identifies isotopy classes of orientation-preserving diffeomorphisms of S⁶ with oriented smooth types of homotopy seven-spheres. The group is cyclic of order 28 and σ generates it. The numbering here chooses σ as 1. The count keeps track of orientation. <a href="#proof">See why the count is exactly 28.</a></p>
+<p>These are seven-dimensional results. Nothing on this page counts the smooth structures on S⁴.</p></details>
+</section>
+<section class="sources">
+<small>Based on</small>
+<p><a href="https://akivaweinberger.wordpress.com/2026/06/24/exotic-diffeos-and-the-7th-dim/">Akiva Weinberger, <i>Exotic diffeomorphisms and the 7th dimension</i></a> · June 24, 2026. The vector construction here follows his explanation of Carlos Durán’s map.</p>
+<p><a href="https://doi.org/10.1023/A:1013163427655">Carlos Durán, <i>Pointed Wiedersehen Metrics on Exotic Spheres and Diffeomorphisms of S⁶</i></a> · 2001.</p>
+<p><a href="https://www.ime.unicamp.br/~rigas/Crelle.pdf">Abresch, Durán, Püttmann and Rigas, <i>Wiedersehen metrics and exotic involutions of Euclidean spheres</i></a> · See sections 1–2 for the classification and generator.</p>
+</section>
+</main>
+<footer><a href="the-twist.html" download>Save offline ↓</a><a href="../four-sphere/hopf/index.html">Build spheres from slices</a><a href="#globe">Back to the globe ↑</a></footer>
+<script src="geometry.js"></script><script src="essay.js"></script>
+</body></html>

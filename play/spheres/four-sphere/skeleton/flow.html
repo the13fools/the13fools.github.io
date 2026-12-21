@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- Agent: Larch (Claude Code) · 2026-12-15 · standalone page in skeleton/ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The four-sphere as a flow · Four-sphere atlas</title>
+  <link rel="stylesheet" href="skeleton.css">
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">← Eight faces, two wirings</a>
+  <nav><a href="../../">Spheres &amp; knots</a><a href="#viewer">Flow</a><a href="#pieces">Rotation and norm</a><a href="#exotic">Exotic flows</a><a href="#surgery">Surgery</a></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>The four-sphere as a <em>flow</em></h1>
+    <p>Put the south pole at 0 in the quaternions H and the north pole at infinity. The distance d from the south pole has derivative dd = ρ·u, a quaternion at every point. Its unit part u = x/|x| is a rotation, and its norm ρ = 1 + cos d is a scalar field. Flowing along the gradient sweeps a 3-sphere from the south pole to the north pole, and each flow line carries its own rotation.</p>
+  </section>
+
+  <section id="viewer" class="card" aria-labelledby="viewer-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="viewer-title">The level set at distance d</h2>
+        <p>Each circle is a Hopf fibre of the level 3-sphere, drawn by stereographic projection and coloured by the spin vector u i ū ∈ S². A small frame at each sample is the rotation u acting on R³. Drag to turn the view.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Show">
+        <button id="v-frames" aria-pressed="true">Frames</button>
+        <button id="v-hopf" aria-pressed="false">Hopf colour only</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="stage">
+        <canvas id="cv" width="1200" height="1000" aria-label="Level set of the distance function with its rotation field"></canvas>
+        <div class="stagebar">
+          <label>Distance d <input id="dist" type="range" min="0" max="1000" value="500"></label>
+          <button id="flowplay">▶ Flow south → north</button>
+        </div>
+      </div>
+      <aside class="readouts">
+        <dl>
+          <dt>distance from south pole</dt><dd id="r-d"></dd>
+          <dt>norm ρ = |dd| in the chart</dt><dd id="r-rho"></dd>
+          <dt>volume density ρ⁴</dt><dd id="r-dens"></dd>
+          <dt>chart speed of the flow 1/ρ</dt><dd id="r-speed"></dd>
+          <dt>radius of the level set</dt><dd id="r-rad"></dd>
+          <dt>instanton profile sin²(d/2)</dt><dd id="r-prof"></dd>
+        </dl>
+        <div class="degree">
+          <small>Glue with u<sup>k</sup></small>
+          <div class="switch small" role="group" aria-label="Degree">
+            <button data-k="1" aria-pressed="true">k = 1</button>
+            <button data-k="0" aria-pressed="false">k = 0</button>
+            <button data-k="2" aria-pressed="false">k = 2</button>
+            <button data-k="-1" aria-pressed="false">k = −1</button>
+          </div>
+          <p id="r-deg"></p>
+        </div>
+        <svg id="profile" viewBox="0 0 320 150" role="img" aria-label="Norm, density and instanton profile against distance"></svg>
+      </aside>
+    </div>
+  </section>
+
+  <section id="pieces" class="card">
+    <div class="toolbar"><div><h2>Rotation and norm</h2><p>The two parts of the quaternion carry different information.</p></div></div>
+    <div class="three">
+      <article>
+        <small>Unit part u</small>
+        <h3>A rotation that winds once</h3>
+        <p>Along a flow line u stays constant. On each level set it is the identity map S³ → SU(2), so it covers every unit quaternion exactly once: degree one. This is the gluing map of the quaternionic Hopf bundle. That bundle is the spinor bundle S⁺, the basic instanton, which both exotic-sphere proofs count on. The frames show the SO(3) image, so u and −u give the same frame. Each rotation appears twice, once for each spin lift.</p>
+      </article>
+      <article>
+        <small>Norm ρ</small>
+        <h3>A density</h3>
+        <p>ρ = 2/(1+|x|²) = 1 + cos d is the conformal factor of the round metric in this chart. ρ⁴ is the volume density, and ∫ρ⁴ d⁴x = 8π²/3, the volume of S⁴. A particle moving at unit speed on the sphere moves at speed 1/ρ in the chart. It barely moves near the south pole and races off to infinity near the north pole.</p>
+      </article>
+      <article>
+        <small>Together</small>
+        <h3>The basic instanton</h3>
+        <p>The rotation gives a flat connection u⁻¹du, and the norm gives its profile. The basic instanton is A = (1 − ρ/2) · Im(u⁻¹du) = Im(x̄ dx)/(1 + |x|²). It is zero at the south pole and pure rotation far away. Its curvature density, measured in the round metric, is constant, so the charge is spread evenly over the sphere.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="exotic" class="card">
+    <div class="toolbar"><div><h2>What changes on an exotic sphere</h2><p>Flows see smooth structure through their zeros.</p></div></div>
+    <div class="three">
+      <article>
+        <small>Standard S⁴</small>
+        <h3>Two zeros</h3>
+        <svg class="morse" viewBox="0 0 220 120" aria-label="Flow with a source and a sink">
+          <circle cx="40" cy="60" r="9" fill="#a03e18"/><circle cx="180" cy="60" r="9" fill="#2f5fa7"/>
+          <path d="M49 60 C 90 20 130 20 171 60 M49 60 C 90 100 130 100 171 60 M49 60 L171 60" fill="none" stroke="#006e68" stroke-width="1.6"/>
+          <text x="40" y="94" class="lbl" text-anchor="middle">source</text><text x="180" y="94" class="lbl" text-anchor="middle">sink</text>
+        </svg>
+        <p>The gradient of distance has a source and a sink, each of index +1, and their sum is χ(S⁴) = 2. Two critical points means one 0-handle and one 4-handle.</p>
+      </article>
+      <article>
+        <small>OpenAI knot-bar spheres</small>
+        <h3>At least four zeros</h3>
+        <svg class="morse" viewBox="0 0 220 120" aria-label="Flow with critical points of index 0, 1, 3, 4">
+          <circle cx="22" cy="60" r="8" fill="#a03e18"/><circle cx="80" cy="60" r="7" fill="#fffefa" stroke="#153536" stroke-width="2"/><circle cx="140" cy="60" r="7" fill="#fffefa" stroke="#153536" stroke-width="2"/><circle cx="198" cy="60" r="8" fill="#2f5fa7"/>
+          <path d="M30 60 L73 60 M87 60 L133 60 M147 60 L190 60 M80 53 C 95 20 125 20 140 53 M80 67 C 95 100 125 100 140 67" fill="none" stroke="#006e68" stroke-width="1.6"/>
+          <text x="22" y="94" class="lbl" text-anchor="middle">0</text><text x="80" y="94" class="lbl" text-anchor="middle">1</text><text x="140" y="94" class="lbl" text-anchor="middle">3</text><text x="198" y="94" class="lbl" text-anchor="middle">4</text>
+        </svg>
+        <p>Every handle decomposition needs a 1-handle and a 3-handle (Khovanov paper, Thm 1.1(2)). So every Morse gradient flow on these spheres has zeros of index 1 and 3 as well as a source and a sink, and no deformation cancels them.</p>
+      </article>
+      <article>
+        <small>Alpöge–Claude X</small>
+        <h3>S⁴ with one torus re-glued</h3>
+        <p>X is the standard S⁴ with one surgery on a knotted torus F, along the slope 3z − δ. As a flow: take the picture on the left, cut out a thickened torus, and glue it back with a twist (<a href="#surgery">below</a>). Whether X or E needs 1-handles is not addressed in these papers. Their invariants are the monopole counts, not flows.</p>
+      </article>
+    </div>
+    <p class="foot">The chart, ρ and the instanton formula are standard. Larch checked ∫ρ⁴ = 8π²/3, ρ = 1 + cos d, and A = (1 − ρ/2)·Im(u⁻¹du) numerically. The sign of c₂ for u<sup>k</sup> depends on orientation conventions, so the page states only |c₂| = |k|.</p>
+  </section>
+
+  <section id="surgery" class="card" aria-labelledby="surg-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="surg-title">Surgery: from S⁴ to X</h2>
+        <p>In their preprint, Alpöge–Claude build X from the standard S⁴ in one move. They cut out a thickened torus F ≅ T² × D² and glue it back so that a different loop on the boundary bounds the new disc. Pick the loop, its slope, and see what comes back.</p>
+      </div>
+      <div class="switch" role="group" aria-label="Step">
+        <button data-step="1" aria-pressed="false">1 · S⁴ and F</button>
+        <button data-step="2" aria-pressed="false">2 · Cut out the tube</button>
+        <button data-step="3" aria-pressed="true">3 · Glue back</button>
+      </div>
+    </div>
+    <div class="three">
+      <article>
+        <small>Schematic</small>
+        <h3 id="sg-title">The flow, cut and re-glued</h3>
+        <svg id="sg-scene" viewBox="0 0 320 300" role="img" aria-label="The four-sphere flow with a torus cut out and glued back"></svg>
+        <p id="sg-caption"></p>
+      </article>
+      <article>
+        <small>The boundary torus</small>
+        <h3>Which loop bounds the new disc</h3>
+        <div class="switch small" role="group" aria-label="Framing">
+          <button id="fr-d" aria-pressed="true">basis z, δ (construction)</button>
+          <button id="fr-d0" aria-pressed="false">basis z, δ₀ = δ − 4z</button>
+        </div>
+        <svg id="sg-torus" viewBox="0 0 320 300" role="img" aria-label="The chosen slope drawn on the boundary torus, opposite sides identified"></svg>
+        <p>The boundary of the tube is a 3-torus. The fibre direction μ is suppressed because the group doesn’t see it. z is the meridian of F. δ is the push-off of the fold’s fixed curve, and δ₀ = δ − 4z is the push-off that bounds in the complement. Opposite sides of the square are identified.</p>
+      </article>
+      <article>
+        <small>Choose a slope a z + b δ₀</small>
+        <h3>What the filling is</h3>
+        <svg id="sg-lattice" viewBox="0 0 320 214" role="img" aria-label="Lattice of slopes; click to choose"></svg>
+        <p class="readout" id="sg-read"></p>
+        <svg id="sg-prongs" viewBox="0 0 320 150" role="img" aria-label="Meridian disc of the new piece"></svg>
+        <p id="sg-prongtext"></p>
+      </article>
+    </div>
+    <p class="foot">Source: Alpöge–Claude full text §1.1.4–1.1.6, Remark 3.12, §26.4, Theorem G.1 and Corollary G.2. The complement of F has π₁ = Z, generated by z, with δ = z⁴. A filling along a z + b δ₀ therefore kills zᵃ: a homotopy sphere exactly when a = ±1. b = 0 gives back S⁴. b = 1, the slope −(z + δ₀) = 3z − δ, gives X. The paper says nothing about other b, and nothing about adding multiples of μ. The torus is drawn unknotted only for the picture. The real F is smoothly knotted (surgery on an unknotted torus gives back S⁴), and the paper gives no picture of it inside S⁴.</p>
+  </section>
+  <p class="foot"><a href="index.html#ending">Next · compare one and three prongs →</a> &nbsp; <a href="../../#construction">Spheres &amp; knots</a></p>
+</main>
+<script src="flow.js"></script>
+<script src="surgery.js"></script>
+</body>
+</html>

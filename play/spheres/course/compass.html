@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The compass and the star · Spheres &amp; Knots</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../gallery.css"><link rel="stylesheet" href="course.css">
+<style>
+#panels{display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+#panels canvas{width:100%;display:block;max-height:480px;object-fit:contain}
+#panels article{padding:18px 8% 18px 0}
+#panels h2{font-size:clamp(25px,3vw,37px);margin-bottom:8px;color:white}
+#panels p{color:#d1e6e5}#panels output{font:16px var(--mono,monospace);color:#ffda85}
+#play{background:#ffda85;color:#102a35}#progress{flex:1}
+#disk{touch-action:none;cursor:crosshair}
+#size{accent-color:#006a69;vertical-align:middle;width:min(40vw,300px)}
+#options{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+#plot{max-height:230px!important}#panels [hidden]{display:none}
+#guide{max-width:76ch}#guide p{line-height:1.55}
+@media(max-width:720px){#panels{grid-template-columns:1fr}#panels article{padding:4px 16px 12px}#panels canvas{max-height:310px}#panels p{font-size:15px}#plot{max-height:150px!important}.controls{padding:10px}.steps button{font-size:13px}}
+</style><script defer src="compass.js"></script></head>
+<body><header><a class="home" href="../">← Spheres &amp; Knots</a><nav><a href="frames.html">Bishop frame</a><a href="../four-sphere/skeleton/thurston.html">Larch’s film →</a></nav></header>
+<main>
+<small class="eyebrow">Parallel transport · Hyperbolic geometry</small>
+<h1>The compass and the star</h1>
+<p class="lead">You’re walking around a triangle in a curved world. Start with two arrows aimed at one star. Carry the mint arrow without steering. Keep the gold arrow aimed at the star. Will they agree when you get home?</p>
+<div class="steps"><button id="walk" aria-pressed="true">1 · Walk the triangle</button><button id="sky" aria-pressed="false">2 · Sweep the horizon</button></div>
+<div class="stage">
+<div id="panels">
+<canvas id="disk" width="900" height="820" aria-label="A hyperbolic triangle in the Poincaré disk with a star on its horizon"></canvas>
+<article>
+<h2 id="title"></h2>
+<canvas id="plot" width="620" height="350" aria-label="Loop drawn by the differences in the three star readings" hidden></canvas>
+<p id="caption"></p>
+<output id="numbers"></output>
+</article></div>
+<div class="controls"><button id="play">Play</button><input id="progress" aria-label="Progress around the loop" type="range" min="0" max="1000" value="700"><button id="finish">Complete loop</button><button id="start">Reset</button></div></div>
+<div id="options"><label>Triangle size <input id="size" type="range" min="8" max="90" value="62"> <output id="radius"></output></label><label><input type="checkbox" id="field" checked> Show other observers</label></div>
+<p class="prompt">Drag the star around the rim. The rim is infinitely far away. The bowed sides of the triangle are straight paths in this geometry.</p>
+<div class="advance"><a href="frames.html">← Carry a ribbon</a><a href="../four-sphere/skeleton/thurston.html">Follow one star into S³ →</a></div>
+<section id="guide">
+<h2>What did the walk measure?</h2>
+<p>On every side the mint arrow keeps a constant angle with the path. At each corner the walker changes course while the arrow stays put. When you get back to A, the difference from your original direction is called <b>holonomy</b>. In the hyperbolic plane of curvature −1 its magnitude in radians equals the area of the triangle.</p>
+<p>The Bishop frame asks a similar question in a different space. It carries two directions perpendicular to a curve without adding spin around the tangent. Here we transport one direction in the tangent plane of the disk.</p>
+<h2>Why follow a star?</h2>
+<p>Choose a star. At every point of the triangle, record the direction to that star. The point gives two coordinates and the direction adds a circle of choices. Picking a star selects a sheet in this three-dimensional space. Change stars and the sheets fill it.</p>
+<p>Larch’s film follows those sheets through the gluing of two solid tori. The Hopf circles from the flight appear again as the circles of directions. Following a single star and following a single fiber are different journeys.</p>
+<details><summary>How the star draws an area</summary>
+<p>For a horizon point s and observer x, use the relative reading h(x) = log((1 − |x|²)/|s − x|²). It compares progress toward s against an observer at the center. It is finite even though the star is infinitely far away.</p>
+<p>Plot (h(B) − h(A), h(C) − h(A)) for a full turn of s. The displayed area comes from a polygon with 2,048 edges. Compare it with 2π times the angle defect π − A − B − C, computed independently from the three corner angles. This is Larch’s numerical illustration of one triangle’s contribution.</p>
+<p>In <a href="https://scispace.com/pdf/noncobordant-foliations-of-s-3-46sv22bo5y.pdf">Thurston’s construction</a>, the whole foliation of S³ has Godbillon–Vey number of magnitude 4π times the triangle area. The walk, the loop in the graph and the foliation measure related quantities with different factors.</p></details>
+<details><summary>Why does the plot area equal 2π times the compass turn?</summary>
+<p>Here is a derivation for any triangle in the disk. Follow its sides in order A → B → C → A, with the star sweeping counterclockwise. Write a, b, c for the complex coordinates of the corners, and ā for the conjugate of a.</p>
+<p><b>One edge.</b> Use the disk isometry z ↦ (z − a)/(1 − āz) to move a to the center. The side to b becomes a radius, along which parallel transport leaves the direction unchanged in these coordinates. Undo the isometry at b. Its inverse derivative turns the direction by</p>
+<p class="prompt">δ(a,b) = 2 arg(1 − āb).</p>
+<p><b>One pair of readings.</b> Set s = e<sup>it</sup>. Expanding the logarithm gives h<sub>a</sub>(t) = constant + 2 Re Σ<sub>n≥1</sub> a<sup>n</sup>e<sup>−int</sup>/n. Since the corners are strictly inside the disk these series and their derivatives converge uniformly. Integrate over a full turn. Different frequencies cancel, leaving</p>
+<p class="prompt">∮ h<sub>a</sub> dh<sub>b</sub> = 4π Im Σ<sub>n≥1</sub> (āb)<sup>n</sup>/n = −4π arg(1 − āb) = −2π δ(a,b).</p>
+<p><b>Close the loop.</b> Its signed area is ∮ (h<sub>b</sub> − h<sub>a</sub>) d(h<sub>c</sub> − h<sub>a</sub>). Expand and use ∮ f dg = −∮ g df. That gives exactly the three edge integrals in cyclic order. The result is −2π times the signed compass turn. In the counterclockwise triangle above, the compass turns clockwise, so the plotted area is positive.</p>
+<p>This calculation explains the plot. Identifying the invariant of the glued foliation requires the separate geometric construction.</p></details>
+</section></main></body></html>

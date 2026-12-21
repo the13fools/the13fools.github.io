@@ -4,14 +4,22 @@ Film.register({
   id:'gluing', title:'What survives?', end:720, kind:'Theorem',
   task:'Cut along Y. Keep the caps on Z. Distinguish the two injection theorems from the elementary polynomial step.',
   cues:[
-    [0,'Every loop contracts. Where can a variable still live?'],
-    [17,'On the cut pieces, the selected knot data allow a varying squared trace t.'],
-    [42,'The first theorem keeps the powers of t independent on the bars and caps.'],
-    [62,'The second protects their images when the central piece is attached.'],
-    [84,'A relation among the surfaces would give a polynomial vanishing for varying t. All its coefficients must vanish.'],
-    [102,'One independent class versus infinitely many. A diffeomorphism would have to preserve that dimension.']
+    [0,'Every loop in X contracts. To find a test that can vary, cut X open again.'],
+    [8,'Cut along the boundary Y. Keep the bars and all four caps together on the side called Z.'],
+    [17,'On Z the two orientations of a torus contribute two traces. A trace adds the diagonal entries of a matrix.'],
+    [26,'Multiply the two traces and call the result t. Each new pair contributes one more factor of t.'],
+    [34,'The paper chooses special satellite knots so that t takes infinitely many values on the cut pieces.'],
+    [42,'First, the authors prove that the local replacement rules on Z keep the powers of t independent.'],
+    [52,'This takes a Khovanov calculation. An extra relation here could make two different surface combinations look the same.'],
+    [62,'Now attach the central piece O. Could gluing introduce a new relation?'],
+    [71,'A bound on degrees rules that out for these classes. We can still distinguish all the powers after gluing.'],
+    [84,'Try a relation. If F₂ and F₁ were equal, t² − t would have to vanish for every allowed value of t.'],
+    [89,'As an illustration, 0 and 1 pass the test. At ½ the difference is −¼.'],
+    [94,'A nonzero polynomial has only finitely many roots. A relation that holds at infinitely many values must have every coefficient zero.'],
+    [102,'The standard sphere has one independent surface class. The selected examples have infinitely many.'],
+    [108,'A diffeomorphism would preserve that count. These spheres are homeomorphic, yet their smooth structures differ.']
   ],
-  mount({ root, camera, overlay, motion }) {
+  mount({ root, fit, overlay, motion }) {
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const tau = 2 * Math.PI;
 
@@ -96,13 +104,11 @@ Film.register({
     const bar0 = new THREE.Group();
     bar0.position.set(-0.23, 0.02, 0.04);
     bar0.rotation.set(0.55, 0.45, 0.2);
-    bar0.add(makeTorusKnot(2, 5, 0.16, 0.022, 0x007c76, 0),
-             makeTorusKnot(2, 5, 0.16, 0.017, 0x2f9b8f, 0.55));
+    bar0.add(makeTorusKnot(2, 5, 0.16, 0.022, 0x007c76, 0));
     const bar1 = new THREE.Group();
     bar1.position.set(0.23, -0.02, -0.04);
     bar1.rotation.set(-0.48, -0.4, -0.25);
-    bar1.add(makeTorusKnot(2, 7, 0.17, 0.019, 0xd95525, 0),
-             makeTorusKnot(2, 7, 0.17, 0.015, 0xe87b4f, 0.48));
+    bar1.add(makeTorusKnot(2, 7, 0.17, 0.019, 0xd95525, 0));
     exoticSpin.add(bar0, bar1);
     // Four fixed ochre caps T² × D² around the assembly (Cap 0 top-front carries the animated torus pair)
     const capCoords = [[-0.32, 0.34, 0.14], [0.34, 0.32, -0.10], [-0.34, -0.32, -0.10], [0.32, -0.34, 0.12]];
@@ -116,8 +122,8 @@ Film.register({
     const exPair = new THREE.Group();
     exPair.position.set(-0.32, 0.34, 0.14);
     exPair.rotation.set(0.95, -0.35, 0.25);
-    const ep1 = makeTorus(0.08, 0.020, 0x007c76); ep1.position.z = -0.028;
-    const ep2 = makeTorus(0.08, 0.020, 0xd95525); ep2.position.z =  0.028;
+    const ep1 = makeTorus(0.059, 0.015, 0x007c76); ep1.position.z = -0.028;
+    const ep2 = makeTorus(0.059, 0.015, 0xd95525); ep2.position.z =  0.028;
     exPair.add(ep1, ep2);
     exoticSpin.add(exPair);
     exoticGroup.add(exoticSpin);
@@ -136,38 +142,20 @@ Film.register({
     }).join('');
 
     overlay.innerHTML =
-      // Phase 1–5 (s < 102): Responsive HTML proof walkthrough with readable typography
-      '<div id="gluing-proof" style="position:absolute;inset:0;display:grid;gap:8px;padding:10px 12px 42px;box-sizing:border-box;font-family:system-ui,sans-serif;color:#173431">' +
-        '<div id="gp-left" style="display:flex;flex-direction:column;gap:7px;min-width:0;justify-content:center">' +
-          '<div style="font-size:13px;font-weight:700;color:#006f65">Cut along Y · trace variable lives on Z</div>' +
-          '<div id="gp-warn" style="font-size:12px;color:#ab401c;line-height:1.3">π₁(X) = 1 kills global winding. Parameter t belongs to cut pieces Z, not a global compass on X.</div>' +
-          '<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center">' +
-            '<div id="box-z" style="background:#fff;border:1.6px solid #006f65;border-radius:9px;padding:7px 8px;text-align:center">' +
-              '<div style="font-size:12.5px;font-weight:700">Cut side Z</div>' +
-              '<div style="font-size:11.5px;color:#586c68">bars + 4 caps</div>' +
-              '<div id="trace-rule" style="font:11.5px ui-monospace,monospace;color:#006f65;margin-top:3px">1 pair → t = tr(G)tr(G⁻¹)<br>2 pairs → t²</div>' +
-            '</div>' +
-            '<div id="cut-y" style="font-size:12px;font-weight:700;color:#ab401c;border-left:2px dashed #ab401c;padding-left:4px">Y</div>' +
-            '<div id="box-o" style="background:#f3f7f4;border:1.6px solid #8aa89f;border-radius:9px;padding:7px 8px;text-align:center">' +
-              '<div style="font-size:12.5px;font-weight:700">Central piece O</div>' +
-              '<div style="font-size:11.5px;color:#586c68">attaches across Y</div>' +
-              '<div style="font:11.5px ui-monospace,monospace;color:#586c68;margin-top:3px">X = Z ∪_Y O</div>' +
-            '</div>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
-            '<div id="step-1" style="background:#f2f6f3;border:1.5px solid #cedad4;border-radius:8px;padding:6px 8px">' +
-              '<div style="font-size:12px;font-weight:700">Step 1 · Cut pieces Z</div>' +
-              '<div style="font-size:11.5px;color:#586c68">Powers 1, t, t², … stay independent on Z (preprint §1, §4).</div>' +
-            '</div>' +
-            '<div id="step-2" style="background:#f2f6f3;border:1.5px solid #cedad4;border-radius:8px;padding:6px 8px">' +
-              '<div style="font-size:12px;font-weight:700">Step 2 · Glue O along Y</div>' +
-              '<div style="font-size:11.5px;color:#586c68">Gluing injectivity preserves independence in X (X-head).</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div id="gp-right" style="display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center;align-items:center">' +
-          '<div id="poly-head" style="font-size:13px;font-weight:700;color:#006f65;text-align:center">Toy polynomial check on cut data</div>' +
-          `<svg viewBox="0 0 236 138" style="width:100%;max-width:300px;background:#fff;border:1px solid #cedad4;border-radius:9px" role="img" aria-label="Toy polynomial graph showing t squared minus t failing at one half">` +
+      `<div id="gluing-proof" class="shot">
+        <div id="gp-left">
+          <strong id="gp-heading"></strong>
+          <div class="cut-diagram">
+            <div id="box-z"><b>Z</b>Bars and four caps</div>
+            <span id="cut-y">Y</span>
+            <div id="box-o"><b>O</b>Central piece</div>
+          </div>
+          <div id="trace-rule"></div>
+          <span id="gp-note"></span>
+        </div>
+        <div id="gp-right">
+          <strong>Example · could F₂ equal F₁?</strong>` +
+          `<svg viewBox="0 0 236 138" class="polynomial" role="img" aria-label="Toy polynomial graph showing t squared minus t failing at one half">` +
             `<line x1="${gx0}" y1="${my(0).toFixed(1)}" x2="${gx1}" y2="${my(0).toFixed(1)}" stroke="#b8c9c2" stroke-width="1.1"/>` +
             `<path d="${curve(() => 1)}" fill="none" stroke="#6d827c" stroke-width="1.5" opacity="0.5"/>` +
             `<path d="${curve(t => t)}" fill="none" stroke="#006f65" stroke-width="1.8"/>` +
@@ -179,115 +167,82 @@ Film.register({
               `<circle cx="${mx(0).toFixed(1)}" cy="${my(0).toFixed(1)}" r="3.5" fill="#006f65"/>` +
               `<circle cx="${mx(1).toFixed(1)}" cy="${my(0).toFixed(1)}" r="3.5" fill="#006f65"/>` +
               `<circle cx="${mx(0.5).toFixed(1)}" cy="${my(-0.25).toFixed(1)}" r="4.5" fill="#ab401c" stroke="#fff" stroke-width="1.2"/>` +
-              `<text x="${(mx(0.5) + 10).toFixed(1)}" y="${(my(-0.25) + 12).toFixed(1)}" font-size="10.5" font-weight="600" fill="#ab401c" stroke="#ffffff" stroke-width="3" paint-order="stroke">t=½: −¼ ≠ 0</text>` +
+              `<text x="${gx1 - 2}" y="${(my(0.18) + 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#7c3aa6">t² − t</text>` +
             `</g>` +
             `<line id="t-line" x1="${mx(0.5).toFixed(1)}" y1="${gy0}" x2="${mx(0.5).toFixed(1)}" y2="${gy1}" stroke="#173431" stroke-dasharray="3 3" opacity="0.4"/>` +
             `<circle id="t-d1" cx="${mx(0.5).toFixed(1)}" cy="${my(0.5).toFixed(1)}" r="3.6" fill="#006f65" stroke="#fff" stroke-width="1"/>` +
             `<circle id="t-d2" cx="${mx(0.5).toFixed(1)}" cy="${my(0.25).toFixed(1)}" r="3.8" fill="#c8471c" stroke="#fff" stroke-width="1"/>` +
-            `<text x="${gx1 - 4}" y="${(my(1.5) - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#006f65">t</text>` +
-            `<text x="${gx1 - 4}" y="${(my(2.05) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#c8471c">t²</text>` +
+            `<text x="${gx1 + 4}" y="${(my(1) + 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" fill="#6d827c">1</text>` +
+            `<text x="${gx1 - 10}" y="${(my(1.5) + 17).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#006f65">t</text>` +
+            `<text x="${gx1 - 18}" y="${(my(2.05) - 3).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#c8471c">t²</text>` +
             `<text x="${gx0}" y="130" text-anchor="middle" font-size="10" fill="#586c68">0</text>` +
             `<text x="${mx(0.5).toFixed(1)}" y="130" text-anchor="middle" font-size="10" fill="#586c68">½</text>` +
             `<text x="${mx(1).toFixed(1)}" y="130" text-anchor="middle" font-size="10" fill="#586c68">1</text>` +
             `<text x="${gx1}" y="130" text-anchor="middle" font-size="10" fill="#586c68">1.5</text>` +
           `</svg>` +
-          '<div id="poly-val" style="font:12px ui-monospace,monospace;color:#173431;text-align:center"></div>' +
-        '</div>' +
-      '</div>' +
+          `<span id="poly-val"></span>
+        </div>
+      </div>
+      <div id="gluing-finale" class="shot">
+        <div><strong>Independent surface classes</strong><br>Rational skein lasagna module</div>
+        <div id="s4-grid">
+          <b id="std-title">Standard S⁴</b><b id="exotic-title">Selected X</b>
+          <div id="s4-std-slot"></div><div id="s4-exotic-slot"></div>
+          <div id="std-card"><strong>One</strong><br>F₀ spans</div>
+          <div id="exotic-card"><strong>Infinitely many</strong><br>F₀, F₁, F₂, …</div>
+        </div>
+        <span>Selected satellite knots only · Theorem 1.1</span>
+      </div>`;
 
-      // Phase 6 (s >= 102): Side-by-side animated 4-spheres finale!
-      '<div id="gluing-finale" style="position:absolute;inset:0;display:none;flex-direction:column;gap:6px;padding:8px 12px 40px;box-sizing:border-box;font-family:system-ui,sans-serif;color:#173431">' +
-        '<div style="text-align:center;line-height:1.25">' +
-          '<div style="font-size:13.5px;font-weight:700;color:#006f65">Independent surface classes · rational skein lasagna module</div>' +
-          '<div style="font-size:11.5px;color:#586c68">Both are topological 4-spheres (dim 4) · schematic 3D assemblies side by side</div>' +
-        '</div>' +
-        '<div id="s4-grid" style="flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch">' +
-          '<div style="display:flex;flex-direction:column;min-width:0;min-height:0">' +
-            '<div id="std-title" style="font-size:13px;font-weight:700;color:#173431;text-align:center">Standard S⁴</div>' +
-            '<div id="s4-std-slot" style="flex:1;min-height:0"></div>' +
-            '<div id="std-card" style="background:rgba(255,255,255,0.92);border:1.5px solid #cedad4;border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;line-height:1.3">' +
-              '<b style="color:#173431">One</b> independent class · smooth B⁴ collapses Fⱼ → c·F₀' +
-            '</div>' +
-          '</div>' +
-          '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:ui-monospace,monospace;font-size:12px">' +
-            '<span style="background:#e7f4ef;color:#006f65;padding:3px 7px;border-radius:999px;font-weight:700">≈ top</span>' +
-            '<span style="background:#feebde;color:#ab401c;padding:3px 7px;border-radius:999px;font-weight:700">≇ diff</span>' +
-          '</div>' +
-          '<div style="display:flex;flex-direction:column;min-width:0;min-height:0">' +
-            '<div id="exotic-title" style="font-size:13px;font-weight:700;color:#006f65;text-align:center">Selected X(K(p₁), K(p₂))</div>' +
-            '<div id="s4-exotic-slot" style="flex:1;min-height:0"></div>' +
-            '<div id="exotic-card" style="background:rgba(255,255,255,0.92);border:1.5px solid #006f65;border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;line-height:1.3">' +
-              '<b style="color:#ab401c">Infinitely many</b> classes · 1, t, t², … survive (Thm 1.1)' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-
-    const proofEl = overlay.querySelector('#gluing-proof');
-    const finaleEl = overlay.querySelector('#gluing-finale');
-    const boxZ = overlay.querySelector('#box-z');
-    const boxO = overlay.querySelector('#box-o');
-    const cutY = overlay.querySelector('#cut-y');
-    const step1 = overlay.querySelector('#step-1');
-    const step2 = overlay.querySelector('#step-2');
-    const failRel = overlay.querySelector('#fail-rel');
-    const tLine = overlay.querySelector('#t-line');
-    const tD1 = overlay.querySelector('#t-d1');
-    const tD2 = overlay.querySelector('#t-d2');
-    const polyVal = overlay.querySelector('#poly-val');
-    const stdSlot = overlay.querySelector('#s4-std-slot');
-    const exoticSlot = overlay.querySelector('#s4-exotic-slot');
-
-    function fitGroup(group, slot, stageRect) {
-      const r = slot.getBoundingClientRect();
-      if (!stageRect.width || !stageRect.height || !r.width || !r.height) return;
-      const nx = ((r.left + r.width / 2) - stageRect.left) / stageRect.width * 2 - 1;
-      const ny = 1 - ((r.top + r.height / 2) - stageRect.top) / stageRect.height * 2;
-      const ww = (r.width / stageRect.width) * 2 * camera.right;
-      const wh = (r.height / stageRect.height) * 2 * camera.top;
-      const scale = Math.max(0.25, Math.min(ww / 1.48, wh / 1.48));
-      group.position.set(nx * camera.right, ny * camera.top, 0);
-      group.scale.setScalar(scale);
-    }
-
-    return function draw(state, s) {
-      const stageRect = overlay.getBoundingClientRect();
-      const compact = stageRect.width > 0 && stageRect.width < 600;
-      const finale = s >= 102;
-
-      proofEl.style.display = finale ? 'none' : 'grid';
-      finaleEl.style.display = finale ? 'flex' : 'none';
-      stdGroup.visible = finale;
-      exoticGroup.visible = finale;
-
-      if (!finale) {
-        proofEl.style.gridTemplateColumns = compact ? '1fr' : '1.18fr 1fr';
-        proofEl.style.padding = compact ? '6px 8px 34px' : '10px 12px 42px';
-        const hasCut = s >= 17, has1 = s >= 42, has2 = s >= 62, hasPoly = s >= 84;
-        boxZ.style.background = hasCut ? '#e7f4ef' : '#ffffff';
-        boxO.style.background = has2 ? '#e7f4ef' : '#f3f7f4';
-        boxO.style.borderColor = has2 ? '#006f65' : '#8aa89f';
-        cutY.style.opacity = has2 ? '0.35' : '1';
-        step1.style.opacity = has1 ? '1' : '0.38';
-        step1.style.borderColor = has1 ? '#006f65' : '#cedad4';
-        step1.style.background = has1 ? '#e7f4ef' : '#f2f6f3';
-        step2.style.opacity = has2 ? '1' : '0.38';
-        step2.style.borderColor = has2 ? '#006f65' : '#cedad4';
-        step2.style.background = has2 ? '#e7f4ef' : '#f2f6f3';
-
-        failRel.style.display = hasPoly ? '' : 'none';
-        const t = hasPoly ? 0.5 : (hasCut ? 0.2 + 1.15 * Film.ramp(s, 17, 82) : 0);
-        const tx = mx(t).toFixed(1);
-        tLine.setAttribute('x1', tx); tLine.setAttribute('x2', tx);
-        tD1.setAttribute('cx', tx); tD1.setAttribute('cy', my(t).toFixed(1));
-        tD2.setAttribute('cx', tx); tD2.setAttribute('cy', my(t * t).toFixed(1));
-        polyVal.textContent = hasPoly
-          ? 't² − t = 0 at 0, 1 — fails at ½ (−¼ ≠ 0) ⇒ all cₖ = 0'
-          : hasCut ? `t = ${t.toFixed(2)}  ·  1, ${t.toFixed(2)}, ${(t * t).toFixed(2)}`
-          : 'Every global loop contracts (π₁ = 1)';
+    const find=selector=>overlay.querySelector(selector);
+    const proof=find('#gluing-proof'), finaleEl=find('#gluing-finale');
+    const left=find('#gp-left'), plot=find('#gp-right'), title=find('#gp-heading');
+    const trace=find('#trace-rule'), note=find('#gp-note');
+    const tLine=find('#t-line'), tD1=find('#t-d1'), tD2=find('#t-d2');
+    const stdSlot=find('#s4-std-slot'), exoticSlot=find('#s4-exotic-slot');
+    // Each beat replaces the preceding explanation, so later steps stay offscreen.
+    const beats=[
+      [0,'The closed sphere X','π₁(X) = 1','Every winding test gives the same answer.'],
+      [8,'Cut along Y','X = Z ∪ᵧ O','Keep the selected tori in cap 0 on Z.'],
+      [17,'One opposite pair','<span>⊕ &nbsp; tr(G)</span> &nbsp; <em>⊖ &nbsp; tr(G⁻¹)</em>','G records a trip on the cut piece. Reverse the trip to get G⁻¹.'],
+      [26,'One factor for each pair','F₁ → t = tr(G) tr(G⁻¹)<br>F₂ → t × t = t²','F₀ has no factors. Its value is 1.'],
+      [34,'Special satellite knots','K(p₁), K(p₂)','The choice of primes matters. The variable t belongs to the cut pieces.'],
+      [42,'Step 1 · Calculate on Z','1, t, t², …','The first injection keeps these powers independent on the cut side.'],
+      [62,'Step 2 · Attach O','X = Z ∪ᵧ O','Track the same classes as the two sides meet.'],
+      [71,'Step 2 · After gluing','F₀ ↦ 1 &nbsp; F₁ ↦ t &nbsp; F₂ ↦ t²','The second injection preserves the images of these powers in the comparison space.']
+    ];
+    return function draw(state,s) {
+      const finale=s>=102;
+      proof.hidden=finale;
+      finaleEl.hidden=!finale;
+      stdGroup.visible=exoticGroup.visible=finale;
+      if (s<84) {
+        left.hidden=false;
+        plot.hidden=true;
+        const [start,heading,math,reason]=beats.findLast(([time])=>s>=time);
+        if(title.textContent!==heading || trace.dataset.beat!==String(start)) {
+          title.textContent=heading;
+          trace.dataset.beat=start;
+          trace.innerHTML=math;
+          note.textContent=reason;
+        }
+        const cut=Film.ramp(s,8,12)-Film.ramp(s,62,69);
+        left.style.setProperty('--gap',(cut*9)+'%');
+        left.classList.toggle('separated',s>=8 && s<69);
+      } else if (!finale) {
+        left.hidden=true;
+        plot.hidden=false;
+        const example=s<86?0:s<89?1:.5;
+        const tx=mx(example).toFixed(1);
+        tLine.setAttribute('x1',tx); tLine.setAttribute('x2',tx);
+        tD1.setAttribute('cx',tx); tD1.setAttribute('cy',my(example));
+        tD2.setAttribute('cx',tx); tD2.setAttribute('cy',my(example**2));
+        find('#fail-rel').style.display=s>=89?'':'none';
+        find('#poly-val').textContent=s<89?`At t = ${example}, t² − t = 0`:
+          s<94?'t² − t fails at ½. The difference is −¼.':'Infinitely many roots force the zero polynomial.';
       } else {
-        fitGroup(stdGroup, stdSlot, stageRect);
-        fitGroup(exoticGroup, exoticSlot, stageRect);
+        fit(stdGroup,stdSlot,1.48,1.48);
+        fit(exoticGroup,exoticSlot,1.48,1.48);
         const elapsed = s - 102;
         const spin = motion.matches ? 0.35 : 0.35 + elapsed * 0.52;
         stdSpin.rotation.set(0.24, spin, 0.06);
@@ -301,7 +256,7 @@ Film.register({
     };
   },
   sample(s) {
-    return {detail:s<17?'No global winding':s<42?'Cut data · 1, t, t², …':s<62?'Theorem A · Z':
-      s<84?'Theorem B · attach O':s<102?'Polynomial argument':'Standard S⁴ and selected examples'};
+    return {detail:s<8?'Closed sphere':s<17?'Boundary Y':s<42?'Trace data on Z':s<62?'First injection':
+      s<84?'Second injection':s<102?'Illustrative values':'Schematic comparison'};
   }
 });

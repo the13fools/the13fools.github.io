@@ -4,7 +4,10 @@ Film.register({
   id: 'height', title: 'Add height', end: 130, kind: '3D model',
   cues: [
     [0, 'Thicken the sheet. The tunnel now extends all the way through.'],
-    [12, 'The gold point travels once around the tunnel.'],
+    [12, 'Lower the orange loop into the clay. Keep the same distance from the tunnel wall.'],
+    [16, 'Follow the gold point. The small map shows our route around the tunnel.'],
+    [24, 'Pull inward. Even here the thread stops at the tunnel wall.'],
+    [32, 'Lift the same loop back to the top.'],
     [34, 'Flatten every point straight down. The loop still goes around the hole.'],
     [47, 'Restore the height. Now plug the entire tunnel.'],
     [60, 'With the plug in place, the same loop can contract.'],
@@ -18,7 +21,7 @@ Film.register({
       if (o.material) for (const m of [].concat(o.material)) m.side = 2;
     });
 
-    // Interior corridor geometry (bottom floor, ceiling tint, radial ribs, eye-level thread & bead).
+    // Interior corridor geometry (bottom floor, ceiling tint, radial ribs).
     const interior = new THREE.Group();
     function makeRing(r0, z0, r1, z1, color) {
       const pos = [], idx = [], N = 128;
@@ -38,7 +41,8 @@ Film.register({
     const innerWall = makeRing(Washer.inner + 0.002, -1, Washer.inner + 0.002, 0, 0x1e5c55);
     const outerWall = makeRing(Washer.outer - 0.002, -1, Washer.outer - 0.002, 0, 0x4b9987);
     const ceiling = makeRing(Washer.inner, -0.003, Washer.outer, -0.003, 0x82cbb7);
-    interior.add(floor, innerWall, outerWall, ceiling);
+    interior.add(innerWall, outerWall, ceiling);
+    ctx.root.add(floor);
 
     // Subtle radial corridor ribs on floor and ceiling so motion along the tunnel is unmistakable.
     const ribMat = new THREE.LineBasicMaterial({ color: 0x1a564f, transparent: true, opacity: 0.35 });
@@ -54,18 +58,7 @@ Film.register({
     }
     interior.add(floorRibs, ceilRibs);
 
-    const midCurve = new THREE.CatmullRomCurve3(Array.from({length: 64}, (_, i) => {
-      const a = i * Math.PI / 32;
-      return new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
-    }), true);
-    const midThread = new THREE.Mesh(new THREE.TubeGeometry(midCurve, 160, 0.014, 10, true),
-      new THREE.MeshStandardMaterial({ color: 0xe6481c, roughness: 0.4 }));
-    const midBead = new THREE.Mesh(new THREE.SphereGeometry(0.038, 24, 16),
-      new THREE.MeshStandardMaterial({ color: 0xffc226, roughness: 0.3 }));
-    interior.add(midThread, midBead);
     ctx.root.add(interior);
-    // Keep reference to Washer's top-face thread & bead so we hide duplicates during inside view.
-    const outerThread = ctx.root.children[1], outerBead = ctx.root.children[2];
 
     const R = 36, cx = 48, cy = 54, innerR = +(R * Washer.inner).toFixed(2);
     ctx.overlay.innerHTML =
@@ -81,7 +74,9 @@ Film.register({
       '<text x="102" y="12" text-anchor="middle" font-size="10" font-weight="600" fill="#586c68">h</text>' +
       '<rect x="97" y="20" width="10" height="68" rx="4" fill="#edf2ee" stroke="#cedad4" stroke-width="1"/>' +
       '<rect id="loc-hbar" x="97" y="88" width="10" height="0" rx="4" fill="#379685"/>' +
+      '<path id="loc-depth" d="M94 0H110" stroke="#c43f18" stroke-width="3"/>' +
       '</svg></div>';
+    const depthMark=ctx.overlay.querySelector('#loc-depth');
     const titleEl = ctx.overlay.querySelector('#loc-title');
     const plug = ctx.overlay.querySelector('#loc-plug');
     const cone = ctx.overlay.querySelector('#loc-cone');
@@ -94,19 +89,14 @@ Film.register({
       draw3d(state, s);
       const inside = !ctx.motion.matches && s >= 16 && s <= 32 && state.height >= 0.12 && !state.filled;
       interior.visible = inside;
+      floor.visible=state.depth>0;
+      floor.position.z=-state.height;
       if (inside) {
-        outerThread.visible = false;
-        outerBead.visible = false;
         const zMid = -state.height * 0.56;
         const zCam = -state.height * 0.34;
-        floor.position.z = -state.height;
         floorRibs.position.z = -state.height;
         innerWall.scale.z = state.height;
         outerWall.scale.z = state.height;
-        midThread.scale.setScalar(state.radius);
-        midThread.position.z = zMid;
-        midBead.position.set(state.radius * Math.cos(state.turn), state.radius * Math.sin(state.turn), zMid);
-
         // Place camera strictly inside the green washer corridor, slightly outside & above the thread.
         const rCam = Film.clamp(state.radius + 0.11, Washer.inner + 0.18, Washer.outer - 0.09);
         const camA = state.turn - 0.68;
@@ -135,7 +125,6 @@ Film.register({
         cone.style.display = '';
         titleEl.textContent = 'INSIDE VIEW';
       } else {
-        outerBead.visible = true;
         ctx.setOrtho();
         cone.style.display = 'none';
         titleEl.textContent = 'TOP VIEW';
@@ -153,14 +142,19 @@ Film.register({
       const barH = 68 * hFrac;
       hbar.setAttribute('y', (88 - barH).toFixed(1));
       hbar.setAttribute('height', barH.toFixed(1));
+      depthMark.setAttribute('transform','translate(0 '+(88-barH*(1-.56*state.depth))+')');
     };
   },
   sample(s, edits) {
     const rise = Film.ramp(s,0,10) - Film.ramp(s,34,43) + Film.ramp(s,47,54);
-    return Washer.sample({
+    const state=Washer.sample({
       pull: 0.385*Film.ramp(s,24,32) + 0.615*Film.ramp(s,60,69),
       filled: s >= 56, height: 0.48*rise, tilt: 0.94*Film.ramp(s,0,10),
       turn: 2*Math.PI*Film.ramp(s,12,34)
     }, edits);
+    state.depth=state.filled || state.height<.12 ? 0 :
+      Film.ramp(s,12,16)-Film.ramp(s,32,34);
+    if(state.depth>0) state.beadRadius=Math.min(state.beadRadius,.038,state.height*.28);
+    return state;
   }
 });

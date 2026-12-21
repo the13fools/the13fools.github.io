@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="skeleton.css">
+<title>How to fill a torus with arithmetic · Spheres &amp; Knots</title>
+<style>
+body{width:min(94%,1020px);font-size:17px}main{padding:32px 0 70px}
+h1{font-size:clamp(40px,5.2vw,65px);margin:10px 0 16px}h2{margin:37px 0 13px;font-size:clamp(28px,3.5vw,40px)}
+p{max-width:79ch;margin:12px 0 17px}a{color:#006c65}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.apart{justify-content:space-between}
+section{border-radius:16px;background:#0d2533;color:#e9f6ef;margin:17px 0;padding:17px}
+section button,section select{background:#153745;color:white;border:1px solid #59858c;border-radius:8px;padding:7px 12px;min-height:37px}
+section button:hover,section button[aria-pressed=true],section .play{color:#102735;background:#bdebdc}
+section input{accent-color:#ffd078}section p{margin:10px 0 0;font-size:16px}section label{font-size:15px}
+.split{border:0;background:none;display:grid;grid-template-columns:1fr 1.24fr;gap:10px;margin:12px 0}
+figure{margin:0;min-width:0;position:relative;background:#102d3c;border-radius:11px;overflow:hidden}
+canvas{display:block;width:100%;height:clamp(260px,31vw,330px)}
+figcaption{text-align:center;color:#b7d1d7;font-size:14px;padding:0 7px 10px}
+#donut{cursor:grab;touch-action:none}#donut:active{cursor:grabbing}
+input[type=range]{flex:1;min-width:85px}output,.math{font:15px/1.6 var(--mono)}output{color:#ffd47a}
+.formula{font:clamp(21px,3vw,30px)/1.4 var(--serif);text-align:center;padding:12px;color:#ffe2a2}
+summary{cursor:pointer;color:var(--teal);font-weight:600}details{margin:20px 0}
+#count{height:175px}#ledger{background:#e7efe9;border:1px solid #c6d9d1;border-radius:12px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
+#ledger p{margin:5px 0 12px}#ledger output{color:var(--teal)}
+#ledger select{max-width:100%;padding:6px}#ledger button[aria-pressed=true]{background:#123c40;color:white}
+#inspect{padding-top:6px;border-top:1px solid #bbcec7}
+#pair{font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#faces{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+#next{margin-top:22px;border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:680px){
+ header{flex-wrap:wrap;gap:9px}header nav{gap:10px}main{padding-top:20px}
+ body{font-size:16px}section{padding:10px}.row{gap:5px}.split{grid-template-columns:1fr;gap:7px}
+ canvas{height:222px}figcaption{font-size:13px;padding-bottom:6px}
+ section button,section select{font-size:13px;padding:6px 8px}
+ #count{height:165px}section p{font-size:14px}output{font-size:13px}
+}
+</style></head>
+<body><header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="bridge.html">The 4-chain movie</a><a href="reeb-flight.html">Reeb flight</a><a href="#source">Paper</a></nav></header>
+<main>
+<small>Kitano · Mitsumatsu · Morita &nbsp; / &nbsp; A visual proof</small>
+<h1>How to fill a torus with arithmetic</h1>
+<p>Suppose you could fill three copies of a torus, or eight copies. Could you fill just one? The trick is to turn a filling around. This is the heart of a new way to close a foliated boundary while keeping the construction real analytic.</p>
+<p><a href="#trace">1. Trace a leaf</a>　<a href="#scale">2. Count copies</a>　<a href="#cancel">3. Cancel pairs</a>　<a href="#check">4. Check the faces</a></p>
+<p>In the <a href="reeb-flight.html">Reeb example</a> a solid torus supplied a filling. Here the starting data are parallel lines on a torus. We’ll follow one line, then trade the surface for a pair of triangles with instructions written on the edges.</p>
+<h2 id="trace">1. What needs filling?</h2>
+<p>Glue the square’s opposite sides. The parallel lines form a foliation. Each individual line winds around the torus as a leaf. Follow the gold dot. When it leaves one edge of the square it reappears at the opposite edge. On the torus the path is continuous.</p>
+<section>
+<div class="row apart"><div id="slopes" class="row"><button>Closes · s = ½</button><button>Never closes · s = √2</button></div><button id="reset">Reset view</button></div>
+<div class="split">
+<figure><canvas id="square" aria-label="A linear foliation in the fundamental square, with opposite edges identified"></canvas><figcaption>One square · matching edges have the same color</figcaption></figure>
+<figure><canvas id="donut" aria-label="The same leaf on a rotatable torus"></canvas><figcaption>The same path · drag to rotate</figcaption></figure>
+</div>
+<div class="row"><button class="play" id="run">Trace leaf</button><input type="range" id="travel" aria-label="Distance along the leaf" min="0" max="1200" value="230"><output id="laps"></output></div>
+<p id="report"></p>
+</section>
+<p>Imagine a ruler laid across the lines. On the unwrapped plane the ruler reads <i>x + sy</i>. Walk one square to the right and the reading changes by 1. Walk one square up and it changes by <i>s</i>. A leaf follows a constant reading. The two changes are translations of the ruler, which we’ll call <b>a</b> and <b>b</b>.</p>
+<p>The dashed diagonal splits the square into two oriented triangles. One goes right then up, the other up then right. Together they record the torus cycle <b>σ = [a|b] − [b|a]</b>. The minus sign accounts for the opposite order of the edges.</p>
+<details><summary>Why switch to an irrational slope?</summary>
+<p>In the homology of the discrete translation group the class is 1 ∧ s. A rational s makes this zero already. For ½, both translations are integer multiples of a half-step. An irrational s gives two independent directions over the rationals and the class is nonzero there. The construction below works for both.</p></details>
+<h2 id="scale">2. How can one copy count as four?</h2>
+<p>Add a new move to the ruler. Let D stretch every reading by <i>n</i>. Undo the stretch, translate by a, then stretch again. The net translation is <i>na</i>, since n(x/n + a) = x + na. This works for b too. So one trip across the square can now represent several steps.</p>
+<section>
+<div class="row apart"><div class="row" id="factors"><button>Double · ×2</button><button>Triple · ×3</button></div><button id="decompose">Show tetrahedra</button></div>
+<div class="split">
+<figure><canvas id="prism" aria-label="A prism between one torus square and the square with both translations scaled"></canvas><figcaption id="prismText">One copy below · rescaled copy above</figcaption></figure>
+<figure><canvas id="tiles" aria-label="Count the unit squares on the enlarged face"></canvas><figcaption id="tileText"></figcaption></figure>
+</div>
+<div class="row"><button id="grow" class="play">Replay</button><input id="amount" type="range" min="0" max="1000" value="1000" aria-label="Stretch and count the copies"><output id="copies"></output></div>
+<div class="formula" id="relation"></div>
+</section>
+<p><b>Read the left picture as a bridge.</b> Changing both labels by the same conjugation gives a 3-chain between the original and scaled cycles. Think of a 3-chain as a signed collection of tetrahedra. Shared faces cancel. The top and bottom are the two ends of this bridge. It has the scaled square on top and the original square with reversed sign underneath.</p>
+<p><b>Read the right picture as a count.</b> Each edge runs through n steps. There are n² copies of the original oriented square. Replacing the large face by that grid requires a second chain. The two chains fit together because their large faces have opposite signs.</p>
+<details><summary>What is exact in these drawings?</summary>
+<p>The prism and tiles illustrate group chains. Each tile counts one copy of σ. Its size on the screen has no geometric significance. The three tetrahedra of each triangular prism encode the conjugation formula in Proposition 4.1. The grid illustrates bilinearity. Lemma 5.2 supplies the actual correction terms. Only the endpoints of the stretch are used in the proof.</p>
+<p>Write σₙ = [na|nb] − [nb|na]. The bridge Hₙ has boundary σₙ − σ. The correction Bₙ has boundary n²σ − σₙ. Adding gives ∂(Hₙ + Bₙ) = (n² − 1)σ. The checker below uses the authors’ formulas for n = 2 and 3.</p>
+</details>
+<h2 id="cancel">3. Leave one square behind</h2>
+<p>Call the double construction F₂ and the triple construction F₃. One has boundary 3σ and the other 8σ. Take two copies of F₃ and reverse five copies of F₂. Match one positive square with one negative square at a time.</p>
+<section>
+<div class="row apart"><label>Copies of F₃ <select id="eight" aria-label="Positive groups of eight"></select></label><label>Reversed F₂ <select id="three" aria-label="Negative groups of three"></select></label><button id="solve">Paper’s choice</button></div>
+<canvas id="count" aria-label="Oppositely oriented pairs of torus cycles cancel"></canvas>
+<div class="row"><button id="pairOff" class="play">Cancel pairs</button><input id="pairs" type="range" min="0" max="15" value="0" aria-label="Number of pairs removed"><output id="removed"></output></div>
+<div id="sum" class="formula"></div><p id="answer" aria-live="polite"></p>
+</section>
+<p>With the paper’s choice, what remains is exactly one copy of the original cycle. So <b>C = 2F₃ − 5F₂</b> has boundary σ. This is Proposition 5.3. It’s a filling by a signed chain in a group. In the <a href="reeb-flight.html">Reeb flight</a> you saw a literal solid torus. Here the authors fill the boundary at the level of cycles in a classifying space.</p>
+<h2 id="check">4. Do the faces really cancel?</h2>
+<p>Each tetrahedron [g|h|k] has four oriented faces. The middle two merge consecutive moves. The first and last omit one move. The browser computes all four and pairs identical labels with opposite signs.</p>
+<div id="ledger">
+<b id="verified"></b>
+<p id="tally"></p>
+<div class="row"><label>Inspect tetrahedron <select id="cell"></select></label><button id="leftover">Find an unmatched face</button></div>
+<div id="inspect"><div id="faces"></div><div id="pair"></div><button id="mate">Go to opposite face</button></div>
+</div>
+<details><summary>How to read the labels</summary>
+<p>Here a and b stand for translations by 1 and s. D2 and D3 in the inspector mean dilation by 2 and 3 respectively. A label such as (2a)·D2 scales the ruler first and then translates by 2a. In the proof above F₂ and F₃ denote the entire filling chains. The inspector keeps a and b as independent symbols to check the identity before specializing the slope.</p>
+<div class="math">∂[g|h|k] = [h|k] − [gh|k] + [g|hk] − [g|h]</div>
+<p>Every label is an integer triple (m,p,q) representing x ↦ mx + pa + qb. Composition and cancellation use integer arithmetic. <a href="affine-chain.js">Read the checker.</a></p>
+</details>
+<h2>What connects two fillings?</h2>
+<p>There’s another way to make one copy. Three groups of three minus a group of eight also gives one. <a href="bridge.html"><b>Watch the 328-step 4-chain movie →</b></a> Follow the tetrahedra as one filling changes into the other.</p>
+<h2>What does this buy us?</h2>
+<p>The Godbillon–Vey number is a real number attached to a foliated 3-cycle. The paper’s cocycle gives zero on the affine pieces used here. Affine maps have zero second derivative. So this closing operation preserves the number the construction was meant to capture.</p>
+<p>The authors go on to construct an additive choice of analytic homology class for each real number, with exactly that Godbillon–Vey value. This is what it means for the map to split. The calculation above shows how to fill a boundary. The proof of the splitting also needs uniqueness in relative homology and the other ingredients of the paper.</p>
+<p id="source">Based on Teruaki Kitano, Yoshihiko Mitsumatsu and Shigeyuki Morita, <a href="https://arxiv.org/html/2606.01017">Real analytic lift of foliations of Thurston and Tsuboi</a> (2026). See <a href="https://arxiv.org/html/2606.01017#S3">`3</a> for the strategy, <a href="https://arxiv.org/html/2606.01017#S4">`4</a> for conjugation and <a href="https://arxiv.org/html/2606.01017#S5">`5</a> for the chains.</p>
+<p id="next"><a href="reeb-sphere.html">Fly across the shared torus in S³ →</a></p>
+</main><script src="strand-depth.js"></script><script src="affine-chain.js"></script><script src="analytic.js"></script></body></html>

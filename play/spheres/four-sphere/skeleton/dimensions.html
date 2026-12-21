@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>How a surface changes a 3D slice · Spheres &amp; Knots</title>
+<link rel="stylesheet" href="skeleton.css">
+<style>
+main{padding:24px 0 60px}h1{font-size:clamp(32px,4.5vw,52px)}.lead{max-width:78ch;margin:12px 0 20px;font-size:18px}
+.tools,.pair,.rail{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.tools{justify-content:space-between;margin-bottom:12px}.pair{gap:4px}
+button[aria-pressed=true],#send{background:var(--ink);color:white}
+.rail{padding:10px 14px;border:1px solid var(--rule);border-radius:12px;background:#edf3ef;margin-bottom:12px}
+label{font-size:14px;font-weight:600}input{min-width:70px;accent-color:var(--rust);margin:0;flex:1}output{font:13px var(--mono)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+figure.card{margin:0;display:flex;flex-direction:column;padding:14px 12px}
+small{font:600 12px var(--mono);color:var(--teal);text-transform:uppercase;letter-spacing:.07em}
+h2{font-size:25px;margin-top:6px}
+canvas{display:block;width:100%;aspect-ratio:1;background:radial-gradient(white,#eef3ef);border-radius:10px;margin:12px 0;cursor:grab;touch-action:pan-y}
+figcaption{font-size:15px}#trace{margin:12px 0;padding:14px 16px;border:1px solid #dfcca7;background:#fff6e5;border-radius:12px}
+#trace .pair{gap:10px}#readout{margin-top:10px}#direction{max-width:130px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}details{margin:14px 0;border-bottom:1px solid var(--rule);padding-bottom:14px}
+details p,#take{max-width:78ch;margin:12px 0}#take{font:23px/1.35 var(--serif)}#warning{color:var(--rust)}
+@media(max-width:980px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}canvas{max-width:285px;align-self:center}}
+@media(max-width:550px){figure.card{padding:9px}h2{font-size:20px}figcaption{font-size:13px}small{font-size:10px}button{padding:6px 9px;font-size:13px}#grid{gap:6px}.rail output{width:100%}.lead{font-size:16px}#progress{flex-basis:100%}}
+</style></head>
+<body><header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav><a href="cut.html">Fly a curved slice</a><a href="rooms.html">Start inside a room</a><a href="story.html">The construction</a><a href="story.html#10">63 measurements</a></nav></header>
+<main id="slice-lab">
+<h1>How a surface changes a 3D slice</h1>
+<p class="lead">Imagine living in a three-dimensional world. As time passes, rings appear and move. Stack all the rings through time and you get a surface in four dimensions. Now give every point of that surface a little disk. Together the disks occupy a four-dimensional region.</p>
+<div class="tools">
+<div class="pair"><button id="simple">1 · Two rings</button><button id="mesh">2 · Larch’s torus</button></div>
+<div class="pair"><button id="ordinary">Ordinary filling</button><button id="slide">With the slide</button></div>
+</div>
+<div class="rail"><button id="movie">Play heights</button><label for="height">4th coordinate</label><input id="height" type="range" min="0" max="100" value="60"><output id="level"></output></div>
+<div id="grid">
+<figure class="card"><small>A · 2D in 4D</small><h2>All the rings</h2><canvas id="history" aria-label="Torus with the current waterline"></canvas><figcaption id="ca"></figcaption></figure>
+<figure class="card"><small>B · 1D in 3D</small><h2>One instant</h2><canvas id="world" aria-label="Loops in a single spatial level"></canvas><figcaption id="cb"></figcaption></figure>
+<figure class="card"><small>C · Inside the cut</small><h2 id="inside">The film</h2><canvas id="film" aria-label="Replacement piece at this height"></canvas><figcaption id="cc"></figcaption></figure>
+<figure class="card"><small>D · Local cutaway</small><h2>The way through</h2><canvas id="seam" aria-label="A path in the filling with one coordinate held fixed"></canvas><figcaption id="cd"></figcaption></figure>
+</div>
+<section id="trace">
+<div class="pair"><button id="send">Launch particle</button><label for="direction">Entry angle</label><input type="range" id="direction" min="0" max="360" value="35"><label for="progress">Path</label><input type="range" id="progress" min="0" max="1000" value="0"></div>
+<p id="readout"></p>
+</section>
+<p id="warning"></p>
+<p id="take"></p>
+<p>Drag a picture sideways to rotate it. In the two-ring example, watch the bead leave B, travel through D and reappear in B. The gold bead follows a chosen path at one height. It illustrates how the pieces attach. No metric or geodesic equation is assumed.</p>
+<details open><summary>Where did the third dimension go?</summary>
+<p>In B, thicken each loop to a solid tube. Take its interior away. Each exposed wall is a torus with two directions to walk in. You can walk along the original loop or around its narrow waist.</p>
+<p>For ordinary filling, put a disk back at each point along the loop. For the slide, give each point of the film in C a whole circle. An edge of the film becomes an edge × circle, exactly the two directions needed to meet a wall. D fixes one coordinate to show the other two. Moving that cutaway along the wall sweeps out a three-dimensional region.</p>
+<p>Keep the outside and add that filling to get a complete three-dimensional slice. Vary the height to explore the four-dimensional construction. The movie of the torus alone leaves out the rule for attaching the filling.</p></details>
+<details><summary>Work out the two-ring example</summary>
+<p>Use angles a around the small circle and b around the large one. Our torus has spatial radius R + r cos a, spatial z = 0 and fourth coordinate w = r sin a. For |w| &lt; r, there are two solutions a₁ and a₂ for each b. These trace the outer and inner rings. A plots w vertically. In B both rings lie in the same plane.</p>
+<p>Write t for the angle on a disk rim and α for the new small-circle coordinate. Ordinary gluing uses a = α. With the slide, a = α + t. For a disk coordinate u, put u′ = exp(iα)u. The boundary height extends harmonically as r Im(u′). At fixed w this cuts a straight chord in the unit disk. Carry the chord around b and it sweeps out the annulus in C. The free angle α gives the circle in D.</p>
+<p>In D the particle enters with α = a₁ − t. It keeps α and b fixed across the chord, so it exits at t′ = t + a₂ − a₁ on the other wall. Ordinary filling sends the straight diameter to t + π on the same wall. We use the thin-tube model with height constant across the original normal disks. The end heights are degenerate and omitted.</p></details>
+<details><summary>What changes on Larch’s mesh?</summary>
+<p>A projects away the fourth coordinate. B intersects the triangles with a fixed height. C approximates the harmonic film numerically in a solid torus. In this model the film can have handles or several components. We cannot assume a path to a different boundary. D therefore examines just a small collar of a single boundary, where the circle factor is always available. The collar is drawn schematically.</p>
+<p>The 63 heights sample 21 intervals. At 12 heights the resampled computation and the movie mesh count different loops. The displayed counts and the numerical ranks refer to their respective geometries. These images do not decide smooth equivalence. <a href="embedding.html">Check the mesh</a> or <a href="story.html#10">inspect the homology calculations</a>.</p></details>
+</main>
+<script src="torus4-smooth.js"></script><script src="samples.js"></script><script src="story.js?v=dimension1"></script><script src="dimensions.js"></script>
+</body></html>
