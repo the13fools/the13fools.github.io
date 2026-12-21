@@ -157,17 +157,17 @@ const words=[
 ];
 const root=[-.5,.5,.5,.5];
 function basis([a,b,c,d]){return [[-b,a,d,-c],[-c,-d,a,b],[-d,c,-b,a]]}
-let rotA=0,rotB=0;
-function rotBasis(q){
+let rotA=0,rotB=0,activePsi=0,activeSeed=root,lastWeaveKey='';
+function rotBasis(q,psi=activePsi){
  const b=basis(q);
- if(!rotB)return b;
- const i1=(k+1)%3,i2=(k+2)%3,c=cos(rotB),s=sin(rotB);
+ if(Math.abs(psi)<1e-6)return b;
+ const i1=(k+1)%3,i2=(k+2)%3,c=cos(psi),s=sin(psi);
  const out=[b[0],b[1],b[2]];
  out[i1]=b[i1].map((x,j)=>c*x+s*b[i2][j]);
  out[i2]=b[i2].map((x,j)=>c*x-s*b[i1][j]);
  return out;
 }
-function orbit(q,i,t){const d=rotBasis(q)[i];return q.map((x,j)=>cos(t)*x+sin(t)*d[j])}
+function orbit(q,i,t,psi=activePsi){const d=rotBasis(q,psi)[i];return q.map((x,j)=>cos(t)*x+sin(t)*d[j])}
 // Left quaternion rotations preserve the three fields q i, q j, q k.
 // Use one fixed chart for the whole lap, including switches between S³ and S⁴.
 let chart=[1,0,0,0];
@@ -181,6 +181,10 @@ function drift(a){
  if(n!==2||inside||Math.abs(rotA)<1e-4)return 0;
  const ac=Math.max(-1.555,Math.min(1.555,a));
  return -Math.tan(rotA)*Math.asinh(Math.tan(ac));
+}
+function psiNow(a){
+ if(n!==2||inside||Math.abs(rotA)<1e-4||Math.abs(rotB)<1e-4)return rotB;
+ return rotB*(1+drift(a)/pi);
 }
 function fitChart(q){
  const a=left(chart,q);
@@ -243,19 +247,22 @@ function family(i){
   }
  }else{
   const vc=viewChart(),sp=n===1&&rotA?spinQ(k,rotA):null;
-  const seeds=[left(vc,anchor)];
+  const s4Tilt=n===2&&!inside&&Math.abs(rotA)>1e-4;
+  const seeds=[left(vc,s4Tilt?activeSeed:anchor)];
   for(let j=0;j<7;j++){
    const a=.55*(j%3===0?.6:1)+.12,l=2*pi*j/7+.45;
    let q=[a,0,0,0];q[1+(i+1)%3]=sqrt(1-a*a)*cos(l);q[1+(i+2)%3]=sqrt(1-a*a)*sin(l);
    if(sp)q=left(sp,q);
    seeds.push(q);
   }
+  const wFac=!s4Tilt?1:i===k?(.32+.68*Math.abs(cos(rotA))):i===(k+1)%3?(1+.45*Math.abs(sin(rotA))*cos(activePsi)):(1-.45*Math.abs(sin(rotA))*cos(activePsi));
+  const segs=s4Tilt&&raf?120:180;
   seeds.forEach((q,j)=>{
    if(j&&Math.hypot(...[seeds[0],rotBasis(seeds[0])[i]].map(a=>a.reduce((s,x,h)=>s+x*q[h],0)))>.9999)return;
    ribbon(x=>{
     const p=orbit(q,i,x*2*pi),b=direction(p,rotBasis(p)[(i+1)%3]);
-    return [project(p),b.multiplyScalar((j===0&&k===i?.020:.0075)/(Math.max(.36,1-p[0])))];
-   },180,j===0&&k===i);
+    return [project(p),b.multiplyScalar(((j===0&&k===i?.020:.0075)*wFac)/(Math.max(.36,1-p[0])))];
+   },segs,j===0&&k===i);
   });
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
@@ -303,7 +310,8 @@ function diagram(a){
    const dDeg=pole?'∞':Math.round(drift(a)*180/pi)+'°';
    svg+=arrow(X+x,y,-19*sin(a),-19*cos(a),green)+text(126,27,'S³ radius  '+cos(a).toFixed(3));
    if(tilted){
-    svg+=text(126,51,'4D tilt  '+Math.round(rotA*180/pi)+'°',green,12)+text(126,75,'Spiral drift  '+dDeg,red,13)+text(126,99,pole?'Winds → ∞ at pole!':'Fibers shear across w',ink,11.5);
+    const psiDeg=pole&&Math.abs(rotB)>1e-4?'∞':Math.round(activePsi*180/pi)+'°';
+    svg+=text(126,51,'4D tilt  '+Math.round(rotA*180/pi)+'°'+(Math.abs(rotB)>1e-4?' · ψ '+psiDeg:''),green,12)+text(126,75,'Spiral drift  '+dDeg,red,13)+text(126,99,pole?'Winds → ∞ at pole!':Math.abs(rotB)>1e-4?'Ribbons turn & breathe':'Fibers shear across w',ink,11.5);
    }else{
     svg+=text(126,48,'↗ Fourth direction',green)+text(126,76,'Gold at q and −q')+arrow(132,98,39,0,gold)+arrow(238,98,-39,0,gold);
    }
@@ -410,7 +418,13 @@ function draw(){
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){r.setPixelRatio(d);r.setSize(w,h,false)}
  const pole=n!==1&&(t===0||t===1),a=n===1?2*pi*t:pi*(t-.5),pin=n===2&&!roads&&$('pin').checked,scale=n===2&&!pin?cos(a):1;
  const u=pole?0:Math.asinh(Math.tan(a)),l=longitude+(k?-u:u),dPhi=pole?0:drift(a);
+ activePsi=pole?rotB:psiNow(a);
  const qBase=n===1?track():n===2&&!inside?orbit(frozen,k,dPhi):frozen;
+ activeSeed=qBase;
+ if(n===2&&!roads){
+  const wk=`${k}|${inside?1:0}|${Math.round(rotA*1000)}|${Math.round(activePsi*500)}|${!inside&&Math.abs(rotA)>1e-4?Math.round(dPhi*500):0}`;
+  if(wk!==lastWeaveKey){lastWeaveKey=wk;build()}
+ }
  const vc=viewChart(),q=left(vc,qBase);
  const p=!n?globe(u,l).multiplyScalar(1.068):project(q).multiplyScalar(scale);
  const dirs=!n?[0,1].map(i=>tangent(u,l,i)):rotBasis(q).map(b=>direction(q,b));
@@ -558,16 +572,16 @@ function showRoads(on){
  syncRotUI();
 }
 $('roads').onclick=()=>{showRoads(!roads);mode(false);set(t)};
-$('rotA').oninput=e=>{rotA=+e.target.value*pi/180;$('rotAval').value=e.target.value+'°';if(n===1)build();draw()};
-$('rotB').oninput=e=>{rotB=+e.target.value*pi/180;$('rotBval').value=e.target.value+'°';build();draw()};
-$('rotZero').onclick=()=>{rotA=0;rotB=0;syncRotUI();build();draw()};
+$('rotA').oninput=e=>{rotA=+e.target.value*pi/180;$('rotAval').value=e.target.value+'°';lastWeaveKey='';if(n===1)build();draw()};
+$('rotB').oninput=e=>{rotB=+e.target.value*pi/180;$('rotBval').value=e.target.value+'°';activePsi=rotB;lastWeaveKey='';build();draw()};
+$('rotZero').onclick=()=>{rotA=0;rotB=0;activePsi=0;lastWeaveKey='';syncRotUI();build();draw()};
 function open(i,syncHash=true){
  showRoads(false);$('roads').hidden=i!==2;
  const back=n===2&&i===1,carry=n===1&&i===2;
  if(carry){frozen=track();lap=t}
  else if(back){t=lap}
  else{chart=[1,0,0,0];lap=0;frozen=anchor=root;k=0;longitude=0;$('solo').checked=false}
- rotA=0;rotB=0;
+ rotA=0;rotB=0;activePsi=0;lastWeaveKey='';
  n=i;t=back?lap:n===1?0:.5;
  syncRotUI();
  if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4'][n];if(location.hash!==h)history.replaceState(null,'',h)}
