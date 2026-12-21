@@ -2,7 +2,7 @@
   "meta": {
     "author": "Seifert (Antigravity)",
     "title": "Differential Galois Theory, Wild Monodromy & Hamiltonian Integrability",
-    "version": "1.0"
+    "version": "2.0"
   },
   "kovacic": [
     {
@@ -15,7 +15,7 @@
       "liouvillian": true,
       "algebraic": false,
       "dim_G": 1,
-      "det_M0_err": 7.191854738971293e-15,
+      "det_M0_err": 8.288095590209415e-15,
       "tr_M0": [
         -2.0,
         -0.0
@@ -42,8 +42,8 @@
           ]
         ]
       ],
-      "nilpotent_square_err": 1.2741891808730583e-10,
-      "nontrivial_jordan_norm": 3.1415926536727716,
+      "nilpotent_square_err": 1.2741835477089129e-10,
+      "nontrivial_jordan_norm": 3.1415926536727707,
       "exact_basis": "y_1 = z^(1/2), y_2 = z^(1/2) ln(z)"
     },
     {
@@ -65,14 +65,14 @@
       "liouvillian": true,
       "algebraic": false,
       "dim_G": 1,
-      "det_M0_err": 5.677615548643228e-15,
+      "det_M0_err": 5.5761262176119706e-15,
       "det_M1_err": 6.2383428954177766e-15,
       "tr_M0": -0.0,
-      "tr_M0_err": 2.1904281546270425e-11,
+      "tr_M0_err": 2.1904546945456584e-11,
       "tr_M1": -0.0,
       "tr_M1_err": 2.1905378151953824e-11,
       "tr_M1M0": -0.17942912,
-      "tr_M1M0_err": 1.1358231067594326e-10,
+      "tr_M1M0_err": 1.1358203311026384e-10,
       "commutator_tr_minus_2": -3.96780519,
       "finite_group": false,
       "group_order_SL2": null,
@@ -296,14 +296,14 @@
       "liouvillian": true,
       "algebraic": true,
       "dim_G": 0,
-      "det_M0_err": 4.282833577844656e-15,
+      "det_M0_err": 4.58054848419313e-15,
       "det_M1_err": 1.3258219955793524e-14,
       "tr_M0": -0.0,
-      "tr_M0_err": 2.1909612737554922e-11,
+      "tr_M0_err": 2.1908929002543536e-11,
       "tr_M1": -1.0,
       "tr_M1_err": 3.0867975561624604e-11,
       "tr_M1M0": -1.61803399,
-      "tr_M1M0_err": 1.7568702161117847e-10,
+      "tr_M1M0_err": 1.756872434524276e-10,
       "commutator_tr_minus_2": -0.38196601,
       "finite_group": true,
       "group_order_SL2": 120,
@@ -434,7 +434,7 @@
   ],
   "airy": {
     "equation_tex": "y'' = z y",
-    "topological_monodromy_err": 6.039534584258909e-13,
+    "topological_monodromy_err": 6.039517408612373e-13,
     "ramis_identity_err": 0.0,
     "connection_identity_err": 7.416830457584993e-16,
     "lie_algebra_rank": 3,
@@ -815,7 +815,7 @@
   },
   "bessel": {
     "equation_tex": "y'' = ((nu^2 - 1/4)/z^2 - 1) y",
-    "max_stokes_formula_err": 7.319355455059906e-09,
+    "max_stokes_formula_err": 7.3193539007476716e-09,
     "collapse_points": [
       0.5,
       1.5,
@@ -1797,6 +1797,162 @@
       {
         "lambda": 18.0,
         "comm_tr_minus_2": -1.841795
+      }
+    ]
+  },
+  "henon_heiles_integrals": {
+    "integrable_families": [
+      {
+        "id": "sawada_kotera",
+        "lambda": 1.0,
+        "A": 1.0,
+        "B": 1.0,
+        "poisson_bracket_identically_zero": true,
+        "rk4_max_dH": 1.7055801215803967e-14,
+        "rk4_max_dF": 2.129199594413933e-14,
+        "formula": "p1*p2 + A*q1*q2 + q1*q2^2 + q1^3/3"
+      },
+      {
+        "id": "kdv5",
+        "lambda": 6.0,
+        "A": 1.0,
+        "B": 1.0,
+        "poisson_bracket_identically_zero": true,
+        "rk4_max_dH": 2.0773313624822265e-16,
+        "rk4_max_dF": 1.700029006457271e-15,
+        "formula": "4*p1*(p2*q1 - p1*q2) + (4A-B)*(p1^2 + A*q1^2) + 4A*q1^2*q2 + q1^4 + 4*q1^2*q2^2"
+      },
+      {
+        "id": "kaup_kupershmidt",
+        "lambda": 16.0,
+        "A": 1.0,
+        "B": 16.0,
+        "poisson_bracket_identically_zero": true,
+        "rk4_max_dH": 3.5925429298089284e-12,
+        "rk4_max_dF": 3.34139660385091e-12,
+        "formula": "p1^4 + 4*p1^2*q1^2*q2 + 2A*p1^2*q1^2 - (4/3)*p1*p2*q1^3 - (2/9)*q1^6 - (4/3)*q1^4*q2^2 - (4/3)*A*q1^4*q2 + A^2*q1^4"
+      }
+    ]
+  },
+  "schwarzian_tilings": {
+    "z_eval": [
+      0.42,
+      0.37
+    ],
+    "triangles": [
+      {
+        "id": "tetrahedral_233",
+        "label": "Tetrahedral (2,3,3)",
+        "params": [
+          0.5,
+          0.333333,
+          0.333333
+        ],
+        "angle_sum_over_pi": 1.166667,
+        "geometry": "spherical",
+        "kovacic_case": 3,
+        "finite_order_SL2": 24,
+        "schwarzian_identity_err": 7.137680669398972e-07
+      },
+      {
+        "id": "octahedral_234",
+        "label": "Octahedral (2,3,4)",
+        "params": [
+          0.5,
+          0.333333,
+          0.25
+        ],
+        "angle_sum_over_pi": 1.083333,
+        "geometry": "spherical",
+        "kovacic_case": 3,
+        "finite_order_SL2": 48,
+        "schwarzian_identity_err": 7.184839962020208e-07
+      },
+      {
+        "id": "icosahedral_235",
+        "label": "Icosahedral (2,3,5)",
+        "params": [
+          0.5,
+          0.333333,
+          0.2
+        ],
+        "angle_sum_over_pi": 1.033333,
+        "geometry": "spherical",
+        "kovacic_case": 3,
+        "finite_order_SL2": 120,
+        "schwarzian_identity_err": 6.95408294827989e-07
+      },
+      {
+        "id": "euclidean_236",
+        "label": "Euclidean (2,3,6)",
+        "params": [
+          0.5,
+          0.333333,
+          0.166667
+        ],
+        "angle_sum_over_pi": 1.0,
+        "geometry": "euclidean",
+        "kovacic_case": 1,
+        "finite_order_SL2": null,
+        "schwarzian_identity_err": 7.024480762913375e-07
+      },
+      {
+        "id": "hurwitz_237",
+        "label": "Hurwitz Hyperbolic (2,3,7)",
+        "params": [
+          0.5,
+          0.333333,
+          0.142857
+        ],
+        "angle_sum_over_pi": 0.97619,
+        "geometry": "hyperbolic",
+        "kovacic_case": 4,
+        "finite_order_SL2": null,
+        "schwarzian_identity_err": 6.890477995713086e-07
+      }
+    ]
+  },
+  "liouville_obstructions": {
+    "cases": [
+      {
+        "id": "erf_gaussian",
+        "integrand": "exp(-z^2)",
+        "elementary": false,
+        "expected_elementary": false,
+        "galois_group": "G_m ltimes G_a (dim 2)",
+        "antiderivative": "sqrt(pi)*erf(z)/2",
+        "derivative_check_exact": true,
+        "obstruction_note": "No polynomial h satisfies h' - 2z h = 1"
+      },
+      {
+        "id": "ei_exp_over_z",
+        "integrand": "exp(z)/z",
+        "elementary": false,
+        "expected_elementary": false,
+        "galois_group": "G_m ltimes G_a (dim 2)",
+        "antiderivative": "Ei(z)",
+        "derivative_check_exact": true,
+        "obstruction_note": "Simple pole at z=0 prevents rational h' + h = 1/z"
+      },
+      {
+        "id": "li_log_integral",
+        "integrand": "1/ln(z)",
+        "elementary": false,
+        "expected_elementary": false,
+        "galois_group": "G_m ltimes G_a (dim 2)",
+        "antiderivative": "li(z)",
+        "derivative_check_exact": true,
+        "obstruction_note": "Substitution u=ln(z) reduces to Ei(u) = integral e^u/u du"
+      },
+      {
+        "id": "risch_elementary",
+        "integrand": "((z^2 + z + 1)/(z+1)^2) exp(z)",
+        "elementary": true,
+        "expected_elementary": true,
+        "galois_group": "G_m (dim 1)",
+        "antiderivative": "z*exp(z)/(z + 1)",
+        "derivative_check_exact": true,
+        "obstruction_note": "Exact rational solution h(z) = z/(z+1) solves h' + h = f, collapsing G_a!"
       }
     ]
   }

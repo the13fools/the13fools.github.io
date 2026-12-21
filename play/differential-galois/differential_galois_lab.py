@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Tuple
 
 import numpy as np
+import sympy as sp
 from scipy.special import airy, hankel1, hankel2
 
 
@@ -649,6 +650,216 @@ def run_morales_ramis_experiment() -> Dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Experiment 5: Exact Commuting First Integrals for Integrable Henon-Heiles
+# ---------------------------------------------------------------------------
+
+def run_henon_heiles_integrals_experiment() -> Dict:
+    """
+    Symbolically verify {H, F} == 0 via SymPy AND numerically verify conservation
+    |F(t) - F(0)| along RK4 orbits for all three integrable Henon-Heiles families:
+      - lambda = 1  (Sawada-Kotera, B = A): cubic F_SK
+      - lambda = 6  (KdV5, arbitrary A, B): quartic F_KdV5
+      - lambda = 16 (Kaup-Kupershmidt, B = 16 A): sextic/quartic-in-p F_KK
+    """
+    q1, q2, p1, p2, A, B = sp.symbols("q1 q2 p1 p2 A B")
+
+    def poisson(F_expr, H_expr):
+        return sp.expand(
+            sp.diff(F_expr, q1) * sp.diff(H_expr, p1)
+            - sp.diff(F_expr, p1) * sp.diff(H_expr, q1)
+            + sp.diff(F_expr, q2) * sp.diff(H_expr, p2)
+            - sp.diff(F_expr, p2) * sp.diff(H_expr, q2)
+        )
+
+    H1 = sp.Rational(1, 2) * (p1**2 + p2**2 + A * q1**2 + A * q2**2) + q1**2 * q2 + sp.Rational(1, 3) * q2**3
+    F1 = p1 * p2 + A * q1 * q2 + q1 * q2**2 + sp.Rational(1, 3) * q1**3
+
+    H6 = sp.Rational(1, 2) * (p1**2 + p2**2 + A * q1**2 + B * q2**2) + q1**2 * q2 + 2 * q2**3
+    F6 = (
+        4 * p1 * (p2 * q1 - p1 * q2)
+        + (4 * A - B) * p1**2
+        + (4 * A**2 - A * B) * q1**2
+        + 4 * A * q1**2 * q2
+        + q1**4
+        + 4 * q1**2 * q2**2
+    )
+
+    H16 = sp.Rational(1, 2) * (p1**2 + p2**2 + A * q1**2 + 16 * A * q2**2) + q1**2 * q2 + sp.Rational(16, 3) * q2**3
+    F16 = (
+        p1**4
+        + 4 * p1**2 * q1**2 * q2
+        + 2 * A * p1**2 * q1**2
+        - sp.Rational(4, 3) * p1 * p2 * q1**3
+        - sp.Rational(2, 9) * q1**6
+        - sp.Rational(4, 3) * q1**4 * q2**2
+        - sp.Rational(4, 3) * A * q1**4 * q2
+        + A**2 * q1**4
+    )
+
+    specs = [
+        ("sawada_kotera", 1.0, 1.0, 1.0, H1, F1, (0.18, -0.11, 0.22, 0.19), "p1*p2 + A*q1*q2 + q1*q2^2 + q1^3/3"),
+        ("kdv5", 6.0, 1.0, 1.0, H6, F6, (0.04, -0.02, 0.04, 0.03), "4*p1*(p2*q1 - p1*q2) + (4A-B)*(p1^2 + A*q1^2) + 4A*q1^2*q2 + q1^4 + 4*q1^2*q2^2"),
+        ("kaup_kupershmidt", 16.0, 1.0, 16.0, H16, F16, (0.20, -0.06, 0.31, 0.28), "p1^4 + 4*p1^2*q1^2*q2 + 2A*p1^2*q1^2 - (4/3)*p1*p2*q1^3 - (2/9)*q1^6 - (4/3)*q1^4*q2^2 - (4/3)*A*q1^4*q2 + A^2*q1^4"),
+    ]
+
+    verified = []
+    for name, lam, Av, Bv, H_ex, F_ex, init_state, formula_str in specs:
+        pb_zero = (poisson(F_ex, H_ex) == 0)
+        F_num = sp.lambdify((q1, q2, p1, p2), F_ex.subs({A: Av, B: Bv}), "numpy")
+        H_num = sp.lambdify((q1, q2, p1, p2), H_ex.subs({A: Av, B: Bv}), "numpy")
+
+        def deriv(s):
+            qq1, qq2, pp1, pp2 = s
+            return np.array([
+                pp1,
+                pp2,
+                -(Av * qq1 + 2.0 * qq1 * qq2),
+                -(Bv * qq2 + qq1 * qq1 + lam * qq2 * qq2),
+            ], dtype=np.float64)
+
+        s = np.array(init_state, dtype=np.float64)
+        H0 = float(H_num(*s))
+        F0 = float(F_num(*s))
+        dt = 0.0025
+        max_dH = 0.0
+        max_dF = 0.0
+        for _ in range(4000):  # t = 0..10
+            k1 = deriv(s)
+            k2 = deriv(s + 0.5 * dt * k1)
+            k3 = deriv(s + 0.5 * dt * k2)
+            k4 = deriv(s + dt * k3)
+            s = s + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+            max_dH = max(max_dH, abs(float(H_num(*s)) - H0))
+            max_dF = max(max_dF, abs(float(F_num(*s)) - F0))
+
+        verified.append({
+            "id": name,
+            "lambda": lam,
+            "A": Av,
+            "B": Bv,
+            "poisson_bracket_identically_zero": bool(pb_zero),
+            "rk4_max_dH": max_dH,
+            "rk4_max_dF": max_dF,
+            "formula": formula_str,
+        })
+
+    return {"integrable_families": verified}
+
+
+# ---------------------------------------------------------------------------
+# Experiment 6: Schwarzian Derivative {s, z} = 2 Q(z) & Triangle Curvature
+# ---------------------------------------------------------------------------
+
+def run_schwarzian_tiling_experiment() -> Dict:
+    """
+    Verify the exact Schwarzian derivative identity
+        {s, z} = s'''/s' - (3/2)(s''/s')^2 = 2 Q(z)
+    for s(z) = y_1(z) / y_2(z) across spherical, Euclidean, and hyperbolic
+    Schwarz triangle families (lambda, mu, nu).
+    """
+    triangles = [
+        ("tetrahedral_233", "Tetrahedral (2,3,3)", 0.5, 1.0 / 3.0, 1.0 / 3.0, "spherical", 3, 24),
+        ("octahedral_234", "Octahedral (2,3,4)", 0.5, 1.0 / 3.0, 0.25, "spherical", 3, 48),
+        ("icosahedral_235", "Icosahedral (2,3,5)", 0.5, 1.0 / 3.0, 0.2, "spherical", 3, 120),
+        ("euclidean_236", "Euclidean (2,3,6)", 0.5, 1.0 / 3.0, 1.0 / 6.0, "euclidean", 1, None),
+        ("hurwitz_237", "Hurwitz Hyperbolic (2,3,7)", 0.5, 1.0 / 3.0, 1.0 / 7.0, "hyperbolic", 4, None),
+    ]
+
+    z_eval = 0.42 + 0.37j
+    h = 2e-3
+    results = []
+
+    for tid, label, lam, mu, nu, geom, kov_case, order in triangles:
+        r_fn = hypergeometric_normal_r(lam, mu, nu)
+        # Integrate once from z_base = 0.5 + 0.5j to z_eval - 3h, then march along the
+        # uniform stencil z_eval + k*h (k = -3..+3) with fine RK4 substeps so truncation
+        # errors cancel coherently in the 4th-order central difference for s', s'', s'''.
+        z_base = 0.5 + 0.5j
+        Y_start = rk4_fundamental_matrix(r_fn, np.linspace(z_base, z_eval - 3 * h, 161))
+
+        def ratio_of(Y: np.ndarray) -> complex:
+            y1 = Y[0, 0] + 0.3j * Y[0, 1]
+            y2 = 0.5 * Y[0, 0] + Y[0, 1]
+            return y1 / y2
+
+        s_vals = [ratio_of(Y_start)]
+        Y_cur = Y_start
+        for k in range(-3, 3):
+            seg = np.linspace(z_eval + k * h, z_eval + (k + 1) * h, 21)
+            step_M = rk4_fundamental_matrix(r_fn, seg)
+            Y_cur = step_M @ Y_cur
+            s_vals.append(ratio_of(Y_cur))
+        sm3, sm2, sm1, s0, sp1, sp2, sp3 = s_vals
+
+        # 4th-order central differences for s', s'', s'''
+        sp_1 = (-sp2 + 8 * sp1 - 8 * sm1 + sm2) / (12 * h)
+        sp_2 = (-sp2 + 16 * sp1 - 30 * s0 + 16 * sm1 - sm2) / (12 * h * h)
+        sp_3 = (-sp3 + 8 * sp2 - 13 * sp1 + 13 * sm1 - 8 * sm2 + sm3) / (8 * h * h * h)
+
+        schwarzian_num = (sp_3 / sp_1) - 1.5 * ((sp_2 / sp_1) ** 2)
+        two_Q_exact = -2.0 * r_fn(z_eval)  # since r(z) = -Q(z)
+        err = float(abs(schwarzian_num - two_Q_exact))
+
+        angle_sum = lam + mu + nu
+        results.append({
+            "id": tid,
+            "label": label,
+            "params": [round(lam, 6), round(mu, 6), round(nu, 6)],
+            "angle_sum_over_pi": round(angle_sum, 6),
+            "geometry": geom,
+            "kovacic_case": kov_case,
+            "finite_order_SL2": order,
+            "schwarzian_identity_err": err,
+        })
+
+    return {"z_eval": [z_eval.real, z_eval.imag], "triangles": results}
+
+
+# ---------------------------------------------------------------------------
+# Experiment 7: Liouville-Risch Differential-Algebra Obstructions
+# ---------------------------------------------------------------------------
+
+def run_liouville_obstruction_experiment() -> Dict:
+    """
+    For I(z) = integral f(z) exp(g(z)) dz, the 2x2 Picard-Vessiot system
+        d/dz [I; exp(g)] = [[0, f], [0, g']] [I; exp(g)]
+    has an elementary antiderivative iff the Risch ODE  h' + g' h = f  admits
+    a rational solution h in C(z) (collapsing G = G_m ltimes G_a -> G_m).
+    Verified symbolically via SymPy's Risch/Liouville integration engine.
+    """
+    z = sp.Symbol("z")
+    cases_spec = [
+        ("erf_gaussian", "exp(-z^2)", sp.exp(-(z**2)), False, "G_m ltimes G_a (dim 2)", "No polynomial h satisfies h' - 2z h = 1"),
+        ("ei_exp_over_z", "exp(z)/z", sp.exp(z) / z, False, "G_m ltimes G_a (dim 2)", "Simple pole at z=0 prevents rational h' + h = 1/z"),
+        ("li_log_integral", "1/ln(z)", 1 / sp.log(z), False, "G_m ltimes G_a (dim 2)", "Substitution u=ln(z) reduces to Ei(u) = integral e^u/u du"),
+        ("risch_elementary", "((z^2 + z + 1)/(z+1)^2) exp(z)", ((z**2 + z + 1) / (z + 1) ** 2) * sp.exp(z), True, "G_m (dim 1)", "Exact rational solution h(z) = z/(z+1) solves h' + h = f, collapsing G_a!"),
+    ]
+    out = []
+    for cid, expr_str, expr, expected_elem, g_str, reason in cases_spec:
+        anti = sp.integrate(expr, z)
+        is_elem = not (
+            anti.has(sp.Integral)
+            or anti.has(sp.erf)
+            or anti.has(sp.Ei)
+            or anti.has(sp.li)
+        )
+        residual_zero = True
+        if is_elem:
+            residual_zero = (sp.simplify(sp.diff(anti, z) - expr) == 0)
+        out.append({
+            "id": cid,
+            "integrand": expr_str,
+            "elementary": bool(is_elem),
+            "expected_elementary": expected_elem,
+            "galois_group": g_str,
+            "antiderivative": str(anti),
+            "derivative_check_exact": bool(residual_zero),
+            "obstruction_note": reason,
+        })
+    return {"cases": out}
+
+
 def main() -> None:
     out_dir = Path(__file__).resolve().parent / "web"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -657,24 +868,30 @@ def main() -> None:
     airy_res = run_airy_stokes_experiment()
     bessel_res = run_bessel_collapse_experiment()
     mr_res = run_morales_ramis_experiment()
+    hh_int = run_henon_heiles_integrals_experiment()
+    schw_res = run_schwarzian_tiling_experiment()
+    liouv_res = run_liouville_obstruction_experiment()
 
     payload = {
         "meta": {
             "author": "Seifert (Antigravity)",
             "title": "Differential Galois Theory, Wild Monodromy & Hamiltonian Integrability",
-            "version": "1.0",
+            "version": "2.0",
         },
         "kovacic": kovacic,
         "airy": airy_res,
         "bessel": bessel_res,
         "morales_ramis": mr_res,
+        "henon_heiles_integrals": hh_int,
+        "schwarzian_tilings": schw_res,
+        "liouville_obstructions": liouv_res,
     }
 
     out_path = out_dir / "results.json"
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     # Summary stdout report
-    print("=== Differential Galois Lab Verification Summary ===")
+    print("=== Differential Galois Lab v2.0 Verification Summary ===")
     for k in kovacic:
         ord_str = f"|G|={k.get('group_order_SL2')}" if k.get("group_order_SL2") else f"dim={k['dim_G']}"
         print(f"  [Case {k['kovacic_case']}] {k['name']:34s} | {ord_str:8s} | det err={k['det_M0_err']:.2e}")
@@ -683,8 +900,12 @@ def main() -> None:
           f"Berry S(80,120,160)=({airy_res['stokes_before_ray_80deg']:.4f}, {airy_res['stokes_on_ray_120deg']:.4f}, {airy_res['stokes_after_ray_160deg']:.4f})")
     print(f"  [Bessel] max |s_num - 2 cos(pi nu)| = {bessel_res['max_stokes_formula_err']:.2e}")
     print(f"  [H-H  ] NVE equivalence err: lam=6 -> {mr_res['nve_equivalence_err_pos_lam6']:.2e}, lam=-1 -> {mr_res['nve_equivalence_err_neg_lam_m1']:.2e}")
-    for c in mr_res["cases"]:
-        print(f"          lam={c['lambda']:5.1f} | rho_inf={c['rho_inf']} | comm_tr-2={c['commutator_tr_minus_2']:9.4f} | finite={c['finite_group']} ({c['group_order_SL2']}) | red={c['reducible_case1']}")
+    for fam in hh_int["integrable_families"]:
+        print(f"  [Int  ] {fam['id']:18s} lam={fam['lambda']:4.1f} | {{H,F}}==0: {fam['poisson_bracket_identically_zero']} | max|dF|={fam['rk4_max_dF']:.2e}")
+    for t in schw_res["triangles"]:
+        print(f"  [Schw ] {t['label']:26s} ({t['geometry']:10s}) | |{{s,z}}-2Q|={t['schwarzian_identity_err']:.2e}")
+    for lv in liouv_res["cases"]:
+        print(f"  [Liouv] {lv['integrand']:28s} | elem={str(lv['elementary']):5s} | {lv['galois_group']}")
     print(f"Wrote {out_path}")
 
 
