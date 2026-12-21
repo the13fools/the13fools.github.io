@@ -74,6 +74,13 @@ details:not([open])::details-content{block-size:0}
 #level output{text-transform:none;letter-spacing:0}
 #roads{background:#f5efe2;border-color:#c9b89c}
 #roads:hover{background:#ece2cf;border-color:var(--accent)}
+#rot4:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:9px 10px;background:#f5efe2;border:1px solid #dfd3bd;border-radius:10px}
+.rot-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rot-head small{color:var(--teal);font-size:11px}
+#rotZero{padding:3px 8px;font-size:11.5px;border-radius:6px;border-color:#c8baa0}
+.rot-row{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;align-items:center;gap:6px;font-size:12.5px;color:var(--copy)}
+.rot-row input{min-inline-size:30px;inline-size:100%;accent-color:var(--teal)}
+.rot-row output{text-align:end;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink)}
 @media(max-width:980px){nav button{padding:8px 11px;font-size:13px}main{grid-template-columns:minmax(0,1fr) 304px}aside{padding:16px}}
 @media(max-width:760px){.heading{display:block;margin:14px 0}nav{margin-block-start:10px}nav button{flex:1;padding:8px 4px}main,.notes{display:block}aside{border-inline-start:none;border-block-start:1px solid #e6dccb}#world{flex:none;min-block-size:0;block-size:clamp(310px,94vw,460px)}header{font-size:10.5px}.toolbar{padding:10px;gap:7px}.toolbar button{padding:8px 10px}#play{min-inline-size:66px}#pos{min-inline-size:65px;font-size:12px}#mark{font-size:10.5px;inset-inline-start:10px}#hint{font-size:11px;inset-inline-start:10px;inset-block-end:8px}#diagram{block-size:122px}.notes>div{margin-block-end:22px}footer{font-size:13px}}
 @media(prefers-reduced-motion:reduce){button,summary::before{transition:none}}
@@ -90,6 +97,9 @@ details:not([open])::details-content{block-size:0}
 <label id="magnify" hidden><input id="pin" type="checkbox" checked> Keep weave in view</label>
 <label id="level" hidden>Height<input type="range" min="0" max="1000" id="height"><output id="heightval"></output></label>
 <button type="button" hidden id="roads">Compare two paths to the pole</button><div id="keys"></div><div class="row"><label><input type="checkbox" id="solo"> Isolate family</label><label><input type="checkbox" checked id="frame"> Local frame</label></div>
+<div id="rot4" hidden><div class="rot-head"><small>4D frame rotation · SO(4)</small><button type="button" id="rotZero">Zero</button></div>
+<label class="rot-row"><span id="rotAlabel">4D tilt (w)</span><input type="range" min="-75" max="75" value="0" id="rotA"><output id="rotAval">0°</output></label>
+<label class="rot-row"><span id="rotBlabel">Plane twist</span><input type="range" min="-180" max="180" value="0" id="rotB"><output id="rotBval">0°</output></label></div>
 <svg viewBox="0 0 280 134" id="diagram" role="img" aria-label="Position in the sphere. Drag horizontally to scrub."></svg>
 <p id="read" aria-live="polite"></p><button type="button" id="next"></button><div class="kbd-hint">Keys: Space play · 1–3 chapter · ←/→ step · R reset</div></aside>
 </main>
@@ -147,13 +157,30 @@ const words=[
 ];
 const root=[-.5,.5,.5,.5];
 function basis([a,b,c,d]){return [[-b,a,d,-c],[-c,-d,a,b],[-d,c,-b,a]]}
-function orbit(q,k,t){const d=basis(q)[k];return q.map((x,i)=>cos(t)*x+sin(t)*d[i])}
+let rotA=0,rotB=0;
+function rotBasis(q){
+ const b=basis(q);
+ if(!rotB)return b;
+ const i1=(k+1)%3,i2=(k+2)%3,c=cos(rotB),s=sin(rotB);
+ const out=[b[0],b[1],b[2]];
+ out[i1]=b[i1].map((x,j)=>c*x+s*b[i2][j]);
+ out[i2]=b[i2].map((x,j)=>c*x-s*b[i1][j]);
+ return out;
+}
+function orbit(q,i,t){const d=rotBasis(q)[i];return q.map((x,j)=>cos(t)*x+sin(t)*d[j])}
 // Left quaternion rotations preserve the three fields q i, q j, q k.
 // Use one fixed chart for the whole lap, including switches between S³ and S⁴.
 let chart=[1,0,0,0];
 function left(q,v){
  const b=basis(q);
  return q.map((x,j)=>x*v[0]+b[0][j]*v[1]+b[1][j]*v[2]+b[2][j]*v[3]);
+}
+function spinQ(i,ang){const s=[cos(ang/2),0,0,0];s[1+i]=sin(ang/2);return s}
+function viewChart(){return n===1&&rotA?left(spinQ(k,rotA),chart):chart}
+function drift(a){
+ if(n!==2||inside||Math.abs(rotA)<1e-4)return 0;
+ const ac=Math.max(-1.555,Math.min(1.555,a));
+ return -Math.tan(rotA)*Math.asinh(Math.tan(ac));
 }
 function fitChart(q){
  const a=left(chart,q);
@@ -215,16 +242,18 @@ function family(i){
    },340,m===0&&k===i);
   }
  }else{
-  const seeds=[left(chart,anchor)];
+  const vc=viewChart(),sp=n===1&&rotA?spinQ(k,rotA):null;
+  const seeds=[left(vc,anchor)];
   for(let j=0;j<7;j++){
    const a=.55*(j%3===0?.6:1)+.12,l=2*pi*j/7+.45;
-   const q=[a,0,0,0];q[1+(i+1)%3]=sqrt(1-a*a)*cos(l);q[1+(i+2)%3]=sqrt(1-a*a)*sin(l);
+   let q=[a,0,0,0];q[1+(i+1)%3]=sqrt(1-a*a)*cos(l);q[1+(i+2)%3]=sqrt(1-a*a)*sin(l);
+   if(sp)q=left(sp,q);
    seeds.push(q);
   }
   seeds.forEach((q,j)=>{
-   if(j&&Math.hypot(...[seeds[0],basis(seeds[0])[i]].map(a=>a.reduce((s,x,h)=>s+x*q[h],0)))>.9999)return;
+   if(j&&Math.hypot(...[seeds[0],rotBasis(seeds[0])[i]].map(a=>a.reduce((s,x,h)=>s+x*q[h],0)))>.9999)return;
    ribbon(x=>{
-    const p=orbit(q,i,x*2*pi),b=direction(p,basis(p)[(i+1)%3]);
+    const p=orbit(q,i,x*2*pi),b=direction(p,rotBasis(p)[(i+1)%3]);
     return [project(p),b.multiplyScalar((j===0&&k===i?.020:.0075)/(Math.max(.36,1-p[0])))];
    },180,j===0&&k===i);
   });
@@ -269,7 +298,15 @@ function diagram(a){
    const spinDeg=pole?'∞':Math.round((k?-1:1)*Math.asinh(Math.tan(a))*180/pi)+'°';
    svg+=point(X,Y-R,red)+point(X,Y+R,red)+text(126,34,'Latitude  '+(a*180/pi).toFixed(1)+'°')+text(126,58,'Frame spin  '+spinDeg,red,13)+text(126,82,pole?'No limit at pole!':'Winds → ∞ at poles',ink,11.5)+text(126,104,'Drag diagram to scrub','#6b7678',10.5);
   }else{
-   svg+=arrow(X+x,y,-19*sin(a),-19*cos(a),green)+text(126,27,'S³ radius  '+cos(a).toFixed(3))+text(126,48,'↗ Fourth direction',green)+text(126,76,'Gold at q and −q')+arrow(132,98,39,0,gold)+arrow(238,98,-39,0,gold);
+   const tilted=Math.abs(rotA)>1e-4&&!inside;
+   const pole=t===0||t===1;
+   const dDeg=pole?'∞':Math.round(drift(a)*180/pi)+'°';
+   svg+=arrow(X+x,y,-19*sin(a),-19*cos(a),green)+text(126,27,'S³ radius  '+cos(a).toFixed(3));
+   if(tilted){
+    svg+=text(126,51,'4D tilt  '+Math.round(rotA*180/pi)+'°',green,12)+text(126,75,'Spiral drift  '+dDeg,red,13)+text(126,99,pole?'Winds → ∞ at pole!':'Fibers shear across w',ink,11.5);
+   }else{
+    svg+=text(126,48,'↗ Fourth direction',green)+text(126,76,'Gold at q and −q')+arrow(132,98,39,0,gold)+arrow(238,98,-39,0,gold);
+   }
   }
  }
  $('diagram').innerHTML=svg;
@@ -280,11 +317,12 @@ function section(w,h,a,pole){
  const cx=w/2,cy=h/2,R=Math.min(w,h)*.324;
  const u=secYaw,v=secPitch;
  const screen=([x,y,z])=>[cx+R*(x*cos(u)-z*sin(u)),cy-R*(y*cos(v)-(x*sin(u)+z*cos(u))*sin(v))];
- function path(f,col,thick,opacity=1){
+ function path(f,col,thick,opacity=1,steps=100){
   let d='';
-  for(let i=0;i<=100;i++)d+=(i?'L':'M')+screen(f(i/100)).join(' ');
+  for(let i=0;i<=steps;i++)d+=(i?'L':'M')+screen(f(i/steps)).join(' ');
   return `<path d="${d}" stroke="${col}" stroke-width="${thick}" opacity="${opacity}" fill="none"/>`;
  }
+ const tilted=Math.abs(rotA)>1e-4;
  let svg=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#264b5d" stroke="#a6c1c7" stroke-width="1.3"/>`;
  for(let j=-5;j<=5;j++){
   const l=j*pi/12;
@@ -292,21 +330,39 @@ function section(w,h,a,pole){
   svg+=path(t=>[cos(l)*cos(2*pi*t),sin(2*pi*t),sin(l)*cos(2*pi*t)],'#adcbd4',1,.19);
  }
  svg+=path(t=>[cos(a)*cos(2*pi*t),sin(a),cos(a)*sin(2*pi*t)],'#fff4d7',2.2);
- svg+=path(t=>[cos(2*pi*t),sin(2*pi*t),0],colors[3],3.2);
+ if(!tilted){
+  svg+=path(t=>[cos(2*pi*t),sin(2*pi*t),0],colors[3],3.2);
+ }else{
+  for(const b0 of [0,pi]){
+   svg+=path(s=>{
+    const lat=(s-.5)*3.06,ph=b0-Math.tan(rotA)*Math.asinh(Math.tan(lat));
+    return [cos(lat)*cos(ph),sin(lat),cos(lat)*sin(ph)];
+   },colors[3],2.8,.95,240);
+  }
+ }
  const [npx,npy]=screen([0,1,0]),[spx,spy]=screen([0,-1,0]);
  svg+=`<text x="${npx}" y="${npy-12}" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="600" fill="#9fffe0" stroke="#102532" stroke-width="3" paint-order="stroke">North pole</text>`;
  svg+=`<text x="${spx}" y="${spy+18}" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="600" fill="#9fffe0" stroke="#102532" stroke-width="3" paint-order="stroke">South pole</text>`;
+ const dA=tilted&&!pole?-Math.tan(rotA)*Math.asinh(Math.tan(Math.max(-1.555,Math.min(1.555,a)))):0;
  for(const b of [-1,1]){
-  const [x,y]=screen([b*cos(a),sin(a),0]),[px,py]=screen([0,b,0]);
-  const theta=Math.atan2(b*cos(u)*sin(v),-b*sin(u))*180/pi;
-  svg+=`<circle cx="${px}" cy="${py}" r="5" fill="#59eac2"/><g transform="translate(${x},${y}) rotate(${theta}) scale(${Math.min(1.38,R/125)})"><path d="M0 -3 H46 V-8 L61 0 46 8 V3 H0Z" fill="#ffd472" stroke="#132735" stroke-width="1.6"/></g>`;
+  const ph=(b>0?0:pi)+dA;
+  const P=[cos(a)*cos(ph),sin(a),cos(a)*sin(ph)];
+  const [x,y]=screen(P),[px,py]=screen([0,b,0]);
+  const ePhi=[-sin(ph),0,cos(ph)],eAlp=[-sin(a)*cos(ph),cos(a),-sin(a)*sin(ph)];
+  const gVec=[cos(rotA)*ePhi[0]+sin(rotA)*eAlp[0],cos(rotA)*ePhi[1]+sin(rotA)*eAlp[1],cos(rotA)*ePhi[2]+sin(rotA)*eAlp[2]];
+  const [x2,y2]=screen([P[0]+.02*gVec[0],P[1]+.02*gVec[1],P[2]+.02*gVec[2]]);
+  const theta=Math.atan2(y2-y,x2-x)*180/pi;
+  svg+=`<circle cx="${px}" cy="${py}" r="5" fill="#59eac2"/>`;
+  if(!pole||!tilted)svg+=`<g transform="translate(${x},${y}) rotate(${theta}) scale(${Math.min(1.38,R/125)})"><path d="M0 -3 H46 V-8 L61 0 46 8 V3 H0Z" fill="#ffd472" stroke="#132735" stroke-width="1.6"/></g>`;
  }
  for(const b of [-1,1]){
-  const [x,y]=screen([b*cos(a),sin(a),0]);
+  const ph=(b>0?0:pi)+dA;
+  const [x,y]=screen([cos(a)*cos(ph),sin(a),cos(a)*sin(ph)]);
   svg+=`<circle cx="${x}" cy="${y}" r="6" fill="#fffdf4" stroke="#182e36" stroke-width="2"/>`;
-  if(!pole)svg+=`<text x="${x+(b>0?12:-12)}" y="${y-10}" text-anchor="${b>0?'start':'end'}" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#fff7dc" stroke="#102532" stroke-width="3" paint-order="stroke">${b>0?'+q (+qi)':'−q (−qi)'}</text>`;
+  if(!pole)svg+=`<text x="${x+(b>0?12:-12)}" y="${y-10}" text-anchor="${b>0?'start':'end'}" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#fff7dc" stroke="#102532" stroke-width="3" paint-order="stroke">${b>0?'+q':'−q'}</text>`;
  }
- svg+=`<text x="${cx}" y="${cy+R+26}" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="600" fill="#fff4dd">${pole?'Collision at one pole: +qi and −qi disagree!':'Two green paths · S³ slice r = '+cos(a).toFixed(2)+' · Drag to orbit'}</text>`;
+ const footerText=pole?(tilted?'4D tilt trades collision for infinite S²-style spiraling!':'Collision at one pole: +qi and −qi disagree!'):(tilted?'4D tilt '+Math.round(rotA*180/pi)+'° bends meridians into spirals · S³ r = '+cos(a).toFixed(2):'Two green paths · S³ slice r = '+cos(a).toFixed(2)+' · Drag to orbit');
+ svg+=`<text x="${cx}" y="${cy+R+26}" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="600" fill="#fff4dd">${footerText}</text>`;
  return svg;
 }
 function meridian(w,h,a,pole){
@@ -353,18 +409,29 @@ function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){r.setPixelRatio(d);r.setSize(w,h,false)}
  const pole=n!==1&&(t===0||t===1),a=n===1?2*pi*t:pi*(t-.5),pin=n===2&&!roads&&$('pin').checked,scale=n===2&&!pin?cos(a):1;
- const u=pole?0:Math.asinh(Math.tan(a)),l=longitude+(k?-u:u),q=left(chart,n===1?track():frozen);
+ const u=pole?0:Math.asinh(Math.tan(a)),l=longitude+(k?-u:u),dPhi=pole?0:drift(a);
+ const qBase=n===1?track():n===2&&!inside?orbit(frozen,k,dPhi):frozen;
+ const vc=viewChart(),q=left(vc,qBase);
  const p=!n?globe(u,l).multiplyScalar(1.068):project(q).multiplyScalar(scale);
- const dirs=!n?[0,1].map(i=>tangent(u,l,i)):basis(q).map(b=>direction(q,b));
+ const dirs=!n?[0,1].map(i=>tangent(u,l,i)):rotBasis(q).map(b=>direction(q,b));
  weave.scale.setScalar(scale);weave.visible=!pole||!n||pin;
- // Update live traced progress trail on S³ / S⁴-within-slice
+ // Update live traced progress trail on S³ / S⁴-within-slice / S⁴-tilted spiral drift
  const activeLap=n===1?t:inside?lap:0;
- trailLine.visible=(n===1||inside)&&!roads&&activeLap>.002&&(!pole||pin);
+ const s4Spiral=n===2&&!inside&&!roads&&!pole&&Math.abs(dPhi)>.01;
+ trailLine.visible=((n===1||inside)&&!roads&&activeLap>.002&&(!pole||pin))||s4Spiral;
  if(trailLine.visible){
   const Ntr=120;
-  for(let i=0;i<=Ntr;i++){
-   const pt=project(left(chart,orbit(anchor,k,2*pi*activeLap*(i/Ntr)))).multiplyScalar(scale);
-   trailPts[3*i]=pt.x;trailPts[3*i+1]=pt.y;trailPts[3*i+2]=pt.z;
+  if(s4Spiral){
+   const span=Math.sign(dPhi)*Math.min(Math.abs(dPhi),2*pi),start=dPhi-span;
+   for(let i=0;i<=Ntr;i++){
+    const pt=project(left(vc,orbit(frozen,k,start+span*(i/Ntr)))).multiplyScalar(scale);
+    trailPts[3*i]=pt.x;trailPts[3*i+1]=pt.y;trailPts[3*i+2]=pt.z;
+   }
+  }else{
+   for(let i=0;i<=Ntr;i++){
+    const pt=project(left(vc,orbit(anchor,k,2*pi*activeLap*(i/Ntr)))).multiplyScalar(scale);
+    trailPts[3*i]=pt.x;trailPts[3*i+1]=pt.y;trailPts[3*i+2]=pt.z;
+   }
   }
   trailGeo.attributes.position.needsUpdate=true;
  }
@@ -398,12 +465,15 @@ function draw(){
  r.render(world,cam);
  let glyph='';
  if(cursor.visible&&$('frame').checked){
-  const c=p.clone().project(cam),x=(1+c.x)*w/2,y=(1-c.y)*h/2;
-  dirs.forEach((dir,i)=>{
-   const delta=dir.clone().applyQuaternion(cam.quaternion.clone().invert()),u=delta.x,v=-delta.y,L=Math.min(65,w*.143,h*.135);
-   const len=Math.hypot(u,v)*L;
-   glyph+=`<g transform="translate(${x},${y}) rotate(${Math.atan2(v,u)*180/pi})" fill="${colors[i]}" stroke="#132735" stroke-width="1.8" stroke-linejoin="round"><path d="M0 -2 H${Math.max(0,len-11)} v-4 L${len} 0 L${Math.max(0,len-11)} 6 v-4 H0Z"/></g>`;
-  });
+  const c=p.clone().project(cam),x=(1+c.x)*w/2,y=(1-c.y)*h/2,L=Math.min(65,w*.143,h*.135);
+  const drawArrow=(dir,col,mag=1)=>{
+   const delta=dir.clone().applyQuaternion(cam.quaternion.clone().invert()),u=delta.x,v=-delta.y;
+   const len=Math.hypot(u,v)*L*mag;
+   if(len<2)return;
+   glyph+=`<g transform="translate(${x},${y}) rotate(${Math.atan2(v,u)*180/pi})" fill="${col}" stroke="#132735" stroke-width="1.8" stroke-linejoin="round"><path d="M0 -2 H${Math.max(0,len-11)} v-4 L${len} 0 L${Math.max(0,len-11)} 6 v-4 H0Z"/></g>`;
+  };
+  dirs.forEach((dir,i)=>drawArrow(dir,colors[i],n===2&&!inside&&i===k?Math.abs(cos(rotA)):1));
+  if(n===2&&!inside&&Math.abs(rotA)>1e-4)drawArrow(dirs[k].clone().multiplyScalar(-Math.sign(sin(rotA))),colors[3],Math.abs(sin(rotA)));
   glyph+=`<circle cx="${x}" cy="${y}" r="6" fill="white" stroke="#132735" stroke-width="2"/>`;
  }
  if(n===2)$('within').textContent=pole?'Inside equator':'Inside slice';
@@ -421,10 +491,10 @@ function draw(){
  if(inside){$('axis').value=Math.round(1000*lap);$('pos').value=Math.round(360*lap)+'°'}
  $('play').textContent=raf?'Pause':(inside?lap:t)===1?'Replay':'Play';
  $('read').textContent=pole?(n?'The whole slice has collapsed. The point remains, but there is no unique frame here.':'The bead has reached a pole. The spiral winds infinitely often on approach. No direction survives the limit.'):n===2?'The dark chord stands for a whole S³. Its two marked points carry opposite gold arrows, even as they approach the same pole.':n===1?(far?'The camera follows the bead as projection carries it beyond the original view.':t===1?'Back at the starting point. Pick another color to take a different circle.':'The white bead follows '+keys[k].toLowerCase()+'. Its three arrows show the local frame.'):cursor.visible?'The bead carries two tangent arrows. Drag to see how the ribbons meet at each rivet.':'The bead is on the far side. Drag the globe to find it or press Reset view.';
- if(green)$('read').textContent=pole?'The slice is a point. The green path records how you got here. Scrub back to recover the weave.':'The white bead stays on the same thread of the weave. Solid green runs from the south pole to the bead. Dots continue north.';
- if(green&&pin)$('read').textContent=pole?'The actual slice is one point. The faded weave is the magnified limit as you approach it. Compare two paths to see why the frame fails here.':'The bead stays at the same place in a magnified slice. The green ring shrinks with the true radius. Turn off Keep weave in view to see the slice shrink too.';
+ if(green)$('read').textContent=pole?'The slice is a point. The green path records how you got here. Scrub back to recover the weave.':Math.abs(rotA)>1e-4?'4D tilt mixes '+keys[k].toLowerCase()+' with the 4th direction: as w moves, the bead spirals along its Hopf fiber (winding → ∞ at the poles) and the green arrow tilts into the slice.':'The white bead stays on the same thread of the weave. Solid green runs from the south pole to the bead. Dots continue north.';
+ if(green&&pin)$('read').textContent=pole?'The actual slice is one point. The faded weave is the magnified limit as you approach it. Compare two paths to see why the frame fails here.':Math.abs(rotA)>1e-4?'With 4D tilt active, moving north shears the bead around the '+keys[k].toLowerCase()+' fiber at rate −tan(θ)/cos(α). Try Compare two paths to see the meridians bend into spirals.':'The bead stays at the same place in a magnified slice. The green ring shrinks with the true radius. Turn off Keep weave in view to see the slice shrink too.';
  if(inside)$('read').textContent='You are moving along the '+keys[k].toLowerCase()+' circle. The slice height stays fixed as you play. Switch to Across slices to take this point north.';
- if(roads)$('read').textContent=pole?'These are the two limiting arrows. No single gold direction agrees with both.':'This great S² inside S⁴ contains both green paths and their gold arrows. The ivory circle cuts the current S³ slice. Scrub toward either pole.';
+ if(roads)$('read').textContent=pole?(Math.abs(rotA)>1e-4?'Tilting in 4D only trades the head-on pole collision for an infinite S²-style spiral—no 4D rotation can remove the pole obstruction.':'These are the two limiting arrows. No single gold direction agrees with both.'):Math.abs(rotA)>1e-4?'The 4D tilt bends both green meridians into antipodal spirals on this S² section, just like S² in Chapter 1. Scrub toward a pole to watch them wind infinitely.':'This great S² inside S⁴ contains both green paths and their gold arrows. The ivory circle cuts the current S³ slice. Scrub toward either pole or adjust 4D tilt.';
  diagram(a);
 }
 function set(v){cancelAnimationFrame(raf);raf=0;t=v;draw()}
@@ -467,6 +537,16 @@ function mode(within){
 $('across').onclick=()=>{mode(false);set(t)};
 $('within').onclick=()=>{if(t===0||t===1){t=.5}mode(true);set(t)};
 $('height').oninput=e=>{const v=e.target.value/1000;if(!v||v===1)mode(false);set(v)};
+function syncRotUI(){
+ $('rot4').hidden=!n;
+ if(!n)return;
+ const aMax=n===1?180:75;
+ $('rotA').min=-aMax;$('rotA').max=aMax;
+ $('rotAlabel').textContent=n===1?'4D spin':'4D tilt (w)';
+ $('rotA').value=Math.round(rotA*180/pi);$('rotAval').value=$('rotA').value+'°';
+ $('rotB').value=Math.round(rotB*180/pi);$('rotBval').value=$('rotB').value+'°';
+ $('rotB').parentElement.style.display=roads?'none':'';
+}
 function showRoads(on){
  roads=on;
  $('roads').textContent=roads?'Back to the woven slice':'Compare two paths to the pole';
@@ -475,15 +555,21 @@ function showRoads(on){
  $('glyph').classList.toggle('orbitable',on);
  $('hint').textContent=on?'Drag to orbit S² section · Scrub slider':'Drag to orbit · Scroll or pinch to zoom';
  $('mark').textContent=on?'S² section inside S⁴':words[n][2];
+ syncRotUI();
 }
 $('roads').onclick=()=>{showRoads(!roads);mode(false);set(t)};
+$('rotA').oninput=e=>{rotA=+e.target.value*pi/180;$('rotAval').value=e.target.value+'°';if(n===1)build();draw()};
+$('rotB').oninput=e=>{rotB=+e.target.value*pi/180;$('rotBval').value=e.target.value+'°';build();draw()};
+$('rotZero').onclick=()=>{rotA=0;rotB=0;syncRotUI();build();draw()};
 function open(i,syncHash=true){
  showRoads(false);$('roads').hidden=i!==2;
  const back=n===2&&i===1,carry=n===1&&i===2;
  if(carry){frozen=track();lap=t}
  else if(back){t=lap}
  else{chart=[1,0,0,0];lap=0;frozen=anchor=root;k=0;longitude=0;$('solo').checked=false}
+ rotA=0;rotB=0;
  n=i;t=back?lap:n===1?0:.5;
+ syncRotUI();
  if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4'][n];if(location.hash!==h)history.replaceState(null,'',h)}
  const [title,caption,mark,label,jump,next,taskTitle,task,math,explain,eq]=words[n];
  document.querySelector('h2').textContent=title;
