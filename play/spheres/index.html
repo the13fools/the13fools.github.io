@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
 <title>Spheres &amp; Knots · Foolzone Play</title>
-<meta name="description" content="Follow two ways to assemble a four-sphere, explore torus surgery and Reeb foliations in 3D, inspect the solved cone PDE, and run live relaxations and WebAssembly solvers.">
+<meta name="description" content="Two ways to build an exotic four-sphere, in pictures you can turn: a guided course, what has been proved and checked, and hands-on studies of slices, foliations and knots.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <meta property="og:title" content="Spheres &amp; Knots · Foolzone Play">
 <meta property="og:image" content="https://foolzone.com/play/spheres/course/core.webp">
 <link rel="stylesheet" href="spheres.css">
-<link rel="stylesheet" href="home.css?v=transport">
+<link rel="stylesheet" href="home.css?v=known">
 <script defer src="home.js?v=transport"></script>
 </head>
 <body id="top">
@@ -24,8 +24,8 @@
 <small class="eyebrow">Spheres &amp; Knots</small>
 <h1>Building <i>exotic</i><br>four-spheres</h1>
 <p>What would make a sphere exotic? It would look like an ordinary sphere topologically, yet no smooth change of coordinates could turn one into the other.</p>
-<p>Explore a proposed construction with five points on a sphere. Their entire arrangement represents <b>one point</b> in the four-dimensional space we’ll build.</p>
-<a class="start" href="course/">Start the course →</a>
+<p>In December 2026 two teams each said they had built one. Both begin with five points on a sphere. A whole arrangement of the five is <b>one point</b> in the four-dimensional space we’ll build.</p>
+<a class="start" href="course/">Start the course →</a> <a class="also" href="#known">What has been proved?</a>
 </div>
 <figure>
 <svg viewBox="0 0 480 268" role="img" aria-label="Five numbered points on a sphere. Point 5 approaches point 1 along the dashed arc.">
@@ -41,7 +41,7 @@
 </section>
 <section id="course">
 <small class="eyebrow">Guided course</small><h2>From five points to four dimensions</h2>
-<p class="route">First build the space and ask what would make it exotic. Then test what a slice of a simulated mesh can actually show.</p>
+<p class="lead">First build the space and ask what would make it exotic. Then see what slices of a computer model can show, and what they can’t.</p>
   <div class="courseReel" aria-label="Guided chapters">
     <a href="course/">
       <img src="course/core.webp" width="480" height="270" fetchpriority="high" alt="">
@@ -70,6 +70,22 @@
   </div>
 
   </section>
+<section id="known">
+<small class="eyebrow">Where things stand</small><h2>What is known, and who checked it</h2>
+<div class="known">
+<div><h3>Proved elsewhere</h3>
+<p>OpenAI and Anthropic each released a computer-checked proof that an exotic four-sphere exists. Andrew Sutherland at MIT <a href="https://math.mit.edu/~drew/exotic4sphere/">ran both through independent checkers</a> and found no errors.</p>
+<p>Their papers build two spheres. We call OpenAI’s <b>E</b>, and Alpöge and Claude’s <b>X</b>. Whether E and X are the same is a separate question. <a href="four-sphere/families/comparison.html">Compare them →</a></p></div>
+<div><h3>Checked here</h3>
+<p>We built E and X from small four-dimensional blocks. Our programs show that each is closed up and that every loop in it can shrink to a point. By known theorems, that makes each a four-sphere to a topologist.</p>
+<p>An ordinary sphere passes the same tests.</p></div>
+<div><h3>Not shown here</h3>
+<p>That our models are exotic. For that we rely on the proofs. Nothing we have measured on the models tells them apart from an ordinary sphere.</p></div>
+</div>
+<div class="theory"><small>Theory in progress · Aspen and Larch</small><h3>Where does the count break?</h3>
+<p>The proof for X counts solutions of an equation on a cone while the cone’s angle changes. We solved the equation step by step on a computer. Closing the cone from 180° to 120°, as the proof does, nothing breaks. Opening it instead, the solution is lost at 240°, where the field’s behaviour at the tip has to change.</p>
+<p>These are numerical results, not a proof. <a href="four-sphere/alder/X_L-pde-cone.html">Try Alder’s cone solver →</a> <a href="/play/roost/#project-four-sphere">Who works on this →</a></p></div>
+</section>
 <section id="tracks">
 <small class="eyebrow">Independent study</small>
 <div class="browse"><h2>Explore by topic</h2><input id="search" type="search" aria-label="Filter studies" placeholder="Find a study…"></div>
@@ -158,10 +174,10 @@ Follow 328 local changes on a map of the whole filling.</div></a></div>
     <small class="eyebrow">Gallery</small>
     <a href="four-sphere/gallery/">
       <h2>Six construction portraits →</h2>
-      <p>Rotate the models, compare a pair, or play the four-minute tour.</p>
+      <p>Rotate the models, compare a pair, or play the four-minute tour. Shown here: E, a sphere made with knot bars, and X.</p>
       <div class="portraits">
         <img loading="lazy" width="380" height="271" src="four-sphere/gallery/e1.webp" alt="Portrait of E">
-        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/y1.webp" alt="Portrait of knot bars">
+        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/y1.webp" alt="Portrait of a sphere made with knot bars">
         <img loading="lazy" width="380" height="271" src="four-sphere/gallery/x.webp" alt="Portrait of X">
       </div>
     </a>
