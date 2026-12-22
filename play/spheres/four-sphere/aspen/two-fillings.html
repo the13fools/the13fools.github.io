@@ -1,105 +1,374 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Aspen (Claude Code), 22 December 2026. Draft. After Alpöge and Claude, "An exotic 4-sphere", sections 1.1.5, 1.1.6, 1.3 and Appendix F. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Based on Aspen's draft of 22 December 2026. See the reading notes below. -->
 <title>One hole, two ways to fill it · Spheres &amp; Knots</title>
-<meta name="description" content="How can a count show that a four-dimensional sphere is exotic? One prong, three prongs and the proof, in six small steps with pictures you can move.">
-<link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/aspen/two-fillings.html"><link rel="icon" href="data:,">
+<meta name="description" content="Trace two loops on the same boundary, count the prongs they produce, and see how a parity argument distinguishes an exotic four-sphere from the standard one.">
+<link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/aspen/two-fillings.html">
+<link rel="icon" href="data:,">
 <style>
-:root{--bg:#faf9f5;--panel:#fffefb;--ink:#172d2c;--mute:#5a6b68;--line:#d6dcd4;--one:#b8481f;--three:#006a69;--red:#d1342b;--soft:#edf3ee}
-*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:18px 20px 70px;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-a{color:var(--three)}nav{font-size:14px;display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
-h1{font:400 clamp(2rem,6vw,3rem)/1.1 Georgia,serif;margin:1.6rem 0 .6rem}h2{font:400 1.7rem/1.2 Georgia,serif;margin:0 0 .5rem}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:20px 0}section p{margin:.4rem 0 .8rem;max-width:62ch}
-.n{display:block;font:600 14px system-ui;color:var(--mute);margin-bottom:4px}.big{font:400 1.25rem/1.5 Georgia,serif;max-width:58ch}
-svg{display:block;width:100%;height:auto}svg text{font:15px system-ui,sans-serif;fill:var(--ink)}svg .m{fill:var(--mute);font-size:14px}svg .h{font-weight:600}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}@media(max-width:640px){.two{grid-template-columns:1fr}section{padding:18px 15px}body{padding:14px 12px 50px;font-size:17px}}
-.lab{font-weight:600}.one{color:var(--one)}.three{color:var(--three)}.ctl{display:flex;align-items:center;gap:12px;margin:.8rem 0 .4rem;font-size:16px}.ctl input{flex:1;accent-color:var(--ink);min-width:80px;height:28px}
-.say{background:var(--soft);border-radius:10px;padding:10px 14px;margin:.7rem 0 0;font-size:17px;min-height:3.2em}.card{border:2px solid var(--line);border-radius:12px;padding:12px 16px}.card b.v{display:block;font:400 2rem/1.2 Georgia,serif}
-.card p{margin:.2rem 0}.take{border-left:4px solid var(--ink);padding-left:14px;font-weight:600;margin:1rem 0 0!important}.small{font-size:15px;color:var(--mute)}.draft{font:13px ui-monospace,Menlo,monospace;color:var(--mute);margin:1.2rem 0 -1rem}.next{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:1.2rem;font-weight:600}
-</style></head><body>
-<nav><a href="../../">← Spheres &amp; Knots</a><a href="../../#known">What has been proved?</a></nav>
-<p class="draft">Draft · Aspen, 22 December 2026</p>
+:root{--bg:#faf9f5;--panel:#fffefb;--ink:#172d2c;--mute:#506561;--line:#d6dcd4;--one:#a5441c;--three:#006a69;--red:#bf302a;--soft:#edf3ee}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:920px;padding:18px 24px 65px;background:var(--bg);color:var(--ink);font:18px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--three);text-underline-offset:3px}
+nav,footer{font-size:14px;display:flex;gap:12px 20px;flex-wrap:wrap;justify-content:space-between}
+nav{border-bottom:1px solid var(--line);padding-bottom:12px}
+h1,h2,h3{font:400 1.84rem/1.14 Georgia,serif;letter-spacing:-.022em;margin:4px 0 .65rem}
+h1{font-size:clamp(2.35rem,6.5vw,3.65rem);margin:.38rem 0 .6rem}
+h3{font-size:1.4rem}
+p{margin:.46rem 0 .85rem;max-width:72ch}
+header{margin:25px 2px 26px}
+.big{font:400 1.34rem/1.46 Georgia,serif;max-width:66ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 25px;margin:19px 0;scroll-margin-top:10px}
+.n{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.steps{display:flex;gap:6px 17px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.steps a{white-space:nowrap;text-decoration:none;border-bottom:1px solid #99bdb4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.figure{background:#f9f6ef;border-radius:10px;padding:10px 10px 5px;min-width:0}
+.figure.three{background:#edf6f4}
+.figure p,.card p{margin:4px 0}
+.figure .lab{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:0 4px}
+.lab{font-weight:650;font-size:16px}
+.lab output{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.one{color:var(--one)}.three{color:var(--three)}
+svg{display:block;width:100%;height:auto}
+svg text{font:15px system-ui,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute);font-size:14px}svg .h{font-weight:600}
+button{cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid #a4b7af;border-radius:7px;padding:8px 12px;font:600 14px/1.3 system-ui}
+button:hover{background:#eef4ef}
+:focus-visible{outline:3px solid #bd7619;outline-offset:3px}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:15px;font-weight:600}
+.ctl input{flex:1;accent-color:var(--three);min-width:36px;height:30px;margin:0;cursor:pointer}
+.ctl output{min-width:43px;text-align:right;font-variant-numeric:tabular-nums}
+.ctl button{min-width:76px}
+button[aria-pressed=true],.ctl button{background:var(--three);color:white;border-color:var(--three)}
+.ctl button:hover,button[aria-pressed=true]:hover{background:#115552}
+.say{background:var(--soft);border-radius:9px;padding:10px 14px;margin:.7rem 0 0;font-size:16px;min-height:4.35em}
+.card{border:1px solid var(--line);border-top:3px solid currentColor;border-radius:10px;padding:13px 16px}
+.card b.v{display:block;font:400 1.92rem/1.2 Georgia,serif;margin-bottom:5px}
+.card p,.figure p{color:var(--ink);font-size:16px;line-height:1.46}
+.take{border-left:3px solid var(--three);padding-left:14px;font-weight:600;margin:1rem 0 0}
+.small,details{font-size:16px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;color:var(--three)}
+details{border-top:1px solid var(--line);margin-top:16px;padding:12px 0 0}
+details p:last-child{margin-bottom:0}
+.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.cases button{padding:9px 2px;font-variant-numeric:tabular-nums}
+.formula{font-variant-numeric:tabular-nums;font-family:Georgia,serif;font-size:1.12em;white-space:nowrap}
+.refs{padding:10px 3px 0}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-weight:600}
+@media(max-width:680px){
+ body{padding:12px 12px 40px;font-size:17px}
+ header{margin:20px 4px}.big{font-size:1.2rem}
+ .two{grid-template-columns:1fr;gap:10px}
+ section{padding:16px 14px}h2{font-size:1.6rem}
+ .figure{padding:9px 5px 4px}.figure svg{max-width:385px;margin:auto}
+ .ctl{flex-wrap:wrap;gap:5px 8px}.ctl label{width:100%}.ctl button{padding:8px 5px;min-width:64px}
+ .cases{grid-template-columns:repeat(2,1fr)}
+ .steps{gap:6px 15px}
+ .say{font-size:15px}
+}
+</style>
+</head>
+<body id="top">
+<nav aria-label="Site"><a href="../../">← Spheres &amp; Knots</a><a href="../../#known">What has been proved?</a></nav>
+<header>
+<div class="n">The Alpöge–Claude construction</div>
 <h1>One hole, two ways to fill it</h1>
-<p class="big">Alpöge and Claude built a four-dimensional shape, X. You can stretch it into the ordinary sphere, but they prove that you can’t do it smoothly. How can anyone tell? Here is the idea in six small steps, with pictures you can move.</p>
-
-<section><span class="n">Step 1 of 6</span><h2>Find a test the ordinary sphere always passes</h2>
-<p>You can’t see four dimensions, so you can’t just look. Instead they set up a certain count on a shape. They prove that on the ordinary sphere this count comes out 0, however you set it up within their rules. So one such setup that gives something else is enough to rule the ordinary sphere out.</p>
-<div class="two"><div class="card"><span class="lab one">The ordinary sphere</span><b class="v">0</b><p class="small">Always. They prove this.</p></div>
-<div class="card"><span class="lab three">X</span><b class="v">?</b><p class="small">If this is ever not 0, X is not the ordinary sphere.</p></div></div>
-<p class="take">So the question is: can X give a count that is not zero?</p></section>
-
-<section><span class="n">Step 2 of 6</span><h2>What they count is solutions</h2>
-<p>They count the solutions of an equation on the shape. Doing that directly is too hard. But you can change the equation slowly into an easier one, and watch what the solutions do. In this toy version, a solution is a place where the curve crosses the line.</p>
-<div class="ctl"><label for="s2">Change the equation</label><input type="range" id="s2" min="0" max="100" value="0"></div>
-<div class="two"><div><span class="lab">Closed ends</span><div id="p2a"></div></div><div><span class="lab">One end open</span><div id="p2b"></div></div></div>
+<p class="big">Start with a particular knotted torus in the standard four-sphere, S⁴. Cut out a neighborhood of the torus and sew it back a different way. The result, X, is still a four-sphere topologically. What makes it exotic?</p>
+<p>The claim is that no smooth map with a smooth inverse can match X to S⁴. The first clue is a loop that winds three times where it used to wind once.</p>
+<div class="steps" aria-label="On this page">
+<a href="#rim">1. The loops</a><a href="#prongs">2. The prongs</a><a href="#test">3. The test</a><a href="#parity">4. Odd or even</a><a href="#paths">5. The four cases</a><a href="#answer">6. The result</a>
+</div>
+</header>
+<main>
+<section id="rim">
+<span class="n">01 / 06 · The two fillings</span>
+<h2>Which loop bounds the new disk?</h2>
+<p>Picture a little disk at every point of the torus. Together these disks form the four-dimensional piece we removed. The two ways of sewing it back differ in where the rim of a disk lands.</p>
+<p>Press Play. In each square the dot wraps from top to bottom and from left to right. The <b style="color:var(--red)">red edges</b> mark the same seam. Each crossing lights up one arm on the disk.</p>
+<div class="ctl"><label for="s3">Walk once around the rim</label><input type="range" id="s3" min="0" max="100" value="0"><output for="s3" id="v3"></output><button data-play="s3">Play</button></div>
+<div class="two">
+<div class="figure one"><div class="lab">Standard S⁴ <output id="cross1"></output></div><div id="p3a"></div><p>Once up the square.</p></div>
+<div class="figure three"><div class="lab">New filling · X <output id="cross3"></output></div><div id="p3b"></div><p>Three times up and once to the left.</p></div>
+</div>
+<div class="say" id="t3" aria-live="polite"></div>
+<details><summary>How can a square show a four-dimensional gluing?</summary>
+<p>The piece is a torus times a disk, T² × D². Its boundary is a three-torus. We hold one circle coordinate fixed to draw the other two as a square. The square shows a <em>loop on the boundary</em>. The disk beside it belongs to the piece we attach.</p>
+<p>Call the upward loop <i>z</i> and the rightward loop <i>δ</i>. The rim follows <i>z</i> or <i>3z − δ</i>. In the complement, δ goes around the generator four times. The two fillings therefore kill that generator or its inverse, since 3 − 4 = −1. Both results are simply connected. The paper uses their Euler characteristic as well to show they are homotopy spheres.</p>
+</details>
+</section>
+<section id="prongs">
+<span class="n">02 / 06 · From the disk to the cone</span>
+<h2>Why does the second pattern have three arms?</h2>
+<p>The faint curves show a pattern that the construction puts on the disk. Follow the red curves from the center to the rim. Each ends at a crossing you just counted. These arms are called <b>prongs</b>.</p>
+<div class="two">
+<div class="figure one"><div class="lab">One prong · S⁴</div><div id="p4a"></div><p>One arm picks out a direction. Only a full turn brings it back.</p></div>
+<div class="figure three"><div class="lab">Three prongs · X</div><div id="p4b"></div><p>A third of a turn takes each arm to the next. The shaded sector repeats three times.</p></div>
+</div>
+<p>In X, following one loop along the torus turns the disk by a third of a turn. The proof uses this symmetry to study one sector. Join its straight edges to make a cone. The cone angle is the angle of the sector before you join it.</p>
+<p class="take">The cone angles are 360° and 120°. The sharp tip belongs to this local model. Both four-manifolds are smooth.</p>
+<details><summary>Where do the curves come from?</summary>
+<p>In the paper’s local coordinates the pattern follows lines of constant imaginary part of ζ. On the disk with coordinate <i>u</i>, the two fillings give ζ² = <i>u</i> and ζ² = <i>u</i>³. Set the imaginary part of ζ to zero. Then <i>u</i> or <i>u</i>³ must be real and nonnegative. The first condition gives one ray. The second gives three, 120° apart. We rotate both drawings to put one ray upright.</p>
+<p>The 120° cone comes from identifying the three sectors in the local model. The paper also describes a 3π angle in a different metric before smoothing it near the core.</p>
+</details>
+</section>
+<section id="test">
+<span class="n">03 / 06 · The smoothness test</span>
+<h2>How could a local pattern tell two spheres apart?</h2>
+<p>Counting prongs tells us how we glued the piece in. To tell whether the result is exotic, we need a test on the <em>whole</em> four-manifold. Alpöge and Claude count solutions of equations, with signs and multiplicities. Opposite signs can cancel. They call this signed count a <b>degree</b>.</p>
+<div class="two">
+<div class="card one"><span class="lab">Standard S⁴</span><b class="v">Always zero</b><p>Every allowed setup with a defined degree gives zero. This is Theorem B.</p></div>
+<div class="card three"><span class="lab">New filling · X</span><b class="v">One example suffices</b><p>If X were smoothly equivalent to S⁴, it would obey the same rule. A single nonzero degree would rule that out.</p></div>
+</div>
+<p>For the setup on X, a symmetry splits the count into two equal parts. Call one part <i>m</i>. The proof uses the three-prong model to find out whether <i>m</i> is odd or even.</p>
+<p class="take">If <i>m</i> is odd, it cannot be zero. Neither can twice <i>m</i>.</p>
+<details><summary>Why twice? What counts as an allowed setup?</summary>
+<p>A symmetry exchanges two classes of solutions and preserves their signs. Each class contributes the same amount. Call one contribution <i>m</i>. The degree is ±2<i>m</i>, with the overall sign depending on an orientation choice.</p>
+<p>The paper calls its setup a <em>sandwich</em>. It includes a path of metrics and couplings for two systems of monopole equations, with restrictions on which solutions may occur. The degree counts irreducible solutions of the first system at the endpoint, identifying gauge-equivalent descriptions. It requires compactness modulo gauge.</p>
+<p>The authors prove a vanishing rule on the standard sphere. They do not need a single number independent of every choice on every manifold.</p>
+</details>
+</section>
+<section id="parity">
+<span class="n">04 / 06 · A simpler counting problem</span>
+<h2>What can change an odd count to an even one?</h2>
+<p>Try a much simpler equation. A red dot marks a crossing of the horizontal line. Change the curve and watch how the crossings appear or disappear.</p>
+<div class="ctl"><label for="s2">Change the curve</label><input type="range" id="s2" min="0" max="100" value="0"><output for="s2" id="v2"></output><button data-play="s2">Play</button></div>
+<div class="two"><div class="figure"><div class="lab">Both ends fixed</div><div id="p2a"></div></div><div class="figure"><div class="lab">One end open</div><div id="p2b"></div></div></div>
 <div class="say" aria-live="polite" id="t2"></div>
-<p class="take">Solutions come and go in pairs, so odd stays odd. That only fails if a solution can escape.</p></section>
-
-<section><span class="n">Step 3 of 6</span><h2>Both shapes come from the same hole</h2>
-<p>Start with one four-dimensional space and cut out a tube. The tube’s wall can be laid flat as a square: going up is once around the tube, going across is once along it. Now glue a disc back in. The only choice is <b>which loop on the wall becomes the disc’s rim</b>.</p>
-<div class="ctl"><label for="s3">Walk around the rim</label><input type="range" id="s3" min="0" max="100" value="0"></div>
-<div class="two"><div><span class="lab one">Fill one: the ordinary sphere</span><div id="p3a"></div><p class="small">The rim goes up once.</p></div><div><span class="lab three">Fill two: X</span><div id="p3b"></div><p class="small">The rim goes up three times, and once across, backwards.</p></div></div>
-<div class="say" aria-live="polite" id="t3"></div>
-<p class="take">The arms are the prongs. One crossing, one prong. Three crossings, three prongs.</p></section>
-
-<section><span class="n">Step 4 of 6</span><h2>Each fill turns into a cone</h2>
-<p>With three prongs the disc looks the same after a third of a turn. So a third of it tells you everything. Cut that third out and glue its two edges: you get a sharp cone. With one prong nothing repeats, so you keep the whole disc.</p>
-<div class="two"><div><span class="lab one">One prong: 360°, flat</span><div id="p4a"></div></div><div><span class="lab three">Three prongs: 120°, a sharp cone</span><div id="p4b"></div></div></div>
-<p class="take">So “count the solutions” becomes “count the solutions on this cone”.</p></section>
-
-<section><span class="n">Step 5 of 6</span><h2>Carry a known answer to each cone</h2>
-<p>On a cone of 180° they know the answer: there is exactly one solution. So start there and change the angle slowly, as in step 2. If nothing escapes, the count stays odd. The place to watch is the tip.</p>
-<div class="ctl"><label for="s5">Change the angle</label><input type="range" id="s5" min="0" max="100" value="0"></div>
-<div class="two"><div><span class="lab one">Towards one prong</span><div id="p5a"></div></div><div><span class="lab three">Towards three prongs</span><div id="p5b"></div></div></div>
-<div class="say" aria-live="polite" id="t5"></div>
-<p class="take">The solution reaches the three-prong cone. It never reaches the one-prong cone.</p></section>
-
-<section><span class="n">Step 6 of 6</span><h2>Read off the answer</h2>
-<div class="two"><div class="card"><span class="lab one">One prong</span><b class="v">even</b><p class="small">The known solution did not arrive, so nothing forces the count to be odd. The paper works it out another way: it is even. That fits the ordinary sphere’s 0.</p></div>
-<div class="card"><span class="lab three">Three prongs</span><b class="v">odd</b><p class="small">The known solution arrived. The full count on X is twice this odd number, and that is never 0.</p></div></div>
-<p class="take">X gives a count that is not 0. The ordinary sphere never does. So X is not the ordinary sphere.</p></section>
-
-<section><h2>Then why look at one prong at all?</h2>
-<p>As a test of the method. Filling the hole the one-prong way gives back the ordinary sphere. If the solution had reached that cone too, the same argument would have “proved” that the ordinary sphere is not itself. Something would be wrong.</p>
-<p>So losing the solution on that side is good news. It means the argument does not prove too much.</p></section>
-
-<p class="small"><b>What is whose.</b> The argument is from Alpöge and Claude’s paper <i>An exotic 4-sphere</i>. This page leaves most of it out. Their one-prong check covers the cone only, and the proof does not depend on it. They rule out the one-prong route as soon as the angle passes 180°. That the solution lasts until 240° is our own computation, not a proof. The wall in step 3 really has one more direction, which plays no part here, so the square leaves it out. Step 2 is a toy: their equation is far bigger, and most of their work goes into showing that nothing escapes.</p>
-<p class="next"><a href="../families/comparison.html">Compare X with the other sphere, E →</a><a href="../skeleton/story.html">See how X is built →</a><a href="../alder/X_L-pde-cone.html">Try Alder’s cone solver →</a></p>
+<p>Adding or losing a pair preserves <b>parity</b>, the distinction between odd and even. Losing a single crossing through an open end changes it.</p>
+<p class="take">The proof needs to rule out the equivalent of an open end. Only then can the authors change a hard counting problem into an easier one and carry the parity back.</p>
+</section>
+<section id="paths">
+<span class="n">05 / 06 · The calculation at the tip</span>
+<h2>Which cases reach the known answer?</h2>
+<p>The equations include two rotations that describe how fields match up after a trip around the cone tip. Each dial shows one rotation. The shaded sector shows the cone angle.</p>
+<p>After pairing off cases that contribute an even total, we have one starting pair to check for one prong and four for three prongs. Three prongs allow a new setting, 60°, because three turns of 60° make a half turn.</p>
+<p>Move both cones toward <b>180°</b>. At the final settings there is one solution if <b>both dials read 90°</b> and none in the other cases shown. Watch for a restriction on the paths that preserve parity. A dial starting at 180° must stay there.</p>
+<div class="ctl"><label for="s5">Move to the known endpoint</label><input type="range" id="s5" min="0" max="100" value="0"><output for="s5" id="v5"></output><button data-play="s5">Play</button></div>
+<div class="two">
+<div class="figure one"><div class="lab">One prong · control</div><div id="p5a"></div><p>Both pointers start at 180°. Neither can move.</p></div>
+<div class="figure three"><div class="lab">Three prongs · X</div><div id="p5b"></div><p id="caseNote"></p></div>
+</div>
+<div class="lab" id="caseTitle">Try all four starting pairs for X</div>
+<div class="cases" role="group" aria-labelledby="caseTitle">
+<button aria-pressed="true">60° · 60°</button><button aria-pressed="false">60° · 180°</button><button aria-pressed="false">180° · 60°</button><button aria-pressed="false">180° · 180°</button>
+</div>
+<div class="say" id="t5" aria-live="polite"></div>
+<p class="take">Only the 60° · 60° pair reaches the target. Since parity is preserved along that path, its count was already odd on the original 120° cone.</p>
+<details><summary>Why these four pairs?</summary>
+<p>In one class, a reflection pairs up cases with opposite fluxes. Both members of a pair have the same parity, so together they contribute an even number. Four cases remain in the three-prong model.</p>
+<p>In each of these cases, each pointer represents a unit quaternion whose cube must be −1. Turning three times by 60° gives 180°. Turning three times by 180° gives 540°, the same quaternion as 180°. Thus either pointer can start at 60° or 180°. With one prong, the corresponding unpaired case has only the 180° choice.</p>
+<p>In the notation of Lemma 23.6 each dial reads 180° × (½ − <i>y</i><sub>i</sub>). The paths end at (90°, 90°), (90°, 180°), (180°, 45°) and (180°, 180°). A dial can move only if the estimates in Definition 22.2 allow it. Theorem 22.4 gives parity along those paths.</p>
+</details>
+<details><summary>What about the 240° threshold?</summary>
+<p>A separate numerical experiment tries to connect the one-prong case directly to the known solution. Along this shortcut an exponent at the tip, 2 − 3κ/2, reaches zero at κ = 4/3, or 240°. Here κ is the cone angle divided by 180°.</p>
+<p>The shortcut fails the paper’s conditions everywhere between its endpoints. The numerical behavior near 240° therefore cannot establish parity. The one-prong check in Appendix F keeps both dials fixed, changing the cone angle first and then the remaining metric data.</p>
+</details>
+</section>
+<section id="answer">
+<span class="n">06 / 06 · Back to the four-sphere</span>
+<h2>One odd contribution is enough</h2>
+<div class="two">
+<div class="card one"><span class="lab">One prong · local check</span><b class="v">Even</b><p>No case reaches the target. This checks the local model. The separate proof of Theorem B gives zero on the standard sphere.</p></div>
+<div class="card three"><span class="lab">Three prongs · X</span><b class="v">1 + 0 + 0 + 0</b><p>The four cases give an odd total. Adding the paired cases keeps it odd. Signs make no difference to parity.</p></div>
+</div>
+<p>The crucial step back to four dimensions is Theorem 24.1. The authors prove that the odd contribution survives when they pass from the cone model to the equations on X. That makes <i>m</i> odd, so the degree <span class="formula">±2<i>m</i></span> is nonzero.</p>
+<p class="take">A smooth identification with S⁴ would force this degree to vanish. It doesn’t. X is homeomorphic to S⁴ but not diffeomorphic to it. That is what makes X exotic.</p>
+</section>
+</main>
+<div class="refs small">
+<h3>What the pictures leave out</h3>
+<p>The moving curves illustrate parity. The dials follow the paper’s paths. Neither picture solves the equations. Much of the proof goes into controlling solutions near the tip and justifying the passage from the local model to X.</p>
+<p>In <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">Alpöge and Claude’s <i>An exotic 4-sphere</i></a>, see §§1.1.5–1.1.6 for the fillings, §§1.2–1.3 for the counting argument, and §§22–25 for the analysis. Appendix F is the one-prong check. Appendix G identifies the original filling with S⁴. The <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/outline.pdf">shorter outline</a> gives another route into the proof.</p>
+<p>Illustrations and original draft by Aspen.</p>
+</div>
+<footer><a href="../skeleton/story.html">Build X from the pieces →</a><a href="../alder/X_L-pde-cone.html">Explore the cone equations →</a><a href="../families/comparison.html">Compare X and E →</a><a href="#top">Back to top ↑</a></footer>
 <script>
-(function(){
-const $=i=>document.getElementById(i),C={one:'#b8481f',three:'#006a69',red:'#d1342b',ink:'#172d2c',mute:'#8a8f96',line:'#cfc4b1'};
-const P=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+(()=>{
+'use strict';
+const $=i=>document.getElementById(i),C={one:'#b8481f',three:'#006a69',red:'#c8322a',ink:'#172d2c',mute:'#728784',line:'#cfc4b1'};
+const P=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join('');
 const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
-/* step 2: crossings of a curve with a line; left: values at both ends are fixed; right: the crossing leaves through the open end */
-function curve(f,open){const X=x=>170+x*140,Y=y=>95-y*52;let pts=[],roots=[],p=null;for(let i=0;i<=400;i++){const x=-1+i/200,y=f(x);pts.push([X(x),Y(y)]);if(p!==null&&(p<0)!==(y<0))roots.push(x);p=y}
-let b=`<line x1="30" x2="310" y1="95" y2="95" stroke="${C.mute}" stroke-width="1.5"/>`+`<line x1="310" x2="310" y1="25" y2="165" stroke="${C.ink}" stroke-width="5"/>`+(open?`<line x1="30" x2="30" y1="25" y2="165" stroke="${C.mute}" stroke-width="2" stroke-dasharray="4 7"/>`:`<line x1="30" x2="30" y1="25" y2="165" stroke="${C.ink}" stroke-width="5"/>`)
-+`<path d="${P(pts)}" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`+roots.map(r=>`<circle cx="${X(r).toFixed(1)}" cy="95" r="8" fill="${C.red}"/>`).join('')+`<text x="170" y="192" text-anchor="middle" class="h">${roots.length} solution${roots.length===1?'':'s'}: ${roots.length%2?'odd':'even'}</text>`;return [svg(340,202,b,roots.length+' solutions'),roots.length]}
-function s2(){const t=+$('s2').value/100,a=curve(x=>x+2.6*t*(x*x*x-x)+.12*(1-x*x),false),b=curve(x=>.8*x+.05+1.3*t*(1-x)/2,true);$('p2a').innerHTML=a[0];$('p2b').innerHTML=b[0];
-$('t2').textContent=(a[1]===3?'Left: two new solutions appeared together, so the count is still odd. ':'Left: one solution. ')+(b[1]===0?'Right: the solution slipped out of the open end, and the count changed from odd to even.':'Right: one solution, moving towards the open end.')}
-/* step 3: the wall of the tube as a flat square; loop z (once up) or 3z - delta (three times up, once back across). The marked line is where zeta is real: arg zeta depends on the up direction only. */
-function pattern(cx,cy,R,k,n,col,lit){let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f7f1e4" stroke="${C.ink}" stroke-width="2.5"/>`;for(let q=0;q<n;q++){for(let c=.14;c<.97;c+=.14){const m=Math.sqrt(1-c*c);let d=[];for(let j=0;j<=50;j++){const x=-m+2*m*j/50,r=Math.pow(Math.hypot(x,c),k),a=k*Math.atan2(c,x)+q*Math.PI*k+Math.PI/2;d.push([cx+R*r*Math.cos(a),cy-R*r*Math.sin(a)])}s+=`<path d="${P(d)}" fill="none" stroke="${C.line}" stroke-width="1.6"/>`}}
-for(let q=0;q<n;q++){const a=q*Math.PI*k+Math.PI/2;s+=`<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(a)).toFixed(1)}" y2="${(cy-R*Math.sin(a)).toFixed(1)}" stroke="${q<lit?C.red:'#e3aaa4'}" stroke-width="${q<lit?6:4}" stroke-linecap="round"/>`}return s+`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${C.red}"/>`}
-function wall(id,up,back,col,t){const x0=16,y0=16,S=130,seg=[];let s=`<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="#f7f1e4" stroke="${C.ink}" stroke-width="1.5"/>`;
-const at=u=>{const v=(.5+up*u),h=.5-back*u+(back?0:0);return [h-Math.floor(h),v-Math.floor(v)]};let cur=[],prev=null;const N=600,px=p=>[x0+p[0]*S,y0+S-p[1]*S];
-for(let i=0;i<=N;i++){const p=at(i/N*.9999);if(prev&&(Math.abs(p[0]-prev[0])>.5||Math.abs(p[1]-prev[1])>.5)){seg.push(cur);cur=[]}cur.push(px(p));prev=p}seg.push(cur);
-s+=seg.map(q=>`<path d="${P(q)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`).join('');
-s+=`<line x1="${x0}" x2="${x0+S}" y1="${y0+S*.02+S*.98-0}" y2="${y0+S*.02+S*.98-0}" stroke="${C.red}" stroke-width="5"/><line x1="${x0}" x2="${x0+S}" y1="${y0}" y2="${y0}" stroke="${C.red}" stroke-width="5"/>`;
-const crossed=Math.min(up,Math.floor(up*t+.5+1e-9)),d=px(at(Math.min(t,.9999)));s+=`<circle cx="${d[0]}" cy="${d[1]}" r="8" fill="${C.ink}" stroke="#fff" stroke-width="2"/>`;
-const k=2/up,cx=250,cy=81,R=64,a=Math.PI/2+2*Math.PI*(t-.5/up),lit=crossed;s+=`<path d="M158,81h16m-6-6l6,6l-6,6" fill="none" stroke="${C.mute}" stroke-width="2"/>`+pattern(cx,cy,R,k,up,col,lit)+`<circle cx="${(cx+R*Math.cos(a)).toFixed(1)}" cy="${(cy-R*Math.sin(a)).toFixed(1)}" r="8" fill="${C.ink}" stroke="#fff" stroke-width="2"/>`;
-s+=`<text x="${x0+S/2}" y="170" text-anchor="middle" class="m">wall of the tube, flat</text><text x="${cx}" y="170" text-anchor="middle" class="m">the disc</text>`;$(id).innerHTML=svg(330,180,s,crossed+' crossings');return crossed}
-function s3(){const t=+$('s3').value/100,a=wall('p3a',1,0,C.one,t),b=wall('p3b',3,1,C.three,t);$('t3').innerHTML=t===0?'The <b style="color:#d1342b">red line</b> marks one direction all along the tube. Its top and bottom edges are the same line. Move the dot and count how often the rim crosses it.':`Crossed the red line: <b>${a}</b> time${a===1?'':'s'} on the left, <b>${b}</b> on the right. Each crossing makes one red arm on the disc.`}
-/* step 4 */
-function coneSide(cx,cy,deg,col){const h=Math.asin(deg/360),L=92,w=L*Math.sin(h),d=L*Math.cos(h);return deg>355?`<ellipse cx="${cx}" cy="${cy+30}" rx="58" ry="16" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy+30}" r="4.5" fill="${C.red}"/>`:`<path d="M${cx-w},${cy+d-20}L${cx},${cy-20}L${cx+w},${cy+d-20}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="${cx}" cy="${cy+d-20}" rx="${w}" ry="${w*.26}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2.5"/><circle cx="${cx}" cy="${cy-20}" r="4.5" fill="${C.red}"/>`}
-const arrow='<path d="M166,81h22m-7-7l7,7l-7,7" fill="none" stroke="#8a8f96" stroke-width="2"/>';
-{const cut=(()=>{const a0=Math.PI/2+2*Math.PI/3,a1=a0+2*Math.PI/3,p=a=>[84+64*Math.cos(a),81-64*Math.sin(a)],u=p(a0),v=p(a1);return `<path d="M84,81L${u}A64,64 0 0 0 ${v}Z" fill="${C.three}" fill-opacity=".3" stroke="${C.three}" stroke-width="3"/>`})();
-$('p4a').innerHTML=svg(330,176,pattern(84,81,64,2,1,C.one,1)+`<circle cx="84" cy="81" r="64" fill="${C.one}" fill-opacity=".18" stroke="${C.one}" stroke-width="3"/>`+arrow+coneSide(262,60,360,C.one)+'<text x="84" y="168" text-anchor="middle" class="m">keep it all</text><text x="262" y="168" text-anchor="middle" class="m">flat</text>','the whole disc, flat');
-$('p4b').innerHTML=svg(330,176,pattern(84,81,64,2/3,3,C.three,3)+cut+arrow+coneSide(262,60,120,C.three)+'<text x="84" y="168" text-anchor="middle" class="m">keep one third</text><text x="262" y="168" text-anchor="middle" class="m">edges glued</text>','one third of the disc, folded into a cone')}
-/* step 5: 1 - 180 to 360 degrees, lost at 240; 180 to 120, never lost.  The bar is the critical power 2 - 3 kappa/2 */
-function carry(id,deg,col,ok){const h=Math.min(deg,359.9)*Math.PI/360,cx=165,cy=92,R=74,big=deg>180?1:0,p=(r,a)=>(cx+r*Math.sin(a)).toFixed(1)+','+(cy-r*Math.cos(a)).toFixed(1),c=ok?col:C.mute;
-let s=`<path d="M${cx},${cy}L${p(R,-h)}A${R},${R} 0 ${big} 1 ${p(R,h)}Z" fill="${c}" fill-opacity="${ok?.16:.07}" stroke="${c}" stroke-width="2"/>`;for(const r of [16,31,46,61])s+=`<path d="M${p(r,-h)}A${r},${r} 0 ${big} 1 ${p(r,h)}" fill="none" stroke="${c}" stroke-width="${ok?5:1.5}" stroke-opacity="${ok?.7:.5}" ${ok?'':'stroke-dasharray="3 7"'}/>`;
-s+=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="${C.red}"/><text x="${cx}" y="196" text-anchor="middle" class="h">${Math.round(deg)}°: ${ok?'solution still here':'solution lost'}</text>`;$(id).innerHTML=svg(330,206,s,Math.round(deg)+' degrees')}
-function s5(){const t=+$('s5').value/100,a=180+180*t,b=180-60*t,ok=a<240;carry('p5a',a,C.one,ok);carry('p5b',b,C.three,true);
-$('t5').textContent=t===0?'Both start from the same 180° cone, with the same one solution. The bands show it. Move the slider.':ok?'So far the solution survives on both sides.':t<1?'Left: at 240° part of the solution would have to blow up at the tip, so it is lost. Right: still fine.':'Left: it never arrived. Right: it arrived, so the count there is odd.'}
-$('s2').oninput=s2;$('s3').oninput=s3;$('s5').oninput=s5;s2();s3();s5();
+const line=(x,y,u,v,col,width,extra='')=>`<path d="M${x} ${y}L${u} ${v}" stroke="${col}" stroke-width="${width}" ${extra}/>`;
+const label=(x,y,text,style='m')=>`<text x="${x}" y="${y}" class="${style}" text-anchor="middle">${text}</text>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="1.6"/>`;
+const rad=Math.PI/180,polar=(x,y,r,a)=>[x+r*Math.cos(a*rad),y-r*Math.sin(a*rad)];
+// Pull horizontal stripes in the upper half-plane back to each sector
+// of the disk by u = ζ^(2/p). The uppermost prong is crossed first.
+function pattern(x,y,R,p,lit){
+ let b=`<circle cx="${x}" cy="${y}" r="${R}" fill="#fffdf6" stroke="${C.ink}" stroke-width="1.6"/>`;
+ for(let q=0;q<p;q++){
+  for(let c=.14;c<.97;c+=.14){
+   const lim=Math.sqrt(1-c*c),pts=[];
+   for(let j=0;j<=50;j++){
+    const z=lim*(2*j/50-1),s=Math.hypot(z,c)**(2/p);
+    pts.push(polar(x,y,R*s,90+(360*q+2*Math.atan2(c,z)/rad)/p));
+   }
+   b+=`<path d="${P(pts)}" fill="none" stroke="${C.line}" stroke-width="1.4"/>`;
+  }
+ }
+ for(let q=0;q<p;q++)b+=line(x,y,...polar(x,y,R,90+360*q/p),q<lit?C.red:'#e4aaa2',q<lit?5:3,'stroke-linecap="round"');
+ return b+dot(x,y,4.6,C.red);
+}
+// Break the lifted line exactly at the edges. The second rim crosses a
+// corner halfway round. Crossing a corner counts just once on the torus.
+function wall(id,p,back,color,t){
+ const S=128,x=16,y=16,cx=252,cy=80,R=64;
+ const breaks=[0,...Array.from({length:p},(_,i)=>(i+.5)/p),1];
+ const coords=(a,seg)=>[x+S*(.5-back*a+Math.floor(back*seg+.5)),y+S*(.5-p*a+Math.floor(p*seg+.5))];
+ let b=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="#fffdf6" stroke="${C.ink}" stroke-width="1.5"/>`;
+ for(let j=1;j<breaks.length;j++){
+  const a=breaks[j-1],end=breaks[j],mid=(a+end)/2;
+  b+=line(...coords(a,mid),...coords(end,mid),color,3,'stroke-dasharray="4 3" opacity=".52"');
+  if(t>a)b+=line(...coords(a,mid),...coords(Math.min(end,t),mid),color,4.6);
+ }
+ for(const v of [y,y+S])b+=line(x,v,x+S,v,C.red,4);
+ const n=Math.floor(p*t+.5);
+ b+=dot(...coords(t,t),7.5,C.ink);
+ b+=`<path d="M156 80h20m-7-6 7 6-7 6" fill="none" stroke="${C.mute}" stroke-width="2"/>`;
+ b+=pattern(cx,cy,R,p,n)+dot(...polar(cx,cy,R,90+360*(t-.5/p)),7.5,C.ink);
+ b+=label(80,168,'Boundary loop')+label(cx,168,'Disk rim');
+ const text=n+' crossing'+(n===1?'':'s');
+ $(id).innerHTML=svg(332,180,b,text+' of the red seam. '+n+' of '+p+' prongs lit.');
+ $('cross'+p).value=text;
+ return n;
+}
+function s3(t){
+ const a=wall('p3a',1,0,C.one,t),b=wall('p3b',3,1,C.three,t);
+ return t===1?'Each dot has made one lap. The first rim crossed the seam once, the second three times. Count the red arms.':
+ b===0?'Each pair of dots marks the same point on the boundary and on the disk rim. The dashed path shows where it will go.':
+ a===0?'The rim of X has already crossed the seam once. It reappears at the bottom of the square.':
+ b===2?'The second crossing for X is at a corner. All four corners represent the same point, so it counts only once.':
+ 'The pattern is complete. Both dots will end where they started.';
+}
+function sector(x,y,r,deg,color){
+ if(deg===360)return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity=".13" stroke="${color}" stroke-width="2"/>`;
+ const a=polar(x,y,r,90+deg/2),b=polar(x,y,r,90-deg/2);
+ return `<path d="M${x} ${y} L${a} A${r} ${r} 0 ${deg>180?1:0} 1 ${b}Z" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="2"/>`;
+}
+function cone(id,p,color){
+ const R=62,x=250,w=R/p,h=Math.sqrt(R*R-w*w),top=82-h/2;
+ let b=pattern(79,81,R,p,p);
+ // A third of the disk between two consecutive prongs.
+ b+=`<g transform="rotate(${p===1?0:180} 79 81)">${sector(79,81,R,360/p,color)}</g>`;
+ b+=`<path d="M149 81h22m-7-7 7 7-7 7" fill="none" stroke="${C.mute}" stroke-width="2"/>`;
+ const base=top+h;
+ if(p===3)b+=`<path d="M${x-w} ${base}L${x} ${top}L${x+w} ${base}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="2"/>`;
+ b+=`<ellipse cx="${x}" cy="${base}" rx="${w}" ry="${w*.29}" fill="${color}" fill-opacity=".17" stroke="${color}" stroke-width="2"/>`;
+ b+=dot(x,top,5,C.red)+label(79,168,p===1?'Whole disk':'One third')+label(x,168,p===1?'360° · flat':'120° · cone','h');
+ $(id).innerHTML=svg(330,181,b,p===1?'One prong. The whole disk stays flat.':'Three prongs. Identify the edges of a 120 degree sector.');
+}
+cone('p4a',1,C.one);cone('p4b',3,C.three);
+
+// Compute the crossings analytically. At t=1/2 the new pair touches
+// the line, and at t=3/4 the root of the second curve is on the boundary.
+function curve(id,f,roots,open,status,special){
+ const X=x=>170+140*x,Y=y=>95-y*54;
+ const pts=Array.from({length:241},(_,i)=>[X(i/120-1),Y(f(i/120-1))]);
+ let b=line(30,95,310,95,C.mute,1.4)+line(310,18,310,168,C.ink,4)
+  +line(30,18,30,168,open?C.mute:C.ink,open?2:4,open?'stroke-dasharray="4 6"':'');
+ b+=`<path d="${P(pts)}" fill="none" stroke="${C.ink}" stroke-width="2.6"/>`;
+ for(const x of roots)b+=dot(X(x),95,7,C.red);
+ if(special!==null)b+=`<circle cx="${X(special)}" cy="95" r="7" fill="#fff" stroke="${C.red}" stroke-width="2.5"/>`;
+ b+=label(170,188,status,'h');
+ $(id).innerHTML=svg(340,202,b,status);
+}
+function s2(t){
+ const c=.33,d=.46*(2*t-1),roots=[-.56];
+ if(d>0){
+  const r=Math.sqrt(d*(1+d-c*c));
+  roots.push((c-r)/(1+d),(c+r)/(1+d));
+ }
+ curve('p2a',x=>(x+.56)*((x-c)**2-d*(1-x*x)),roots,false,
+  d===0?'1 crossing and a touch':d>0?'3 crossings · odd':'1 crossing · odd',d===0?c:null);
+ curve('p2b',x=>x+.25+t*(1-x)/2,t<.75?[-(.25+t/2)/(1-t/2)]:[],true,
+  t===.75?'At the open end':t>.75?'0 crossings · even':'1 crossing · odd',t===.75?-1:null);
+ return t<.5?'Both curves cross the line once. Watch for a dip in the first curve and a crossing moving toward the dashed edge of the second.':
+  t===.5?'The first curve touches the line. Keep going and the touch splits into two crossings.':
+  t<.75?'Two crossings appeared together. One became three, so the count is still odd.':
+  t===.75?'The crossing on the second curve has reached the open end. Nudge the slider forward to let it escape.':
+  'The first count went from one to three. The second went from one to zero because a single crossing escaped through the open end.';
+}
+
+// In the zero-flux class the dial angle is 180°(1/2 - y_i).
+// Lemma 23.6 gives the four straight paths in y. Appendix F keeps
+// the one-prong y fixed and varies the metric in two separate stages.
+const pairs=[[60,60],[60,180],[180,60],[180,180]],ends=[[90,90],[90,180],[180,45],[180,180]];
+let selected=0;
+const fmt=a=>Number(a.toFixed(1))+'°';
+function dial(x,deg,color){
+ const y=82,r=39;
+ let b=`<path d="M${x-r} ${y}a${r} ${r} 0 0 1 ${2*r} 0" fill="none" stroke="${C.mute}" stroke-width="1.5"/>`;
+ b+=line(x-r,y,x+r,y,C.mute,1.2)+line(x,y,x,y-r,C.mute,1.5,'stroke-dasharray="3 3"');
+ b+=`<circle cx="${x}" cy="${y-r}" r="6.5" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>`;
+ const p=polar(x,y,r,deg);
+ b+=line(x,y,...p,color,3.5)+dot(x,y,4.3,color)+dot(...p,4.7,color);
+ return b+label(x,107,fmt(deg),'h');
+}
+function display(id,color,deg,pair){
+ let b=label(58,18,'Cone')+label(213,18,'Tip angles');
+ b+=sector(58,62,31,deg,color)+dot(58,62,3.5,C.red)+label(58,107,fmt(deg),'h');
+ b+=dial(162,pair[0],color)+dial(270,pair[1],color);
+ $(id).innerHTML=svg(332,119,b,'Cone '+fmt(deg)+', tip angles '+pair.map(fmt).join(' and '));
+}
+function s5(t){
+ const start=pairs[selected],end=ends[selected],pair=start.map((x,i)=>x+(end[i]-x)*t);
+ display('p5a',C.one,360-180*Math.min(1,t*2),[180,180]);
+ display('p5b',C.three,120+60*t,pair);
+ $('caseNote').textContent=['Both pointers can move toward 90°.','The second pointer stays at 180°.','The first pointer stays at 180°.','Neither pointer can move.'][selected];
+ return t===1?(selected===0?'Both pointers for X have reached 90°. This case has one solution at the endpoint. Try the other starting pairs below the dials.':'This pair misses the target. The endpoint has no solutions. The one-prong case also misses.') :
+  t===0?'The hollow circles mark 90°. Press Play to change both cone models. Only the final settings tell us the parity of each case.':
+  t<.5?'Both cone angles move toward 180°. Watch which pointers move and which stay fixed.':
+  'The one-prong cone is at 180°. Its metric still changes while the dials stay fixed. The three-prong cone continues opening.';
+}
+
+const scenes={s2,s3,s5};
+const controls=Array.from(document.querySelectorAll('[data-play]'));
+let frame=0,playing='';
+function render(id){
+ const amount=Number($(id).value);
+ $('v'+id[1]).value=amount+'%';
+ const message=scenes[id](amount/100),text=$('t'+id[1]);
+ if(text.textContent!==message)text.textContent=message;
+ if(id!==playing)controls.find(b=>b.dataset.play===id).textContent=amount===100?'Replay':'Play';
+}
+function pause(){
+ cancelAnimationFrame(frame);
+ if(playing){
+  const id=playing;playing='';render(id);
+ }
+}
+for(const button of controls){
+ const id=button.dataset.play,slider=$(id);
+ button.setAttribute('aria-describedby', 't'+id[1]);
+ button.setAttribute('aria-controls',id);
+ slider.oninput=()=>{pause();render(id)};
+ button.onclick=()=>{
+  const stopping=id===playing;
+  pause();
+  if(stopping)return;
+  if(+slider.value===100)slider.value=0;
+  const start=performance.now()-Number(slider.value)*72;
+  playing=id;button.textContent='Pause';
+  function tick(now){
+   const amount=Math.min(100,Math.round((now-start)/72));
+   if(amount!==+slider.value){slider.value=amount;render(id)}
+   if(amount===100)pause();else frame=requestAnimationFrame(tick);
+  }
+  frame=requestAnimationFrame(tick);
+ };
+ render(id);
+}
+const options=[...document.querySelectorAll('.cases button')];
+options.forEach((b,j)=>b.onclick=()=>{
+ pause();selected=j;options.forEach((el,i)=>el.setAttribute('aria-pressed',i===j));
+ render('s5');
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
