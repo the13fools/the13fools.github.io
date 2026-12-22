@@ -127,31 +127,77 @@ aside{gap:8px;padding:15px 18px}
  #basePanel{order:-2}#fibers{order:-3}
  #base{height:174px}
 }
-#spinPanel{gap:14px}
-#spinPanel p{font-size:15px;color:var(--copy)}
-#spinPanel h2+p{font:18px/1.4 Georgia,serif}
-#spinPreset,#loopStops{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#spinPanel button{padding:10px 4px;font-size:13px}
+#spinPanel{gap:9px}
+#spinPanel p{font:16px/1.34 Georgia,serif;color:var(--copy)}
+#spinPanel h2{font-size:29px}
+.cases,#spinPreset,#loopStops{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:5px}
+#spinPreset,#loopStops{grid-template-columns:repeat(3,1fr)}
+#spinPanel button,#meters button{padding:8px 3px;font-size:12.5px}
 #spinPanel button[aria-pressed=true],#backMovie,#poleStudy{background:#174e48;color:white;border-color:#174e48}
 #poleStudy{margin-top:auto}
 #poleStudy:not([hidden])+#next{display:none}
-.quats{padding:14px;background:#f4ecdf;border:1px solid #ded0bd;border-radius:10px}
-.quats label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
-.quats input{width:100%;margin:9px 0 14px}
-.quats output{font-size:15px;font-weight:500}
-#pairRead{font:13px/1.5 ui-monospace,monospace;border-top:1px solid #d3c6af;padding-top:9px}
-.spinResult{padding:12px;background:#edf5ee;border-inline-start:3px solid #277064;font-size:14px;min-height:92px}
+.quats{padding:5px 11px 8px;background:#f6efe4;border:1px solid #ded0bd;border-radius:10px;--hand:#9a4429}
+.quats+.quats{--hand:#176a68;background:#edf4ef;border-color:#ccdcd1}
+.quats .rot-row{grid-template-columns:66px minmax(0,1fr) 42px;min-height:26px}
+.quats input{margin:0;accent-color:var(--hand)}
+.quats output{color:var(--hand);font-size:13px}
+.hands,.axes{display:flex;align-items:center;color:var(--hand);gap:6px}
+.hands{font:16px Georgia,serif}
+.hands svg{width:49px;height:49px}
+.axes{margin-left:auto;gap:4px}
+#spinPanel .axes button{font:italic 18px Georgia,serif;background:#fffcf6;padding:3px;width:30px}
+#spinPanel .axes button[aria-pressed=true]{background:var(--hand);border-color:var(--hand);color:white}
+#pairRead{font:13px/1.4 ui-monospace,monospace;text-align:center}
+#spinResult{padding:8px 10px;background:#edf5ee;border-inline-start:3px solid #277064;font-size:13px;min-height:75px}
+#spinPanel #spinPrompt{font:13px/1.35 system-ui;min-height:36px}
 #backMovie{margin-top:auto}
-#meters{background:#102534;border-top:1px solid #ffffff26;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:12px 4px}
-#meters figure{margin:0;text-align:center;padding:0 3px}
-#meters figure+figure{border-left:1px solid #ffffff24}
+#meters{background:#102534;border-top:1px solid #ffffff26;display:grid;grid-template-columns:minmax(172px,30%) 1fr minmax(145px,25%);padding:6px 16px 6px 6px;gap:12px;align-items:center}
+#baseMeter{display:block;width:100%;max-width:234px;margin:auto;touch-action:none;cursor:crosshair}
+#baseMeter:active{cursor:grabbing}
+#baseMeter [data-dot]{cursor:grab}
+#meters output{font-size:12px;letter-spacing:0;text-transform:none}
+#mapControls{font:13px/1.4 system-ui;padding-block:6px}
+#mapControls p{margin:5px 0 9px;color:#c7dae1}
+#mapControls strong{font:20px Georgia,serif}
+#mapControls button{border-color:#648390;font-size:12px}
+#mapControls button:hover{background:#213d4b;border-color:#fff2cd}
+#mapControls button:disabled{opacity:.45;cursor:default}
+#mapControls label{font-size:13px;display:flex;margin:12px 0 0;font-weight:600}
+#mapControls input{accent-color:var(--gold);margin:0;width:16px;height:16px}
+#mapControls #netBase{font-size:12.5px;min-height:36px;margin-bottom:0}
+.spinMeters{border-left:1px solid #ffffff26;display:grid;gap:6px;padding-left:12px}
+#meters figure{display:flex;align-items:center;margin:0;gap:5px;color:#ffd381}
+#meters figure+figure{color:#85d0ff}
 #meters figcaption{font:600 13px/1.3 system-ui}
-#meters svg{display:block;margin:5px auto;width:100%;max-height:118px}
-#meters output{font-size:13px;letter-spacing:0;text-transform:none}
-#meters figure:nth-child(2){color:#ffd381}
-#meters figure:nth-child(3){color:#85d0ff}
-main.spinning #world{min-block-size:clamp(365px,45vh,500px)}
-main.spinning #hint{display:none}
+#meters figcaption output{display:block;margin-top:5px}
+.spinMeters svg{width:43%;max-width:84px}
+main.spinning #world{min-block-size:clamp(365px,44vh,495px)}
+main.spinning #hint,#fiberRun{display:none}
+main.spinning #fiberRun{position:absolute;bottom:10px;left:12px;display:flex;align-items:center;gap:7px}
+#lapPlay,#lapRead{font:600 12px system-ui;padding:7px 10px;border-radius:14px;color:#f3ebd9;background:#0a1c29da;border:1px solid #b4d4d455}
+#lapPlay:hover{background:#204354;border-color:#ffe5aa}
+#lapRead{font-weight:400;text-transform:none;letter-spacing:0}
+#lapRead:empty{display:none}
+#spinEssay #mapLesson{padding:0 0 10px;border:0}
+#mapLesson+details{margin:0 0 30px}
+@media(min-width:761px) and (max-width:1060px),(max-width:645px){
+ #meters{grid-template-columns:43% 1fr;gap:4px 10px;padding:6px 12px 4px 3px}
+ .spinMeters{grid-column:span 2;grid-template-columns:1fr 1fr;border:none;padding:0;border-top:1px solid #ffffff26}
+ #meters figure{justify-content:center}
+ .spinMeters svg{width:56px}
+ #mapControls strong{font-size:17px}
+ #mapControls .row{flex-wrap:wrap;gap:3px}
+}
+@media(max-width:430px){
+ #mapControls{font-size:12px}
+ #mapControls .cases{gap:3px}
+ #mapControls button{font-size:11px}
+ #mapControls label{font-size:12px;line-height:1.25}
+ #mapControls input{flex-shrink:0}
+ #mapControls #netBase{font-size:11.5px}
+ #meters{padding:5px;gap:4px;grid-template-columns:44% 1fr}
+ #meters figcaption{font-size:11px}
+}
 #spinEssay,#reading{margin:26px 1vw 0}
 .essayLead,.lesson{display:grid;gap:4vw}
 .essayLead{grid-template-columns:1.4fr 1fr;align-items:center}
@@ -168,15 +214,20 @@ main.spinning #hint{display:none}
  nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
  nav button{font-size:12px;padding-inline:2px}
  main.spinning #world{min-block-size:0;block-size:clamp(270px,78vw,410px)}
- #meters svg{max-height:88px}#meters figcaption,#meters output{font-size:11px}
- #spinPanel{gap:10px}
 }
 
+
+@media(max-width:760px) and (min-height:610px){
+ main.spinning .stage{display:contents}
+ main.spinning #world{position:sticky;top:0;z-index:2;block-size:min(75vw,36svh);color:#f6f2de}
+ main.spinning .toolbar,main.spinning #meters{color:#f6f2de}
+ main.spinning aside :is(input,button),main.spinning #baseMeter{scroll-margin-top:38svh}
+}
 #approaches button{flex:1;background:#edf5ee;color:#184d47}
 #approaches .row{margin-top:6px}
 .matrix{display:grid;width:max-content;gap:0 16px;grid-template-columns:1fr 1fr;border-inline:2px solid #134b43;border-radius:3px;margin-block:14px}
 #loopStops button[aria-current=true]{background:#e7f1ee;border-color:#187166}
-#meters svg{width:100%;height:clamp(85px,12vh,118px)}
+
 main.spinning #pos{min-inline-size:90px}
 @media(max-width:420px){main.spinning .toolbar{gap:5px}main.spinning #pos{min-inline-size:66px;font-size:11px}main.spinning #axis{min-inline-size:28px}main.spinning .toolbar button{padding:9px 7px}}
 </style>
@@ -185,12 +236,22 @@ main.spinning #pos{min-inline-size:90px}
 <header><a href="../">← Spheres &amp; Knots</a><span>Moving frames &nbsp; / &nbsp; III</span></header>
 <div class="row heading"><h1>The Weave of Space</h1><nav aria-label="Sphere chapters"><button type="button">S² · Surface</button><button type="button">S³ · Fibers</button><button type="button">S⁴ · Movie</button><button type="button">Spin(4)</button></nav></div>
 <main>
-<div class="stage"><div id="world"><canvas tabindex="0" aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" aria-hidden="true"></svg><small id="mark" aria-live="polite"></small><button type="button" id="reset">Reset view</button><button type="button" id="ride" hidden aria-pressed="false">Ride frame</button><span id="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
-<div id="meters" hidden>
-<figure><figcaption>Hopf base · S²</figcaption><svg viewBox="0 0 120 120" id="baseMeter" aria-label="Base points"></svg><output id="netBase"></output></figure>
-<figure><figcaption>Plane (1, i)</figcaption><svg viewBox="0 0 120 120" id="meter1" aria-hidden="true"></svg><output id="net1"></output></figure>
-<figure><figcaption>Plane (j, k)</figcaption><svg viewBox="0 0 120 120" id="meter2" aria-hidden="true"></svg><output id="net2"></output></figure>
-</div><div class="toolbar"><button type="button" id="play">Play</button><input type="range" min="0" max="1000" id="axis" aria-label="Position along the path"><output id="pos"></output><button type="button" id="jump"></button></div></div>
+<div class="stage"><div id="world"><canvas tabindex="0" aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" aria-hidden="true"></svg><small id="mark" aria-live="polite"></small><button type="button" id="reset">Reset view</button><button type="button" id="ride" hidden aria-pressed="false">Ride frame</button><div id="fiberRun"><button id="lapPlay">▶ Follow bead</button><output id="lapRead"></output></div><span id="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
+<div class="toolbar"><button type="button" id="play">Play</button><input type="range" min="0" max="1000" id="axis" aria-label="Position along the path"><output id="pos"></output><button type="button" id="jump"></button></div><div id="meters" hidden>
+<svg viewBox="0 0 224 224" id="baseMeter" role="group" aria-label="Editable Hopf base sphere. Left and right select a fiber. Delete removes it. Tap empty space on the sphere to add a fiber." tabindex="0"></svg>
+<div id="mapControls">
+<div class="row"><strong>Hopf base · S²</strong><output id="fiberCount"></output></div>
+<p>Tap the sphere to add a circle. Drag a dot to move it, or drag the globe to turn it.</p>
+<div class="cases"><button id="removeDot">Remove</button><button id="justPair">Two dots</button><button id="equator">Equator</button></div>
+<label><input type="checkbox" id="traceMap" checked> Trace under the original map</label>
+<p id="netBase"></p>
+</div>
+<div class="spinMeters">
+<figure><svg viewBox="0 0 120 120" id="meter1" aria-hidden="true"></svg><figcaption><span id="planeA"></span><output id="net1"></output></figcaption></figure>
+<figure><svg viewBox="0 0 120 120" id="meter2" aria-hidden="true"></svg><figcaption><span id="planeB"></span><output id="net2"></output></figcaption></figure>
+</div>
+</div>
+</div>
 <aside id="weavePanel"><div><small id="num"></small><h2></h2><p id="caption"></p></div>
 <div id="fibers" hidden><button type="button" id="one">Hopf circles</button><button type="button" id="three">Three families</button></div>
 <div id="basePanel" hidden>
@@ -218,26 +279,49 @@ main.spinning #pos{min-inline-size:90px}
 <p id="read" aria-live="polite"></p><button type="button" id="poleStudy" hidden>At the pole · Explore Spin(4) →</button><button type="button" id="next"></button><div class="kbd-hint">Keys: Space play · 1–4 chapter · ←/→ step · R reset</div></aside>
 <aside id="spinPanel" hidden>
 <div><small>04 / At the north pole of S⁴</small>
-<h2>Turn without moving</h2>
-<p>Stand at the north pole of S⁴. Your feet stay fixed. Each bead is the tip of a unit arrow in your four-dimensional tangent space. Together, all possible tips form an S³.</p></div>
+<h2>Two axes in Spin(4)</h2>
+<p>Turn the left hand to move the dots. Choose <b>Crossed axes</b> to see how a right turn about j changes the circles in S³.</p></div>
+<div class="cases"><button id="parallel">Same axis</button><button id="crossed">Crossed axes</button><button id="oblique">Oblique</button></div>
+<section class="quats" aria-label="Left quaternion">
+<div class="hands"><svg id="compassL" viewBox="0 0 64 64" aria-hidden="true"></svg>
+<strong>Left · a</strong>
+<div class="axes" aria-label="Left axis"><button id="pickLi" aria-label="Left axis i">i</button><button id="pickLj" aria-label="Left axis j">j</button><button id="pickLk" aria-label="Left axis k">k</button></div></div>
+<label class="rot-row">Azimuth<input id="azL" type="range" min="-180" max="180" value="0" aria-label="Left azimuth in degrees"><output id="valueazL">0°</output></label>
+<label class="rot-row">Elevation<input id="elL" type="range" min="-90" max="90" value="0" aria-label="Left elevation in degrees"><output id="valueelL">0°</output></label>
+<label class="rot-row">Angle L<input id="angleL" type="range" min="0" max="360" value="0" aria-label="Left angle l in degrees"><output id="valueL">0°</output></label></section><section class="quats" aria-label="Right quaternion">
+<div class="hands"><svg id="compassR" viewBox="0 0 64 64" aria-hidden="true"></svg>
+<strong>Right · b</strong>
+<div class="axes" aria-label="Right axis"><button id="pickRi" aria-label="Right axis i">i</button><button id="pickRj" aria-label="Right axis j">j</button><button id="pickRk" aria-label="Right axis k">k</button></div></div>
+<label class="rot-row">Azimuth<input id="azR" type="range" min="-180" max="180" value="0" aria-label="Right azimuth in degrees"><output id="valueazR">0°</output></label>
+<label class="rot-row">Elevation<input id="elR" type="range" min="-90" max="90" value="0" aria-label="Right elevation in degrees"><output id="valueelR">0°</output></label>
+<label class="rot-row">Angle R<input id="angleR" type="range" min="0" max="360" value="0" aria-label="Right angle r in degrees"><output id="valueR">0°</output></label></section>
+<div id="pairRead"></div>
 <div id="spinPreset" aria-label="Choose the motion">
 <button id="driveL">Left only</button><button id="driveR">Right only</button><button id="drivePair">Together</button>
 </div>
-<div class="quats">
-<label for="angleL">Left · SU(2)<output id="valueL"></output></label>
-<input id="angleL" type="range" min="0" max="360" value="0" aria-label="Left quaternion angle in degrees">
-<label for="angleR">Right · SU(2)<output id="valueR"></output></label>
-<input id="angleR" type="range" min="0" max="360" value="0" aria-label="Right quaternion angle in degrees">
-<div id="pairRead"></div></div>
 <p id="spinPrompt"></p>
-<div class="row" id="loopStops"><button id="atZero">Start</button><button id="atOne">360°</button><button id="atTwo">720°</button></div>
-<div class="spinResult" id="spinResult" aria-live="polite"></div>
+<div id="loopStops" aria-label="Paired rotation"><button id="atZero">Start</button><button id="atOne">360°</button><button id="atTwo">720°</button></div>
+<div id="spinResult" aria-live="polite"></div>
 <button id="backMovie">Back to the S⁴ movie</button>
 </aside>
 
 </main>
 <div class="notes"><div><h3 id="try"></h3><p id="task"></p></div><div><h3 id="math"></h3><p id="explain"></p><details><summary>See the construction</summary><p id="eq"></p></details></div></div>
-<article id="spinEssay" hidden>
+<article id="spinEssay" hidden><div class="lesson" id="mapLesson">
+<div><small>Experiment 01 / Slide</small><h3>One circle, one dot</h3>
+<p>Choose <b>Two dots</b> and <b>Same axis</b>. Press <b>Follow bead</b>. Watch the white bead slide around its circle. A whole lap in S³ projects to one stationary dot on S². You can also choose <b>Right only</b> and Play to slide both beads at once. Click the other circle to find its dot.</p>
+<div class="identity">h<sub>i</sub>(q) = q i q⁻¹</div>
+<p>The points on the circle have the form q exp(iτ). The extra factor commutes with i, so it disappears from the formula. Left multiplication by a moves the dot by conjugation, a rotation through 2L.</p></div>
+<div><small>Experiment 02 / Tilt</small><h3>When a dot opens into a circle</h3>
+<p>Choose <b>Crossed axes</b> and press <b>Follow bead</b>. Both hands hold still, with the right hand set to a 45° turn about j. The colored line on S² shows the entire selected fiber through the original map h<sub>i</sub>. The little white point on that line follows the bead. The bead goes around once in S³ while its image runs twice around a great circle on S². Halfway around, the bead is at −p, which gives the same dot as p.</p>
+<p>Slide R toward 90°. The line closes to a dot on the opposite side of the sphere. The original family of circles has returned, with its fiber orientations reversed. At 180° each bead is antipodal to where it would be with the right hand at zero.</p></div>
+<div><small>Experiment 03 / Follow</small><h3>Take the map along</h3>
+<p>Turn the trace off. Each large dot uses a map that travels with the fibers. Write p = a q b⁻¹ and d = b i b⁻¹. The turned fiber is p exp(dτ). Its dot is</p>
+<div class="identity">h<sub>d</sub>(p) = p d p⁻¹ = a h<sub>i</sub>(q) a⁻¹.</div>
+<p>Only the left hand moves these dots. Turn the trace back on. The angular distance from the selected dot to every point on its trace equals the angle between d and i, because conjugation by a unit quaternion preserves angles.</p></div>
+</div>
+<details><summary>What happens if a circle goes off screen?</summary><p>This is a stereographic view of S³. A fiber passing through the projection point appears as a straight line. A nearby one looks like a very large circle. We clip the distant ends and keep the scale fixed. Its dot on S² stays available. Drag the main view to orbit, or scroll or pinch to zoom.</p></details>
+
 <div class="essayLead">
 <div><small>From place to direction</small><h2>Why is there an S³ at every point of S⁴?</h2>
 <p>Stand on Earth. Pick a direction along the ground. All your choices form a circle, even though the ground is two-dimensional. At a point of the four-sphere, the same experiment gives a three-sphere of directions.</p>
@@ -266,12 +350,12 @@ main.spinning #pos{min-inline-size:90px}
 <p>A quaternion has four real coordinates. The unit quaternions form the group SU(2), so each hand chooses a point of S³. Together the choices form Spin(4).</p>
 <div class="identity">Spin(4) ≅ SU(2) × SU(2)<br>v ↦ a v b⁻¹</div>
 <p>Left and right multiplication commute with each other because quaternion multiplication is associative. In the movie the same action sends (x, w) to (a x b⁻¹, w). It keeps every height fixed. The green tilt control changes the traveler’s route between heights instead.</p>
-<p>In the experiment both hands turn around i. This shows two of the six rotation parameters. The full pair can use any two unit quaternions. See <a href="https://math.uchicago.edu/~dannyc/courses/4manifolds_2018/4_manifolds_notes.pdf#page=21">Calegari, Example 2.6</a>, with the factors named in reverse order.</p></div>
+<p>Each hand has three controls. Call the left axis u and the right axis v. Azimuth turns its axis from i toward j. Elevation tips it toward k. The last slider sets the quaternion angle, so for a unit axis u the left hand is a = cos L + u sin L. At L = 0° or 180° the choice of axis has no effect. See <a href="https://math.uchicago.edu/~dannyc/courses/4manifolds_2018/4_manifolds_notes.pdf#page=21">Calegari, Example 2.6</a>, with the factors named in reverse order.</p></div>
 <div><small>03 / Why two dials?</small><h3>Subtract in one plane, add in the other</h3>
-<p>Write v = z + u j, with z and u complex numbers. Set a = exp(iL) and b = exp(iR). Since j i = −i j, moving b⁻¹ past j changes the sign of its angle.</p>
+<p>Write v = z + u j, with z and u complex numbers. First choose Same axis. Set a = exp(iL) and b = exp(iR). Since j i = −i j, moving b⁻¹ past j changes the sign of its angle.</p>
 <div class="identity">a v b⁻¹ = e<sup>i(L−R)</sup> z + e<sup>i(L+R)</sup> u j</div>
 <p>The gold dial records the turn in the (1, i) plane and the blue dial records the turn in (j, k). When L = R = 180°, one dial stays put and the other completes a full turn. The two hands now read (−1, −1). One more full turn brings them back to (+1, +1).</p>
-<p>For the Hopf map h(q) = q i q⁻¹, the right hand here commutes with i. It moves the beads along their circles while the base dots stay put. The left hand sends each base point to a h(q) a⁻¹. A general right quaternion can change the fibration.</p></div>
+<p>For other axes u and v the angles still add and subtract. The planes move. Plane A consists of quaternions p with u p = p v. On it, p exp(−vR) = exp(−uR) p, so the angles subtract. In the perpendicular plane B, u p = −p v, so the angles add.</p></div>
 </div>
 <details><summary>Where does SU(2) come from?</summary>
 <p>Write a unit quaternion as z + u j, with |z|² + |u|² = 1. Represent it by the following complex matrix. A bar means complex conjugation.</p>
@@ -285,7 +369,7 @@ main.spinning #pos{min-inline-size:90px}
 </details>
 <details><summary>What if you also fix one tangent direction?</summary>
 <p>Pick the real unit quaternion 1. The pair (a, b) sends it to a b⁻¹, so fixing it forces a = b. The remaining symmetry is one diagonal copy of SU(2), also called Spin(3). The same reasoning that gave S⁴ above now gives S³ ≅ Spin(4) / Spin(3).</p>
-<p>Choose Together. The gold plane stays fixed because a and b are equal and both turn about i. They fix both 1 and i. A general diagonal pair need only fix 1.</p>
+<p>Choose Same axis and then Together. Both hands now turn about i through equal angles. They fix both 1 and i. For a different common axis, the fixed plane contains 1 and that axis. With crossed axes, equal angles still fix a plane, but it can miss 1.</p>
 </details>
 </article>
 <details id="reading">
@@ -773,23 +857,244 @@ function guide(w,h,a,x,y,pole){
  }
  return g+'</g>';
 }
-// The two dials are an exact restriction of Spin(4) to the two i-circles.
-// A sweep runs from 0 to 360 degrees in each driven SU(2) factor.
+// Each hand has a unit imaginary axis and a quaternion phase.
 const degree=pi/180;
 let drive='Pair',fixedL=0,fixedR=0;
 function factorAngles(){
  return [drive==='R'?fixedL:360*t,drive==='L'?fixedR:360*t];
 }
-function spinAction(q,L,R){
- return left(left(spinQ(0,2*L*degree),q),spinQ(0,-2*R*degree));
+function spinAxisSet(side,az,el){
+ $('az'+side).value=az;$('el'+side).value=el;
 }
-function rotorLabel(d){
+function spinUnit(side){
+ const az=+$('az'+side).value*degree,el=+$('el'+side).value*degree;
+ return [cos(el)*cos(az),cos(el)*sin(az),sin(el)];
+}
+function rotor(axis,angle){
+ const a=angle*degree;
+ return [cos(a),...axis.map(x=>sin(a)*x)];
+}
+function spinAction(q,L,R,a=rotor(spinUnit('L'),L),invB=conj(rotor(spinUnit('R'),R))){
+ return left(left(a,q),invB);
+}
+function rotorLabel(d,axis,name){
+ const u=['i','j','k'][axis.findIndex(x=>x>1-1e-10)]||name;
  if(Math.abs(d%360)<1e-6)return '+1';
  if(Math.abs(d-180)<1e-6)return '−1';
- if(Math.abs(d-90)<1e-6)return '+i';
- if(Math.abs(d-270)<1e-6)return '−i';
- return 'exp('+Math.round(d)+'°i)';
+ if(Math.abs(d-90)<1e-6)return '+'+u;
+ if(Math.abs(d-270)<1e-6)return '−'+u;
+ return 'exp('+Math.round(d)+'°'+u+')';
 }
+function showAxis(side,axis){
+ for(const id of ['az','el'])$('value'+id+side).value=$(id+side).value+'°';
+ // Oblique orthographic view. i is down left, j down right, k up.
+ const tip=([x,y,z])=>[32+23*(y-x),32+13*(x+y-2*z)];
+ let s='<circle cx="32" cy="32" r="29" stroke="currentColor" fill="white" stroke-opacity=".35"/>';
+ for(let i=0;i<3;i++){
+  $('pick'+side+'ijk'[i]).setAttribute('aria-pressed',axis[i]>1-1e-10);
+  const [x,y]=tip([0,1,2].map(k=>+(i===k)));
+  s+=`<path d="M${64-x} ${64-y}L${x} ${y}" stroke="currentColor" opacity=".35" stroke-width="1.7"/>`;
+ }
+ const [x,y]=tip(axis);
+ $('compass'+side).innerHTML=s+`<path d="M32 32L${x} ${y}" stroke="currentColor" stroke-width="4"/><circle cx="${x}" cy="${y}" r="5.3" fill="currentColor"/><circle cx="32" cy="32" r="3.6" fill="white" stroke="currentColor" stroke-width="2"/>`;
+}
+const tubeSteps=152,tubeSides=10,spinLimit=24;
+let spinColors=[],spinDots=[],mapDrag=null;
+function spinColor(id){return 'hsl('+((38+30*(id%12)+(id>=12?15:0))%360)+',82%,64%)'}
+function loadFibers(count){
+ hPick=0;
+ hSeeds=Array.from({length:count},(_,j)=>hLift(0,2*pi*j/count));
+ spinColors=hSeeds.map((q,j)=>j*12/count);
+ buildSpinTubes();
+}
+function buildSpinTubes(){
+ clear();
+ const indices=[],uv=[];
+ for(let m=0;m<=tubeSteps;m++)for(let j=0;j<tubeSides;j++){
+  uv.push(m/tubeSteps,j/tubeSides);
+  if(!m)continue;
+  const a=m*tubeSides+j,b=m*tubeSides+(j+1)%tubeSides;
+  indices.push(a-tubeSides,b-tubeSides,a,a,b-tubeSides,b);
+ }
+ hSeeds.forEach((seed,slot)=>{
+  const geo=new T.BufferGeometry(),color=new T.Color(spinColor(spinColors[slot]));
+  for(const name of ['position','normal'])geo.setAttribute(name,new T.BufferAttribute(new Float32Array(uv.length/2*3),3).setUsage(T.DynamicDrawUsage));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.22,roughness:.38,side:T.DoubleSide}));
+  mesh.userData={family:0,strands:[{start:0,slot,seed}]};
+  weave.add(mesh);
+ });
+}
+const crossSections=Array.from({length:tubeSides},(_,j)=>[cos(2*pi*j/tubeSides),sin(2*pi*j/tubeSides)]);
+// q,z span the rotated great circle. Change its orthonormal basis to
+// Q=(c,m e), Z=(0,f). Projection gives a circle of center .35 c e / m
+// and radius .35 / m. Sample the visible arc from the nearest point,
+// with no closing edge across infinity, including the straight line limit.
+function updateSpinTube(mesh,q,z,selected){
+ const c=Math.hypot(q[0],z[0]),C=c?q[0]/c:1,S=c?z[0]/c:0;
+ const e=V(...q.slice(1)).multiplyScalar(C).addScaledVector(V(...z.slice(1)),S);
+ const f=V(...z.slice(1)).multiplyScalar(C).addScaledVector(V(...q.slice(1)),-S).normalize();
+ const m=e.length(),linear=m<1e-8,limit=8;
+ if(linear)e.crossVectors(f,Math.abs(f.y)<.85?V(0,1,0):V(1,0,0));
+ e.normalize();
+ const nrm=V().crossVectors(e,f).normalize();
+ const half=c<1e-9?pi:2*Math.asin(Math.min(1,m*Math.sqrt((limit/.35)**2-1/(1+c)**2)/(2*Math.sqrt(c))));
+ const g=mesh.geometry,{position,normal}=g.attributes;
+ const center=V(),radial=V(),out=V(),point=V();
+ mesh.material.emissiveIntensity=selected?.55:.21;
+ for(let i=0;i<=tubeSteps;i++){
+  const t=2*i/tubeSteps-1,theta=linear?0:t*half,x=cos(theta),y=sin(theta);
+  if(linear)center.copy(f).multiplyScalar(limit*t);
+  else center.copy(e).multiplyScalar(.35*((1-x)/m-m/(1+c))).addScaledVector(f,.35*y/m);
+  radial.copy(e).multiplyScalar(-x).addScaledVector(f,y);
+  const width=(selected?.021:.0108)*Math.min(1.23,.58*(1+center.lengthSq()/.1225));
+  for(let j=0;j<tubeSides;j++){
+   const [ca,sa]=crossSections[j],index=i*tubeSides+j;
+   out.copy(radial).multiplyScalar(ca).addScaledVector(nrm,sa);
+   point.copy(center).addScaledVector(out,width);
+   position.setXYZ(index,point.x,point.y,point.z);normal.setXYZ(index,out.x,out.y,out.z);
+  }
+ }
+ position.needsUpdate=normal.needsUpdate=true;
+ g.computeBoundingSphere();
+}
+// The lap moves one marked point within its current fiber while both
+// Spin(4) factors stay still. After a half lap h_i has already returned.
+let fiberRun=0,fiberPhase=0;
+function stopFiber(){
+ cancelAnimationFrame(fiberRun);fiberRun=0;fiberPhase=0;
+}
+$('lapPlay').onclick=()=>{
+ if(fiberRun){cancelAnimationFrame(fiberRun);fiberRun=0;draw();return}
+ cancelAnimationFrame(raf);raf=0;
+ if(fiberPhase>=1)fiberPhase=0;
+ const start=performance.now()-fiberPhase*9600;
+ function tick(now){
+  fiberPhase=Math.min(1,Math.max(0,(now-start)/9600));
+  fiberRun=fiberPhase<1?requestAnimationFrame(tick):0;
+  draw();
+ }
+ fiberRun=requestAnimationFrame(tick);draw();
+};
+function mapPoint(p){
+ const [x,y,z]=baseScreen(p);
+ return [x-33,y+1,z];
+}
+function mapVector([x,y],sheet=1){
+ const a=(x-112)/97,b=(112-y)/97,len=Math.max(1,Math.hypot(a,b));
+ const s=a/len,t=b/len,z=sheet*sqrt(Math.max(0,1-s*s-t*t));
+ const depth=z*cos(hPitch)-t*sin(hPitch);
+ return [t*cos(hPitch)+z*sin(hPitch),s*cos(hYaw)+depth*sin(hYaw),depth*cos(hYaw)-s*sin(hYaw)];
+}
+function spinMap(markers,d){
+ const sel=markers[hPick],color=sel.color,trace=$('traceMap').checked;
+ const angle=Math.acos(Math.min(1,Math.max(-1,d[0])))/degree;
+ let svg='<defs><radialGradient id="ocean" cx=".3" cy=".23" r=".85"><stop stop-color="#386779"/><stop offset="1" stop-color="#112735"/></radialGradient></defs><circle cx="112" cy="112" r="97" fill="url(#ocean)" stroke="#81a9b4"/>';
+ const layers=['',''];
+ function curve(sample,bright=false){
+  const paths=['',''];let p=mapPoint(sample(0));
+  for(let i=1;i<=96;i++){
+   const q=mapPoint(sample(i*2*pi/96)),front=+(p[2]+q[2]>=0);
+   if(front||bright)paths[front]+=`M${p[0].toFixed(2)} ${p[1].toFixed(2)}L${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+   p=q;
+  }
+  for(const side of [0,1])if(paths[side])layers[side]+=`<path d="${paths[side]}" stroke="${bright?color:'#9ac0cb'}" fill="none" opacity="${bright?(side?1:.42):.36}" stroke-width="${bright?3.2:1}" stroke-linecap="round"/>`;
+ }
+ for(let j=-1;j<=1;j++){
+  const lat=j*pi/4;
+  curve(t=>[sin(lat),cos(lat)*sin(t),cos(lat)*cos(t)]);
+ }
+ for(let j=0;j<4;j++)curve(t=>[sin(t),cos(t)*sin(j*pi/4),cos(t)*cos(j*pi/4)]);
+ // h_i traverses its image twice on one lap of the selected circle.
+ if(trace&&Math.abs(d[0])<1-1e-9)curve(t=>hopfMap(sel.q.map((x,j)=>x*cos(t/2)+sel.z[j]*sin(t/2))),true);
+ spinDots=markers.map(m=>({i:m.i,p:mapPoint(m.base),color:m.color})).sort((a,b)=>a.p[2]-b.p[2]);
+ svg+=layers.join('');
+ for(const {i,p:[x,y,z],color} of spinDots){
+  const chosen=i===hPick;
+  svg+=`<circle data-dot="${i}" cx="${x}" cy="${y}" r="${chosen?8:z>=0?6.6:5.3}" fill="${color}" opacity="${z>=0||chosen?1:.63}" stroke="#0b1825" stroke-width="1.8"/>`;
+ }
+ const [x,y]=mapPoint(sel.base);
+ svg+=`<circle cx="${x}" cy="${y}" r="11.5" stroke="white" fill="none" stroke-width="2.2" pointer-events="none"/>`;
+ if(trace){
+  const [u,v]=mapPoint(hopfMap(sel.bead));
+  svg+=`<circle id="traceDot" cx="${u}" cy="${v}" r="4.5" stroke="#102534" stroke-width="1.4" fill="white" pointer-events="none"/>`;
+ }
+ $('baseMeter').innerHTML=svg;
+ $('fiberCount').textContent='Fiber '+(hPick+1)+' / '+markers.length;
+ $('removeDot').disabled=markers.length===1;
+ $('netBase').textContent=trace?(angle<.001?'One dot. The two maps agree.':angle>179.999?'Opposite dots. Fiber orientation reverses.':
+ (Math.abs(angle-90)<.001?'Great circle': 'Circle')+' · '+angle.toFixed(1)+'° from the selected dot. White marks the bead.'):'Each dot follows a whole fiber. Only the left hand moves the dots.';
+}
+function mapPointer(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('baseMeter').getScreenCTM().inverse());
+ return [p.x,p.y];
+}
+function editDot(p,add){
+ const a=rotor(spinUnit('L'),factorAngles()[0]);
+ // Undo the left base rotation before lifting the edited point.
+ const x=left(left(conj(a),[0,...p]),a).slice(1);
+ const duplicate=hSeeds.findIndex((q,i)=>(add||i!==hPick)&&V(...hopfMap(q)).distanceToSquared(V(...x))<1e-7);
+ if(duplicate>=0){if(add)hPick=duplicate;draw();return}
+ if(add){
+  if(hSeeds.length===spinLimit){$('netBase').textContent='All 24 colors are in use. Remove a fiber to add another.';return}
+  hPick=hSeeds.length;
+  let id=0;while(spinColors.includes(id))id++;
+  spinColors.push(id);
+  hSeeds.push(hLift(Math.asin(Math.max(-1,Math.min(1,x[0]))),Math.atan2(x[1],x[2])));
+  buildSpinTubes();
+ }else{
+  // Carry the bead by the shortest rotation at each drag step.
+  const old=hSeeds[hPick],from=V(...hopfMap(old)),to=V(...x);
+  const move=new T.Quaternion().setFromUnitVectors(from,to);
+  const q=left([move.w,move.x,move.y,move.z],old),length=Math.hypot(...q);
+  hSeeds[hPick]=q.map(v=>v/length);
+  weave.children[hPick].userData.strands[0].seed=hSeeds[hPick];
+ }
+ draw();
+}
+const globeMap=$('baseMeter');
+globeMap.onpointerdown=e=>{
+ if(mapDrag||e.button!==0)return;
+ set(t);
+ const [x,y]=mapPointer(e);
+ const closest=spinDots.map(d=>({...d,dist:Math.hypot(d.p[0]-x,d.p[1]-y)}))
+  .filter(d=>d.dist<11).sort((a,b)=>a.dist-b.dist||b.p[2]-a.p[2])[0];
+ mapDrag={id:e.pointerId,x,y,startYaw:hYaw,startPitch:hPitch,closest};
+ globeMap.setPointerCapture(e.pointerId);
+ if(closest){hPick=closest.i;draw()}
+};
+globeMap.onpointermove=e=>{
+ const a=mapDrag;
+ if(!a||e.pointerId!==a.id)return;
+ const [x,y]=mapPointer(e),dx=x-a.x,dy=y-a.y;
+ if(!a.moved&&Math.hypot(dx,dy)<4)return;
+ a.moved=true;
+ if(a.closest)editDot(mapVector([a.closest.p[0]+dx,a.closest.p[1]+dy],a.closest.p[2]<0?-1:1),false);
+ else{
+  hYaw=a.startYaw-dx*.014;hPitch=Math.max(-1.56,Math.min(1.56,a.startPitch+dy*.014));draw();
+ }
+};
+globeMap.onpointerup=globeMap.onpointercancel=globeMap.onlostpointercapture=e=>{
+ const a=mapDrag;
+ if(!a||a.id!==e.pointerId)return;
+ mapDrag=null;
+ if(e.type==='pointerup'&&!a.closest&&!a.moved&&Math.hypot(a.x-112,a.y-112)<=97)editDot(mapVector([a.x,a.y]),true);
+};
+$('removeDot').onclick=()=>{
+ if(hSeeds.length<2)return;
+ hSeeds.splice(hPick,1);spinColors.splice(hPick,1);hPick=Math.min(hPick,hSeeds.length-1);
+ buildSpinTubes();set(t);
+};
+globeMap.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight','Delete','Backspace'].includes(e.key)){
+  e.preventDefault();e.stopPropagation();
+  if(e.key.startsWith('Arrow')){hPick=(hPick+(e.key==='ArrowLeft'?-1:1)+hSeeds.length)%hSeeds.length;set(t)}
+  else $('removeDot').click();
+ }
+};
+$('justPair').onclick=()=>{loadFibers(2);set(t)};
+$('equator').onclick=()=>{loadFibers(hCount);set(t)};
+$('traceMap').onchange=draw;
 function spinDial(deg,col){
  const a=deg*degree,x=60+42*cos(a),y=60-42*sin(a);
  const outer=Math.abs(deg)>=360?`<circle cx="60" cy="60" r="54" fill="none" stroke="${col}" stroke-width="2"/>`:'';
@@ -801,57 +1106,79 @@ function spinDial(deg,col){
 }
 function spinDraw(w,h){
  const [L,R]=factorAngles(),u=L-R,v=L+R;
- // h(a q b^-1)=a h(q) a^-1 for this b. A base rotation around i
- // through 2L is a projected x rotation by 2L on the fiber sets.
- weave.rotation.x=2*L*degree;
+ const l=spinUnit('L'),rAxis=spinUnit('R'),a=rotor(l,L),b=rotor(rAxis,R),invB=conj(b),d=hopfMap(b);
+ const same=l[0]>1-1e-10&&rAxis[0]>1-1e-10;
+ const transform=q=>spinAction(q,L,R,a,invB);
  const size=1.03/zoom,ratio=w/h;
  cam.top=size*Math.max(1,1/ratio);cam.bottom=-cam.top;cam.right=cam.top*ratio;cam.left=-cam.right;
  cam.position.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(12);
  cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
- r.render(world,cam);
- let svg='',map='<circle cx="60" cy="60" r="47" fill="#203c4b" stroke="#799eac"/><ellipse cx="60" cy="60" rx="47" ry="18" fill="none" stroke="#aec6ce"/><ellipse cx="60" cy="60" rx="20" ry="47" fill="none" stroke="#648795"/>';
+ const rotation=a.join(',')+'|'+b.join(',');
+ const split=$('traceMap').checked&&Math.abs(d[0])<1-1e-9;
+ $('lapPlay').textContent=fiberRun?'Pause bead':fiberPhase>0&&fiberPhase<1?'Resume lap':'▶ Follow bead';
+ $('lapRead').textContent=fiberPhase>0?'S³  '+fiberPhase.toFixed(2)+' lap'+(split?'  ·  S²  '+(2*fiberPhase).toFixed(2)+' laps':''):'';
  const markers=hSeeds.map((seed,i)=>{
-  const q=spinAction(seed,L,R),p=project(q).multiplyScalar(hScale).project(cam);
-  const [a,b,c]=hopfMap(q);
-  return {i,x:w*(1+p.x)/2,y:h*(1-p.y)/2,z:p.z,bx:60+47*b,by:60-43.42*a+18*c,near:c>0};
+  const q=transform(seed),z=transform(basis(seed)[0]);
+  const mesh=weave.children[i],last=mesh.userData;
+  if(last.seed!==seed||last.selected!==(i===hPick)||last.rotation!==rotation){
+   updateSpinTube(mesh,q,z,i===hPick);
+   last.seed=seed;last.selected=i===hPick;last.rotation=rotation;
+  }
+  const bead=i===hPick?q.map((x,j)=>x*cos(2*pi*fiberPhase)+z[j]*sin(2*pi*fiberPhase)):q;
+  return {i,q,z,bead,color:spinColor(spinColors[i]),base:hopfMap(left(a,seed))};
  });
- for(const m of markers.sort((a,b)=>a.near-b.near)){
-  const sel=m.i===hPick;
-  map+=`<circle cx="${m.bx}" cy="${m.by}" r="${sel?6:m.near?4:3.3}" fill="${hColor(m.i)}" stroke="${sel?'white':'#0c1823'}" stroke-width="${sel?2:1}" opacity="${m.near||sel?1:.72}"/>`;
- }
- for(const m of markers.sort((a,b)=>Number(a.i===hPick)-Number(b.i===hPick)||b.z-a.z)){
-  const sel=m.i===hPick;
-  svg+=`<circle cx="${m.x}" cy="${m.y}" r="${sel?8:4.5}" fill="${hColor(m.i)}" stroke="#0a1926" stroke-width="2"/>`;
-  if(sel)svg+=`<circle cx="${m.x}" cy="${m.y}" r="10" stroke="white" fill="none" stroke-width="2.2"/><circle cx="${m.x}" cy="${m.y}" r="3.4" fill="#fff"/>`;
+ r.render(world,cam);
+ spinMap(markers,d);
+ let svg='';
+ for(const m of markers.map(m=>({...m,point:project(m.bead).project(cam)})).sort((a,b)=>Number(a.i===hPick)-Number(b.i===hPick)||b.point.z-a.point.z)){
+  const sel=m.i===hPick,x=w*(1+m.point.x)/2,y=h*(1-m.point.y)/2;
+  if(m.bead[0]>=1-1e-10||Math.abs(m.point.z)>1||x < -15||x>w+15||y < -15||y>h+15)continue;
+  svg+=`<circle cx="${x}" cy="${y}" r="${sel?8:4.5}" fill="${m.color}" stroke="#0a1926" stroke-width="2"/>`;
+  if(sel)svg+=`<circle cx="${x}" cy="${y}" r="10" stroke="white" fill="none" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="3.4" fill="#fff"/>`;
  }
  $('glyph').innerHTML=svg;
- $('baseMeter').innerHTML=map;
+ $('planeA').textContent=same?'Plane (1, i)':'Plane A';
+ $('planeB').textContent=same?'Plane (j, k)':'Plane B';
  $('meter1').innerHTML=spinDial(u,'#ffd381');
  $('meter2').innerHTML=spinDial(v,'#85d0ff');
+ showAxis('L',l);showAxis('R',rAxis);
  $('angleL').value=L;$('angleR').value=R;
  $('valueL').value=Math.round(L)+'°';$('valueR').value=Math.round(R)+'°';
  $('net1').value='L − R = '+Math.round(u)+'°';
  $('net2').value='L + R = '+Math.round(v)+'°';
- $('netBase').value='2L = '+Math.round(2*L)+'°';
- $('pairRead').textContent='(a, b) = ('+rotorLabel(L)+', '+rotorLabel(R)+')';
+ $('pairRead').textContent='(a, b) = ('+rotorLabel(L,l,'u')+', '+rotorLabel(R,rAxis,'v')+')';
  $('axis').value=Math.round(1000*t);
  $('pos').value=(drive==='Pair'?'L = R':drive)+' '+Math.round(360*t)+'°';
  $('play').textContent=raf?'Pause':t===1?'Replay':'Play';
  for(const [id,stop] of [['atZero',0],['atOne',.5],['atTwo',1]])$(id).setAttribute('aria-current',drive==='Pair'&&t===stop);
  const equal=Math.abs(L-R)<1e-6;
- const state=equal&&Math.abs(L-180)<1e-6?'One full turn. The picture is home, but the spin pair is (−1, −1). Press Play again to complete the second turn.':
+ const state=fiberPhase>0?(split?'One lap on the fiber draws the trace twice. Opposite points p and −p give the same dot on S².':'Every point of this circle has the same label under the moving Hopf map. The dot stays put as the bead travels.'):
+ equal&&Math.abs(L-180)<1e-6?'One full turn. Every bead is home, but the spin pair is (−1, −1). Play again to complete the second turn.':
  equal&&L===360?'Two full turns. The beads, plane arrows and spin pair are all home at (+1, +1).':
- L===0&&R===0?'Both hands start at +1. Keep an eye on the white ring around one bead and its matching dot on S².':
- equal?'The gold arrow stays still. The blue arrow and the base dots turn twice as far as each hand.':
- drive==='R'?'The right hand moves each bead along its own circle. Watch the base dots hold still.':
- 'The left hand turns the base sphere. Each circle travels with its matching dot.';
+ L===0&&R===0?'Try Crossed axes, then slide R from 45° to 90°. Watch the trace on the base sphere close up.':
+ Math.abs(d[0]+1)<1e-8?'The right hand reverses the direction of every fiber. The two maps label it with opposite dots.':
+ Math.abs(d[0])<1e-8?'The fiber axis is perpendicular to i. The original Hopf map sends each rotated fiber to a great circle.':
+ Math.abs(rAxis[0])<1-1e-8?'The right hand tilts the fibers. The left hand rotates all the dots together through '+Math.round(2*L)+'°.':
+ drive==='R'?'The bead slides along its circle. The base dots stay put because the right axis is parallel to i.':
+ 'The left hand rotates the dots through '+Math.round(2*L)+'°. The right hand slides each bead along its circle.';
  if($('spinResult').textContent!==state)$('spinResult').textContent=state;
 }
+for(const side of ['L','R']){
+ for(const id of ['az','el'])$(id+side).oninput=()=>set(t);
+ for(const [key,az,el] of [['i',0,0],['j',90,0],['k',0,90]])$('pick'+side+key).onclick=()=>{
+  spinAxisSet(side,az,el);set(t);
+ };
+}
+$('parallel').onclick=()=>{spinAxisSet('L',0,0);spinAxisSet('R',0,0);pairedStop(0)};
+$('crossed').onclick=()=>{spinAxisSet('L',0,0);spinAxisSet('R',90,0);$('traceMap').checked=true;pairedStop(45/360)};
+$('oblique').onclick=()=>{
+ spinAxisSet('L',36,32);spinAxisSet('R',-54,48);
+ fixedL=68;fixedR=27;setDrive('R');set(fixedR/360);
+};
 function setDrive(which){
  drive=which;
  for(const id of ['L','R','Pair'])$('drive'+id).setAttribute('aria-pressed',which===id&&(id==='Pair'||(id==='L'?fixedR:fixedL)===0));
- $('spinPrompt').textContent=which==='Pair'?'Press Play. The blue plane turns twice as fast as each hand. We pause after one full turn so you can check the signs.':
- 'Play moves the '+(which==='L'?'left':'right')+' hand and holds the other fixed. Choose Together to try the full-turn test.';
+ $('spinPrompt').textContent=which==='Pair'?'Play turns both equally and pauses after one turn of the blue dial.':'Play turns the '+(which==='L'?'left':'right')+' hand and holds the other fixed.';
  $('axis').setAttribute('aria-label',which==='Pair'?'Both quaternion angles':(which==='L'?'Left':'Right')+' angle');
 }
 function pairedStop(x){
@@ -875,9 +1202,12 @@ function openSpin(){
  activeSeed=anchor=root;
  weave.visible=true;weave.scale.setScalar(1);weave.rotation.set(0,0,0);
  cursor.visible=cap.visible=trailLine.visible=false;
- clear();hBuild();
+ hYaw=-.74;hPitch=.56;
+ spinAxisSet('L',0,0);spinAxisSet('R',0,0);
+ $('traceMap').checked=true;
+ loadFibers(hCount);
  fixedL=fixedR=0;setDrive('Pair');
- yaw=1.02;pitch=.26;zoom=1;
+ yaw=1.69;pitch=.49;zoom=1;
  set(0);
 }
 $('backMovie').onclick=()=>open(2);
@@ -1009,9 +1339,9 @@ function draw(){
  }
  diagram(a);
 }
-function set(v){cancelAnimationFrame(raf);raf=0;t=v;draw()}
+function set(v){stopFiber();cancelAnimationFrame(raf);raf=0;t=v;draw()}
 function play(){
- stopSweep();
+ stopFiber();stopSweep();
  if(raf)return set(t);
  if(inside){if(lap>=1)lap=0}else if(t>=1)t=0;
  const pauseAt=(n===3 && drive==='Pair' && t<.5) ? .5 : 1;
@@ -1039,7 +1369,7 @@ function choose(i){
  k=i;if(n)fitChart(anchor);build();set(t);
 }
 function reset(){
- if(n===3){yaw=1.02;pitch=.26;zoom=1;draw();return}
+ if(n===3){yaw=1.69;pitch=.49;zoom=1;hYaw=-.74;hPitch=.56;draw();return}
  if(hopf){hYaw=0;hPitch=.44;hDrawBase()}
  riding=false;syncRotUI();
  yaw=hopf?1.02:n?.5:.34;pitch=hopf?.26:n?.37:.24;zoom=1;secYaw=.52;secPitch=.36;
@@ -1214,7 +1544,7 @@ function ribbonAt(x,y){
 }
 function selectRibbon(hit){
  if(n===3){
-  hPick=hit.slot;clear();hBuild();set(t);return;
+  hPick=hit.slot;set(t);return;
  }
  if(hopf)return hPickFiber(hit.slot,hit.u);
  const {slot,family:i,seed,u}=hit;
