@@ -281,3 +281,65 @@ nav button,#fly{height:48px;box-shadow:var(--cast)}
 @media(max-height:610px) and (max-width:900px){
   #route{bottom:86px;right:auto;left:12px}
 }
+/* Sky rings shares the flight compass and leaves the globe controls alone. */
+#rings,#leg,.onRun #radioPanel button,.onRun #transmission,.onRun #toast{display:none}
+.flying #rings{display:flex;position:absolute;left:var(--pad);bottom:max(34px,env(safe-area-inset-bottom));height:48px;padding:0 19px;font-size:15px;box-shadow:var(--cast)}
+#rings svg{color:#cb471f}
+#findRing{pointer-events:none;position:absolute;left:12px;top:47%;display:flex;align-items:center;padding:8px 11px 8px 4px;border-radius:30px;box-shadow:var(--cast);background:var(--paper);color:#b53a26}
+#findRing svg:first-child{transform:rotate(180deg)}
+#findRing.right{left:auto;right:12px;transform:scaleX(-1)}
+.onRun #radioPanel{display:flex;width:max-content;padding:6px;gap:10px}
+.onRun #leg{display:grid;text-align:center;padding-right:14px}
+#ringCount{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#a43b26}
+#ringTarget{font:900 18px Fraunces;letter-spacing:-.035em}
+.onRun #dial{position:static;box-shadow:none;background:#fff0b7;border-color:#f4ba43}
+#courses{width:min(472px,94vw);padding:28px;color:var(--ink);background:var(--paper);border:none;border-radius:26px;max-height:94dvh;box-shadow:0 12px 46px #132f4666}
+#courses::backdrop{background:#14355177;backdrop-filter:blur(7px)}
+#closeCourses{position:absolute;right:16px;top:16px;width:36px;height:36px;background:#e5efed}
+#badges{margin:0 0 7px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#ab3524}
+#courseNote{margin:10px 0 18px;color:#456379;font-size:15px;line-height:1.4}
+#courseList{display:grid;gap:6px}
+#courseList button{padding:9px 13px 9px 9px;border-radius:16px;justify-content:flex-start;background:#e5efed;font-size:15px}
+#courseList b{display:grid;place-items:center;color:var(--paper);background:var(--sea);width:32px;height:32px;border-radius:50%;font-size:13px}
+#courseList .earned b{background:#ffce55;color:#843a1b;font-size:20px}
+#courseList small{margin-left:auto;color:#456379}
+#courseList button:hover,#courseList button:focus-visible{background:#ffe4c6}
+#nextLeg,#runExit button{width:100%;min-height:45px;margin-top:12px;padding:6px}
+#nextLeg{background:#df402d;box-shadow:0 3px #ac3223;color:white}
+#runExit,#paintShop{display:flex;gap:8px}
+#runExit button{background:#e5efed}
+#paintHint,#paintShop{border-top:2px dashed #decdae;margin:16px 0 0;padding-top:13px}
+#paintHint{color:#456379;font-size:14px;text-align:center}
+#paintShop button{width:50%;font-size:14px;gap:6px;padding:8px 0;border:2px solid #e1dcca}
+#paintShop button[aria-pressed=true]{border-color:var(--sea);background:#e2f3eb}
+#paintShop svg{transform:rotate(35deg);width:18px;fill:#ffbf0b;stroke-width:1.5}
+#paintShop #starlight svg{fill:#2055b6}
+@media(max-width:880px){
+ .flying #rings{height:40px;padding:0 14px;bottom:68px;font-size:14px}
+}
+@media(max-width:700px){
+ .onRun #radioPanel{gap:6px;padding:4px}
+ .onRun #dial{width:36px;height:36px}
+ .onRun #leg{padding-right:7px}
+ #ringCount{font-size:9px}
+ #ringTarget{font-size:clamp(12px,3.65vw,15px)}
+}
+@media(max-width:480px),(max-height:610px){
+ #courses{padding:22px 15px}
+ #badges{font-size:10px}
+ #courseNote{font-size:14px}
+ #courseList button{padding:8px;gap:6px;font-size:clamp(12px,3.6vw,15px)}
+ #courseList b{width:27px;height:27px;font-size:12px}
+}
+@media(max-width:355px){
+ #courseList small{display:none}
+ .onRun #radioPanel{gap:4px}
+ .onRun #leg{padding-right:3px}
+}
+@media(max-height:610px){
+ .flying #rings{bottom:18px;height:38px;font-size:13px}
+ .flying #pilot{left:0;justify-content:center}
+}
+@media(max-height:610px) and (max-width:700px){
+ .flying #pilot{display:none}
+}

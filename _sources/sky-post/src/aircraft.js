@@ -1,30 +1,41 @@
 import * as T from 'three'
 import {PI,TAU,sin,cos,V,group,geometry,mesh,box,cyl,ring,beam,ball,tri,bake,ink,red,cream,wood,gold,white,windowMat} from './model.js'
 const orange=0xff890c, dark=0x352d37, yellow=0xffb800
-export function airplane(parent){
-  const plane=group(parent),g=group(plane)
+function airframe(plane,starlight){
+  const g=group(plane)
+  const body=starlight?0x2055b6:yellow,trim=starlight?yellow:red
   // Nose along local +X. Both wings have rounded tips and painted racing stripes.
   for(const y of [-.14,.63]){
     const wing=group(g,y>0?.28:.17,y,0)
     for(const s of [-1,1]){
-      for(const [z,w,c] of [[.578,1.156,yellow],[1.224,.136,red],[1.358,.132,cream],[1.503,.158,red]]){
+      for(const [z,w,c] of [[.578,1.156,body],[1.224,.136,trim],[1.358,.132,cream],[1.503,.158,trim]]){
         box(wing,c,0,0,s*z,.676,.086,w)
         for(const x of [-.338,.338])cyl(wing,c,x,0,s*z,.043,.043,w,8).rotation.x=PI/2
       }
-      ball(wing,yellow,0,0,s*1.57,.373,.046,.194,1)
+      ball(wing,body,0,0,s*1.57,.373,.046,.194,1)
+      if(starlight&&y>0){
+        // Three little stars per wing, one for each completed run.
+        for(const z of [.38,.71,1]){
+          const point=i=>{
+            const a=i*PI/5,r=(i%2?.06:.145)*(z===.71?1.25:.82)
+            return [r*cos(a),.045,z*s+r*sin(a)]
+          }
+          for(let i=0;i<10;i++)tri(wing,yellow,[0,.045,z*s],point(i),point(i+1))
+        }
+      }
       beam(g,ink,[-.093,-.123,s*1.173],[.014,.619,s*1.254],.027)
       beam(g,ink,[.428,-.123,s*1.173],[.526,.619,s*1.254],.027)
       beam(g,ink,[-.093,-.123,s*1.173],[.526,.619,s*1.254],.012)
       for(const x of [.038,.502])beam(g,ink,[x,.15,s*.139],[x+.04,.649,s*.432],.025)
     }
   }
-  for(const [x,x2,r1,r2,c] of [[-1.436,-.215,.083,.338,yellow],[-.215,.571,.338,.326,yellow],[.571,.663,.326,.339,cream],[.663,.847,.342,.338,red],[.847,.93,.339,.27,ink]]){
+  for(const [x,x2,r1,r2,c] of [[-1.436,-.215,.083,.338,body],[-.215,.571,.338,.326,body],[.571,.663,.326,.339,cream],[.663,.847,.342,.338,trim],[.847,.93,.339,.27,ink]]){
     cyl(g,c,(x+x2)/2,0,0,r2,r1,x2-x,24).rotation.z=-PI/2
   }
-  ball(g,red,-1.193,.158,0,.281,.373,.064,1)
+  ball(g,trim,-1.193,.158,0,.281,.373,.064,1)
   ball(g,cream,-1.193,.15,.001,.163,.216,.071,1)
   ball(g,red,-1.161,.154,.001,.112,.145,.074,1)
-  ball(g,yellow,-1.217,.006,0,.286,.055,.681,1)
+  ball(g,body,-1.217,.006,0,.286,.055,.681,1)
   for(const s of [-1,1]){
     beam(g,ink,[-.058,-.102,s*.16],[.29,-.592,s*.361],.036)
     beam(g,ink,[.515,-.083,s*.16],[.29,-.592,s*.361],.036)
@@ -52,7 +63,16 @@ export function airplane(parent){
     ball(g,0x80edff,-.034,.682,s*.173,.019,.026,.022,0,windowMat)
     ball(g,wood,-.352,.548,s*.195,.096,.1,.04,1)
   }
-  bake(g)
+  return bake(g)
+}
+export function airplane(parent){
+  const plane=group(parent),classic=airframe(plane,false)
+  let stars
+  function livery(blue){
+    if(blue&&!stars)stars=airframe(plane,true)
+    classic.visible=!blue
+    if(stars)stars.visible=blue
+  }
   const prop=group(plane,.983,0,0)
   for(const s of [-1,1]){
     ball(prop,ink,0,.334*s,0,.044,.358,.084,1)
@@ -70,7 +90,7 @@ export function airplane(parent){
     box(link,red,0,0,0,.128,.124,.047)
     scarf.push(bake(link))
   }
-  return {plane,update(t){
+  return {plane,livery,update(t){
     prop.rotation.x=33*t
     scarf.forEach((link,i)=>{
       const u=5*t-i*.735

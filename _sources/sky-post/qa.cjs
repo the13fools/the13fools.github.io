@@ -9,7 +9,7 @@ async function run(){
  try{
  const [mode='start',w=1360,h=860]=process.argv.slice(2)
  const errors=[]
- const page=await browser.newPage({hasTouch:mode==='testmobile',viewport:{width:+w,height:+h},deviceScaleFactor:1})
+ const page=await browser.newPage({hasTouch:mode==='testmobile'||mode==='testrings'&&+w<500,viewport:{width:+w,height:+h},deviceScaleFactor:1})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,600))})
  page.on('pageerror',e=>errors.push(String(e)))
  if(mode.startsWith('test'))await page.addInitScript(()=>{
@@ -24,7 +24,99 @@ async function run(){
  const shot=async(name=mode)=>page.screenshot({path:'checks/qa-'+name+'.png',timeout:15000})
  const tick=(n)=>page.evaluate(n=>window.tick(n),n)
  const hit=id=>page.evaluate(id=>document.getElementById(id).click(),id)
- if(mode==='testlog'){
+ if(mode==='testrings'){
+   await hit('fly')
+   await tick(3)
+   await page.keyboard.press('g')
+   await shot('runs'+w)
+   assert.equal(await page.locator('#courseList button').count(),6)
+   await page.evaluate(()=>document.querySelector('#courseList button').click())
+   await tick(4)
+   await shot('ring'+w)
+   assert.equal(await page.locator('#ringCount').textContent(),'Ring 1 of 4')
+   await tick(21)
+   await shot('through'+w)
+   await hit('rings')
+   await tick(24)
+   assert.equal(await page.locator('#ringCount').textContent(),'Ring 1 of 4')
+   await page.keyboard.press('Escape')
+   await tick(12)
+   await shot('turn'+w)
+   if(+w<500){
+     // Veer away from the first hoop, then turn back on the compass.
+     await hit('rings')
+     await page.evaluate(()=>document.querySelector('#courseList button').click())
+     await tick(3)
+     await page.mouse.move(+w*.92,+h*.5)
+     await page.mouse.down()
+     await tick(24)
+     await page.mouse.up()
+     await tick(36)
+     assert.equal(await page.locator('#ringCount').textContent(),'Ring 1 of 4')
+     assert.equal(await page.locator('#findRing').isVisible(),true)
+     await shot('miss'+w)
+   }
+   for(let run=0;run<(+w>800?6:1);run++){
+     if(run>0)await hit('nextLeg')
+     if(run===1){
+       await hit('time')
+       await tick(23)
+       await page.waitForTimeout(850)
+       await shot('nightRings'+w)
+     }
+     // Fly by the compass alone, using the same steering events as a pilot.
+     const result=await page.evaluate(()=>{
+       const needle=document.getElementById('needle')
+       for(let i=0;i<360;i++){
+         if(document.getElementById('courses').open)return document.getElementById('badges').textContent
+         const angle=parseFloat(needle.style.transform.slice(7))
+         const key=angle<0?'ArrowLeft':'ArrowRight'
+         if(Math.abs(angle)>.125)window.dispatchEvent(new KeyboardEvent('keydown',{code:key}))
+         tick()
+         window.dispatchEvent(new KeyboardEvent('keyup',{code:key}))
+       }
+       return 'timeout at '+document.getElementById('ringCount').textContent
+     })
+     assert.equal(result,'★  '+(run+1)+' / 6 runs complete')
+     if(run===0)await shot('firstStar'+w)
+   }
+   if(+w>800){
+     assert.match(await page.locator('#count').textContent(),/^6 \/ 6/)
+     await hit('starlight')
+     await shot('stars'+w)
+     await hit('landRun')
+   }else{
+     assert.equal(await page.locator('#paintShop').isHidden(),true)
+     await hit('leaveCourse')
+     await tick(1)
+     assert.equal(await page.locator('#tuning').isVisible(),true)
+     await hit('fly')
+   }
+   await tick(8)
+   await shot('loop'+w)
+   const [distance,,points]=await page.evaluate(()=>JSON.parse(localStorage.getItem('sky-post-last-route-v1')))
+   assert.ok(distance>(+w>800?6:.7))
+   for(let i=1;i<points.length;i++)assert.ok(Math.hypot(...points[i].map((x,j)=>x-points[i-1][j]))<.06)
+   await page.reload()
+   await tick(1)
+   await hit('fly')
+   await hit('rings')
+   assert.equal(await page.locator('#courseList .earned').count(),+w>800?6:1)
+   if(+w>800)assert.equal(await page.locator('#starlight').getAttribute('aria-pressed'),'true')
+   await page.evaluate(()=>document.querySelector('#courseList button:last-child').click())
+   await tick(8)
+   await shot('paint'+w)
+   await hit('rings')
+   if(+w>800){
+     await hit('classic')
+     assert.equal(await page.locator('#classic').getAttribute('aria-pressed'),'true')
+   }
+   await hit('leaveCourse')
+   await tick(1)
+   assert.equal(await page.locator('#tuning').isVisible(),true)
+   await page.keyboard.press('Escape')
+   assert.equal(await page.locator('#rings').isHidden(),true)
+ }else if(mode==='testlog'){
    await hit('fly')
    await tick(55)
    await page.keyboard.down('ArrowRight')

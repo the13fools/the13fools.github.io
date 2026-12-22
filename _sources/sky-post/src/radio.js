@@ -17,6 +17,14 @@ const stations=[
 ]
 const $=id=>document.getElementById(id)
 
+export function pointDial(bearing,nearby){
+  $('needle').style.transform='rotate('+(nearby?0:bearing)+'rad)'
+  $('needle').toggleAttribute('hidden',nearby)
+  $('over').hidden=!nearby
+  $('dial').ariaLabel=nearby?'Over the island':Math.abs(bearing)<.1?'Straight ahead':bearing<0?'Turn left':'Turn right'
+  $('dial').title=$('dial').ariaLabel
+}
+
 export function receiver(stops,play){
   const vertical=V(),forward=V(),right=V(),target=V()
   const scores=stops.map(()=>0)
@@ -66,12 +74,8 @@ export function receiver(stops,play){
     stops[station].anchor.getWorldPosition(target)
     const bearing=Math.atan2(target.dot(right),target.dot(forward))
     const nearby=scores[station]>.951
-    $('needle').style.transform='rotate('+(nearby?0:bearing)+'rad)'
-    $('needle').toggleAttribute('hidden',nearby)
-    $('over').hidden=!nearby
+    pointDial(bearing,nearby)
     $('over').textContent=stamps.has(station)?'✓':'✉'
-    $('dial').ariaLabel=nearby?'Over the island':Math.abs(bearing)<.1?'Straight ahead':bearing<0?'Turn left':'Turn right'
-    $('dial').title=$('dial').ariaLabel
   }
   return {reset,tune,update}
 }

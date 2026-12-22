@@ -1,5 +1,6 @@
 import {flightLog,chart} from './route.js'
 import {receiver} from './radio.js'
+import {skyRings} from './rings.js'
 import {stamp,seaPrint} from './stamps.js'
 import * as T from 'three'
 import {PI,TAU,rad,sin,cos,sqrt,V,group,mix,clamp,random,R,windowMat} from './model.js'
@@ -36,7 +37,7 @@ scene.add(key,hemi,rim)
 const world=group(scene)
 const log=flightLog(world)
 const sea=ocean(world),land=islands(world),sky=weather(scene),swim=whale(world)
-const {plane,update:engine}=airplane(scene),letter=parcel(scene),trail=contrail(plane)
+const {plane,livery,update:engine}=airplane(scene),letter=parcel(scene),trail=contrail(plane)
 const STORAGE='sky-post-v1'
 let stamps=new Set()
 try{stamps=new Set(JSON.parse(localStorage.getItem(STORAGE)).filter(n=>Number.isInteger(n)&&stops[n]))}catch{}
@@ -280,6 +281,8 @@ window.onkeydown=e=>{
   if(e.repeat||flight)return
   if(e.code==='KeyF'||(e.code==='Escape'&&free))toggleFly()
   else if(free){
+    if(e.code==='KeyG')$('rings').click()
+    if(rings.active)return
     if(e.code==='BracketLeft'||e.code==='BracketRight')radio.tune(e.code==='BracketLeft'?-1:1)
     else if(e.code==='KeyT')$('tuning').click()
     return
@@ -308,6 +311,7 @@ function toggleFly(){
     play([392,494,587])
     ui()
   }else{
+    rings.stop()
     log.finish()
     const lastDrop=flyDrop?.id
     if(flyDrop){arrive(flyDrop.id);flyDrop=null}
@@ -330,20 +334,55 @@ function toggleFly(){
 }
 $('fly').onclick=toggleFly
 const dir=V(1,0,0),turnAxis=V(0,7.84,3.39).normalize()
+function launchRun(continuing){
+  if(flyDrop){arrive(flyDrop.id);flyDrop=null}
+  letter.visible=false
+  if(!continuing)log.begin()
+  log.record(0,turnAxis,0)
+  radio.reset()
+  steer=bank=0
+  speed=1
+  $('toast').classList.remove('show')
+}
+function finishRun(id){
+  keys.clear();steer=0;pointer.clear()
+  if(stamps.has(id))return false
+  arrive(id)
+  $('toast').classList.remove('show')
+  return true
+}
+const rings=skyRings(world,stops,turnAxis,{play,launch:launchRun,deliver:finishRun,land:toggleFly,livery})
+$('rings').onclick=()=>{
+  keys.clear();steer=0;pointer.clear()
+  rings.menu()
+}
 function pilot(dt,t){
   const l=keys.has('KeyA')||keys.has('ArrowLeft'),r=keys.has('KeyD')||keys.has('ArrowRight')
   const boost=keys.has('KeyW')||keys.has('ArrowUp'),brake=keys.has('KeyS')||keys.has('ArrowDown')
-  bank=mix(bank,l?-1:r?1:steer,1-Math.exp(-dt*4))
+  bank=mix(bank,l?-1:r?1:steer,1-Math.exp(-dt*(rings.active?7:4)))
   speed=mix(speed,boost?1.92:brake?.2:1,1-Math.exp(-dt*3))
+  const arc=(rings.active?.145*rings.pace:.232)*speed*dt
   world.rotateOnWorldAxis(turnAxis,bank*1.24*dt)
-  world.rotateOnWorldAxis(dir,.232*speed*dt)
-  log.record(dt,turnAxis,.232*speed*dt)
-  plane.position.set(.49*bank,7.84+.06*sin(t*3.3),3.39)
+  world.rotateOnWorldAxis(dir,arc)
+  log.record(dt,turnAxis,arc)
+  plane.position.set((rings.active?.1:.49)*bank,7.84+.06*sin(t*3.3),3.39)
   plane.rotation.set(bank*.56,PI*.5-bank*.18,.28,'YXZ')
   plane.scale.setScalar(Math.min(.355,.48*w/h))
-  camera.position.set(0,10.55,5.55)
-  camera.lookAt(0,5.35,0)
+  if(rings.active){
+    camera.position.set(0,11.34,6.58)
+    camera.lookAt(0,5.3,-1.5)
+  }else{
+    camera.position.set(0,10.55,5.55)
+    camera.lookAt(0,5.35,0)
+  }
   sky(t,16*w/h,16,26,world.rotation.y,0)
+  camera.fov=52
+  camera.updateProjectionMatrix()
+  if(rings.active){
+    camera.updateMatrixWorld()
+    rings.update(dt,t,camera)
+    return
+  }
   if(!flyDrop){
     const heading=normal.copy(plane.position).normalize()
     const i=stops.findIndex((s,i)=>!stamps.has(i)&&s.anchor.getWorldPosition(pin).normalize().dot(heading)>.951)
@@ -366,8 +405,6 @@ function pilot(dt,t){
     }
   }
   radio.update(dt,plane.position,nightTarget,stamps)
-  camera.fov=52
-  camera.updateProjectionMatrix()
 }
 function mapFrame(dt,t){
   const cursor=log.update(dt)
@@ -494,7 +531,7 @@ $('close').onclick=()=>$('journal').close()
 function frame(now){
   const dt=Math.min(.08,(now-last)/1000||.016)
   last=now
-  if(!$('journal').open&&!$('credits').open&&!$('studio').open){
+  if(!$('journal').open&&!$('credits').open&&!$('studio').open&&!$('courses').open){
     elapsed+=dt*(reduced?.22:1)
     if(Math.abs(nightTarget-night)>.0001){
       night=mix(night,nightTarget,1-Math.exp(-4*dt))
@@ -530,6 +567,7 @@ function shoot(){
   cam.position.set(0,5.5,22)
   const hidden=scene.children.filter(o=>o.isGroup&&o!==world&&o.visible)
   if(log.path.visible)hidden.push(log.path)
+  if(rings.active)hidden.push(rings.root)
   hidden.forEach(o=>o.visible=false)
   const ratio=renderer.getPixelRatio()
   try{
