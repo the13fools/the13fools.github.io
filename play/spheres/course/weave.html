@@ -230,13 +230,100 @@ main.spinning #fiberRun{position:absolute;bottom:10px;left:12px;display:flex;ali
 
 main.spinning #pos{min-inline-size:90px}
 @media(max-width:420px){main.spinning .toolbar{gap:5px}main.spinning #pos{min-inline-size:66px;font-size:11px}main.spinning #axis{min-inline-size:28px}main.spinning .toolbar button{padding:9px 7px}}
+/* Chapter V. A launch direction, its great sphere and the five columns. */
+#toSphere{background:#174e48;border-color:#174e48;color:#fff}
+#spinPanel #backMovie{background:transparent;color:var(--copy);border-color:var(--line);margin-top:0}
+main.five #world{min-block-size:clamp(400px,49vh,530px);background:radial-gradient(ellipse at 72% 45%,#334d60,#122a3b 49%,#0b1a2a)}
+main.five #mark,main.five #hint,#fiveScale{display:none}
+ main.five #fiveScale{position:absolute;display:block;transform:translateX(-50%);left:19.7%;bottom:11px;font-size:12px;padding:6px 10px;border-radius:6px;background:#183542;color:#ffedbd;border-color:#a3c5ca80}
+ main.five #fiveScale:hover{border-color:#ffe7ae}
+ @media(max-width:600px){main.five #fiveScale{font-size:11px;padding:6px 5px;left:18%}}
+main.five #reset{top:auto;bottom:10px;font-size:11px;padding:5px 9px}
+#fivePanel{gap:11px;padding:19px}
+#liftMeter{padding:1px 5px 0}
+#liftMeter label{font:600 13px system-ui;cursor:default}
+#liftMatch{font:600 13px ui-monospace,monospace;color:#176458;text-transform:none;letter-spacing:.01em}
+.liftTrack{display:flex;gap:12px;align-items:center;font:italic 17px Georgia,serif;margin-top:5px}
+.liftTrack div{position:relative;flex:1;border-radius:5px;height:5px;background:linear-gradient(to right,#c57656,#ded6c3 49%,#1e7868)}
+.liftTrack div::before{position:absolute;inset:-3px auto auto 50%;content:"";height:11px;border-left:1px solid #918c7e}
+.liftTrack b{position:absolute;top:50%;left:var(--progress);width:13px;height:13px;border-radius:100%;transform:translate(-50%,-50%);background:#fffdf6;border:3px solid #1c3038}
+#liftMeter[hidden]{display:none}
+#fivePanel h2{font-size:30px}
+#fiveIntro{font:17px/1.35 Georgia,serif;min-height:84px}
+.fiveRow{display:flex;gap:5px}
+.fiveRow button{flex:1;padding:9px 4px;font-size:13px}
+#fivePanel [aria-pressed=true],#forget[aria-pressed=true]{background:#185949;color:white;border-color:#185949}
+#fivePanel .rot-row{grid-template-columns:86px minmax(0,1fr) 47px}
+#fivePanel .rot-row input{margin:0}
+#fivePanel .rot-row output{font-size:13px}
+#fivePanel .rot-row select{grid-column:span 2;width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:6px;color:var(--ink)}
+#fivePanel .step{display:grid;gap:11px}
+#fivePanel .step p{font-size:14px;color:var(--copy);line-height:1.4}
+#choice{display:flex;align-items:center;gap:6px}
+#choice button{padding:6px 11px}
+#choice span{flex:auto;text-align:center;font:600 13px system-ui}
+#threadChip{border:1px solid #0003;width:13px;height:13px;vertical-align:-2px}
+#fiveRead{padding:11px 13px;background:#eef4ec;border-left:3px solid #327868;font-size:14px;min-height:93px;line-height:1.4}
+#fiveRead strong{display:block;margin-bottom:3px;color:#145249}
+#fivePanel #forget{border:1px solid #277466;padding:11px;display:block;width:100%}
+#fivePanel #editLaunch{margin-top:auto;border:none;text-decoration:underline;text-underline-offset:3px;color:var(--accent);padding:5px}
+#fiveTable{display:grid;grid-template-columns:minmax(280px,1.2fr) 1fr;background:#112637;align-items:center;gap:24px;padding:16px 24px;border-top:1px solid #385362}
+#fiveTable table{border-collapse:collapse;width:100%;text-align:center;font:13px/1.65 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#fiveTable th{font-weight:600;color:#b8cbd5}
+#fiveTable thead th{padding-bottom:3px}
+#fiveTable td{width:18%;padding:0 2px;background:linear-gradient(90deg,transparent var(--l),var(--shade) var(--l),var(--shade) var(--h),transparent var(--h));border:2px solid #112637}
+#fiveTable #columnInfo{color:#c4d7dd;font:14px/1.45 system-ui}
+#fiveTable h3{font:22px/1.16 Georgia,serif;color:#fff8e7;margin:0 0 7px}
+#fiveTable #columnInfo p{margin:0}
+#fiveTable .last{background-color:#385260;color:white}
+#fiveTable .masked :is(th,td):nth-child(n+2):not(:last-child){color:#8aa0aa!important;background:none}
+#fiveEssay{margin:24px 1vw 0}
+#fiveEssay h3{margin:8px 0}
+#fiveEssay p{font-size:16px;line-height:1.6;color:var(--copy);margin:12px 0}
+#fiveEssay small{color:var(--accent)}
+#fiveEssay .identity{font-size:20px}
+#fiveEssay .bridge{background:#efe8d9;padding:22px 26px;border-radius:12px;display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:center}
+#fiveEssay .bridge p{margin:0 0 8px}
+#fiveEssay details p{max-width:82ch}
+#fiveEssay .lesson{padding-bottom:12px}
+@media(max-width:1130px){
+ nav button{padding:9px 11px}
+ #fiveTable{gap:12px;padding:14px}
+ #fiveTable table{font-size:12px}
+ #fiveTable #columnInfo{font-size:13px}
+}
+@media(min-width:761px) and (max-width:985px),(max-width:600px){
+ #fiveTable{grid-template-columns:1fr}
+ #fivePanel .fiveRow button{font-size:12px}#fiveTable h3{font-size:19px;margin-bottom:3px}
+ #fiveTable table{font-size:12px}
+}
+@media(max-width:760px){
+ nav{grid-template-columns:1fr 1fr 1fr .86fr .86fr;gap:1px;padding:3px}
+ nav button{font-size:11.5px;padding-inline:1px}
+ #fiveEssay .bridge{grid-template-columns:1fr;gap:0;padding:16px}
+ main.five{display:flex;flex-direction:column}
+ main.five .stage{display:contents}
+ main.five #world{min-block-size:0;flex:none;block-size:clamp(272px,63vw,390px);color:white}
+ main.five .toolbar,main.five #fiveTable{color:white}
+ main.five #fiveTable{order:5}
+ #fivePanel{padding:14px;gap:10px}
+ #fivePanel h2{font-size:26px}
+ #fiveIntro{min-height:0}
+ #fivePanel .rot-row{min-height:32px}
+ #fivePanel #editLaunch{margin:0}
+ #fiveRead{min-height:0}
+}
+@media(max-width:760px) and (min-height:660px){
+ main.five #world{position:sticky;top:0;z-index:2;block-size:clamp(260px,min(68vw,36svh),390px)}
+ #fivePanel :is(button,input,select){scroll-margin-top:41svh}
+}
 </style>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><span>Moving frames &nbsp; / &nbsp; III</span></header>
-<div class="row heading"><h1>The Weave of Space</h1><nav aria-label="Sphere chapters"><button type="button">S² · Surface</button><button type="button">S³ · Fibers</button><button type="button">S⁴ · Movie</button><button type="button">Spin(4)</button></nav></div>
+<div class="row heading"><h1>The Weave of Space</h1><nav aria-label="Sphere chapters"><button type="button">S² · Surface</button><button type="button">S³ · Fibers</button><button type="button">S⁴ · Movie</button><button type="button">Spin(4)</button><button type="button">Spin(5)</button></nav></div>
 <main>
-<div class="stage"><div id="world"><canvas tabindex="0" aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" aria-hidden="true"></svg><small id="mark" aria-live="polite"></small><button type="button" id="reset">Reset view</button><button type="button" id="ride" hidden aria-pressed="false">Ride frame</button><div id="fiberRun"><button id="lapPlay">▶ Follow bead</button><output id="lapRead"></output></div><span id="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
+<div class="stage"><div id="world"><canvas tabindex="0" aria-label="Rotatable weave of tangent directions"></canvas><svg id="glyph" aria-hidden="true"></svg><small id="mark" aria-live="polite"></small><button type="button" id="fiveScale">Show slice</button><button type="button" id="reset">Reset view</button><button type="button" id="ride" hidden aria-pressed="false">Ride frame</button><div id="fiberRun"><button id="lapPlay">▶ Follow bead</button><output id="lapRead"></output></div><span id="hint">Drag to orbit · Scroll or pinch to zoom</span></div>
 <div class="toolbar"><button type="button" id="play">Play</button><input type="range" min="0" max="1000" id="axis" aria-label="Position along the path"><output id="pos"></output><button type="button" id="jump"></button></div><div id="meters" hidden>
 <svg viewBox="0 0 224 224" id="baseMeter" role="group" aria-label="Editable Hopf base sphere. Left and right select a fiber. Delete removes it. Tap empty space on the sphere to add a fiber." tabindex="0"></svg>
 <div id="mapControls">
@@ -250,6 +337,10 @@ main.spinning #pos{min-inline-size:90px}
 <figure><svg viewBox="0 0 120 120" id="meter1" aria-hidden="true"></svg><figcaption><span id="planeA"></span><output id="net1"></output></figcaption></figure>
 <figure><svg viewBox="0 0 120 120" id="meter2" aria-hidden="true"></svg><figcaption><span id="planeB"></span><output id="net2"></output></figcaption></figure>
 </div>
+</div>
+<div id="fiveTable" hidden>
+<table aria-label="The four frame vectors A B C D and sphere point p in five real coordinates"><thead><tr><th scope="col">ℝ⁵</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col" class="last">p</th></tr></thead><tbody></tbody></table>
+<div id="columnInfo"><h3 id="columnTitle">Keep the last column</h3><p id="columnText"></p></div>
 </div>
 </div>
 <aside id="weavePanel"><div><small id="num"></small><h2></h2><p id="caption"></p></div>
@@ -276,7 +367,7 @@ main.spinning #pos{min-inline-size:90px}
 <label class="rot-row"><span>Weave spin</span><input id="spin" type="range" min="-180" max="180" value="0"><output id="spinVal">0°</output></label>
 <div id="motionNote"></div></div></div>
 <svg viewBox="0 0 280 134" id="diagram" role="img" aria-label="Position in the sphere. Drag horizontally to scrub."></svg>
-<p id="read" aria-live="polite"></p><button type="button" id="poleStudy" hidden>At the pole · Explore Spin(4) →</button><button type="button" id="next"></button><div class="kbd-hint">Keys: Space play · 1–4 chapter · ←/→ step · R reset</div></aside>
+<p id="read" aria-live="polite"></p><button type="button" id="poleStudy" hidden>At the pole · Explore Spin(4) →</button><button type="button" id="next"></button><div class="kbd-hint">Keys: Space play · 1–5 chapter · ←/→ step · R reset</div></aside>
 <aside id="spinPanel" hidden>
 <div><small>04 / At the north pole of S⁴</small>
 <h2>Two axes in Spin(4)</h2>
@@ -302,9 +393,35 @@ main.spinning #pos{min-inline-size:90px}
 <p id="spinPrompt"></p>
 <div id="loopStops" aria-label="Paired rotation"><button id="atZero">Start</button><button id="atOne">360°</button><button id="atTwo">720°</button></div>
 <div id="spinResult" aria-live="polite"></div>
+<button id="toSphere">Spin(5) · Launch this circle →</button>
 <button id="backMovie">Back to the S⁴ movie</button>
 </aside>
-
+<aside id="fivePanel" hidden>
+<div><small>05 / Spin(5) over S⁴</small><h2 id="fiveTitle">From a circle to a sphere</h2><p id="fiveIntro"></p></div>
+<div class="fiveRow" aria-label="Experiment"><button id="goMove">Travel</button><button id="goTurn">Turn in place</button><button id="goLoop">Loop</button></div>
+<div id="choice"><button id="prevCircle" aria-label="Previous Hopf circle">←</button><span><i id="threadChip"></i><span id="whichCircle"></span></span><button id="nextCircle" aria-label="Next Hopf circle">→</button></div>
+<div class="step" id="travelStep">
+<label class="rot-row">Launch angle<input type="range" id="bearing" min="-180" max="180" value="0"><output id="bearingVal">0°</output></label>
+<div class="fiveRow"><button id="pickNorth">North</button><button id="pickMid">Equator</button><button id="pickSouth">South</button></div>
+<p>Each bead on the left sets off along its own meridian. Change circles to choose another great sphere through the same two poles.</p>
+</div>
+<div class="step" id="turnStep" hidden>
+<label class="rot-row">Turn plane<select id="turnPlane"><option value="01">A · B — in the sphere</option><option value="23">C · D — perpendicular</option><option value="02">A · C</option><option value="03">A · D</option><option value="12">B · C</option><option value="13">B · D</option></select></label>
+<div class="fiveRow"><button id="noTurn">0°</button><button id="fullTurn">360°</button><button id="twoTurns">720°</button></div>
+<p>The arrows on the globe show the part of the frame tangent to this S². The little disk shows the other two components. Try the C · D plane.</p>
+</div>
+<div class="step" id="loopStep" hidden>
+<div class="fiveRow"><button id="laps1">1 loop</button><button id="laps4">4 loops</button><button id="laps8">8 loops</button></div>
+<p>Travel south to the equator, turn east by a quarter circle, then head north. Let the arrows travel without steering them. The dotted arrows mark where they started. The buttons jump to each finish.</p>
+</div>
+<div id="fiveRead"><strong id="fiveState"></strong><span id="fiveResult"></span></div>
+<div id="liftMeter">
+<div class="row"><label for="liftMatch">Spin lift vs. start</label><output id="liftMatch"></output></div>
+<div class="liftTrack"><span>−g</span><div><b></b></div><span>+g</span></div>
+</div>
+<button type="button" id="forget" aria-pressed="false">Forget the frame</button>
+<button type="button" id="editLaunch">Edit the launch circles in Spin(4) →</button>
+</aside>
 </main>
 <div class="notes"><div><h3 id="try"></h3><p id="task"></p></div><div><h3 id="math"></h3><p id="explain"></p><details><summary>See the construction</summary><p id="eq"></p></details></div></div>
 <article id="spinEssay" hidden><div class="lesson" id="mapLesson">
@@ -370,6 +487,43 @@ main.spinning #pos{min-inline-size:90px}
 <details><summary>What if you also fix one tangent direction?</summary>
 <p>Pick the real unit quaternion 1. The pair (a, b) sends it to a b⁻¹, so fixing it forces a = b. The remaining symmetry is one diagonal copy of SU(2), also called Spin(3). The same reasoning that gave S⁴ above now gives S³ ≅ Spin(4) / Spin(3).</p>
 <p>Choose Same axis and then Together. Both hands now turn about i through equal angles. They fix both 1 and i. For a different common axis, the fixed plane contains 1 and that axis. With crossed axes, equal angles still fix a plane, but it can miss 1.</p>
+</details>
+</article>
+<article id="fiveEssay" hidden>
+<div class="bridge">
+<div><small>What the quotient means</small><h2>Where did the north pole go?</h2><div class="identity">Spin(5) / Spin(4) ≅ S⁴</div></div>
+<div><p>Imagine a globe with a pin at the north pole and a compass lying flat beside it. Rotate the globe. Give the compass an extra turn about the pin before you start. The compass ends up pointing a different way, but the pin lands in exactly the same place.</p>
+<p>In four dimensions the compass has four arrows. Choose <b>Turn in place</b> and watch the last column. <b>Forget the frame</b> keeps only the pin. The lifts of the turns that leave the original pin in place form the subgroup Spin(4) inside Spin(5).</p></div>
+</div>
+<div class="lesson">
+<div><small>01 / A direction becomes a route</small><h3>Why a two-sphere?</h3>
+<p>Choose a point q on the left. It gives a unit direction at the north pole N. Walking a distance t on the round sphere puts you at</p>
+<div class="identity">p = (sin t · q, cos t).</div>
+<p>The chosen Hopf circle spans a real two-dimensional plane. Add the north–south axis to make three dimensions. The unit sphere in this space is exactly the S² on the right. We draw it in its own coordinates, so every choice looks round. Watch the colors and the coordinates of p change.</p>
+<p>Distinct Hopf circles give planes that meet only at zero. Their great spheres share precisely the two poles. All the circles together sweep out S⁴.</p>
+<p>Choose <b>Show slice</b> to switch the left view from unit directions to a latitude of S⁴. Each projected circle scales by sin t. At the poles the entire slice is a point. The direction view keeps the scale fixed so you can still pick a route.</p></div>
+<div><small>02 / A point has many frames</small><h3>Why divide by Spin(4)?</h3>
+<p>Let g carry N to p. If h fixes N then gh also carries N to p. Conversely, if g′ takes N to p, then g⁻¹g′ fixes N. So the full set of choices over p is one coset g Spin(4).</p>
+<div class="identity">10 rotation parameters<br>− 6 frame parameters<br>= 4 position parameters</div>
+<p>The table shows the ordinary rotation in SO(5). A spin lift carries one more piece of information. A 360° turn in one plane takes g to −g. Both give the same table. Continue to 720° to recover g itself.</p></div>
+<div><small>03 / Carry the frame</small><h3>What did the trip change?</h3>
+<p>Choose <b>Loop</b>. The path has three right angles. Carry an arrow along each great-circle leg by rotating it in the plane of that leg. At a corner, change your direction of travel and leave the arrow alone.</p>
+<p>Back at the pole, the first two arrows have turned a quarter turn. The other two stayed perpendicular to the sphere. This rotation after a closed trip is called <b>holonomy</b>. Here the angle equals the triangle’s area on the unit sphere, π/2.</p>
+<p>Four trips restore the ordinary frame. Eight restore its spin lift. The example uses the round metric throughout.</p></div>
+</div>
+<details><summary>How the spin lift is computed</summary>
+<p>Write a vector of ℝ⁵ as a quaternion x and a real height w. Associate to it the two-by-two quaternion matrix H whose rows are (w, x) and (x̄, −w). Its square is (|x|² + w²)I. Unit quaternionic matrices G in Sp(2) act by H ↦ G H G*. The star denotes conjugate transpose. This realizes Spin(5) and its double cover of SO(5).</p>
+<p>At N the matrix is diagonal with entries 1 and −1. To fix it, G must be diagonal with two unit quaternions a and b. They act on x by axb⁻¹, just like the two hands in the previous chapter.</p>
+<p>The <b>Spin lift vs. start</b> scale compares the current matrix G to the initial g for the experiment. It displays the real part of tr(g*G) divided by two. This is the dot product of the two matrices after normalizing them to unit length. The ends +1 and −1 mean G = g and G = −g. Intermediate readings describe similarity, without specifying all ten rotation parameters.</p>
+<p>For perpendicular unit vectors u and v, the lift of a rotation from u toward v through angle θ is</p>
+<div class="identity">R = I cos(θ/2) + H(v) H(u) sin(θ/2).</div>
+<p>Indeed H(u) and H(v) anticommute and each squares to I. Expanding R H(u) R* gives H(u) cos θ + H(v) sin θ. The app multiplies these rotors for each leg, then acts on all five basis vectors. Turning the frame multiplies G on the right by an element fixing N. Comparing G with its initial value distinguishes the two signs even when every table entry agrees.</p>
+<p><a href="https://adebray.github.io/lecture_notes/m392c_Spin_notes.pdf#page=5">Arun Debray’s Spin Geometry notes, pp. 5–6</a> give the rotation-group construction of the sphere and introduce the spin cover. The quaternionic calculation here uses <a href="https://nms.kcl.ac.uk/simon.salamon/ITA/T/tour.pdf#page=7">Simon Salamon, `2, equations (2.2)–(2.5)</a>. The Hopf-circle experiment and triangle are our illustrations.</p>
+</details>
+<details open><summary>What can this tell us about exotic four-spheres?</summary>
+<p>This gives us a reference model for the standard smooth S⁴. A different choice of circles, a twist of the frame or a different camera can change every picture here while leaving that smooth structure intact. Even the holonomy can change when we change the metric on the same smooth manifold.</p>
+<p>For an exotic candidate we have to start with its own pieces and gluing maps. We can then ask which local coordinates agree across a seam and what happens to a frame as it crosses. A discrepancy in one chosen frame alone cannot rule out every diffeomorphism. That stronger step needs a global argument.</p>
+<p><a href="../four-sphere/families/comparison.html">Compare the two constructions →</a> &nbsp; <a href="../four-sphere/obstruction/index.html">Explore the obstruction in 3D →</a></p>
 </details>
 </article>
 <details id="reading">
@@ -1192,17 +1346,18 @@ for(const side of ['L','R'])$('angle'+side).oninput=e=>{
  [fixedL,fixedR]=factorAngles();
  setDrive(side);set(+e.target.value/360);
 };
-function openSpin(){
+function openSpin(returning=false){
  canvas.style.visibility='visible';canvas.style.opacity='1';
  $('mark').textContent='S³ · Directions at the pole';
  $('ride').hidden=true;$('jump').textContent='Zero';
  $('axis').style.accentColor='#ffda82';
  $('glyph').classList.remove('orbitable');
- hPick=0;hLat=hLon=0;
+ if(!returning)hPick=0;hLat=hLon=0;
  activeSeed=anchor=root;
  weave.visible=true;weave.scale.setScalar(1);weave.rotation.set(0,0,0);
  cursor.visible=cap.visible=trailLine.visible=false;
  hYaw=-.74;hPitch=.56;
+ if(returning){yaw=1.69;pitch=.49;zoom=1;five.restore();return}
  spinAxisSet('L',0,0);spinAxisSet('R',0,0);
  $('traceMap').checked=true;
  loadFibers(hCount);
@@ -1213,9 +1368,389 @@ function openSpin(){
 $('backMovie').onclick=()=>open(2);
 $('poleStudy').onclick=()=>open(3);
 
+// Spin(5) as quaternionic 2-by-2 unitary matrices. Row-major blocks.
+// Conjugation on the five traceless Hermitian generators gives SO(5).
+const five=(()=>{
+ const E=Array.from({length:5},(_,i)=>[0,1,2,3,4].map(j=>+(i===j)));
+ const plus=(x,y)=>x.map((a,i)=>a+y[i]),scale=(x,k)=>x.map(a=>a*k);
+ const inner=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0);
+ const zeros=[0,0,0,0],one=[1,0,0,0],north=E[4];
+ const diagonal=(a,b)=>[a,zeros,zeros,b],I=diagonal(one,one);
+ function H(x){
+  const q=x.slice(0,4);
+  return [scale(one,x[4]),q,conj(q),scale(one,-x[4])];
+ }
+ const adj=m=>[conj(m[0]),conj(m[2]),conj(m[1]),conj(m[3])];
+ function product(a,b){
+  return [0,1,2,3].map(i=>{
+   const row=i&2,col=i&1;
+   return plus(left(a[row],b[col]),left(a[row+1],b[col+2]));
+  });
+ }
+ function plane(u,v,theta){
+  const uv=product(H(v),H(u));
+  return I.map((x,k)=>plus(scale(x,cos(theta/2)),scale(uv[k],sin(theta/2))));
+ }
+ function apply(g,x){
+  const m=product(product(g,H(x)),adj(g));
+  return [...m[1],m[0][0]];
+ }
+ const compare=(a,b)=>a.reduce((s,q,i)=>s+inner(q,b[i]),0)/2;
+ const axes=['A','B','C','D'],palette=['#ffd17a','#77d5ff','#ff937f','#67efbd','#ffffff'];
+ let slice=false,incoming=null,mode=0,laps=1,angle=0,dist=.38*pi,hidden=false;
+ let globeYaw=.64,globePitch=.32,split=0,arrival=null,customView=false;
+ // With incoming hands a,b and seed s, diag(a s,b) has first columns
+ // a s b^-1 and a s i b^-1, precisely the two launch directions.
+ function lift(seed){return diagonal(left(incoming.a,seed),incoming.b)}
+ function evaluate(initial,kind,time,phi,distance,turn,laps,stopped=null){
+  const f=E.map(e=>apply(initial,e));
+  const A=plus(scale(f[0],cos(phi)),scale(f[1],sin(phi)));
+  const B=plus(scale(f[0],-sin(phi)),scale(f[1],cos(phi)));
+  let g,reference=initial,travel=distance,sector=0;
+  if(kind===2){
+   sector=time*3*laps;
+   g=initial;
+   const legs=[[north,A],[A,B],[B,north]];
+   for(let i=0;i<Math.ceil(sector);i++){
+    const [u,v]=legs[i%3];
+    g=product(plane(u,v,pi/2*Math.min(1,sector-i)),g);
+   }
+  }else{
+   if(kind===0)travel=time*pi;
+   g=kind===1&&stopped?product(initial,stopped):product(plane(north,A,travel),initial);
+   if(kind===1){
+    reference=g;
+    const [i,j]=turn;
+    g=product(g,plane(E[i],E[j],4*pi*time));
+   }
+  }
+  const cols=E.map(e=>apply(g,e));
+  return {g,cols,ref:f,local:cols.map(c=>f.map(v=>inner(c,v))),A,B,sector,travel,match:compare(g,reference)};
+ }
+ function model(){
+  return evaluate(lift(hSeeds[hPick]),mode,t,angle,dist,$('turnPlane').value,laps,arrival);
+ }
+ // An intrinsic view of the great S² in span(s,si,N) after the incoming
+ // spin. All surface markings are functions of the unit position.
+ const scene=new T.Scene(),eye=new T.OrthographicCamera(-1,1,1,-1,.01,40);
+ const uniforms={route:{value:0},travel:{value:0},around:{value:0},sector:{value:0},tint:{value:V(1,.74,.21)}};
+ const shell=new T.Mesh(new T.SphereGeometry(1,144,96),new T.ShaderMaterial({
+  uniforms,vertexShader:`
+   varying vec3 locationOnSphere;
+   void main(){locationOnSphere=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+  `,fragmentShader:`
+   varying vec3 locationOnSphere;
+   uniform float route,travel,around,sector;
+   uniform vec3 tint;
+   const float P=3.14159265;
+   float stripe(float d,float width){
+    float a=max(.0006,fwidth(d)*.68);
+    return 1.-smoothstep(width-a,width+a,abs(d));
+   }
+   void main(){
+    vec3 p=normalize(locationOnSphere);
+    float z=clamp(p.y,-1.,1.),radius=length(p.xz);
+    float phi=atan(p.z,p.x)-around;
+    float s=sin(phi),c=cos(phi);
+    float t=acos(z),f=clamp(dot(p,normalize(cameraPosition)),0.,1.);
+    vec3 light=normalize(vec3(.27,.9,.35));
+    float sun=dot(p,light);
+    vec3 ink=mix(vec3(.028,.091,.152),vec3(.14,.325,.39),.45+.5*sun);
+    ink+=vec3(.055,.085,.096)*pow(f,2.);
+    float bands=sin(phi*12.)*radius/12.;
+    float lines=sin(t*12.)/12.;
+    ink+=.022*cos(phi*24.)*smoothstep(.07,.23,radius);
+    ink+=vec3(.023,.055,.068)*stripe(bands,.022);
+    ink=mix(ink,vec3(.65,.82,.86),.32*stripe(bands,.0035)*smoothstep(.025,.155,radius));
+    ink=mix(ink,vec3(.6,.79,.81),.26*stripe(lines,.0025));
+    ink=mix(ink,vec3(.76,.92,.93),.53*stripe(z,.005));
+    float d0=abs(s*radius)+max(-c,0.)*radius;
+    float d1=abs(z)+max(-s,0.)*radius+max(-c,0.)*radius;
+    float d2=abs(c*radius)+max(-s,0.)*radius;
+    if(route<1.5){
+     float past=1.-smoothstep(travel-.009,travel+.009,t);
+     ink=mix(ink,tint,.12*past);
+     ink=mix(ink,tint,.48*stripe(bands,.006)*past*smoothstep(.035,.28,radius));
+     ink=mix(ink,tint,.3*exp(-22.*abs(t-travel))+.64*stripe(t-travel,.012));
+     ink=mix(ink,vec3(1.,.99,.88),.76*stripe(t-travel,.004));
+     ink=mix(ink,vec3(.95,1.,1.),stripe(d0,.009)*(.5+.5*past));
+    }else{
+     float inside=step(0.,min(min(s,c),z));
+     ink=mix(ink,tint,.27*inside);
+     float lengthNow=mod(sector,3.);
+     if(sector>0. && lengthNow<.00001)lengthNow=3.;
+     float u=mod(phi+2.*P,2.*P);
+     float leg0=stripe(d0,.012)*step(-.008,z);
+     float leg1=stripe(d1,.012);
+     float leg2=stripe(d2,.012)*step(-.008,z);
+     float swept=max(max(leg0*step(t/(P*.5),lengthNow),leg1*step(1.+u/(P*.5),lengthNow)),leg2*step(3.-t/(P*.5),lengthNow));
+     ink=mix(ink,tint,max(leg0,max(leg1,leg2))*.92);
+     ink=mix(ink,vec3(1.),swept);
+    }
+    ink+=vec3(.17,.28,.32)*pow(1.-f,3.);
+    ink=mix(ink,vec3(.67,.87,.91),.65*(1.-smoothstep(.0,.08,f)));
+    gl_FragColor=vec4(ink,1.);
+   }
+  `
+ }));
+ scene.add(shell);
+ // Front and back halves of the launch circle share the same phase marks.
+ const studs=Array.from({length:24},()=>dot(V(),.018,0xffffff,scene));
+ const camPoint=([x,y,c,d,w])=>V(x,w,y);
+ const polar=(a,r,h)=>V(cos(a)*r,h,sin(a)*r);
+ function tag(x,y,str,size=12,color='#c9e6e6',align='middle'){
+  return `<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${color}" font-family="system-ui" font-weight="600" paint-order="stroke" stroke="#0d2230" stroke-width="3" stroke-linejoin="round">${str}</text>`;
+ }
+ function pin([x,y],color,radius){
+  return `<circle cx="${x}" cy="${y}" r="${radius+2.8}" fill="#0b1b29" stroke="white" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${radius}" fill="${color}"/>`;
+ }
+ function arrow(p,q,color,label,dashed=false){
+  const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);
+  if(len<4)return '';
+  const a=Math.atan2(dy,dx),l=Math.min(8,len*.5);
+  const str=`M${p[0]} ${p[1]}L${q[0]} ${q[1]}`;
+  return `<path d="${str}" fill="none" stroke="#051d2a" stroke-width="5" opacity=".65"/><path d="${str}" fill="none" stroke="${color}" stroke-width="${dashed?1.6:3}" ${dashed?'stroke-dasharray="4 3" opacity=".8"':''}/><path transform="translate(${q[0]} ${q[1]}) rotate(${a/degree})" d="M3 0L-${l} ${-l*.58}v${l*1.16}Z" fill="${color}"/>`+
+   (label&&len>12?tag(q[0]+11*cos(a),q[1]+11*sin(a)+4,label,12,color):'');
+ }
+ function showDirections(w,h,state,col){
+  const radius=Math.hypot(...state.cols[4].slice(0,4));
+  const size=slice?radius:1;
+  weave.scale.setScalar(size);
+  weave.visible=size>1e-6;
+  const ratio=split/h;
+  cam.top=1.02/zoom*Math.max(1,1/ratio);cam.bottom=-cam.top;cam.right=cam.top*ratio;cam.left=-cam.right;
+  cam.position.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(12);
+  cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+  hSeeds.forEach((q,j)=>{
+   const mesh=weave.children[j],picked=j===hPick;
+   if(mesh.userData.emphasized===picked)return;
+   const g=lift(q);
+   updateSpinTube(mesh,apply(g,E[0]).slice(0,4),apply(g,E[1]).slice(0,4),picked);
+   mesh.userData.emphasized=picked;
+   mesh.material.emissiveIntensity=picked?.49:.12;
+   mesh.material.color.set(spinColor(spinColors[j])).multiplyScalar(picked?1:.6);
+  });
+  r.setViewport(0,0,split,h);r.setScissor(0,0,split,h);r.render(world,cam);
+  const at=phi=>{
+   const q=plus(scale(state.ref[0],cos(phi)),scale(state.ref[1],sin(phi))).slice(0,4);
+   const u=project(q).multiplyScalar(size).project(cam);
+   return q[0]>.999999||Math.abs(u.z)>1||Math.abs(u.x)>1||Math.abs(u.y)>1?null:[split*(1+u.x)/2,h*(1-u.y)/2];
+  };
+  let s='';
+  if(mode!==2&&size>.085)for(let i=1;i<24;i++){
+   const p=at(angle+i*pi/12);
+   if(p)s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${w<530?1.7:2.65}" stroke="#0c1a20" stroke-width="1" fill="${col}"/>`;
+  }
+  const head=size<1e-6?[split/2,h/2]:at(mode===2&&radius>1e-6?Math.atan2(state.local[4][1],state.local[4][0]):angle);
+  if(head)s+=pin(head,'white',w<530?3:4.5);
+  else s+=tag(split/2,h*.78,'Off screen',11);
+  return s;
+ }
+ function paint(w,h,state){
+  const compact=w<600,fs=compact?11:13;
+  split=Math.round(w*(compact?.36:.394));
+  const sw=w-split;
+  const color=spinColor(spinColors[hPick]),rgb=new T.Color(color).convertLinearToSRGB();
+  const {local,travel,sector}=state;
+  uniforms.route.value=mode;uniforms.travel.value=travel;uniforms.around.value=angle;uniforms.sector.value=sector;
+  uniforms.tint.value.set(rgb.r,rgb.g,rgb.b);
+  studs.forEach((b,i)=>{
+   b.visible=mode!==2&&i!==0&&sin(travel)>.03;
+   b.position.copy(polar(angle+i*pi/12,sin(travel),cos(travel))).multiplyScalar(1.008);
+   b.material.color.set(color).lerp(new T.Color(0xffffff),.28);
+   b.scale.setScalar(Math.min(1,sin(travel)*4));
+  });
+  const unit=Math.min(sw*.386,(h-80)*.414);
+  eye.top=h/(2*unit);eye.right=sw/(2*unit);eye.bottom=-eye.top;eye.left=-eye.right;
+  eye.position.set(sin(globeYaw)*cos(globePitch),sin(globePitch),cos(globeYaw)*cos(globePitch)).multiplyScalar(7);
+  eye.lookAt(0,0,0);eye.updateProjectionMatrix();
+  r.setScissorTest(true);
+  let svg=showDirections(w,h,state,color);
+  r.setViewport(split,0,sw,h);r.setScissor(split,0,sw,h);r.render(scene,eye);
+  r.setScissorTest(false);r.setViewport(0,0,w,h);
+  const screen=v=>{
+   const p=v.clone().project(eye);
+   return [split+sw*(1+p.x)/2,h*(1-p.y)/2];
+  };
+  const location=camPoint(local[4]),p=screen(location);
+  const front=eye.position.dot(location)>=0;
+  svg+=`<path d="M${split} 0V${h}" stroke="#ffffff29"/>`;
+  const label=slice?(weave.visible?'S³ · r = '+weave.scale.x.toFixed(2):state.cols[4][4]>0?'North pole':'South pole'):compact?'Directions · S³':'Launch directions · S³';
+  svg+=tag(split/2,24,label,fs)+tag(split+sw/2,24,compact?'Great sphere · S²':'One great S² inside S⁴',fs);
+  if(!compact&&h-split*.89>105)svg+=tag(split/2,h-54,'Pick a circle · Drag to orbit',fs-1,'#bdd5df');
+  const N=screen(V(0,1,0)),S=screen(V(0,-1,0));
+  for(const [pos,name,dy] of [[N,'N',-10],[S,'S',17]]){
+   svg+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="3.6" fill="#fff0c9"/>`;
+   if(Math.hypot(p[0]-pos[0],p[1]-pos[1])>12)svg+=tag(pos[0],pos[1]+dy,name,11);
+  }
+  if(mode===2){
+   for(const [phi,name] of [[angle,'1'],[angle+pi/2,'2']]){
+    const corner=screen(polar(phi,1,0));
+    svg+=tag(corner[0],corner[1]+16,name,13,'white');
+   }
+   if(!hidden)for(let i=0;i<2;i++)svg+=arrow(N,screen(V(0,1,0).addScaledVector(camPoint(E[i]),.38)),palette[i],'',true);
+  }
+  if(!hidden){
+   const radius=compact?19:29,bx=split+radius+15,by=h-radius-16;
+   const center=[bx,by];
+   svg+=`<circle cx="${bx}" cy="${by}" r="${radius}" stroke="#aacbd7" fill="#0e2636"/><path d="M${bx-radius} ${by}h${radius*2}M${bx} ${by-radius}v${radius*2}" stroke="#83a9bf" opacity=".45"/>`;
+   if(!compact)svg+=tag(bx-19,by-radius-16,'Normal plane',11,'#aec8d4','start');
+   for(let i=0;i<4;i++){
+    const v=local[i];
+    svg+=arrow(p,screen(location.clone().addScaledVector(camPoint(v),.36)),palette[i],compact?'':axes[i]);
+    svg+=arrow(center,[bx+v[2]*radius*.81,by-v[3]*radius*.81],palette[i],compact?'':axes[i]);
+   }
+  }
+  svg+=pin(p,'white',compact?4.2:6);
+  if(!front)svg+=tag(p[0],p[1]+22,'Far side',11);
+  $('glyph').innerHTML=svg;
+ }
+ const table=$('fiveTable').querySelector('table');
+ table.querySelectorAll('thead th').forEach((th,j)=>{if(j)th.style.color=palette[j-1]});
+ const cells=['1','i','j','k','w'].map(name=>{
+  const row=table.tBodies[0].insertRow(),th=document.createElement('th');
+  th.scope='row';th.textContent=name;row.appendChild(th);
+  return palette.map((c,i)=>{
+   const td=row.insertCell();td.style.color=c;td.style.setProperty('--shade',c+'26');
+   if(i===4)td.className='last';return td;
+  });
+ });
+ function readout(state){
+  table.classList.toggle('masked',hidden);
+  cells.forEach((row,i)=>row.forEach((td,j)=>{
+   const x=state.cols[j][i],q=50+49*x;
+   td.style.setProperty('--l',Math.min(q,50)+'%');td.style.setProperty('--h',Math.max(q,50)+'%');
+   const label=hidden&&j<4?'·':(Math.abs(x)<.005?0:x).toFixed(2).replace('-','−');
+   if(td.textContent!==label)td.textContent=label;
+  }));
+  $('columnTitle').textContent=hidden?'One point on S⁴':mode===1?'Only the frame turns':mode===2?'Compare the columns':'Keep the last column';
+  $('columnText').textContent=hidden?'The white column gives the five coordinates of p. Their squares add up to one. Every frame at p has this same column.':
+   'A, B, C and D are four perpendicular arrows at the white point p. Read each column from top to bottom. The bars show its signed components.';
+  const score=Math.max(-1,Math.min(1,state.match));
+  $('liftMeter').hidden=hidden;
+  $('liftMeter').style.setProperty('--progress',50+50*score+'%');
+  $('liftMatch').value=score>1-1e-8?'+g · same':score< -1+1e-8?'−g · opposite':(score<-.0005?'−':'+')+Math.abs(score).toFixed(3);
+  $('forget').textContent=hidden?'Show the frame':'Forget the frame';
+  $('forget').setAttribute('aria-pressed',hidden);
+  $('whichCircle').textContent='Circle '+(hPick+1)+' / '+hSeeds.length;
+  $('threadChip').style.setProperty('--col',spinColor(spinColors[hPick]));
+  $('prevCircle').disabled=$('nextCircle').disabled=hSeeds.length<2;
+  $('bearing').value=angle/degree;
+  $('bearingVal').value=Math.round(angle/degree)+'°';
+  $('axis').value=Math.round(1000*t);
+  $('play').textContent=raf?'Pause':t===1?'Replay':'Play';
+  $('pos').value=mode===2?(t*laps).toFixed(2)+' / '+laps:Math.round((mode===0?180:720)*t)+'°';
+  let title,body;
+  if(mode===0){
+   title=t===0?'One launch point':t===1?'All routes meet again':Math.abs(t-.5)<.0001?'At the equator':'Distance from north · '+Math.round(180*t)+'°';
+   body=t===0||t===1?'Switch circles. At this pole the coordinates of p stay fixed, even as the frame changes.':'The white bead follows one route. Together the beads trace a latitude of radius '+sin(state.travel).toFixed(2)+'. Press Turn in place to stop here.';
+  }else if(mode===1){
+   title=t===0?'Your frame at arrival':t===.5?'Same arrows · opposite lift':t===1?'Same arrows · same lift':'Point p held fixed';
+   body=t===.5?'One full turn restores the whole table. The spin lift is now −g. Press Play to continue.':t===1?'After two full turns the spin lift has also returned to g.':'Turn the frame and watch the white column. Every choice of arrows here gives the same point on S⁴.';
+  }else{
+   const leg=Math.min(2,Math.floor(state.sector%3));
+   title=t===1?['','A quarter turn','','','Lift reversed · −g','','','','Lift restored · g'][laps]:'Lap '+(Math.floor(state.sector/3)+1)+' of '+laps;
+   body=t===1?(laps===1?'Back at north, A points along the initial B. This quarter turn is the holonomy. Try 4 loops.':laps===4?'The frame agrees with its start, but its spin lift has the opposite sign. Try 8 loops.':'Two full turns restore the spin lift too. Compare with Turn in place.'):[
+    'Head down the first meridian. The frame moves with you, with no extra turn.',
+    'Travel along the equator. At the corner only the direction of travel changed.',
+    'Take the second meridian north. Compare the moving arrows with their dotted starting positions.'][leg];
+   for(const l of [1,4,8])$('laps'+l).setAttribute('aria-pressed',laps===l);
+  }
+  $('fiveState').textContent=title;$('fiveResult').textContent=body;
+ }
+ function drawStage(w,h){
+  const state=model();
+  paint(w,h,state);readout(state);
+ }
+ function selectMode(next,x){
+  if(mode===0)dist=t*pi;
+  // If a triangle is paused, preserve its point and its transported
+  // frame on entry to Turn, even when we arrived by a different route.
+  if(mode===2&&next!==2){
+   const here=model(),p=here.local[4];
+   dist=Math.acos(Math.min(1,Math.max(-1,p[4])));
+   if(Math.hypot(p[0],p[1])>1e-8)angle=Math.atan2(p[1],p[0]);
+   arrival=product(adj(lift(hSeeds[hPick])),here.g);
+  }else if(mode!==1||next!==1)arrival=null;
+  mode=next;
+  if(!customView)globePitch=mode===2?.63:.32;
+  if(mode===2)laps=1;
+  ['goMove','goTurn','goLoop'].forEach((id,i)=>$(id).setAttribute('aria-pressed',mode===i));
+  ['travelStep','turnStep','loopStep'].forEach((id,i)=>$(id).hidden=mode!==i);
+  $('fiveTitle').textContent=['A circle sweeps out S²','One point, many frames','Back to the same point'][mode];
+  $('fiveIntro').textContent=[
+   'Choose a circle on the left. Each bead launches from the north pole of S⁴. Press Play to follow their paths across the sphere on the right.',
+   'The white point stays where you stopped. Press Play to spin two of its arrows. Does a full turn restore everything?',
+   'Travel around three sides of a spherical triangle. What happens to the frame when you get home?'][mode];
+  $('axis').setAttribute('aria-label',['Distance from north','Frame rotation','Progress around the triangle'][mode]);
+  $('jump').textContent=mode===0?'North':'Start';
+  set(x??(mode===0?dist/pi:0));
+ }
+ function resetView(){
+  yaw=1.72;pitch=.41;zoom=1;globeYaw=.64;globePitch=mode===2?.63:.32;customView=false;
+ }
+ // Capture the actual selected Hopf sample and both quaternion controls
+ // before the shared playback variable t is assigned to a new chapter.
+ function save(previous){
+  if(previous===3){
+   const [L,R]=factorAngles();
+   incoming={a:rotor(spinUnit('L'),L),b:rotor(spinUnit('R'),R),L,R,time:t,drive,fixedL,fixedR,phase:fiberPhase};
+  }else incoming={a:one,b:one,L:0,R:0,time:0,drive:'Pair',fixedL:0,fixedR:0,phase:0};
+ }
+ function enter(previous){
+  if(previous!==3){
+   spinAxisSet('L',0,0);spinAxisSet('R',0,0);
+   loadFibers(hCount);
+  }else buildSpinTubes();
+  slice=false;$('fiveScale').textContent='Show slice';
+  mode=0;arrival=null;angle=Math.atan2(sin(incoming.phase*2*pi),cos(incoming.phase*2*pi));hidden=false;
+  $('turnPlane').value='01';
+  canvas.style.visibility='visible';canvas.style.opacity='1';$('ride').hidden=true;
+  $('glyph').classList.remove('orbitable');
+  $('axis').style.accentColor='#ffda82';
+  weave.visible=true;weave.scale.setScalar(1);weave.rotation.set(0,0,0);
+  cursor.visible=cap.visible=trailLine.visible=false;
+  resetView();
+  selectMode(0,.38);
+ }
+ function restore(){
+  buildSpinTubes();fixedL=incoming.fixedL;fixedR=incoming.fixedR;setDrive(incoming.drive);set(incoming.time);
+ }
+ function pick(hit){
+  hPick=hit.slot;
+  if(mode!==0){set(t);return}
+  // Invert stereographic projection at the pick, then take its phase
+  // in the rotated launch plane. The tube width causes a small pick tolerance.
+  const a=lift(hSeeds[hPick]),v=hit.point.clone().divideScalar(.35*weave.scale.x),s=v.lengthSq();
+  const q=[(s-1)/(1+s),...v.multiplyScalar(2/(1+s)).toArray(),0];
+  angle=Math.atan2(inner(q,apply(a,E[1])),inner(q,apply(a,E[0])));
+  set(t);
+ }
+ function globeDrag(dx,dy){
+  customView=true;globeYaw-=dx*.011;globePitch=Math.min(1.43,Math.max(-1.43,globePitch+dy*.011));draw();
+ }
+ $('fiveScale').onclick=()=>{slice=!slice;$('fiveScale').textContent=slice?'Show directions':'Show slice';draw()};
+ $('prevCircle').onclick=()=>{hPick=(hPick+hSeeds.length-1)%hSeeds.length;set(t)};
+ $('nextCircle').onclick=()=>{hPick=(hPick+1)%hSeeds.length;set(t)};
+ $('bearing').oninput=e=>{angle=Number(e.target.value)*degree;set(t)};
+ $('turnPlane').onchange=()=>set(t);
+ $('goMove').onclick=()=>selectMode(0);
+ $('goTurn').onclick=()=>{hidden=false;selectMode(1)};
+ $('goLoop').onclick=()=>{hidden=false;selectMode(2)};
+ for(const [id,x] of [['pickNorth',0],['pickMid',.5],['pickSouth',1],['noTurn',0],['fullTurn',.5],['twoTurns',1]])$(id).onclick=()=>set(x);
+ for(const k of [1,4,8])$('laps'+k).onclick=()=>{laps=k;set(1)};
+ $('forget').onclick=()=>{hidden=!hidden;draw()};
+ $('toSphere').onclick=()=>open(4);
+ $('editLaunch').onclick=()=>open(3);
+ return {save,enter,restore,pick,resetView,globeDrag,drawStage,evaluate,model,
+  width:()=>split,right:x=>x-canvas.getBoundingClientRect().left>=split,progress:()=>mode===1&&t<.5?.5:1,
+  duration:()=>mode===2?11200*Math.sqrt(laps):mode===1?15000:10500};
+})();
+
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){r.setPixelRatio(d);r.setSize(w,h,false)}
+ if(n===4)return five.drawStage(w,h);
  if(n===3)return spinDraw(w,h);
  const pole=n!==1&&(t===0||t===1),a=n===1?2*pi*t:pi*(t-.5),pin=n===2&&!roads&&$('pin').checked;let scale=n===2&&!pin?cos(a):1;
  const u=pole?0:Math.asinh(Math.tan(a)),l=longitude+(k?-u:u),dPhi=drift(a);
@@ -1344,13 +1879,13 @@ function play(){
  stopFiber();stopSweep();
  if(raf)return set(t);
  if(inside){if(lap>=1)lap=0}else if(t>=1)t=0;
- const pauseAt=(n===3 && drive==='Pair' && t<.5) ? .5 : 1;
+ const pauseAt=n===4?five.progress():(n===3 && drive==='Pair' && t<.5) ? .5 : 1;
  let last=performance.now();
  function tick(now){
   // Hold the sampled view while distinguishing a tap from an orbit gesture.
   if(tap?.hit){last=now;raf=requestAnimationFrame(tick);return}
   if(inside){lap=Math.min(1,lap+(now-last)/12500);frozen=orbit(anchor,k,2*pi*lap)}
-  else t=Math.min(pauseAt,t+(now-last)/[16500,12500,21000,14000][n]);
+  else t=Math.min(pauseAt,t+(now-last)/(n===4?five.duration():[16500,12500,21000,14000][n]));
   last=now;
   raf=(inside?lap:t)<pauseAt?requestAnimationFrame(tick):0;draw();
  }
@@ -1369,6 +1904,7 @@ function choose(i){
  k=i;if(n)fitChart(anchor);build();set(t);
 }
 function reset(){
+ if(n===4){five.resetView();draw();return}
  if(n===3){yaw=1.69;pitch=.49;zoom=1;hYaw=-.74;hPitch=.56;draw();return}
  if(hopf){hYaw=0;hPitch=.44;hDrawBase()}
  riding=false;syncRotUI();
@@ -1481,6 +2017,10 @@ $('three').onclick=()=>{
  open(1,true,false);anchor=seed;fitChart(anchor);set(lapTime);
 };
 function open(i,syncHash=true,useBase=true){
+ if(i===4&&n===4)return;
+ if(n===4)weave.scale.setScalar(1);
+ const previous=n;
+ if(i===4)five.save(previous);
  stopSweep();
  showRoads(false);$('roads').hidden=i!==2;
  const back=n===2&&i===1&&useBase,carry=n===1&&i===2;
@@ -1498,15 +2038,19 @@ function open(i,syncHash=true,useBase=true){
   hLat=hLon=hPick=hYaw=0;hPitch=.44;anchor=hSeed(0);
  }
  syncRotUI();
- if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4','#spin4'][n];if(location.hash!==h)history.replaceState(null,'',h)}
+ if(syncHash&&history.replaceState){const h=['#s2','#s3','#s4','#spin4','#spin5'][n];if(location.hash!==h)history.replaceState(null,'',h)}
  const lab=n===3;
+ document.querySelector('main').classList.toggle('five',n===4);
+ $('fivePanel').hidden=$('fiveTable').hidden=$('fiveEssay').hidden=n!==4;
+ canvas.setAttribute('aria-label',n===4?'Launch directions and a great sphere. Drag either view to rotate.':'Rotatable weave of tangent directions');
  document.querySelector('main').classList.toggle('spinning',lab);
- $('weavePanel').hidden=document.querySelector('.notes').hidden=lab;
+ $('weavePanel').hidden=document.querySelector('.notes').hidden=lab||n===4;
  $('spinPanel').hidden=$('meters').hidden=$('spinEssay').hidden=!lab;
  $('poleStudy').hidden=n!==2;
  nav.forEach((b,j)=>b.setAttribute('aria-current',j===n));
  weave.rotation.set(0,0,0);
- if(lab)return openSpin();
+ if(n===4)return five.enter(previous);
+ if(lab)return openSpin(previous===4);
  const [title,caption,mark,label,jump,next,taskTitle,task,math,explain,eq]=words[n];
  document.querySelector('h2').textContent=title;
  for(const [id,value] of Object.entries({caption,mark,jump,next,try:taskTitle,task,math,explain,eq,num:'0'+(n+1)+'  /  '+label}))$(id).textContent=value;
@@ -1521,16 +2065,16 @@ nav.forEach((b,i)=>b.onclick=()=>open(i));
 $('next').onclick=()=>open((n+1)%3);$('play').onclick=play;
 function seek(v){stopSweep();v=Math.max(0,Math.min(1,v));if(!inside)return set(v);lap=v;frozen=orbit(anchor,k,2*pi*lap);set(t)}
 $('axis').oninput=e=>seek(e.target.value/1000);
-$('jump').onclick=()=>n===3?pairedStop(0):seek(inside?0:[1,0,.5][n]);$('reset').onclick=reset;
+$('jump').onclick=()=>n===4?set(0):n===3?pairedStop(0):seek(inside?0:[1,0,.5][n]);$('reset').onclick=reset;
 $('pin').onchange=$('frame').onchange=draw;$('solo').onchange=()=>{build();draw()};
 
 // The ray intersects the triangles used for rendering. The first UV
 // coordinate gives the exact curve parameter between neighboring samples.
 const ray=new T.Raycaster();
 function ribbonAt(x,y){
- if(roads||!weave.visible)return null;
+ if(roads||!weave.visible||(n===4&&five.right(x)))return null;
  const rect=canvas.getBoundingClientRect();
- ray.setFromCamera({x:2*(x-rect.left)/rect.width-1,y:1-2*(y-rect.top)/rect.height},cam);
+ ray.setFromCamera({x:2*(x-rect.left)/(n===4?five.width():rect.width)-1,y:1-2*(y-rect.top)/rect.height},cam);
  for(const hit of ray.intersectObjects(weave.children,false)){
   const {strands,family}=hit.object.userData;
   if(!strands){
@@ -1538,11 +2082,12 @@ function ribbonAt(x,y){
    return null;
   }
   const strand=strands.findLast(s=>s.start<=hit.face.a);
-  return {...strand,family,u:hit.uv.x};
+  return {...strand,family,u:hit.uv.x,point:hit.point};
  }
  return null;
 }
 function selectRibbon(hit){
+ if(n===4)return five.pick(hit);
  if(n===3){
   hPick=hit.slot;set(t);return;
  }
@@ -1582,13 +2127,14 @@ canvas.onpointermove=e=>{
   pinchDist=d;return;
  }
  if(!drag)return;
+ if(n===4&&five.right(drag.clientX)){five.globeDrag(e.clientX-drag.clientX,e.clientY-drag.clientY);drag=e;return}
  yaw-=(e.clientX-drag.clientX)*.009;pitch=Math.max(-1.55,Math.min(1.55,pitch+(e.clientY-drag.clientY)*.009));drag=e;draw();
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  const click=tap;tap=null;
  if(e.type==='pointerup'&&click?.id===e.pointerId&&click.hit&&Math.hypot(e.clientX-click.x,e.clientY-click.y)<5)selectRibbon(click.hit);
  pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;if(pointers.size===1)drag=[...pointers.values()][0];else drag=null};
-canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(6,Math.max(n?.76:.25,zoom*Math.exp(-e.deltaY*.001)));draw()};
+canvas.onwheel=e=>{if(n===4&&five.right(e.clientX))return;e.preventDefault();zoom=Math.min(6,Math.max(n?.76:.25,zoom*Math.exp(-e.deltaY*.001)));draw()};
 
 // Drag-to-orbit on S⁴ "Compare two paths" SVG section!
 let secDrag=null;
@@ -1624,18 +2170,19 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='2')open(1);
  else if(e.key==='3')open(2);
  else if(e.key==='4')open(3);
+ else if(e.key==='5')open(4);
  else if(e.key==='r'||e.key==='R')reset();
  else if(e.key==='ArrowRight'){e.preventDefault();seek((inside?lap:t)+.02)}
  else if(e.key==='ArrowLeft'){e.preventDefault();seek((inside?lap:t)-.02)}
 });
 
 window.addEventListener('hashchange',()=>{
- const idx=location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0;
+ const idx=location.hash==='#spin5'?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0;
  if(idx!==n)open(idx,false);
 });
 // Resize after a change of caption or panel width.
 new ResizeObserver(draw).observe($('world'));
 document.onvisibilitychange=()=>{if(document.hidden){stopSweep();set(t)}};
-open(location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0,false);
+open(location.hash==='#spin5'?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0,false);
 
 </script></body></html>
