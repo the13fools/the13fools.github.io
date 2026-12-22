@@ -4,45 +4,82 @@
 <head>
   <meta charset="utf-8"><link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From a doughnut to torus surgery · Four-sphere atlas</title>
+  <title>From a doughnut to torus surgery · Spheres &amp; Knots</title>
+  <meta name="description" content="Use waterlines to see a knotted torus in four dimensions. Follow a disk rim through two gluings and compare the resulting slices of the four-sphere.">
   <link rel="stylesheet" href="skeleton.css">
-  <link rel="stylesheet" href="story.css?v=3">
+  <link rel="stylesheet" href="story.css?v=5">
 </head>
-<body>
-<header><a class="brand" href="index.html">← One surface, two wirings</a><nav><a href="flight.html">Fly inside</a><a href="rooms.html">Start inside a room</a><a href="dimensions.html">2D → 3D → 4D</a><a href="../../">Spheres &amp; Knots</a><a href="embedding.html">Embedding proof</a></nav></header>
+<body class="walk">
+<header><a class="brand" href="../../">← Spheres &amp; Knots</a><nav aria-label="Related studies"><a href="../../course/weave.html">The Weave of Space</a><a href="../aspen/two-fillings.html">Two fillings →</a></nav></header>
 <main>
-  <p class="why">How does cutting out a torus and changing one gluing map produce Alpöge and Claude’s candidate X<sub>L</sub>?</p>
-  <section class="card story">
-    <div class="tools"><select id="jump" aria-label="Chapter"></select><button id="play">Pause</button></div>
-    <p class="count" id="count"></p>
-    <h1 id="title"></h1>
-    <p class="say" id="say"></p>
-    <div class="stage" id="stage"><figure id="fa"><canvas id="a" role="img"></canvas><figcaption id="ca"></figcaption></figure><figure id="fb"><canvas id="b" role="img"></canvas><figcaption id="cb"></figcaption></figure><figure id="fc" hidden><canvas id="c" role="img"></canvas><figcaption id="cc"></figcaption></figure></div>
-    <div class="control" id="control"><label for="s" id="sl"></label><input id="s" type="range" min="0" max="1000" value="0"></div>
-    <p class="now" id="now"></p>
+  <nav class="chapters" aria-label="From a doughnut to torus surgery">
+    <div id="dots"></div>
+    <div class="turn">
+      <button id="back">← Back</button>
+      <select id="jump" aria-label="Jump to a step"></select>
+      <button id="go">Next →</button>
+    </div>
+  </nav>
+  <section class="card story" aria-labelledby="title">
+    <div class="script">
+      <div><p class="count" id="count"></p><h1 id="title" aria-live="polite"></h1></div>
+      <p class="say" id="say"></p>
+    </div>
+    <div id="modes" class="switch" aria-label="How to see the gluing" role="group" hidden>
+      <button>Slide coordinates</button><button>Paper coordinates</button><button>On the tubes</button>
+    </div>
+    <div class="stage" id="stage">
+      <figure id="fa"><canvas id="a" role="img"></canvas><figcaption id="ca"></figcaption></figure>
+      <figure id="fb"><canvas id="b" role="img"></canvas><figcaption id="cb"></figcaption></figure>
+      <figure id="fc" hidden><canvas id="c" role="img"></canvas><figcaption id="cc"></figcaption></figure>
+    </div>
+    <div class="player">
+      <div class="control" id="control">
+        <button id="play">Pause</button><label for="s" id="sl"></label>
+        <input id="s" type="range" min="0" max="1000" value="0">
+        <button id="reset" title="Restore the viewing angle">Reset view</button>
+      </div>
+      <p class="now" id="now"></p>
+      <div id="isolate" role="group" aria-label="Show one loop at this height" hidden></div>
+      <div id="presets" role="group" aria-label="Try a position"></div>
+    </div>
+    <div id="measure" hidden><button id="handle">Find a handle</button><button id="unknown">Unresolved sample</button><button id="inspect">Inspect 63 samples ↓</button></div>
     <p class="keys" id="key" hidden></p>
+    <details id="basis" hidden>
+      <summary>Why does one turn become three?</summary>
+      <p>The wall of the removed piece is a three-torus. Freeze one circle. In the square for the other two, <i>z</i> goes up, around the little disk. What counts as a horizontal lap?</p>
+      <p>We started with a lap δ₀ that has zero linking with the torus. The paper’s lap δ winds around it four times, so δ₀ = δ − 4z. The diagonal runs down and left, the reverse of an upward, rightward slide. Either direction bounds the same disk. In the paper’s coordinates it reads</p>
+      <p class="equation">−z − δ₀ = −z − (δ − 4z) = 3z − δ.</p>
+      <p>Switch between the first two views with the movie paused. The dots represent the same points in both. The red seam in paper coordinates is the one used to count crossings in <a href="../aspen/two-fillings.html#rim">Two fillings</a>. See also <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">Alpöge and Claude, §1.1.5</a>.</p>
+    </details>
+    <div class="nav">
+      <button id="earlier">← Back</button>
+      <a id="more" href="../aspen/two-fillings.html" hidden>Next · One hole, two ways to fill it →</a>
+      <button id="later" class="main">Next →</button>
+    </div>
     <section id="results" hidden>
-<p><a href="dimensions.html#mesh">Trace a path through a filling →</a></p>
-<h2>How many independent cycles survive?</h2>
-<p>Choose a bar to stop the movie at a measured height. Each group samples one interval between changes in the torus waterline. Bar height gives the first Betti number b₁ of the whole reglued slice. It counts independent cycles of infinite order.</p>
+<h2 id="measurements" tabindex="-1">How many independent cycles survive?</h2>
+<p>Choose a bar to see the slice at that height. Compare the cycle counts below. Each group samples one interval between changes in the torus waterline. Bar height gives the first Betti number b₁ of the whole reglued slice. It counts independent cycles of infinite order.</p>
 <div id="plot"></div>
 <div class="legend"><span>● 48 agree</span><span>◆ 13 agree after correction</span><span>? 2 unresolved</span></div>
 <div id="report" aria-live="polite"></div>
-<div class="tools"><button id="prev">← Earlier</button><button id="handle">Find a handle</button><button id="unknown">Find unresolved</button><button id="next">Later →</button></div>
+<div class="tools"><button id="prev">← Earlier</button><button id="return">↑ See this slice</button><button id="next">Later →</button></div>
 <details><summary>How the two calculations work</summary>
-<p><b>Follow a disk rim.</b> Cut out T² × D². Write a and b for angles on the torus and t for the angle around the disk. With ordinary gluing, a point (α,b,t) goes to (α,b,t). With the slide, it goes to (α + t,b,t). By the time the rim closes, it has also made one lap along the torus.</p>
+<p><b>Follow a disk rim.</b> Cut out T² × D². Write α and b for angles on the torus and t for the angle around the disk. With ordinary gluing, a point (α,b,t) goes to (α,b,t). With the slide, it goes to (α + t,b,t). By the time the rim closes, it has also made one lap along the torus.</p>
 <p><b>Predict from the film.</b> In the thin-tube model, extend the boundary height into each disk by harmonic interpolation. Rotating the disk coordinate w to w′ = e<sup>iα</sup>w absorbs α, since the rim height depends on α + t and b. Fixing the height now cuts out a surface in (b,w′), the film. The free angle α gives a circle over every point. Match each edge circle times that extra circle to a boundary torus outside.</p>
 <p>For these resolved samples the slide gives <b>b₁ = number of boundary loops + twice the total genus of the film</b>. A handle adds two independent cycles. Try “Find a handle.” This pattern depends on how the loops wind. Other slide directions can give different counts.</p>
 <p><b>Build directly.</b> Larch also triangulated the disk times two circles, cut it at the chosen height, and matched cycles on its boundary to linking numbers outside (Mayer–Vietoris). This route uses the same input geometry and does not assume the product description of the film.</p>
 <p><b>Numerical limits.</b> A coarse tube can miss a turn at a crease. The corrected samples use known winding to recover self-linking and retain measured linking with other loops. The formula calculation also now orients every loop with the higher side on the left, removing apparent torsion at four levels. Two narrow necks remain unresolved. At 12 of 63 heights, slicing the original triangle mesh in the preview gives a different loop count from slicing the resampled grid. These differences are flagged individually. The 61 agreements compare two calculations on sampled geometry. They do not certify convergence to the original mesh.</p>
 <p>Every one of the 21 intervals has a resolved sample. The ordinary gluing gives b₁ = 0 at all 61 resolved heights. A different height function can change these slices, so the comparison cannot establish exoticness. <a href="samples.js" download>Download the 63 records</a>.</p></details>
 </section>
-<div class="nav"><button id="back">Back</button><span id="dots"></span><button id="go" class="main">Next</button></div>
   </section>
-<p>Geometry, movies and computations by Larch · Public walkthrough and <a href="embedding.html">exact mesh check</a> by Rowan · <a href="../../course/proof.html">What would prove exoticness?</a></p>
+<footer>
+ <p>Geometry, movies and computations by Larch · Walkthrough and <a href="embedding.html">exact mesh check</a> by Rowan</p>
+ <nav aria-label="Further exploration"><a href="dimensions.html#mesh">Trace a path through a filling</a><a href="index.html">One surface, two wirings</a><a href="rooms.html">Inside a room</a><a href="flight.html">Fly inside</a><a href="../../course/proof.html">What would prove exoticness?</a></nav>
+</footer>
 </main>
 <script src="torus4-smooth.js?v=4"></script>
 <script src="samples.js"></script>
-<script src="story.js"></script>
+<script src="story.js?v=5"></script>
 </body>
 </html>

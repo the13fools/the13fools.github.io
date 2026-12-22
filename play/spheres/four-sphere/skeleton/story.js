@@ -6,9 +6,26 @@
 
   /* ---- a small painter: triangles with position, normal, colour and height; everything below the water level is blue, its edge orange ---- */
   const VS = 'attribute vec3 p,n,k;attribute float h;uniform vec4 a;uniform vec2 f;uniform vec3 o;varying vec3 m,c;varying float g;vec3 R(vec3 v){float x=v.x*a.x-v.y*a.y,w=v.x*a.y+v.y*a.x;return vec3(x,w*a.z-v.z*a.w,w*a.w+v.z*a.z);}void main(){vec3 q=R(p-o)/f.x;m=R(n);c=k;g=h;gl_Position=vec4(q.x,q.z,q.y*.2,1.);}';
-  const FS = '#extension GL_OES_standard_derivatives : enable\nprecision highp float;varying vec3 m,c;varying float g;uniform float lev,al,wet;void main(){if(wet>1.5){float q=g*6.,w=fwidth(q)*.8,f=abs(fract(q)-.5),t=smoothstep(.25-w,.25+w,f);vec3 z=mix(c,vec3(.97,.94,.88),t);float y=.6+.4*abs(dot(normalize(m),normalize(vec3(-.4,-.75,.6))));gl_FragColor=vec4(z*y,1.);return;}float l=.55+.45*abs(dot(normalize(m),normalize(vec3(-.4,-.75,.6))));vec3 k=c;if(wet>.5&&g>-5.){if(g<lev)k=mix(vec3(.42,.63,.86),c,.12);float w=fwidth(g);if(abs(g-lev)<2.2*w&&lev>-5.){k=vec3(.9,.38,.1);l=1.;}}gl_FragColor=vec4(k*l*al,al);}';
+  const FS = '#extension GL_OES_standard_derivatives : enable\nprecision highp float;varying vec3 m,c;varying float g;uniform float lev,al,wet;void main(){if(wet>1.5){float q=g*6.,w=fwidth(q)*.8,f=abs(fract(q)-.5),t=smoothstep(.25-w,.25+w,f);vec3 z=mix(c,vec3(.97,.94,.88),t);float y=.6+.4*abs(dot(normalize(m),normalize(vec3(-.4,-.75,.6))));gl_FragColor=vec4(z*y,1.);return;}float l=.55+.45*abs(dot(normalize(m),normalize(vec3(-.4,-.75,.6))));vec3 k=c;if(wet>.5&&g>-5.){if(g<lev)k=mix(vec3(.42,.63,.86),c,.12);float w=fwidth(g);if(wet>.9&&abs(g-lev)<2.2*w&&lev>-5.){k=vec3(.9,.38,.1);l=1.;}}gl_FragColor=vec4(k*l*al,al);}';
   function painter(cv) { const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true }); if (!gl) return null; gl.getExtension('OES_standard_derivatives'); const pr = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); } gl.linkProgram(pr); gl.useProgram(pr); const U = n => gl.getUniformLocation(pr, n), b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); ['p', 'n', 'k', 'h'].forEach((n, i) => { const at = gl.getAttribLocation(pr, n); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, i < 3 ? 3 : 1, gl.FLOAT, false, 40, 12 * i); }); gl.enable(gl.DEPTH_TEST);
-    return { begin(yaw, pitch, size, lev, mid = [0, 0, 0]) { const r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * Math.min(2, devicePixelRatio || 1))); if (cv.width !== w || cv.height !== w) cv.width = cv.height = w; gl.viewport(0, 0, w, w); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform4f(U('a'), Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform2f(U('f'), size, 0); gl.uniform3f(U('o'), ...mid); gl.uniform1f(U('lev'), lev); gl.uniform1f(U('al'), 1); gl.uniform1f(U('wet'), 1); }, draw(a, al = 1, wet = 1) { gl.uniform1f(U('al'), al); gl.uniform1f(U('wet'), wet); if (al < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } gl.bufferData(gl.ARRAY_BUFFER, a instanceof Float32Array ? a : new Float32Array(a), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, a.length / 10); gl.disable(gl.BLEND); gl.depthMask(true); } }; }
+    return { begin(yaw, pitch, size, lev, mid = [0, 0, 0]) { const r = cv.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * Math.min(2, devicePixelRatio || 1))); if (cv.width !== w || cv.height !== w) cv.width = cv.height = w; gl.viewport(0, 0, w, w); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform4f(U('a'), Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform2f(U('f'), size, 0); gl.uniform3f(U('o'), ...mid); gl.uniform1f(U('lev'), lev); gl.uniform1f(U('al'), 1); gl.uniform1f(U('wet'), 1); },
+      draw(a, al=1, wet=1, behind=false) {
+        gl.uniform1f(U('al'), al);
+        gl.uniform1f(U('wet'), wet);
+        if(behind) gl.depthFunc(gl.GREATER);
+        if(al<1){
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+        }
+        gl.bufferData(gl.ARRAY_BUFFER,a instanceof Float32Array?a:new Float32Array(a),gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.TRIANGLES,0,a.length/10);
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        if(behind) gl.depthFunc(gl.LESS);
+      }
+    };
+  }
   // a tube along a path, open or closed
   function tube(L, r, c, closed, M = 12) { if (closed) L = [...L, L[0], L[1]]; const o = []; let u = null, A = null; for (let i = 0; i < L.length; i++) { const t = unit(sub(L[Math.min(L.length - 1, i + 1)], L[Math.max(0, i - 1)])); u = u ? unit(sub(u, t.map(x => x * dot(u, t)))) : unit(cross(t, Math.abs(t[2]) < .8 ? [0, 0, 1] : [1, 0, 0])); const v = cross(t, u), B = Array.from({ length: M + 1 }, (_, k) => { const w = TAU * k / M, q = u.map((x, e) => x * Math.cos(w) + v[e] * Math.sin(w)); return [L[i].map((x, e) => x + r * q[e]), q]; }); if (A) for (let k = 0; k < M; k++) for (const [p, n] of [A[k], B[k], B[k + 1], A[k], B[k + 1], A[k + 1]]) o.push(...p, ...n, ...c, -9); A = B; } return o; }
   function ball(p, r, c) { const o = [], v = (a, b) => [Math.cos(a) * Math.sin(b), Math.sin(a) * Math.sin(b), Math.cos(b)]; for (let i = 0; i < 14; i++) for (let j = 0; j < 8; j++) for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const n = v(TAU * a / 14, PI * b / 8); o.push(...p.map((x, e) => x + r * n[e]), ...n, ...c, -9); } return o; }
@@ -23,7 +40,7 @@
   const around = (k2, k1) => { const p = []; for (let i = 0; i <= 24; i++) for (let j = 0; j <= 12; j++) p.push(sheet(-PI + TAU * i / 24, -PI + TAU * j / 12, k2, k1)); const c = [0, 1, 2].map(e => (Math.min(...p.map(q => q[e])) + Math.max(...p.map(q => q[e]))) / 2); return { c, r: Math.max(...p.map(q => Math.max(Math.abs(q[2] - c[2]), Math.hypot(q[0] - c[0], q[1] - c[1])))) }; };
   const SPOTS = [[-PI / 2, -PI / 2, BLUE], [-PI / 2, PI / 2, INK], [PI / 2, PI / 2, INK], [PI / 2, -PI / 2, [.85, .25, .2]]], spots = (k2, k1) => SPOTS.flatMap(([a, b, c]) => ball(sheet(a, b, k2, k1), .032, c));
   const pond = z => { const q = []; for (let i = 0; i < 64; i++) { const a = TAU * i / 64, b = TAU * (i + 1) / 64; q.push([0, 0], [1.04 * Math.cos(a), 1.04 * Math.sin(a)], [1.04 * Math.cos(b), 1.04 * Math.sin(b)]); } return q.flatMap(([x, y]) => [x, y, z, 0, 0, 1, .45, .67, .9, -9]); };
-  const RIM = [-BR - SR, -BR + SR, BR - SR, BR + SR], dry = z => z <= RIM[0] ? 'The water has not reached it.' : z < RIM[1] ? 'The waterline is one loop.' : z < RIM[2] ? 'Now it is two loops.' : z < RIM[3] ? 'One loop again.' : 'All under water.';
+  const RIM = [-BR - SR, -BR + SR, BR - SR, BR + SR], dry = z => z <= RIM[0] ? 'The water has not reached it.' : z < RIM[1] ? 'The waterline is one loop.' : z < RIM[2] ? 'Two loops pass through this level.' : z < RIM[3] ? 'The waterline is one loop.' : 'All under water.';
 
   /* ---- the real knotted torus: slices and map ---- */
   const M = window.TORUS4_SMOOTH, P4 = M.Y.map(y => y.slice(0, 3)), H4 = M.Y.map(y => y[3]), EV = M.events, BOX = [0, 1, 2].map(e => [Math.min(...P4.map(p => p[e])), Math.max(...P4.map(p => p[e]))]), MID = BOX.map(([a, b]) => (a + b) / 2), HALF = BOX.map(([a, b]) => (b - a) / 2 * 1.04), LO = EV[0][0], HI = EV[EV.length - 1][0];
@@ -52,9 +69,16 @@
     const a0 = Math.atan2(dot(cross(U[NR], U[0]), T[0]), dot(U[NR], U[0])), turn = c => P.map((_, i) => { const b = cross(T[i], U[i]), w = (a0 + TAU * c) * i / NR; return U[i].map((x, e) => x * Math.cos(w) + b[e] * Math.sin(w)); }), off = V => windings(P.map((p, i) => p.map((x, e) => x + .02 * V[i][e])), P); let c = 0; for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) if (off(turn(k)) === 0) { c = k; break; } const V = turn(c); return { P, V, B: T.map((t, i) => cross(t, V[i])), off: off(V) }; }
   const RING = { plain: ring(t => [.72 * Math.cos(t), .72 * Math.sin(t), 0]), knot: ring(t => [.26 * (Math.sin(t) + 2 * Math.sin(2 * t)), .26 * (Math.cos(t) - 2 * Math.cos(2 * t)), .3 * Math.sin(3 * t)]) };
   const rim = (K, th, lap, r) => { const x = (((.04 + th * lap) % 1) + 1) % 1 * NR, i = Math.floor(x) % NR, j = (i + 1) % NR, u = x - Math.floor(x), g = A => A[i].map((v, e) => mix(v, A[j][e], u)), p = g(K.P), v = g(K.V), b = g(K.B); return p.map((x, e) => x + r * (Math.cos(TAU * th) * v[e] + Math.sin(TAU * th) * b[e])); };
-  function ringView(G, K, lap, pitch) { const o = [], M_ = 28, r = .19, q = (i, k) => { const w = TAU * k / M_, n = K.V[i % NR].map((x, e) => x * Math.cos(w) + K.B[i % NR][e] * Math.sin(w)); return [K.P[i % NR].map((x, e) => x + r * n[e]), n, (i / NR - lap * k / M_) * 2]; }; for (let i = 0; i < NR; i++) for (let k = 0; k < M_; k++) for (const [p, n, g] of [q(i, k), q(i + 1, k), q(i + 1, k + 1), q(i, k), q(i + 1, k + 1), q(i, k + 1)]) o.push(...p, ...n, ...RUST, g); G.begin(-.35, pitch, 1.12, -9); G.draw(o, 1, 2); }
-  let rotation = 0; const spin = () => -.5 + rotation, kept = {}, keep = (k, tag, f) => { if (!kept[k] || kept[k].tag !== tag) kept[k] = { tag, a: new Float32Array(f()) }; return kept[k].a; };
-  function room(id, tag, f, yaw = spin(), plain = false) { const G = canvas(id, 'gl'); if (plain) { G.begin(yaw, .45, 1.12, -9); G.draw(PF, 1, 0); } else { G.begin(yaw, .35, REACH * .86, -9, MID); G.draw(FRAME, 1, 0); } G.draw(keep(id, tag, f), 1, tag[0] === 's' ? 2 : 0); }
+  function ringSkin(K) { const o = [], M_ = 28, r = .19, q = (i, k) => { const w = TAU * k / M_, n = K.V[i % NR].map((x, e) => x * Math.cos(w) + K.B[i % NR][e] * Math.sin(w)); return [K.P[i % NR].map((x, e) => x + r * n[e]), n, -9]; }; for (let i = 0; i < NR; i++) for (let k = 0; k < M_; k++) for (const [p, n, g] of [q(i, k), q(i + 1, k), q(i + 1, k + 1), q(i, k), q(i + 1, k + 1), q(i, k + 1)]) o.push(...p, ...n, .92, .77, .56, g); return o; }
+  let rotation = 0, tilt = 0; const spin = () => -.5 + rotation, kept = {}, keep = (k, tag, f) => { if (!kept[k] || kept[k].tag !== tag) kept[k] = { tag, a: new Float32Array(f()) }; return kept[k].a; };
+  function beginRoom(g,yaw,z=-9) {
+    // Fit the projected box, including at the extremes of a manual rotation.
+    const ca=Math.abs(Math.cos(yaw)), sa=Math.abs(Math.sin(yaw)), pitch=.35+tilt;
+    const width=ca*HALF[0]+sa*HALF[1];
+    const height=Math.abs(Math.sin(pitch))*(sa*HALF[0]+ca*HALF[1])+Math.abs(Math.cos(pitch))*HALF[2];
+    g.begin(yaw,pitch,Math.max(.8*REACH,width*1.045,height*1.045),z,MID);
+  }
+  function room(id, tag, f, yaw = spin(), plain = false) { const G = canvas(id, 'gl'); if (plain) { G.begin(yaw, .45+tilt, 1.15, -9); G.draw(PF, 1, 0); } else { beginRoom(G,yaw); G.draw(FRAME, 1, 0); } G.draw(keep(id, tag, f), 1, tag[0] === 's' ? 2 : 0); }
   // the water surface seen from straight above: a flat sheet, with the waterline on it
   function surface(X, z) { X.canvas.width = X.canvas.height = N; X.fillStyle = '#c3d7ea'; X.fillRect(0, 0, N, N); X.strokeStyle = '#ffffff66'; X.lineWidth = 1.5; for (let i = 1; i < 8; i++) { X.beginPath(); X.moveTo(i * N / 8, 0); X.lineTo(i * N / 8, N); X.moveTo(0, i * N / 8); X.lineTo(N, i * N / 8); X.stroke(); } if (Math.abs(z) >= BR + SR) return; X.strokeStyle = css([.9, .38, .1]); X.lineWidth = 7; X.fillStyle = '#e6d8b8'; for (const l of plainSlice(z)) { X.beginPath(); l.forEach((q, i) => X[i ? 'lineTo' : 'moveTo'](N / 2 + q.p[0] * N * .46, N / 2 - q.p[1] * N * .46)); X.closePath(); X.fill(); X.stroke(); } }
 
@@ -68,7 +92,7 @@
     // smooth shading: all normals point to the higher side, found from the neighbours' triangles
     const out = []; for (const t of tri) { const n = cross(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); for (const v of t) { const s = dot(Nn[v], n) < 0 ? -1 : 1; for (let e = 0; e < 3; e++) Nn[v][e] += s * n[e]; } } for (const t of tri) for (const v of t) out.push(...V[v], ...unit(Nn[v]), .93, .80, .52, -9); return { out, tri, V }; }
   const SKIN = (() => { const o = []; for (let i = 0; i < 72; i++) for (let j = 0; j < 28; j++) for (const [a, b] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) { const w = TAU * b / 28, t = TAU * a / 72; o.push(...inDoughnut(Math.cos(w), Math.sin(w), a / 72), Math.cos(w) * Math.cos(t), Math.cos(w) * Math.sin(t), Math.sin(w), .45, .66, .63, -9); } return new Float32Array(o); })();
-  function filmView(id, z, s, c, yaw) { const G = canvas(id, 'gl'); G.begin(yaw, .75, 1.06, -9); G.draw(keep(id + 'f', 'f' + z, () => film(z).out), 1, 0); G.draw(keep(id + 'e', 'e' + z, () => { const byl = s.rich.map(() => []), o = []; for (const [p, q, k] of s.seg) byl[k].push([p, q]); byl.forEach((L, k) => { for (const [p, q] of L) { const A = [p, q].map(([a, b]) => inDoughnut(1.01 * Math.cos(TAU * a), 1.01 * Math.sin(TAU * a), b)); o.push(...tube(A, .014, c[k], false, 6)); } }); return o; }), 1, 0); G.draw(SKIN, .16, 0); }
+  function filmView(id, z, s, c, yaw) { const G = canvas(id, 'gl'); G.begin(yaw, .75+tilt, 1.06, -9); G.draw(keep(id + 'f', 'f' + z, () => film(z).out), 1, 0); G.draw(keep(id + 'e', 'e' + z + c, () => { const byl = s.rich.map(() => []), o = []; for (const [p, q, k] of s.seg) byl[k].push([p, q]); byl.forEach((L, k) => { for (const [p, q] of L) { const A = [p, q].map(([a, b]) => inDoughnut(1.01 * Math.cos(TAU * a), 1.01 * Math.sin(TAU * a), b)); o.push(...tube(A, .014, c[k], false, 6)); } }); return o; }), 1, 0); G.draw(SKIN, .16, 0); }
 
   // Share the geometry and clipping code with the dimension walkthrough.
   if (document.getElementById('slice-lab')) {
@@ -76,36 +100,294 @@
     return;
   }
   /* ---- the steps ---- */
-  const A = { gl: null, d2: null }, B = { gl: null, d2: null }; const cvs = {}; function canvas(id, kind) { const k = id + kind; if (!cvs[k]) { const old = $(id), c = cvs[k] = old.cloneNode(); c.removeAttribute('width'); c.removeAttribute('height'); c.ctx = kind === 'gl' ? null : c.getContext('2d'); } if ($(id) !== cvs[k]) $(id).replaceWith(cvs[k]); if (kind === 'gl' && !cvs[k].ctx) cvs[k].ctx = painter(cvs[k]); return cvs[k].ctx; }
+  const cvs = {}; function canvas(id, kind) { const k = id + kind; if (!cvs[k]) { const old = $(id), c = cvs[k] = old.cloneNode(); c.removeAttribute('width'); c.removeAttribute('height'); c.ctx = kind === 'gl' ? null : c.getContext('2d'); } if ($(id) !== cvs[k]) $(id).replaceWith(cvs[k]); if (kind === 'gl' && !cvs[k].ctx) cvs[k].ctx = painter(cvs[k]); return cvs[k].ctx; }
   const wave = t => .5 - .5 * Math.cos(TAU * t), LV = v => mix(-.93, .93, v);
+  // A horizontal line through the Reeb graph meets one point per waterline component.
+  function graph(z) {
+    const ctx = canvas('b', '2d');
+    ctx.canvas.width = ctx.canvas.height = N;
+    const y = h => 240 - h * 215;
+    const spread = h => 74 * Math.sqrt(Math.max(0, 1 - (h / RIM[2]) ** 2));
+    ctx.fillStyle = '#c7dfef';
+    ctx.fillRect(0, y(z), N, N);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(180, y(RIM[0]));
+    ctx.lineTo(180, y(RIM[1]));
+    ctx.moveTo(180, y(RIM[2]));
+    ctx.lineTo(180, y(RIM[3]));
+    ctx.moveTo(254, 240);
+    ctx.ellipse(180,240,74,215*RIM[2],0,0,TAU);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#1a6665';
+    ctx.stroke();
+    ctx.font = 'bold 32px system-ui';
+    RIM.forEach((h,i) => {
+      ctx.beginPath();
+      ctx.arc(180,y(h),11,0,TAU);
+      ctx.fillStyle = '#193d41';
+      ctx.fill();
+      ctx.fillText(['Start','Split','Merge','End'][i],310,y(h)+11);
+    });
+    ctx.fillStyle = '#ce501d';
+    ctx.fillRect(0,y(z)-2,290,4);
+    if (z <= RIM[0] || z >= RIM[3]) return;
+    const d = spread(z);
+    for(const x of d ? [180-d,180+d] : [180]){
+      ctx.beginPath();
+      ctx.arc(x,y(z),15,0,TAU);
+      ctx.fill(); ctx.strokeStyle='#fffefa'; ctx.lineWidth=4; ctx.stroke();
+    }
+  }
+
+  // Draw in the covering plane and break exactly at the sides of the square.
+  // A simultaneous horizontal and vertical crossing is a single corner event.
+  function rimChart(id, dx, dy, progress, color, axis) {
+    const ctx = canvas(id, '2d');
+    ctx.lastMap=null;
+    ctx.canvas.width = ctx.canvas.height = N;
+    const seams = new Set([0,1]);
+    for(const d of [Math.abs(dx),Math.abs(dy)])
+      for(let j=.5;j<d;j++) seams.add(j/d);
+    const breaks = [...seams].sort((a,b)=>a-b);
+    const point = (t, mid) => [240 + 358*(dx*t-Math.floor(.5+dx*mid)), 216 - 358*(dy*t-Math.floor(.5+dy*mid))];
+    ctx.fillStyle='#fffefa';ctx.fillRect(61,37,358,358);
+    ctx.fillStyle='#e1e9e2';
+    for(let i=1;i<6;i++){
+      ctx.fillRect(61+i*358/6,37,1.6,358);ctx.fillRect(61,37+i*358/6,358,1.6);
+    }
+    ctx.fillStyle='#628f8a';
+    for(const x of [61,419]) ctx.fillRect(x-3,37,6,358);
+    ctx.fillStyle='#c8322a';
+    for(const y of [37,395]) ctx.fillRect(57,y-4,366,8);
+    const dot = (x,y,r,fill) => {
+      ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=fill;ctx.fill();
+      ctx.strokeStyle='#fffefa';ctx.lineWidth=4;ctx.stroke();
+    };
+    for(let i=1;i<breaks.length;i++){
+      const a=breaks[i-1], b=breaks[i], mid=(a+b)/2;
+      const line = (t, dashed) => {
+        ctx.beginPath();ctx.moveTo(...point(a,mid));ctx.lineTo(...point(t,mid));
+        ctx.strokeStyle=color;ctx.lineWidth=dashed?6:10;
+        ctx.globalAlpha=dashed ? .45 : 1;ctx.setLineDash(dashed?[11,9]:[]);ctx.stroke();
+        ctx.globalAlpha=1;ctx.setLineDash([]);
+      };
+      line(b,true);
+      if(progress>a)line(Math.min(b,progress),false);
+    }
+    dot(240,216,14,'#173636');
+    dot(...point(progress,progress),16,'#f2a51a');
+    ctx.textAlign='center';ctx.fillStyle='#213e41';ctx.font='600 29px system-ui';
+    ctx.fillText(axis+' →',240,449);
+    ctx.save();ctx.translate(37,216);ctx.rotate(-PI/2);
+    ctx.fillText(at===8?'z →':'Around →',0,0);ctx.restore();
+  }
+
+  const plainStops = [['Below the hole',.18],['Through it',.5],['Above it',.82]];
+  const middle = i => (S[i]+gaps[i]/2)/S.at(-1);
+  const sliceStops = [['One loop',middle(0)],['Two loops',middle(1)],['Five loops',middle(4)],['Eight loops',middle(13)]];
+  const ringStops = [['No slide',0],['Half a lap',.5],['Full lap',1]];
+  const loopsAt = n => n+' loop'+(n===1?'':'s');
+  const heightLabel = 'Fourth coordinate';
+  const water = {slider:'Water level', start:.18, run:18, loop:true, stops:plainStops, orbit:'a'};
+  const mesh = {slider:heightLabel, start:middle(1), run:48, loop:true, stops:sliceStops, orbit:'ab'};
+  const plain = new Float32Array(doughnut(1,1)), flat = new Float32Array(doughnut(0,0));
+  function standing(z,marks=false) {
+    const g = canvas('a','gl');
+    g.begin(.5+rotation,.28+tilt,1.12,z);
+    g.draw(plain);
+    if(marks)g.draw(spots(1,1),1,0);
+    g.draw(pond(z),.36,0);
+  }
+  function map(z,marks=false) {
+    const g = canvas('b','gl');
+    g.begin(0,0,.92,z);
+    g.draw(flat);
+    if(marks)g.draw(spots(0,0),1,0);
+    g.draw(edges(0,0),1,0);
+  }
+  // A loop number belongs to this cut only. Changing the height shows all
+  // components again, since a split or merge need not preserve the numbering.
+  let focusLoop=-1;
+  const loopPicker=$('isolate');
+  const loopButtons=Array.from({length:PAL.length+1},(_,i)=>{
+    const button=document.createElement('button');
+    button.textContent=i?String(i):'All';
+    button.setAttribute('aria-label',i?'Isolate loop '+i:'Show all loops');
+    button.onclick=()=>{pause();focusLoop=i-1;show();};
+    return button;
+  });
+  loopPicker.append('Show',...loopButtons);
+  function displayedSlice(z){
+    const s=slice(z), colors=paint(s.loops), total=colors.length;
+    loopPicker.hidden=total<2;
+    if(focusLoop>=total)focusLoop=-1;
+    loopButtons.forEach((b,i)=>{
+      b.hidden=i>total;
+      b.setAttribute('aria-pressed',String(i===focusLoop+1));
+      if(i>0&&i<=total)b.style.setProperty('--swatch',css(colors[i-1]));
+    });
+    if(focusLoop<0)return {s,colors,total};
+    const k=focusLoop;
+    const seg=s.seg.filter(e=>e[2]===k).map(([a,b])=>[a,b,0]);
+    return {s:{seg,loops:[s.loops[k]],rich:[s.rich[k]]},colors:[colors[k]],total};
+  }
+  function compareSlice(v,shadow) {
+    const z=level(v),{s,colors,total}=displayedSlice(z);
+    const tag=z+':'+focusLoop+':'+colors;
+    const lines=keep('waterline',tag,()=>s.loops.flatMap((l,i)=>tube(l,.014,colors[i],true,8)));
+    if(shadow){
+      const g=canvas('a','gl');
+      beginRoom(g,spin(),z);
+      g.draw(FRAME,1,0);
+      g.draw(SHADOW,1,.75);
+      // Only the part behind a surface passes this first depth test.
+      if(focusLoop>=0)g.draw(lines,.32,0,true);
+      g.draw(lines,1,0);
+    }else{
+      const g=canvas('a','2d');
+      if(g.lastMap!==tag){
+        chart(g,z,s.seg,colors);
+        g.lastMap=tag;
+      }
+    }
+    const g=canvas('b','gl');
+    beginRoom(g,spin());
+    g.draw(FRAME,1,0);
+    g.draw(lines,1,0);
+    return focusLoop<0?loopsAt(total)+' at this height':'Showing loop '+(focusLoop+1)+' of '+total;
+  }
+  function onRing(knot,lap) {
+    const K=knot?RING.knot:RING.plain, g=canvas('a','gl');
+    g.begin(-.35+rotation,(knot?1.22:.85)+tilt,1.08,-9);
+    g.draw(keep('skin',K,()=>ringSkin(K)),1,0);
+    const line=Array.from({length:NR+1},(_,i)=>rim(K,-i/NR,lap,.197));
+    const stripe=tube(line,.021,[.01,.43,.4],false,8);
+    g.draw(stripe,.22,0,true);
+    g.draw(stripe,1,0);
+    if(lap>0&&lap<1)g.draw(ball(line[0],.039,INK),1,0);
+    g.draw(ball(line.at(-1),.045,[1,.64,.08]),1,0);
+    rimChart('b',-lap,-1,1,'#006e68','Along');
+    if(lap===0)return 'Closed · The rim goes straight around the tube.';
+    if(lap===1)return knot?'Closed · This time the slide changes the space.':'Closed · The ring is unknotted. We still get S³.';
+    return 'Open · '+Math.round(lap*1000)/10+'% of a lap. The ends still miss.';
+  }
+  const ringStep={slider:'Slide along the tube',start:0,run:9,stops:ringStops,orbit:'a'};
+  const rimStep={
+    title:'Where does the new disk go?',
+    say:'Back in S⁴, put a tiny disk at every point of the knotted torus. Cut out this thickened torus. To sew it back, choose where a disk rim lands on the wall. Compare the two dots.',
+    slider:'Walk around the rim',start:0,run:10,stops:[['Start',0],['Halfway',.5],['Complete',1]],
+    views:['Ordinary S⁴ · Straight around','X_L · Around and along'],
+    key:'Each square shows two directions on the wall. Read opposite edges as joined. On the right, the rim moves down and left. Switch to paper coordinates to see this same rim cross the red seam three times.',
+    draw(v){
+      const paper=mode===1;
+      rimChart('a',0,1,v,'#b8481f',paper?'δ':'δ₀');
+      rimChart('b',-1,paper?3:-1,v,'#006e68',paper?'δ':'δ₀');
+      const count=n=>Math.floor(n*v+.5);
+      return 'Red seam crossings so far · S⁴  '+count(1)+'  ·  X_L  '+count(paper?3:1);
+    }
+  };
+  const paperStep={...rimStep,
+    views:['Ordinary S⁴ · z','X_L · 3z − δ'],
+    key:'Up still means a turn around the disk. A horizontal lap now includes four of those turns. Going left subtracts four, so going up three gives the same net turn as going down one. Count a corner only once.'};
+  const tubeStep={...mesh,
+    title:rimStep.title, say:'Cut a tube around each colored loop of the slice. Both pictures have the same holes. The stripes mark how a disk rim attaches to the wall in the full four-dimensional construction.',
+    views:['Ordinary S⁴ · No slide','X_L · One lap of slide'],
+    key:'A rim can leave the slice as it travels. To see what actually fills these holes at one height, continue to step 10.',
+    draw(v){
+      const z=level(v),s=slice(z);
+      for(const [id,lap] of [['a',0],['b',1]])room(id,'s'+z+lap,()=>s.rich.flatMap(l=>striped(l,.022,lap,RUST,10)));
+      return loopsAt(s.loops.length)+' in each slice · different stripes';
+    }
+  };
   const STEPS = [
-    { title: 'Stand a doughnut in water', say: 'Let the water rise and watch only the waterline. It is one loop, then two, then one again. Watch for the two moments when the loops split or merge.', slider: 'Water level', start: .5, run: 11, loop: true, views: ['The doughnut'],
-      draw(v) { const z = LV(v), G = canvas('a', 'gl'); G.begin(.5, .28, 1.12, z); G.draw(doughnut(1, 1)); G.draw(pond(z), .35, 0); return dry(z); } },
-    { title: 'Cut it open and lay it flat', say: 'Two cuts, one gold and one green, and a doughnut unrolls into a square. Nothing is lost if you remember that the two gold edges belong together, and so do the two green ones.', slider: 'Unroll', start: 0, run: 8, views: ['The same doughnut, unrolling'],
-      draw(v) { const k2 = 1 - ease(v / .55), k1 = 1 - ease((v - .45) / .55), G = canvas('a', 'gl'), q = ease(v), fit = around(k2, k1); G.begin(mix(.5, 0, ease((v - .5) / .5)), mix(.28, 0, q), fit.r * 1.14, -.2, fit.c); G.draw(doughnut(k2, k1)); G.draw(edges(k2, k1), 1, 0); return v < .02 ? 'Half under water, cut along two lines.' : v < .98 ? '' : 'Flat. The blue part is the part that was under water.'; } },
-    { title: 'Now it is a map', say: 'The square is like a hiking map of the doughnut. The lowest point is a pit, the highest is a peak, and in between are two passes. The waterline only changes at those four spots. Studying a shape this way is called Morse theory.', slider: 'Water level', start: .35, run: 11, loop: true, views: ['The doughnut', 'Its map'],
-      draw(v) { const z = LV(v); let G = canvas('a', 'gl'); G.begin(.5, .28, 1.12, z); G.draw(doughnut(1, 1)); G.draw(spots(1, 1), 1, 0); G.draw(pond(z), .3, 0); G = canvas('b', 'gl'); G.begin(0, 0, .92, z); G.draw(doughnut(0, 0)); G.draw(spots(0, 0), 1, 0); G.draw(edges(0, 0), 1, 0); return dry(z) + ' The same one' + (z > RIM[1] && z < RIM[2] ? 's are' : ' is') + ' on the map.'; } },
-    { title: 'What exactly are we slicing?', say: 'Not the doughnut by itself, but the space around it. The doughnut stands in ordinary 3-dimensional space. Each water surface is a flat 2-dimensional slice of that space, and the waterline is where the doughnut crosses it.', slider: 'Water level', start: .42, run: 11, loop: true, views: ['The doughnut in 3-dimensional space', 'The water surface, from above: a flat slice of that space'],
-      draw(v) { const z = LV(v), G = canvas('a', 'gl'); G.begin(.5, .28, 1.12, z); G.draw(doughnut(1, 1)); G.draw(pond(z), .4, 0); surface(canvas('b', '2d'), z); return dry(z); } },
-    { title: 'Why does the torus seem to cross itself?', say: 'Here is a triangulated model of the surgery torus. Two points can share the same shadow in three dimensions and have different fourth coordinates. Watch the orange waterline reach them at different times.', slider: 'Water level: the fourth direction', start: .34, run: 30, loop: true, views: ['The shadow of the tangled torus. The water rises along the missing fourth direction, so it seems to come from everywhere at once'],
-      draw(v) { const z = level(clamp(v, .001, .999)), G = canvas('a', 'gl'); G.begin(spin() * 1.6, .3, REACH * .72, z, MID); G.draw(SHADOW); return 'Blue is already under water. The orange line is the waterline.'; } },
-    { title: 'Now everything goes up one dimension', say: 'This torus stands in the ordinary 4-dimensional sphere. So each water surface is a whole 3-dimensional space: the box on the right. The waterline is where the torus crosses that box. We are slicing the ordinary sphere here, not X_L yet.', slider: 'Water level: the fourth direction', start: .34, run: 45, loop: true, views: ['Map of the torus', 'The water surface: one 3-dimensional slice of the 4-sphere'],
-      key: '<b>Colours.</b> Each loop has its own colour, and the same loop has the same colour on both sides. On the map, blue is under water and brown is high ground. The two gold edges are one line, and so are the two green ones.',
-      draw(v) { const z = level(clamp(v, .001, .999)), s = slice(z), c = paint(s.loops); chart(canvas('a', '2d'), z, s.seg, c); room('b', 'c' + z, () => s.loops.flatMap((l, i) => tube(l, .012, c[i], true, 8))); return s.loops.length === 1 ? 'One loop.' : s.loops.length + ' loops.'; } },
-    { title: 'Cut out a tube, and glue it back with a slide', say: 'Now the trick, on a plain ring in ordinary space. Cut out the tube around the ring and glue it back. The stripes show where the edges go: straight round, or sliding along the ring as they go round, like a candy cane.', slider: 'Slide', start: 0, run: 7, views: ['The tube round a plain ring'],
-      draw(v) { ringView(canvas('a', 'gl'), RING.plain, v, .85); return v < .005 ? 'No slide: glued back exactly as it was.' : v > .995 ? 'One full lap: the stripes join up again. On a plain ring you still get ordinary space.' : 'Part of a lap: the stripes do not join up, so this cannot be glued.'; } },
-    { title: 'Try the slide on a trefoil', say: 'The same tube and the same slide, but the ring has a knot in it. After one full lap the stripes join up, and what you have is no longer ordinary space.', slider: 'Slide', start: 0, run: 7, views: ['The tube round a knotted ring'],
-      draw(v) { ringView(canvas('a', 'gl'), RING.knot, v, 1.3); return v < .005 ? 'No slide: ordinary space.' : v > .995 ? 'One full lap: a different space.' : 'Part of a lap: the stripes do not join up.'; } },
-    { title: 'One exterior, two ways to attach a disk', say: 'Thicken the torus in the ordinary four-sphere. Each point gets a tiny disk. Remove this neighborhood and follow the rim of a disk as we attach it again. On the right it also travels once along the torus.', slider: 'Water level: the fourth direction', start: .34, run: 45, loop: true, views: ['Ordinary 4-sphere: no slide', 'X_L: one lap of slide'],
-      key: 'The stripes illustrate the gluing rule. A disk rim can leave this height during its lap. The next step shows how to find the actual filling at a fixed height.',
-      draw(v) { const z = level(clamp(v, .001, .999)), s = slice(z), y = spin(); for (const [id, lap] of [['a', 0], ['b', 1]]) room(id, 's' + z + lap, () => s.rich.flatMap(l => striped(l, .022, lap, RUST, 10)), y); return s.loops.length === 1 ? 'The same loop in both.' : `The same ${s.loops.length} loops in both.`; } },
-    { title: 'Now slice X_L itself', say: 'On the left, put each solid tube back. In the middle, keep just the exterior. To complete it after the slide, take the film on the right and give every point its own circle. Each edge of the film then becomes a torus that fits a matching hole.', slider: 'Water level: the fourth direction', start: .42, run: 45, loop: true, views: ['Ordinary sphere: plain space, the tubes filled in', 'X_L, outside the tubes: the same, but hollow', 'X_L, inside the tubes: this film, times a small circle'],
-      key: 'The colored boundaries indicate where to sew. The glass doughnut is a coordinate model for the film. The extra circle is omitted from the drawing.',
-      draw(v) { const z = samples[selected]?.height ?? level(clamp(Math.round(v * 300) / 300, .001, .999)), s = slice(z), c = paint(s.loops), y = spin(); room('a', 'c' + z, () => s.loops.flatMap((l, i) => tube(l, .02, c[i], true, 10)), y); { const G = canvas('b', 'gl'); G.begin(y, .35, REACH * .86, -9, MID); G.draw(FRAME, 1, 0); const T_ = keep('b', 'g' + z, () => s.loops.flatMap((l, i) => tube(l, .02, c[i], true, 10))); G.draw(T_, .3, 0); } filmView('c', z, s, c, y * .6); const n=s.loops.length, grid=samples[selected]?.loops;
-        const preview=`Movie mesh · ${n} loop${n===1?'':'s'}`;
-        return grid!=null && grid!==n ? preview+` · Computation grid · ${grid} loops`:preview; } },
-    { title: 'Which change matters?', say: 'Compare a slide on the plain torus, the modeled torus without a slide, and the proposed construction X_L. The movie shows the recipe. Deciding whether any smooth change of coordinates can undo it requires another argument.', slider: 'Water level: the fourth direction', start: .34, run: 45, loop: true, views: ['Plain torus + slide = ordinary 4-sphere', 'Tangled torus, no slide = ordinary 4-sphere', 'Tangled torus + slide = X_L'],
-      draw(v) { const z = level(clamp(v, .001, .999)), s = slice(z), y = spin(), z0 = mix(-.86, .86, clamp(v, .01, .99)); room('a', 's' + z0, () => plainSlice(z0).flatMap(l => striped(l, .06, 1, RUST, 14)), y, true); for (const [id, lap] of [['b', 0], ['c', 1]]) room(id, 's' + z + lap, () => s.rich.flatMap(l => striped(l, .022, lap, RUST, 10)), y); return 'Compare the same height in all three models.'; } }
+    {...water, title:'Stand a doughnut in water',
+      say:'Our goal is to cut a torus out of a four-sphere and sew it back differently. Start with a torus in ordinary space. How many orange loops do you see as the water rises?',
+      views:['A torus in ordinary space','One dot per loop'],
+      key:'Read the diagram from the bottom up. At the lower lip of the hole one loop splits in two. At the upper lip they merge. This record of the waterline is called a Reeb graph.',
+      draw(v){const z=LV(v); standing(z); graph(z); return dry(z);}
+    },
+    {title:'Open the torus into a square',
+      say:'Freeze the water. Cut the surface along the gold and green lines, then flatten it. Keep the blue paint wherever the surface was wet.',
+      slider:'Unroll',start:0,run:8,stops:[['Torus',0],['Tube',.5],['Square',1]],
+      views:['The surface as it opens','The finished map'],
+      key:'Read the map by joining like colors. Leave through one green edge and you enter through the other. The gold edges work the same way.',
+      draw(v){
+        const k2=1-ease(v/.55),k1=1-ease((v-.45)/.55),g=canvas('a','gl'),fit=around(k2,k1);
+        g.begin(mix(.5,0,ease((v-.5)/.5)),mix(.28,0,ease(v)),fit.r*1.14,-.2,fit.c);
+        g.draw(doughnut(k2,k1));g.draw(edges(k2,k1),1,0);
+        map(-.2);
+        return v<.45?'First cut · Open the ring into a tube.':v<.99?'Second cut · Open the tube along its length.':'Two pairs of edges hold the instructions for rebuilding the torus.';
+      }
+    },
+    {...water,title:'Find the two passes',
+      say:'A flat map can remember the height of every point. Watch the water reach the two dark dots. At each one the orange curves change partners.',
+      views:['The standing torus','The same waterline on its map'],
+      key:'The blue dot marks the lowest point, the red dot the highest. Between them lie two saddle points. Tracking how slices change at these special heights is an idea from Morse theory.',
+      draw(v){const z=LV(v);standing(z,true);map(z,true);return dry(z);}
+    },
+    {...water,title:'Look along the water',
+      say:'Imagine living on the surface of the water. All you can see of the torus is its outline at your height. What would you see halfway up the hole?',
+      views:['A plane cuts through space','The plane seen from above'],
+      key:'Here a 2D plane cuts a 3D world. Next we will hold one coordinate fixed in a 4D world. That leaves a whole 3D room to explore.',
+      draw(v){const z=LV(v);standing(z);surface(canvas('b','2d'),z);return dry(z);}
+    },
+    {...mesh,title:'Trade the plane for a room',
+      say:'This is a model of the knotted torus used in the construction. Its shadow shows all heights piled together. The second box keeps just the curves at one value of the fourth coordinate.',
+      views:['3D shadow · Blue lies below the cut','3D slice · Only the waterline'],
+      key:'Sheets that cross in the shadow can sit at different heights in S⁴. Choose a loop number to isolate it. Faint segments lie behind the surface. Drag either box to turn both.',
+      draw(v){return compareSlice(v,true);}
+    },
+    {...mesh,title:'Find the loops on the map',orbit:'b',
+      say:'Keep the same room. Unroll the knotted torus just as we unrolled the doughnut. Each colored loop in the room has a twin on the square. Follow one across an edge.',
+      views:['The knotted torus, unrolled','The same slice of S⁴'],
+      key:'Gold meets gold, green meets green. Blue is below the cut. Choose one loop, then turn the room. We are still in the ordinary four-sphere. Next we change how the tubes around the loops fit in.',
+      draw(v){return compareSlice(v,false);}
+    },
+    {...ringStep,title:'Which loop bounds a disk?',
+      say:'Practice in 3D. Cut out a solid tube around a circle. Across the tube sits a disk. When we put it back, the rim can go straight around or slide along the tube as it goes. Drag the tube to see the back.',
+      views:['Rim · Faint behind the tube','The wall, cut open'],
+      key:'Try half a lap to separate the dark starting dot from the gold end. At a full lap they meet again. Only a closed path can be the rim of a disk.',
+      draw(v){return onRing(false,v);}
+    },
+    {...ringStep,title:'Tie a knot first',
+      say:'Now the tube follows a trefoil knot. Try the same full lap. The flat map looks identical. Has the gluing done the same thing?',
+      views:['A tube around a trefoil','The same rule on the wall'],
+      key:'The region outside a knotted tube is different. A full slide here produces a different 3-manifold. In four dimensions the construction uses a knotted torus in place of this knotted circle.',
+      draw(v){return onRing(true,v);}
+    },
+    rimStep,
+    {...mesh,title:'What fills one slice?',orbit:'abc',stops:[],
+      say:'Remove the colored tubes from a slice. After the slide, a curved sheet helps fill the holes. Give every point of that sheet a circle. Each colored edge then becomes a torus that fits one hole.',
+      views:['Before · Solid tubes','Cut · Hollow tubes','After · Sheet × circle'],
+      key:'The glass torus is a separate model of the filling. You see the sheet (the “film”) inside it. Imagine the extra circle over every point. Below, test what happens when the sheet grows a handle.',
+      draw(v){
+        const z=samples[selected]?.height??level(clamp(Math.round(v*300)/300,.001,.999));
+        const {s,colors:c,total}=displayedSlice(z),g=canvas('b','gl');
+        const tubes=keep('solid',z+':'+c,()=>s.loops.flatMap((l,i)=>tube(l,.02,c[i],true,10)));
+        const filled=canvas('a','gl');
+        beginRoom(filled,spin());filled.draw(FRAME,1,0);filled.draw(tubes,1,0);
+        beginRoom(g,spin());g.draw(FRAME,1,0);g.draw(tubes,.32,0);
+        filmView('c',z,s,c,spin());
+        const n=total, record=samples[selected];
+        if(focusLoop>=0)return 'Showing boundary '+(focusLoop+1)+' of '+total+' on the complete sheet.';
+        if(!record)return 'Movie mesh · '+loopsAt(n);
+        if(n!==record.loops)return 'Movie · '+loopsAt(n)+'  /  Computation · '+loopsAt(record.loops);
+        if(record.direct==null)return loopsAt(n)+' · Unresolved near a narrow neck';
+        return loopsAt(n)+' + 2 × '+record.genus+' handle'+(record.genus===1?'':'s')+' = '+record.direct+' independent cycle'+(record.direct===1?'':'s');
+      }
+    },
+    {...mesh,title:'What did the slide change?',orbit:'abc',stops:[],
+      say:'A slide on a plain torus gives an ordinary sphere. Putting the knotted torus back just as it was also gives an ordinary sphere. Combine the knot and the slide and you get X_L.',
+      views:['Plain + slide · S⁴','Knotted + no slide · S⁴','Knotted + slide · X_L'],
+      key:'A change in the slices alone cannot prove that X_L is exotic. Could a smooth change of coordinates undo the surgery? Follow the three crossings of the rim into the counting argument in Two fillings.',
+      draw(v){
+        const z=level(v),s=slice(z),z0=mix(-.86,.86,v), ordinary=plainSlice(z0);
+        room('a','plain'+z0,()=>ordinary.flatMap(l=>striped(l,.06,1,RUST,14)),spin(),true);
+        for(const [id,lap] of [['b',0],['c',1]])room(id,'s'+z+lap,()=>s.rich.flatMap(l=>striped(l,.022,lap,RUST,10)));
+        return 'Plain torus · '+loopsAt(ordinary.length)+'   /   Knotted torus · '+loopsAt(s.loops.length);
+      }
+    }
   ];
   const html = t => t.replace(/X_L/g, 'X<sub>L</sub>'); let at = 0, v = 0, auto = false, t0 = 0, raf = 0, phase = 0;
   let selected = -1;
@@ -129,10 +411,11 @@
     $('prev').disabled=$('next').disabled=false;
   }
   function choose(i){
+    focusLoop=-1;
     const r=samples[i], j=Math.floor(i/3);
     selected=i;
     v=(S[j]+gaps[j]*(([.3,.5,.7][i%3]-.01)/.98))/S[S.length-1];
-    auto=false;
+    pause();
     buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
     $('prev').disabled=i===0;
     $('next').disabled=i===62;
@@ -153,26 +436,193 @@
   }
   $('handle').onclick=()=>findSample(r=>r.genus>0 && r.direct!=null);
   $('unknown').onclick=()=>findSample(r=>r.direct==null);
-  STEPS.forEach((step,i)=>$('jump').add(new Option((i+1)+' · '+step.title,i)));
-  $('jump').onchange=e=>open(Number(e.target.value));
-  $('play').onclick=()=>{
-    resetSample();
-    auto=!auto;
-    if(auto){
-      phase=STEPS[at].loop?Math.acos(1-2*clamp((v-.04)/.92))/TAU:0;
-      wake();
+  const acts=[['Waterlines',0],['4D slices',4],['Gluing',6],['Fillings',9]];
+  const dots=[], actNodes=[];
+  acts.forEach(([name,start],j)=>{
+    const div=document.createElement('div'), head=document.createElement('button'), strip=document.createElement('span');
+    div.className='act';
+    head.textContent=name;
+    head.onclick=()=>open(start);
+    const end=acts[j+1]?.[1]??STEPS.length;
+    const group=document.createElement('optgroup');
+    group.label=name;
+    for(let i=start;i<end;i++){
+      const label=(i+1)+' · '+STEPS[i].title;
+      group.append(new Option(label,i));
+      const dot=document.createElement('button');
+      dot.title=label;
+      dot.setAttribute('aria-label',label);
+      dot.onclick=()=>open(i);
+      strip.append(dot); dots.push(dot);
     }
+    $('jump').append(group);div.append(head,strip);$('dots').append(div);actNodes.push(div);
+  });
+  const modes=[rimStep,paperStep,tubeStep];
+  let mode=0, step=STEPS[0], drag=null, rimPosition=0;
+  const modeButtons=[...$('modes').children];
+  modeButtons.forEach((button,i)=>button.onclick=()=>{
+    if(i===mode)return;
+    if(i===2||mode===2){
+      pause();
+      if(i===2){rimPosition=v;v=mesh.start;}
+      else v=rimPosition;
+    }
+    mode=i;
+    configure();show();
+  });
+  function configure(){
+    loopPicker.hidden=true;
+    step=at===8?modes[mode]:STEPS[at];
+    const {title,say,slider,views,key,stops,orbit}=step;
+    $('title').innerHTML=html(title);$('say').innerHTML=html(say);
+    $('key').innerHTML=html(key||'');$('key').hidden=!key;
+    $('modes').hidden=$('basis').hidden=at!==8;
+    modeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+    $('sl').textContent=slider;
+    $('reset').hidden=!orbit;
+    $('stage').classList.toggle('tri',views.length===3);
+    $('fc').hidden=views.length!==3;
+    views.forEach((name,i)=>$('c'+'abc'[i]).innerHTML=html(name));
+    $('presets').replaceChildren();
+    for(const [name,value] of stops){
+      const button=document.createElement('button');
+      button.textContent=name;
+      button.onclick=()=>seek(value);
+      $('presets').append(button);
+    }
+    $('measure').hidden=at!==9;
+  }
+  function pause(){
+    auto=false;cancelAnimationFrame(raf);raf=0;
+  }
+  function seek(x){
+    focusLoop=-1;
+    pause();
+    if(selected>=0)resetSample();
+    v=clamp(x);
+    phase=step.loop?Math.acos(1-2*v)/TAU:v;
+    show();
+  }
+  function show(){
+    const label=auto?'Pause':!step.loop&&v===1?'Replay':'Play';
+    if($('play').textContent!==label)$('play').textContent=label;
+    const message=step.draw(v);
+    if($('now').dataset.message!==message){
+      $('now').dataset.message=message;
+      $('now').innerHTML=html(message);
+    }
+    $('s').value=Math.round(v*1000);
+    $('s').setAttribute('aria-valuetext',Math.round(v*100)+'% · '+message);
+    for(let i=0;i<step.views.length;i++){
+      const id='abc'[i],c=$(id),canTurn=!!step.orbit?.includes(id);
+      c.classList.toggle('orbit',canTurn);
+      if(canTurn)c.tabIndex=0;
+      else c.removeAttribute('tabindex');
+      c.setAttribute('aria-label',$('c'+id).textContent+(canTurn?'. Drag or use arrow keys to rotate.':''));
+    }
+    step.stops.forEach((stop,i)=>$('presets').children[i].setAttribute('aria-pressed',String(Math.abs(v-stop[1])<.00051)));
+  }
+  function tick(now){
+    if(!auto)return;
+    const dt=clamp((now-t0)/1000,0,.1);
+    t0=now;phase+=dt/step.run;
+    v=step.loop?wave(phase):clamp(phase);
+    if(!step.loop&&v===1)auto=false;
+    show();
+    raf=auto?requestAnimationFrame(tick):0;
+  }
+  function play(){
+    focusLoop=-1;
+    if(selected>=0){
+      resetSample();
+      phase=Math.acos(1-2*v)/TAU;
+    }
+    if(!step.loop&&v===1)v=phase=0;
+    auto=true;t0=performance.now();
+    if(!raf)raf=requestAnimationFrame(tick);
+  }
+  $('play').onclick=()=>{
+    if(auto)pause();else play();
     show();
   };
-  function show() {
-    const label=auto?'Pause':STEPS[at].loop?'Play':'Replay';
-    if($('play').textContent!==label)$('play').textContent=label; const s = STEPS[at]; $('now').innerHTML = html(s.draw(v)); $('s').value = Math.round(1000 * v); }
-  function tick(now) { const s = STEPS[at], dt = Math.min(.05, (now - t0) / 1000); t0 = now; let alive = false; if (auto && s.run) { if(!still) rotation+=dt/16; phase += dt / s.run; if (s.loop) { v = .04 + .92 * wave(phase); alive = true; } else { v = ease(clamp(phase - .12)); alive = phase < 1.12; } } if (!alive) auto=false; show(); raf = alive ? requestAnimationFrame(tick) : 0; }
-  const wake = () => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(tick); } };
-  function open(i, push = true) { at = clamp(i, 0, STEPS.length - 1); resetSample(); $('results').hidden=at!==9; $('jump').value=at; const s = STEPS[at]; named = []; cancelAnimationFrame(raf); raf = 0; $('count').textContent = `Step ${at + 1} of ${STEPS.length}`; $('title').innerHTML = html(s.title); $('say').innerHTML = html(s.say); $('sl').textContent = s.slider; $('s').setAttribute('aria-label', s.slider); $('stage').className = 'stage' + (s.views.length === 1 ? ' one' : s.views.length === 3 ? ' tri' : ''); $('fb').hidden = s.views.length === 1; $('fc').hidden = s.views.length < 3; $('cc').innerHTML = html(s.views[2] || ''); $('key').innerHTML = html(s.key || ''); $('key').hidden = !s.key; $('ca').innerHTML = html(s.views[0]); $('cb').innerHTML = html(s.views[1] || ''); $('a').setAttribute('aria-label', s.views[0]); $('back').disabled = at === 0; $('go').textContent = at === STEPS.length - 1 ? 'Start again' : 'Next'; $('dots').innerHTML = STEPS.map((_, k) => `<i class="${k === at ? 'on' : ''}"></i>`).join('');
-    v = s.start; phase = s.loop ? Math.acos(1 - 2 * clamp((v - .04) / .92)) / TAU : 0; auto = !still && s.run > 0; if (still && !s.loop) v = 1; show(); if (at===9) choose(samples.findIndex(r=>r.genus>0 && r.direct!=null)); if (auto) wake(); if (push) history.replaceState(null, '', '#' + (at + 1)); }
-  $('go').addEventListener('click', () => open(at === STEPS.length - 1 ? 0 : at + 1)); $('back').addEventListener('click', () => open(at - 1)); $('s').addEventListener('input', e => { resetSample(); auto = false; v = e.target.value / 1000; show(); });
-  addEventListener('keydown', e => { if (['jump','s'].includes(e.target.id)) return; if (e.key === 'ArrowRight') open(at + 1); if (e.key === 'ArrowLeft') open(at - 1); }); addEventListener('resize', show); addEventListener('hashchange', () => open((parseInt(location.hash.slice(1)) || 1) - 1, false));
-  window.__story = { open, STEPS, set(x) { auto = false; cancelAnimationFrame(raf); raf = 0; v = x; show(); }, slice, level, rim, RING, windings, striped, plainSlice, M, EV, film, FILM, paint, sheet, tall, get at() { return at; } };
-  open((parseInt(location.hash.slice(1)) || 1) - 1, false);
+  function open(i,push=true){
+    i=clamp(i,0,STEPS.length-1);
+    const sameSlice=(at===4&&i===5)||(at===5&&i===4);
+    const running=auto;
+    pause();
+    at=i;mode=0;drag=null;
+    if(!sameSlice){rotation=tilt=0;named=[];focusLoop=-1;}
+    resetSample();
+    $('results').hidden=i!==9;
+    $('basis').open=false;
+    $('jump').value=i;
+    const act=acts.findLastIndex(a=>i>=a[1]);
+    $('count').textContent=acts[act][0]+' · Step '+(i+1)+' of '+STEPS.length;
+    actNodes.forEach((el,j)=>el.classList.toggle('active',j===act));
+    dots.forEach((dot,j)=>{
+      if(i===j)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');
+      dot.classList.toggle('past',j<i);
+    });
+    $('back').disabled=$('earlier').disabled=i===0;
+    const last=i===STEPS.length-1;
+    $('go').textContent=last?'Restart':'Next →';
+    $('later').textContent=last?'Start again':'Next · '+['Open the torus','Read the map','Look from above','Go up a dimension','Match the loops','Try surgery','Tie a knot','Return to S⁴','Slice the filling','Compare the results'][i]+' →';
+    $('more').hidden=!last;
+    configure();
+    if(!sameSlice){
+      v=step.start;
+      phase=step.loop?Math.acos(1-2*v)/TAU:0;
+    }
+    if(i===9)choose(samples.findIndex(r=>r.genus>0&&r.direct!=null));
+    else{
+      if(sameSlice?running:!still)play();
+      show();
+    }
+    if(push&&location.hash!=='#'+(i+1))history.pushState(null,'','#'+(i+1));
+    if(document.querySelector('.chapters').getBoundingClientRect().top<0)window.scrollTo(0,0);
+  }
+  $('jump').onchange=e=>open(Number(e.target.value));
+  $('go').onclick=$('later').onclick=()=>open((at+1)%STEPS.length);
+  $('back').onclick=$('earlier').onclick=()=>open(at-1);
+  $('s').oninput=e=>seek(e.target.value/1000);
+  $('reset').onclick=()=>{rotation=tilt=0;show();};
+  $('stage').onpointerdown=e=>{
+    if(!e.target.classList.contains('orbit')||!e.isPrimary||e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,rotation,tilt,id:e.pointerId};
+    e.target.setPointerCapture(e.pointerId);
+  };
+  $('stage').onpointermove=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const scale=PI/e.target.clientWidth;
+    rotation=drag.rotation+(e.clientX-drag.x)*scale;
+    tilt=clamp(drag.tilt+(e.clientY-drag.y)*scale,-1.5,1.5);
+    if(!auto)show();
+  };
+  $('stage').onlostpointercapture=()=>{drag=null;};
+  $('stage').onkeydown=e=>{
+    if(!e.target.classList.contains('orbit')||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.key==='ArrowUp'||e.key==='ArrowDown')tilt=clamp(tilt+(e.key==='ArrowUp'?-.15:.15),-1.5,1.5);
+    else rotation+=e.key==='ArrowRight' ? .15 : -.15;
+    if(!auto)show();
+  };
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||['jump','s'].includes(e.target.id))return;
+    if(e.key==='ArrowRight'&&at<STEPS.length-1)open(at+1);
+    if(e.key==='ArrowLeft'&&at>0)open(at-1);
+  });
+  addEventListener('resize',show);
+  $('inspect').onclick=()=>{
+    $('measurements').focus({preventScroll:true});
+    $('measurements').scrollIntoView({block:'start'});
+  };
+  $('return').onclick=()=>{
+    $('s').focus({preventScroll:true});
+    $('stage').scrollIntoView({block:'start'});
+  };
+  const fromHash=()=>open((parseInt(location.hash.slice(1))||1)-1,false);
+  addEventListener('hashchange',fromHash);
+  window.__story={open,STEPS,set:seek,slice,level,rim,RING,windings,striped,plainSlice,M,EV,film,FILM,paint,sheet,tall,get at(){return at;}};
+  fromHash();
 })();

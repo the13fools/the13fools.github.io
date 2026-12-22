@@ -29,3 +29,99 @@ summary{cursor:pointer;color:var(--teal);font-weight:600}
 main{padding-bottom:36px}
 @media(max-width:850px){#plot{grid-template-columns:repeat(7,1fr)}#plot button{height:62px}#dots{display:none}.stage.tri figure{flex-basis:auto}}
 .warning{color:var(--rust);font-weight:600}button:disabled{opacity:.55;cursor:default}
+
+/* The guided story shares the base stylesheet with the other skeleton pages. */
+.walk [hidden]{display:none!important}
+.walk header{padding:13px 0}
+.walk .chapters{display:flex;align-items:center;gap:24px;margin:17px 0}
+.walk .turn{display:flex;align-items:center;gap:8px;flex:0 1 460px;min-width:0}
+.walk .turn button{white-space:nowrap}
+.walk #go,.walk #more{background:var(--ink);color:#fff;border-color:var(--ink)}
+.walk #more{text-decoration:none;padding:10px 14px;border-radius:8px}
+.walk #jump{flex:1;font-size:14px;background:white}
+.walk #dots{display:flex;justify-content:space-between;gap:12px;flex:1}
+.walk .act{display:flex;flex:1;flex-direction:column;gap:4px}
+.walk .act span{display:flex}
+.walk .act button{padding:0;min-height:20px;border:none;background:none;color:var(--muted);border-radius:3px;text-align:left}
+.walk .act.active>button{color:var(--teal)}
+.walk .act span button{flex:1;display:grid;align-items:center}
+.walk .act span button:after{content:'';height:5px;border-radius:3px;margin-right:3px;background:#d5e0d9}
+.walk .act span .past:after{background:#76aaa1}
+.walk .act span button[aria-current]:after,.walk .act span button:hover:after{background:#d35422}
+.walk .story{padding:clamp(14px,2vw,25px) clamp(16px,2.4vw,30px) 0;margin:0 0 18px}
+.walk .script{display:grid;grid-template-columns:40% 1fr;gap:5%;align-items:center;margin-bottom:20px}
+.walk h1{font-size:clamp(30px,3.1vw,41px);text-wrap:balance}
+.walk .say{margin:0;font-size:clamp(16px,1.38vw,19px);min-height:0;line-height:1.5;text-wrap:pretty}
+.walk .stage{align-items:flex-start;gap:clamp(12px,2vw,26px)}
+.walk .stage figure{flex:0 1 clamp(285px,43vh,460px)}
+.walk .stage.tri figure{flex-basis:350px}
+.walk .stage canvas{border-radius:11px;background:radial-gradient(circle at 50% 40%,#fffffb,#e8f0eb);box-shadow:inset 0 0 0 1px #0e443411}
+.walk .stage canvas.orbit{cursor:grab;touch-action:none}
+.walk .stage canvas.orbit:active{cursor:grabbing}
+.walk .stage figcaption{line-height:1.35;font-weight:550;color:var(--ink)}
+.walk #modes{max-width:max-content;margin:0 auto 16px}
+.walk .player{max-width:780px;margin:16px auto 0}
+.walk .control{display:flex;max-width:none;margin:0;gap:12px;padding:8px 12px;background:#ebf2ee;border-radius:11px}
+.walk #play{min-width:82px;color:white;background:var(--teal);border:0}
+.walk .control label{white-space:nowrap;font-weight:600}
+.walk .control input{flex:1;min-width:30px;cursor:ew-resize}
+.walk .now{margin:10px 0 5px;color:var(--teal);font-variant-numeric:tabular-nums}
+.walk #presets{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.walk #presets button{font-size:14px;min-height:34px;padding:6px 12px;color:var(--teal)}
+.walk #presets button[aria-pressed=true]{background:#e1f2ea;border-color:var(--teal)}
+.walk .keys{font-size:15px;margin:10px auto 0;max-width:82ch}
+.walk #basis{margin:12px auto 0;max-width:700px}
+.walk #basis summary{text-align:center}
+.walk #basis p{margin:10px auto}
+.walk .equation{text-align:center;font:22px var(--serif)}
+.walk .nav{margin-top:16px;padding:12px 0}
+.walk .nav button{min-width:0}
+.walk #more{font-weight:bold;text-align:center}
+.walk .nav:has(#more:not([hidden])) .main{color:var(--teal);background:white;border-color:var(--rule)}
+.walk footer{font-size:14px;color:var(--muted)}
+.walk footer nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+@media(max-width:900px){
+ .walk .chapters{gap:10px}.walk .act>button{font-size:13px}.walk .turn{flex-basis:360px}
+}
+@media(max-width:760px){
+ .walk .chapters{flex-wrap:wrap;gap:4px;margin:10px 0}
+ .walk #dots{flex-basis:100%;gap:6px}
+ .walk .turn{flex-basis:100%;gap:5px}.walk #jump{padding:6px}.walk .turn button{padding:6px 9px}
+ .walk .script{display:block;margin-bottom:13px}
+ .walk .say{margin:9px 0 0}
+ .walk .stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .walk .stage figure{width:100%;max-width:100%}
+ .walk .stage.tri #fc{grid-column:1/-1;width:54%;margin:auto}
+ .walk .stage figcaption{font-size:14px;margin-top:6px}
+ .walk .control{gap:6px;padding:7px;flex-wrap:wrap;font-size:14px}
+ .walk .control input{order:1;flex-basis:100%;height:25px}
+ .walk #reset{margin-left:auto}
+ .walk #play,.walk #reset{padding:7px 9px;min-width:60px}
+ .walk #presets button{padding:6px 9px}
+ .walk .keys,.walk .now{font-size:14px}
+ .walk .nav{gap:8px;margin-top:12px}
+ .walk .nav button{font-size:14px;padding:6px 9px}
+ .walk #more{font-size:15px;flex-basis:100%;order:-1}
+ .walk .nav:has(#more:not([hidden])){flex-wrap:wrap}
+ .walk #modes{display:grid;grid-template-columns:1fr 1fr 1fr}
+ .walk #modes button{padding:5px 2px;font-size:13px;white-space:normal}
+}
+@media(max-width:510px){
+ .walk header{padding:10px 0;gap:6px}
+ .walk .brand{font-size:17px}.walk header nav{gap:8px}.walk header nav a{font-size:13px}
+ .walk .act>button{font-size:12px}
+ .walk .story{padding:14px 11px 0}
+ .walk .count{font-size:11px;margin-bottom:5px}
+ .walk h1{font-size:27px}.walk .say{font-size:15px}
+ .walk .stage figcaption{font-size:13px}
+ .walk .control label{font-size:13px}
+}
+.walk #measure{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;font-size:15px}
+.walk #measurements,.walk #stage{scroll-margin-top:15px}.walk #inspect{font-weight:600;color:var(--teal)}
+.walk #isolate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin:6px 0 9px;color:var(--muted);font-size:14px}
+.walk #isolate button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px}
+.walk #isolate button:not(:first-child):before{content:'';border-radius:50%;width:12px;height:12px;background:var(--swatch);border:1px solid #ffffffa8}
+.walk #isolate button[aria-pressed=true]{color:white;background:var(--ink)}
+@media(max-width:510px){
+ .walk #isolate button{padding:4px 8px}
+}

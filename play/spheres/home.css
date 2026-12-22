@@ -53,3 +53,38 @@ figure{margin-top:25px}figure svg{max-height:240px}
 .transport b{color:var(--ink);font:23px Georgia,serif}
 .transport a{font-weight:600;color:var(--link)}
 @media(max-width:640px){.transport{align-items:start;flex-direction:column}}
+
+/* Featured studies use the same Hopf circles and disk pattern as the lessons. */
+.highlights{display:grid;gap:14px}
+.highlights a{display:grid;grid-template-columns:32% 1fr;gap:4%;align-items:center;padding:14px 5% 14px 2%;border-radius:16px;background:linear-gradient(110deg,#0e2030,#193746);color:#dbebee;font-size:clamp(15px,1.24vw,18px);line-height:1.45}
+.highlights a+a{background:linear-gradient(115deg,#184b4a,#0d3438);color:#dcf0e9}
+.highlights a:hover{outline:3px solid var(--gold);text-decoration:none}
+.highlights img{display:block;width:100%;height:auto}
+.highlights a:first-child img{mask-image:radial-gradient(ellipse closest-side,black 88%,transparent 100%)}
+.highlights small{font:600 12px/1.4 var(--mono);text-transform:uppercase;color:var(--gold);letter-spacing:.055em}
+.highlights h2{font-size:clamp(24px,2.28vw,34px);color:white;margin:6px 0 9px;text-wrap:balance}
+.highlights h2 span{color:var(--gold)}
+.courseIntro{display:grid;grid-template-columns:1fr 40%;gap:6%;align-items:center;margin-bottom:30px}
+.courseIntro .lead{max-width:53ch;margin:12px 0}
+.courseIntro figure{padding:12px 6%}
+.courseIntro figure svg{max-height:220px}
+@media(max-width:960px){
+ #exotic{grid-template-columns:1fr 1.1fr;gap:3%}
+ .highlights a{grid-template-columns:27% 1fr}
+ .courseIntro{gap:4%;grid-template-columns:1fr 45%}
+}
+@media(max-width:800px){
+ #exotic,.courseIntro{grid-template-columns:1fr;gap:0}
+ .highlights{margin-top:18px;gap:10px}
+ .highlights a{grid-template-columns:min(28%,145px) 1fr}
+ #exotic h1{margin:12px 0 15px}
+ #exotic p{max-width:58ch}
+ .highlights small{font-size:11px}
+ .also{margin:2px 0 0}
+}
+@media(max-width:520px){
+ #exotic .start,#exotic .also{font-size:14px}
+ #exotic .start{margin-right:6px;padding:11px}
+ .highlights h2{margin:4px 0 6px}
+ .highlights a{padding:14px 12px 14px 5px;gap:3%;font-size:14px}
+}
