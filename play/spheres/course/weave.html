@@ -317,6 +317,41 @@ main.five #reset{top:auto;bottom:10px;font-size:11px;padding:5px 9px}
  main.five #world{position:sticky;top:0;z-index:2;block-size:clamp(260px,min(68vw,36svh),390px)}
  #fivePanel :is(button,input,select){scroll-margin-top:41svh}
 }
+main.tour #fiveScale,main.tour #fiveTable,main.tour #fivePanel,main.tour #reset{display:none}
+main.tour #world{background:radial-gradient(ellipse at 47% 40%,#25485b,#112838 62%,#0d1d2b);min-block-size:clamp(420px,51vh,555px)}
+main.tour #world canvas{cursor:default;touch-action:pan-y}
+main.tour.finale #world canvas{cursor:grab;touch-action:none}
+main.tour.finale #reset{display:block}
+#tourPanel{gap:15px;padding:22px}
+#tourPanel h2{font-size:32px;line-height:1.06;margin:0 0 10px}
+#tourLead{font:19px/1.38 Georgia,serif}
+#tourPanel .fiveRow button{padding:9px 5px;font-size:13px}
+#tourSteps button{background:#f6f2e9;border:0;color:#687471}
+#tourSteps [aria-current=step],#tourActions [aria-pressed=true]{background:#185949;color:white;border-color:#185949}
+#tourActions button:hover,#tourSteps button:hover{box-shadow:inset 0 0 0 1px #216656}
+#tourExplain{font-size:15px;color:var(--copy)}
+#tourFinding{background:#eef4ec;border-inline-start:3px solid #1b7465;padding:11px 13px;font-size:14px;min-height:86px}
+#tourPanel .tourLinks{margin-top:auto}
+#tourNext{flex:1;background:#174e48;border-color:#174e48;color:#fff}
+#tourBack:disabled{opacity:.44;cursor:default}
+#skipTour,#startTour{font-size:12px;padding:6px 9px;color:var(--accent)}
+#startTour{align-self:flex-start}
+main.tour ~ #fiveEssay .bridge{display:none}
+main.tour ~ #fiveEssay .lesson{display:none}
+#fiveEssay .tourBridge{display:none}
+main.tour ~ #fiveEssay .tourBridge{display:block;max-width:800px}
+#fiveEssay .tourBridge p{margin:8px 0}
+#fiveRefs{padding:10px 0;border-top:1px solid var(--line)}
+#fiveRefs a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ #tourPanel{padding:15px;gap:11px}
+ #tourPanel h2{font-size:26px}
+ #tourLead{font-size:17px}
+ #tourPanel .fiveRow button{padding:8px 3px}
+ #tourPanel #tourSteps button{padding:5px 3px}
+ main.tour #world{min-block-size:0;block-size:clamp(275px,min(78vw,37svh),390px)}
+ #tourPanel button{scroll-margin-top:42svh}
+}
 </style>
 </head>
 <body>
@@ -396,7 +431,19 @@ main.five #reset{top:auto;bottom:10px;font-size:11px;padding:5px 9px}
 <button id="toSphere">Spin(5) · Launch this circle →</button>
 <button id="backMovie">Back to the S⁴ movie</button>
 </aside>
+<aside id="tourPanel" hidden>
+<div class="row"><small id="tourIndex"></small><button id="skipTour">Full explorer ↗</button></div>
+<div id="tourSteps" class="fiveRow" aria-label="Walkthrough steps">
+<button aria-label="1. A place and a heading">1</button><button aria-label="2. Four arrows">2</button><button aria-label="3. The spin sign">3</button><button aria-label="4. The colored circles">4</button>
+</div>
+<div><h2 id="tourTitle"></h2><p id="tourLead"></p></div>
+<div class="fiveRow" id="tourActions"></div>
+<p id="tourExplain"></p>
+<p id="tourFinding" aria-live="polite"></p>
+<div class="row tourLinks"><button id="tourBack" aria-label="Previous step">←</button><button id="tourNext"></button></div>
+</aside>
 <aside id="fivePanel" hidden>
+<button id="startTour">← Start with the walkthrough</button>
 <div><small>05 / Spin(5) over S⁴</small><h2 id="fiveTitle">From a circle to a sphere</h2><p id="fiveIntro"></p></div>
 <div class="fiveRow" aria-label="Experiment"><button id="goMove">Travel</button><button id="goTurn">Turn in place</button><button id="goLoop">Loop</button></div>
 <div id="choice"><button id="prevCircle" aria-label="Previous Hopf circle">←</button><span><i id="threadChip"></i><span id="whichCircle"></span></span><button id="nextCircle" aria-label="Next Hopf circle">→</button></div>
@@ -489,7 +536,17 @@ main.five #reset{top:auto;bottom:10px;font-size:11px;padding:5px 9px}
 <p>Choose Same axis and then Together. Both hands now turn about i through equal angles. They fix both 1 and i. For a different common axis, the fixed plane contains 1 and that axis. With crossed axes, equal angles still fix a plane, but it can miss 1.</p>
 </details>
 </article>
-<article id="fiveEssay" hidden>
+<article id="fiveEssay" hidden><div class="tourBridge">
+<small>The point of the construction</small>
+<h3>Why does Spin(5) / Spin(4) give S⁴?</h3>
+<p>Put a pin at the north pole. Every rotation sends the pin somewhere. Many different rotations land it at exactly the same point. If you keep only the landing place, the possibilities form the sphere.</p>
+<p>On the round four-sphere, a point has five coordinates whose squares add up to one. This is where the <b>5</b> comes from. At the point you have four independent directions to move along the sphere. This is where the <b>4</b> comes from.</p>
+<p>Spin(5) keeps track of rotations in those five coordinates, including the spin sign. The part that leaves the north pole fixed is Spin(4). The slash means we count all the choices that land the pin in the same place as one. That also forgets the spin sign.</p>
+<details><summary>Why does the spin dial turn at half speed?</summary>
+<p>Imagine two clocks. For every hour on the first clock, the second advances two hours. If the fast hand points to twelve, the slow hand could point to twelve or six. Watch both from the start and you can tell which one it is.</p>
+<p>For rotations in a single plane, this doubling rule is the spin double cover. In complex numbers it is z ↦ z². Both +1 and −1 square to +1. A full turn of the arrows takes the spin dial from +1 to −1, and a second full turn brings it back. These two signs still describe the same ordinary orientation.</p></details>
+</div>
+
 <div class="bridge">
 <div><small>What the quotient means</small><h2>Where did the north pole go?</h2><div class="identity">Spin(5) / Spin(4) ≅ S⁴</div></div>
 <div><p>Imagine a globe with a pin at the north pole and a compass lying flat beside it. Rotate the globe. Give the compass an extra turn about the pin before you start. The compass ends up pointing a different way, but the pin lands in exactly the same place.</p>
@@ -518,10 +575,12 @@ main.five #reset{top:auto;bottom:10px;font-size:11px;padding:5px 9px}
 <p>For perpendicular unit vectors u and v, the lift of a rotation from u toward v through angle θ is</p>
 <div class="identity">R = I cos(θ/2) + H(v) H(u) sin(θ/2).</div>
 <p>Indeed H(u) and H(v) anticommute and each squares to I. Expanding R H(u) R* gives H(u) cos θ + H(v) sin θ. The app multiplies these rotors for each leg, then acts on all five basis vectors. Turning the frame multiplies G on the right by an element fixing N. Comparing G with its initial value distinguishes the two signs even when every table entry agrees.</p>
-<p><a href="https://adebray.github.io/lecture_notes/m392c_Spin_notes.pdf#page=5">Arun Debray’s Spin Geometry notes, pp. 5–6</a> give the rotation-group construction of the sphere and introduce the spin cover. The quaternionic calculation here uses <a href="https://nms.kcl.ac.uk/simon.salamon/ITA/T/tour.pdf#page=7">Simon Salamon, `2, equations (2.2)–(2.5)</a>. The Hopf-circle experiment and triangle are our illustrations.</p>
 </details>
-<details open><summary>What can this tell us about exotic four-spheres?</summary>
-<p>This gives us a reference model for the standard smooth S⁴. A different choice of circles, a twist of the frame or a different camera can change every picture here while leaving that smooth structure intact. Even the holonomy can change when we change the metric on the same smooth manifold.</p>
+<section id="fiveRefs"><h3>Where the pictures come from</h3>
+<p><a href="https://adebray.github.io/lecture_notes/m392c_Spin_notes.pdf#page=5">Arun Debray’s notes on spin geometry, pp. 5–6</a> give the north-pole argument for ordinary rotations and introduce the spin cover.</p>
+<p>For the quaternion calculation, see Simon Salamon’s <a href="https://doi.org/10.1007/s00032-003-0015-0">A Tour of Exceptional Geometry</a>, section 2. The publisher may require access. A <a href="https://arxiv.org/pdf/2008.08544#page=7">free proof by Fiorenza, Sati and Schreiber</a> starts at Proposition 2.1. The walkthrough and the triangle experiment are our illustrations.</p></section>
+<details open><summary>Why start here if the goal is an exotic four-sphere?</summary>
+<p>The round sphere gives us a place to test our pictures. Here we can turn the arrows or change the colored circles and know for certain that we are still looking at the same smooth sphere. Even the holonomy can change when we change the metric on the same smooth manifold.</p>
 <p>For an exotic candidate we have to start with its own pieces and gluing maps. We can then ask which local coordinates agree across a seam and what happens to a frame as it crosses. A discrepancy in one chosen frame alone cannot rule out every diffeomorphism. That stronger step needs a global argument.</p>
 <p><a href="../four-sphere/families/comparison.html">Compare the two constructions →</a> &nbsp; <a href="../four-sphere/obstruction/index.html">Explore the obstruction in 3D →</a></p>
 </details>
@@ -1467,7 +1526,12 @@ const five=(()=>{
     float d0=abs(s*radius)+max(-c,0.)*radius;
     float d1=abs(z)+max(-s,0.)*radius+max(-c,0.)*radius;
     float d2=abs(c*radius)+max(-s,0.)*radius;
-    if(route<1.5){
+    if(route>2.5){
+     float path=step(P/3.-.001,t)*step(t,travel)*sector;
+     ink+=vec3(.04,.09,.10)*pow(f,3.);
+     ink=mix(ink,vec3(.45,.79,.89),.24*stripe(d0,.008));
+     ink=mix(ink,vec3(.96,.99,1.),path*stripe(d0,.012));
+    }else if(route<1.5){
      float past=1.-smoothstep(travel-.009,travel+.009,t);
      ink=mix(ink,tint,.12*past);
      ink=mix(ink,tint,.48*stripe(bands,.006)*past*smoothstep(.035,.28,radius));
@@ -1512,6 +1576,161 @@ const five=(()=>{
   return `<path d="${str}" fill="none" stroke="#051d2a" stroke-width="5" opacity=".65"/><path d="${str}" fill="none" stroke="${color}" stroke-width="${dashed?1.6:3}" ${dashed?'stroke-dasharray="4 3" opacity=".8"':''}/><path transform="translate(${q[0]} ${q[1]}) rotate(${a/degree})" d="M3 0L-${l} ${-l*.58}v${l*1.16}Z" fill="${color}"/>`+
    (label&&len>12?tag(q[0]+11*cos(a),q[1]+11*sin(a)+4,label,12,color):'');
  }
+ // The guide and the full explorer share one lifted path and one renderer.
+ // Only reveal coordinates and the other launch circles when needed.
+ let step=-1,action=0,covered=false,allCircles=false;
+ const main=document.querySelector('main');
+ const guideText=[
+  ['A place and a heading',
+   'Imagine standing on a globe. The white dot marks your feet. The gold arrow points where you face.',
+   ['Turn in place','Walk'],
+   'Press Play. Watch the dot while you turn. Then try Walk and watch the same dot.',
+   'Add two directions'],
+  ['What changes in 4D?',
+   'On the globe you can step forward or sideways. On S⁴ there are two more independent directions at your feet.',
+   ['Turn A & B','Turn C & D','Hide arrows'],
+   'The globe shows just a two-dimensional slice. The small disk shows the other two directions at the very same dot. Together the four arrows are called a frame.',
+   'Try one full turn'],
+  ['Why keep a spin sign?',
+   'Turn the arrows through 360°. They look exactly as they did at the start. The small dial remembers something the arrows alone cannot show.',
+   ['Start','360°','720°'],
+   'In this plane the spin dial gives the arrow angle by doubling its own angle. So the dial only needs half a turn to bring the arrows home. Press Play twice.',
+   'Find the circles'],
+  ['What are the rings?',
+   'Stand at the north pole. Imagine pointing in every direction along the ground. Those choices form the ring on the left. Pick one by tapping the ring.',
+   ['One circle','All circles'],
+   'Press Play. Each direction gives a route to the south pole. Together they draw one globe. Now choose All circles to see more directions in S⁴.',
+   'Open full explorer']
+ ];
+ function guidePage(index,opt=0){
+  step=index;action=opt;covered=false;allCircles=false;
+  main.classList.toggle('tour',step>=0);
+  main.classList.toggle('finale',step===3);
+  $('tourPanel').hidden=step<0;
+  if(step<0)return;
+  const [title,lead,options,note,next]=guideText[step];
+  $('tourIndex').textContent='Step '+(step+1)+' of 4';
+  $('tourTitle').textContent=title;$('tourLead').textContent=lead;$('tourExplain').textContent=note;
+  $('tourBack').disabled=step===0;$('tourNext').textContent=next+' →';
+  [...$('tourSteps').children].forEach((button,i)=>button.setAttribute('aria-current',i===step?'step':'false'));
+  $('tourActions').replaceChildren();
+  options.forEach((text,j)=>{
+   const b=document.createElement('button');b.textContent=text;
+   b.onclick=()=>{
+    if(step===1&&j===2){covered=!covered;set(t);return}
+    if(step===3){allCircles=j===1;draw();return}
+    if(step===2){set(j*.5);return}
+    action=j;covered=false;configureGuide();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();else set(1);
+   };
+   $('tourActions').appendChild(b);
+  });
+  configureGuide();
+ }
+ function configureGuide(){
+  const walk=step===0&&action===1;
+  $('jump').textContent='Start';
+  $('axis').setAttribute('aria-label',step===3?'Distance from the pole':walk?'Walk along the globe':'Turn through an angle');
+  canvas.setAttribute('aria-label',guideText[step][0]+'. '+guideText[step][1]);
+  if(step===3){
+   angle=0;arrival=null;mode=0;slice=false;hidden=true;
+   resetView();globeYaw=.77;globePitch=.10;
+  }
+  set(step===3?.27:0);
+ }
+ function leaveTour(){
+  const old=step,time=t;
+  guidePage(-1);
+  canvas.setAttribute('aria-label','Launch directions and a great sphere. Drag either view to rotate.');
+  hidden=false;slice=false;$('fiveScale').textContent='Show slice';
+  mode=0;arrival=null;resetView();selectMode(0,old===3?time:.38);
+  history.replaceState(null,'','#spin5-lab');
+ }
+ function tourRead(){
+  const walk=step===0&&action===1,turn=step===2?720:step===1?180:90;
+  $('axis').value=Math.round(t*1000);
+  $('pos').value=walk?Math.round(48*t)+'°':Math.round(t*(step===3?180:turn))+'°';
+  $('play').textContent=raf?'Pause':t===1?'Replay':'Play';
+  [...$('tourActions').children].forEach((b,i)=>{
+   const active=step===3?i===+allCircles:step===2?t===i*.5:i===2?covered:!covered&&action===i;
+   b.setAttribute('aria-pressed',active);
+   if(step===1&&i===2)b.textContent=covered?'Show arrows':'Hide arrows';
+  });
+  if(covered)$('play').textContent='Show arrows';
+  const result=step===0?(walk?'Walking changes your position. The small hollow circle marks where you started.':'You can change your heading while your feet stay in the same place. A position alone cannot tell us which way you face.'):
+   step===1?(covered?'Only the place remains. This is what the slash in Spin(5) / Spin(4) means. All the choices of frame here count as one point.':'Turn either pair. The white point stays put. Now hide all four arrows. What information is left?'):
+   step===2?(t===.5?'The arrows are back. The spin dial is at minus. One more turn brings it back to plus.':t===1?'Both pictures agree with the start. It took two full turns to restore the spin lift.':'The two marks, plus and minus, both give the starting arrows. Following the dial continuously tells us which one we reached.'):
+   allCircles?'On S⁴ all directions form an S³. We show a few of its Hopf circles. Tap another ring to change which two-sphere you see. They all share the two poles.':'The left picture is a menu of directions. The right picture shows the places you reach. Trace the white bead’s route from north to south.';
+  if($('tourFinding').textContent!==result)$('tourFinding').textContent=result;
+ }
+ function guidePaint(w,h){
+  const walk=step===0&&action===1,withDial=step!==0,small=w<560;
+  const heading=walk?0:t*(step===2?4:step===1?1:.5)*pi;
+  const travel=(walk?60+48*t:60)*degree;
+  // In the first exercise only two tangent directions are used. The
+  // next two use the identical meridian as a great sphere inside S4.
+  const g=evaluate(I,walk?0:1,walk?travel/pi:heading/(4*pi),0,travel,step===1&&action===1?'23':'01',1);
+  const sw=withDial?w*(small?.64:.63):w;
+  const unit=Math.min(sw*(withDial?.435:.38),(h-66)*.47);
+  const cx=sw/2,cy=h/2;
+  weave.visible=false;split=0;
+  uniforms.route.value=3;uniforms.around.value=0;uniforms.travel.value=travel;
+  uniforms.sector.value=walk?1:0;
+  studs.forEach(b=>b.visible=false);
+  eye.top=cy/unit;eye.bottom=-eye.top;eye.left=-cx/unit;eye.right=(w-cx)/unit;
+  eye.position.set(.97,.30,.22).normalize().multiplyScalar(7);eye.lookAt(0,0,0);eye.updateProjectionMatrix();
+  r.setViewport(0,0,w,h);r.render(scene,eye);
+  const projectPoint=v=>{const p=v.clone().project(eye);return [w*(1+p.x)/2,h*(1-p.y)/2]};
+  const foot=camPoint(g.local[4]),pos=projectPoint(foot),font=small?11:14;
+  const tip=(i,len)=>projectPoint(foot.clone().addScaledVector(camPoint(g.local[i]),len));
+  const pinAtStart=projectPoint(V(sin(pi/3),cos(pi/3),0));
+  let out=tag(cx,25,step===0?'The surface of a globe · S²':'A two-dimensional slice of S⁴',font);
+  if(step===0){
+   if(walk){
+    out+=`<circle cx="${pinAtStart[0]}" cy="${pinAtStart[1]}" r="9" stroke="#fff" stroke-width="2" fill="none"/>`;
+    if(t>.24)out+=tag(pinAtStart[0],pinAtStart[1]-17,'Start',font);
+   }else{
+    const reference=projectPoint(foot.clone().addScaledVector(camPoint([cos(travel),0,0,0,-sin(travel)]),.56));
+    out+=arrow(pos,reference,'#abcad4','',true);
+   }
+   const end=tip(0,.56);
+   out+=arrow(pos,end,palette[0],'');
+   const right=Math.min(w-12,pos[0]+unit*.81);
+   out+=`<path d="M${pos[0]} ${pos[1]}l24 -23H${right}" fill="none" stroke="white" stroke-width="1.5"/>`;
+   out+=tag(right,pos[1]-30,'Your feet',font,'white','end');
+   out+=tag(end[0]-6,end[1]+(walk&&t>.65?-5:22),'Heading',font,'#ffdb90','end');
+  }else{
+   const x=sw+(w-sw)*.46,y=h*.49,radius=Math.min((w-sw)*.32,unit*.53);
+   if(!covered){
+    if(step===1)out+=`<path d="M${pos[0]} ${pos[1]} L${x} ${y}" stroke="#fff" stroke-width="1.5" opacity=".67" stroke-dasharray="3 5"/>`;
+    for(let i=0;i<2;i++)out+=arrow(pos,tip(i,.54),palette[i],axes[i]);
+    out+=tag(x,y-radius-24,step===1?'Extra directions':'Spin lift',font);
+    out+=`<circle cx="${x}" cy="${y}" r="${radius}" fill="#0a1d2d" stroke="#82b5bd" stroke-width="1.5"/>
+    <path d="M${x-radius} ${y}h${radius*2}M${x} ${y-radius}v${radius*2}" stroke="#93c6ce" opacity=".42"/>`;
+    if(step===1){
+     for(let i=2;i<4;i++)out+=arrow([x,y],[x+radius*.72*g.local[i][2],y-radius*.72*g.local[i][3]],palette[i],axes[i]);
+     out+=tag(x,y+radius+24,'Same white dot',font,'white');
+    }else{
+     // The current spin lift in the two-dimensional span of its starting
+     // matrix and the quarter-period generator is a unit circle.
+     const a=heading/2,xx=x+radius*cos(a),yy=y-radius*sin(a);
+     out+=tag(x-radius-12,y+5,'−',17,'#ffc19a')+tag(x+radius+12,y+5,'+',17,'#93f3bf');
+     out+=`<path d="M${x} ${y}L${xx} ${yy}" stroke="#ffd17a" stroke-width="3"/>`+pin([xx,yy],'#ffcd71',4);
+     out+=tag(x,y+radius+28,Math.round(a/degree)+'° on dial',font,'#ffdc96');
+    }
+    out+=pin([x,y],'#fff',3);
+   }else out+=tag(x,y,'Frame hidden',font);
+  }
+  out+=pin(pos,'white',small?5:7);
+  out+=tag(cx,h-16,walk?'Walking along a meridian':covered?'Just one place':step===0?'Turning in place':Math.round(heading/degree)+'° turn',font,'#fce6b2');
+  $('glyph').innerHTML=out;
+ }
+ [...$('tourSteps').children].forEach((b,i)=>b.onclick=()=>guidePage(i));
+ $('tourNext').onclick=()=>step===3?leaveTour():guidePage(step+1);
+ $('tourBack').onclick=()=>guidePage(Math.max(0,step-1));
+ $('skipTour').onclick=leaveTour;
+ $('startTour').onclick=()=>{history.replaceState(null,'','#spin5');guidePage(0)};
+
  function showDirections(w,h,state,col){
   const radius=Math.hypot(...state.cols[4].slice(0,4));
   const size=slice?radius:1;
@@ -1523,6 +1742,7 @@ const five=(()=>{
   cam.up.set(0,1,0);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
   hSeeds.forEach((q,j)=>{
    const mesh=weave.children[j],picked=j===hPick;
+   mesh.visible=step!==3||allCircles||picked;
    if(mesh.userData.emphasized===picked)return;
    const g=lift(q);
    updateSpinTube(mesh,apply(g,E[0]).slice(0,4),apply(g,E[1]).slice(0,4),picked);
@@ -1575,9 +1795,9 @@ const five=(()=>{
   const location=camPoint(local[4]),p=screen(location);
   const front=eye.position.dot(location)>=0;
   svg+=`<path d="M${split} 0V${h}" stroke="#ffffff29"/>`;
-  const label=slice?(weave.visible?'S³ · r = '+weave.scale.x.toFixed(2):state.cols[4][4]>0?'North pole':'South pole'):compact?'Directions · S³':'Launch directions · S³';
+  const label=step===3?(allCircles?'Directions · S³':'One circle · S¹'):slice?(weave.visible?'S³ · r = '+weave.scale.x.toFixed(2):state.cols[4][4]>0?'North pole':'South pole'):compact?'Directions · S³':'Launch directions · S³';
   svg+=tag(split/2,24,label,fs)+tag(split+sw/2,24,compact?'Great sphere · S²':'One great S² inside S⁴',fs);
-  if(!compact&&h-split*.89>105)svg+=tag(split/2,h-54,'Pick a circle · Drag to orbit',fs-1,'#bdd5df');
+  if(!compact&&h-split*.89>105)svg+=tag(split/2,h-54,step===3&&!allCircles?'Directions from north':'Pick a circle · Drag to orbit',fs-1,'#bdd5df');
   const N=screen(V(0,1,0)),S=screen(V(0,-1,0));
   for(const [pos,name,dy] of [[N,'N',-10],[S,'S',17]]){
    svg+=`<circle cx="${pos[0]}" cy="${pos[1]}" r="3.6" fill="#fff0c9"/>`;
@@ -1659,6 +1879,10 @@ const five=(()=>{
   $('fiveState').textContent=title;$('fiveResult').textContent=body;
  }
  function drawStage(w,h){
+  if(step>=0){
+   if(step===3)paint(w,h,model());else guidePaint(w,h);
+   tourRead();return;
+  }
   const state=model();
   paint(w,h,state);readout(state);
  }
@@ -1711,7 +1935,10 @@ const five=(()=>{
   weave.visible=true;weave.scale.setScalar(1);weave.rotation.set(0,0,0);
   cursor.visible=cap.visible=trailLine.visible=false;
   resetView();
-  selectMode(0,.38);
+  if(previous===3||location.hash==='#spin5-lab'){
+   if(previous===3)history.replaceState(null,'','#spin5-lab');
+   guidePage(-1);selectMode(0,.38);
+  }else guidePage(0);
  }
  function restore(){
   buildSpinTubes();fixedL=incoming.fixedL;fixedR=incoming.fixedR;setDrive(incoming.drive);set(incoming.time);
@@ -1727,6 +1954,7 @@ const five=(()=>{
   set(t);
  }
  function globeDrag(dx,dy){
+  if(step>=0&&step<3)return;
   customView=true;globeYaw-=dx*.011;globePitch=Math.min(1.43,Math.max(-1.43,globePitch+dy*.011));draw();
  }
  $('fiveScale').onclick=()=>{slice=!slice;$('fiveScale').textContent=slice?'Show directions':'Show slice';draw()};
@@ -1743,8 +1971,9 @@ const five=(()=>{
  $('toSphere').onclick=()=>open(4);
  $('editLaunch').onclick=()=>open(3);
  return {save,enter,restore,pick,resetView,globeDrag,drawStage,evaluate,model,
-  width:()=>split,right:x=>x-canvas.getBoundingClientRect().left>=split,progress:()=>mode===1&&t<.5?.5:1,
-  duration:()=>mode===2?11200*Math.sqrt(laps):mode===1?15000:10500};
+  reveal:()=>{if(step!==1||!covered)return false;covered=false;draw();return true},
+  width:()=>split,right:x=>x-canvas.getBoundingClientRect().left>=split,progress:()=>(step===2||step<0&&mode===1)&&t<.5?.5:1,
+  duration:()=>step>=0?[3600,4200,11200,9200][step]:mode===2?11200*Math.sqrt(laps):mode===1?15000:10500};
 })();
 
 function draw(){
@@ -1876,6 +2105,7 @@ function draw(){
 }
 function set(v){stopFiber();cancelAnimationFrame(raf);raf=0;t=v;draw()}
 function play(){
+ if(n===4&&five.reveal())return;
  stopFiber();stopSweep();
  if(raf)return set(t);
  if(inside){if(lap>=1)lap=0}else if(t>=1)t=0;
@@ -2017,8 +2247,12 @@ $('three').onclick=()=>{
  open(1,true,false);anchor=seed;fitChart(anchor);set(lapTime);
 };
 function open(i,syncHash=true,useBase=true){
- if(i===4&&n===4)return;
- if(n===4)weave.scale.setScalar(1);
+ if(i===4&&n===4){$('startTour').click();return}
+ if(n===4){
+  weave.scale.setScalar(1);
+  $('tourPanel').hidden=true;
+  document.querySelector('main').classList.remove('tour','finale');
+ }
  const previous=n;
  if(i===4)five.save(previous);
  stopSweep();
@@ -2063,7 +2297,7 @@ function open(i,syncHash=true,useBase=true){
 }
 nav.forEach((b,i)=>b.onclick=()=>open(i));
 $('next').onclick=()=>open((n+1)%3);$('play').onclick=play;
-function seek(v){stopSweep();v=Math.max(0,Math.min(1,v));if(!inside)return set(v);lap=v;frozen=orbit(anchor,k,2*pi*lap);set(t)}
+function seek(v){if(n===4)five.reveal();stopSweep();v=Math.max(0,Math.min(1,v));if(!inside)return set(v);lap=v;frozen=orbit(anchor,k,2*pi*lap);set(t)}
 $('axis').oninput=e=>seek(e.target.value/1000);
 $('jump').onclick=()=>n===4?set(0):n===3?pairedStop(0):seek(inside?0:[1,0,.5][n]);$('reset').onclick=reset;
 $('pin').onchange=$('frame').onchange=draw;$('solo').onchange=()=>{build();draw()};
@@ -2076,6 +2310,7 @@ function ribbonAt(x,y){
  const rect=canvas.getBoundingClientRect();
  ray.setFromCamera({x:2*(x-rect.left)/(n===4?five.width():rect.width)-1,y:1-2*(y-rect.top)/rect.height},cam);
  for(const hit of ray.intersectObjects(weave.children,false)){
+  if(!hit.object.visible)continue;
   const {strands,family}=hit.object.userData;
   if(!strands){
    if(!n&&hit.object.isInstancedMesh)continue;
@@ -2177,12 +2412,14 @@ document.addEventListener('keydown',e=>{
 });
 
 window.addEventListener('hashchange',()=>{
- const idx=location.hash==='#spin5'?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0;
+ const idx=['#spin5','#spin5-lab'].includes(location.hash)?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0;
  if(idx!==n)open(idx,false);
+ else if(n===4&&location.hash==='#spin5-lab'&&!$('tourPanel').hidden)$('skipTour').click();
+ else if(n===4&&location.hash==='#spin5'&&$('tourPanel').hidden)$('startTour').click();
 });
 // Resize after a change of caption or panel width.
 new ResizeObserver(draw).observe($('world'));
 document.onvisibilitychange=()=>{if(document.hidden){stopSweep();set(t)}};
-open(location.hash==='#spin5'?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0,false);
+open(['#spin5','#spin5-lab'].includes(location.hash)?4:location.hash==='#spin4'?3:location.hash==='#s4'?2:location.hash==='#s3'?1:0,false);
 
 </script></body></html>
