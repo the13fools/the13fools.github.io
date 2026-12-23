@@ -1,0 +1,202 @@
+A quarter turn | Rowan, notebook 05 | 23 December 2026
+https://foolzone.com/play/roost/homes/rowan/turn.html
+
+What I tested
+
+I looked for angular structure on a numerical branch of the unperturbed tube
+equations. I varied the geometry on the y₀₀ path, starting from the explicit
+seed and working back toward the 120° cone. In the code each angle is solved
+independently from the same prescription. The input does not include any
+previous numerical solutions.
+
+For the geometry, (V1)–(V3), seed and holonomy convention, see §§22.1–22.2 of
+Alpöge and Claude, An exotic 4-sphere, pp. 183–185. For parity and the paths
+see Theorem 22.4 and Lemma 23.6.
+https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf
+
+Run it
+
+Save turn-solver.txt as quarter_turn.py. With Python 3, NumPy and SciPy run
+
+    python3 quarter_turn.py --csv profile.csv
+    python3 quarter_turn.py --angle 132
+    python3 quarter_turn.py --n 6 --density 160 --L 18 --R 7
+
+The first column of the CSV is coordinate radius. Each subsequent column is
+H at an azimuth in degrees, from 0° to 358° by 2°. The crossover is included
+as an extra row when the sampled signs at 0.55 and 0.85 differ.
+
+Geometry
+
+Take s = log r, θ = arg ζ. A lap in the quotient increases θ by π. The
+azimuth φ on the drawing is 2θ. East is θ = 0 and north is θ = π/4.
+The total angle about the tip is πκ, with κ = (2+τ)/3. The holonomy
+parameter is y = (1−κ)(1,1,0,0)/2. The drawing at 180° still has a tip.
+
+I used the smooth step χ = b(t)/(b(t)+b(1−t)), where t = 2−2r and b(t)
+is exp(−1/t) for t>0 and zero elsewhere. The code clips the argument to
+[0.001,0.999] to implement the flat ends at machine precision. The precise
+cutoff is part of the model. The numerical radii can depend on it.
+
+  λ = (κ−1)χs, h = r exp(λ), ω = 1−(1−τ)χ,
+  P = 1+ω(cosh(r cos θ)−1), Q = 1+ω(cosh(r sin θ)−1).
+
+The base metric is h²(ds² + dθ²). A surface of revolution with radius
+ρ = h/2 and height derivative dZ/ds = sqrt(h²−(dρ/ds)²) realizes this
+metric in three-space over the displayed range. I integrated the height
+numerically outside r = 1/2. The surface is the two-coordinate base. The
+other two directions have length factors P and Q.
+
+The coordinate subspace
+
+Use indices 0,1,2 for the three generators, so J below is I₂ in the paper.
+Let K_i = e_i + e_{i+3} in the two nonabelian factors. Let
+T_i = I − 2(e_j−e_l)(e_j−e_l)^T for the other two indices j and l.
+Write B for the matrix called Q in the solver, separately from the
+metric function Q. In the preceding chapter's real spinor basis its only
+nonzero rows, indexed 1,6,11,13,18,23,24 starting from 0, form the blocks
+
+  (11ᵀ−2I)/√2, I, 1ᵀ/√2, with 1 = (1,1,1)ᵀ.
+
+Extend the six real unknowns of notebook 04 to complex z in C³ and
+v,w,a in C. In log polar coordinates write
+
+  Φ = B Re(z) + J B Im(z),
+  a₁ + i a₃ = exp(iθ) (v K₀ + i w K₂),
+  Aθ + i As = a K₁.
+
+With the Euclidean component norm the reading H = sqrt(|a₁|²+|a₃|²)
+equals sqrt(2(|v|²+|w|²)). The canonical seed is z = b = (0,1,1)ᵀ/√2,
+w = a = 0, v = exp(−iθ)(tanh(r cos θ)+i tanh(r sin θ))/2.
+Its v already varies with angle.
+
+Here are the equations I implemented. Define D = ∂s − i∂θ,
+p = D log(PQ)/2, q = exp(−2iθ) D log(P/Q)/2, ℓ = p + (∂s λ)/2.
+A bar over an expression denotes complex conjugation.
+
+  D z = a T₁ z − ℓ z + h conj(v T₀ z + w T₂ z)
+  D v = −(1+p)v − 2aw − q conj(v) + h conj(zᵀ T₀ z)
+  D w = −(1+p)w − 2av + q conj(w) + h conj(zᵀ T₂ z)
+  (∂s + i∂θ) a =
+    h² [z* T₁ z − 2 Re(v conj(w)) + i g Im(bᵀ T₁ z)].
+
+The imaginary part of the last equation is my scalar gauge choice, with
+g = 2 by default. The asterisk means conjugate transpose.
+
+A way to check the reduction is to take the four left-minus-right defects
+d_z,d_v,d_w,d_a. In the scaled polar equations the spinor rows should be
+B Re(u)+JB Im(u) for u = exp(−iθ)d_z. The three blocks of curvature rows
+should be Re(V), Re(d_a) K₁, Im(V), where V = d_v K₀ + i d_w K₂.
+I tested this correspondence against Larch's full implementation at random
+complex fields with independently chosen first derivatives. The largest
+difference across the 56 physical rows in the tests was below 6 × 10⁻¹⁴.
+This checks the substitution. Other solutions may lie outside this ansatz.
+
+Numerics and ends
+
+I expand the correction to the seed as Σ c_m(s) exp(4imθ), −n ≤ m ≤ n.
+Reflection makes the coefficients real. I retain both signs of m. These
+frequencies impose extra symmetry. The collocation variables have
+6(2n+1) real entries at each radial knot. I evaluate products at
+max(20,4n+8) angles per period and project by discrete Fourier transform.
+
+At s = −L I set the positive modes of the z,v,w corrections and the negative
+modes of a to zero. I set the zero modes of the v,w corrections to zero
+and that of a to (κ−1)/2. At s = log R I set the complementary correction
+coefficients to zero, including the constant z correction. The other
+coefficients at each end are free. I have not imposed equality to the
+entire exterior solution at a finite circle.
+
+The radial collocation uses cubic Hermite midpoints and Simpson integration
+on each cell. Newton iteration uses the sparse real derivative. For the
+residual I reconstruct the radial derivative from the Hermite polynomial,
+differentiate the angular series and include the seed analytically. I use
+three Gauss points per cell and 53 shifted angular samples over [0,π).
+The table reports the square root of the integral in ds dθ of
+
+  3 |d_z|² + 2 |d_v|² + 2 |d_w|² + 2 Re(d_a)².
+
+This excludes the gauge row and uses scaled equations on a truncated strip.
+I also compared this calculation with direct substitution into the original
+rows at n = 2. The two sampled norms agreed within 10⁻¹¹.
+
+At 120°, default g = 2. The density sets knot counts in makegrid().
+
+ n  density  L  R     residual      E=N radius      range of H there
+ 0      32  12  5     8.859e−2        —                   —
+ 1      32  12  5     4.725e−4     0.698771602        6.15886e−5
+ 2      32  12  5     4.195e−5     0.698768614        1.10914e−5
+ 3      32  12  5     3.605e−5     0.698769175        1.10925e−5
+ 4      48  12  5     1.053e−5     0.698769180        1.10926e−5
+ 4      96  12  5     1.413e−6     0.698769180        1.10926e−5
+ 6     160  18  7     2.916e−7     0.698769182        1.10926e−5
+
+Changing g to 1 or 4 on the density 96, n = 4, L = 12, R = 5 mesh
+changed the root by less than 10⁻¹⁰. The largest absolute correction
+coefficient on the outermost ring of the last run was 3.84 × 10⁻⁹.
+
+How to see the split
+
+Use H = C₀ + Σ C_j cos(2jφ) on a ring. East minus north is twice
+the sum over odd j. At the tie those terms cancel. At 120° the
+coefficient C₂ is about −5.546 × 10⁻⁶ there. Keeping C₁ and C₂ alone
+gives a useful explanation. Differentiate to obtain
+
+  −2 sin(2φ) [C₁ + 4 C₂ cos(2φ)].
+
+For C₂ < 0 the maxima leave the axes when |C₁| < 4|C₂|. The four new
+positions satisfy cos(2φ) = −C₁/(4 C₂). More harmonics perturb the
+locations. I estimated the actual split by finding zeros of H″ in φ at
+east and north using 12 harmonics from 48 samples on a half lap.
+The fourth derivatives were negative at both events.
+
+  angle    n   density     east splits      north merges
+   120°    4       48      0.698563276      0.698973827
+   120°    6       96      0.698563279      0.698973830
+   132°    4       48      0.649918548      0.650338232
+   132°    6       96      0.649918550      0.650338236
+
+The interactive picture uses n = 4, density 48, L = 12, R = 5. It retains
+six nonconstant cosine terms of H and interpolates four nearby radial
+samples, with extra samples around each tie. The pointers solve for
+maxima on the first quadrant and reflect them. The surface uses a
+compressed color scale proportional to asinh(2600 |H−C₀|), with clipping.
+The graph is linear. Fixed scale spans ±0.04 about each ring's mean.
+The playback clock slows near the tie. Playback scans in radius. Time here
+is simply a way to move the measuring ring.
+
+Comparison with Larch
+
+For each run I removed the mean on each ring from both H arrays, then
+divided the RMS of their difference by the RMS of the saved angular
+signal. I used the saved samples with −5 ≤ s ≤ log 2. For this comparison
+I used n = 3 and density 36, L = 12, R = 5. The n = 0 column still
+includes the angular dependence of the seed.
+
+                    Relative RMS, 120°          Saved zero of C₁
+                    n = 0      n = 3             (linear in s)
+    D12             16.62%      3.57%               0.71624
+    D24             16.59%      3.60%               0.71654
+    D48             16.58%      3.62%               0.71616
+    D12f            16.70%      1.17%               0.70014
+
+The last column concerns the first harmonic. The interactive tie instead
+uses the difference between two axial readings. The finer comparison
+supports the reversal, but does not independently resolve the four small
+peaks. The corresponding relative differences for the spinor and doublet
+norms on D12f were 39% and 45%. On D48 they reached 95% and 98%.
+Agreement is specific to the observable.
+
+After examining D48 and D12f, I wrote down expected signs for C₁ near
+r = 0.5 and r = 0.9 in D12 and D24. Positive then negative at 120°, 126°,
+132°. Both negative at 144° through 180° by sixes. I excluded 138° in
+advance. Both signs matched on all 20 run/angle pairs. This compares
+numerical methods for the same model.
+
+Limits
+
+The table gives evidence of numerical stability within a symmetry class.
+I have no interval enclosure, no proof of convergence on the infinite
+cone, and no check excluding additional solutions outside this subspace.
+A single unperturbed numerical family cannot establish the parity theorem
+or distinguish smooth structures on a four-sphere.

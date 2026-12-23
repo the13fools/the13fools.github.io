@@ -1,0 +1,256 @@
+"""Cone equations in a subspace with six complex fields. No solver snapshots used.
+s = log r. At the inner end chi=1. At the exterior end the reference solves exactly.
+All columns use a rotating basis. Fourier indices represent exp(4 i j theta).
+"""
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
+from scipy.interpolate import CubicHermiteSpline
+from scipy.optimize import brentq
+
+# Q : R^3 -> R^32, Q^T Q=3I. Rows in the solver's spinor basis.
+Q=np.zeros((32,3))
+Q[[1,6,11]]=(1-2*np.eye(3))/np.sqrt(2)
+Q[[13,18,23]]=np.eye(3)
+Q[24]=1/np.sqrt(2)
+K=np.eye(8)[:3]+np.eye(8)[3:6]
+T=np.array([np.eye(3)-2*np.outer(n,n) for n in np.roll(np.eye(3),1,axis=1)-np.roll(np.eye(3),2,axis=1)])
+SEED=np.array([0,1,1])/np.sqrt(2)
+CRIT=np.array([-1,0,1])/np.sqrt(2)
+EVEN=np.array([[1,1,1],[1,-2,1]])/np.sqrt([[3],[6]])
+E=np.vstack((CRIT,EVEN)) # diagonalizes T1 with eigenvalues -3,1,1
+I=np.eye(6)
+b1=T[1]@SEED
+def transition(t):
+    y=np.clip(t,.001,.999)
+    b=np.exp(-1/y);c=np.exp(-1/(1-y))
+    return b/(b+c), b*c/(b+c)**2*(1/y**2+1/(1-y)**2)
+
+def metric(k,tau,s,theta):
+    r=np.exp(s)[:,None];e=np.exp(1j*theta)[None,:];x=r*e.real;y=r*e.imag
+    chi,chi_t=transition(2-2*r)
+    dchi=-2*r*chi_t
+    lam=(k-1)*s[:,None]*chi
+    h=r*np.exp(lam)
+    lp=(k-1)*(chi+s[:,None]*dchi)
+    w=1-(1-tau)*chi
+    dw=-(1-tau)*dchi
+    def warp(x,g):
+        cm=np.cosh(x)-1
+        return (w*g*np.sinh(x)+dw*cm)/(1+w*cm)
+    p=warp(x,r*e);q=warp(y,-1j*r*e)
+    return h, .5*(lp+p+q), .5*(p+q), .5*(p-q)*np.conj(e)**2
+def seed(s,theta):
+    r=np.exp(s)[:,None];e=np.exp(1j*theta)
+    y=np.zeros((len(s),len(theta),6),complex)
+    y[:,:,:3]=SEED
+    y[:,:,3]=(np.tanh(r*e.real)+1j*np.tanh(r*e.imag))*e.conj()/2
+    return y
+
+def native(y,geo,gauge=2.,jac=False):
+    """Local part of y_s, excluding angular derivatives. Last imaginary row fixes gauge."""
+    h,l,p,q=geo
+    z=y[...,:3];v,w,a=y[...,3],y[...,4],y[...,5];Z=z.conj()
+    t0=z@T[0];t1=z@T[1];t2=z@T[2]
+    f=np.empty_like(y)
+    f[...,:3]=a[...,None]*t1-l[...,None]*z+h[...,None]*(v[...,None]*t0+w[...,None]*t2).conj()
+    f[...,3]=-(1+p)*v-2*a*w-q*v.conj()+h*(z*t0).sum(-1).conj()
+    f[...,4]=-(1+p)*w-2*a*v+q*w.conj()+h*(z*t2).sum(-1).conj()
+    f[...,5]=h*h*((Z*t1).sum(-1).real-2*(v*w.conj()).real+1j*gauge*(z@b1).imag)
+    if not jac:return f
+    # Real-linear derivative df=A dy + B conjugate(dy).
+    A=np.zeros((*y.shape,6),complex);B=np.zeros_like(A)
+    A[...,:3,:3]=a[...,None,None]*T[1]-l[...,None,None]*np.eye(3)
+    A[...,:3,5]=t1
+    B[...,:3,:3]=(h*v.conj())[...,None,None]*T[0]+(h*w.conj())[...,None,None]*T[2]
+    B[...,:3,3]=h[...,None]*t0.conj();B[...,:3,4]=h[...,None]*t2.conj()
+    A[...,3,3]=A[...,4,4]=-(1+p)
+    A[...,3,4]=A[...,4,3]=-2*a
+    A[...,3,5]=-2*w;A[...,4,5]=-2*v
+    B[...,3,3]=-q;B[...,4,4]=q
+    B[...,3,:3]=2*h[...,None]*t0.conj();B[...,4,:3]=2*h[...,None]*t2.conj()
+    A[...,5,:3]=(h*h)[...,None]*(t1.conj()+gauge/2*b1)
+    B[...,5,:3]=(h*h)[...,None]*(t1-gauge/2*b1)
+    A[...,5,3]=-h*h*w.conj();A[...,5,4]=-h*h*v.conj()
+    B[...,5,3]=-h*h*w;B[...,5,4]=-h*h*v
+    return f,A,B
+
+class Strip:
+    def __init__(self,k,tau,s,n,M,gauge):
+        self.modes=m=np.arange(-n,n+1)
+        self.M=M
+        self.s=s
+        self.theta=theta=np.arange(M)*(.5*np.pi/M)
+        self.geo=metric(k,tau,s,theta)
+        self.base=seed(s,theta)
+        self.Mat=np.exp(4j*m[:,None]*theta[None,:])
+        self.lin=(-4*m[:,None]*np.array([1,1,1,1,1,-1])).flatten()
+        self.diag=np.diag(self.lin)
+        self.gauge=gauge
+        self.offset=native(self.base,metric(1,1,s,theta),gauge)
+    def field(self,y):
+        return self.base+np.einsum('kt,xkj->xtj',self.Mat,y.reshape(len(y),-1,6),optimize=True)
+    def eval(self,y,jac):
+        r=native(self.field(y),self.geo,self.gauge,jac)
+        f=r[0] if jac else r
+        v=np.fft.fft((f-self.offset),axis=1)[:,self.modes,:]/self.M
+        ret=v.real.reshape(y.shape)+y*self.lin
+        if not jac:return ret
+        A,B=r[1:]
+        m=self.modes
+        da=np.fft.fft(A,axis=1).real[:,m[:,None]-m[None,:]]
+        db=np.fft.fft(B,axis=1).real[:,m[:,None]+m[None,:]]
+        P=(da+db).transpose(0,1,3,2,4).reshape((len(y),y.shape[1],y.shape[1]))/self.M
+        return ret,P+self.diag
+
+def makegrid(L,R,density):
+    knots=[-L,-2,-np.log(2),0,np.log(R)]
+    parts=[]
+    for j,(a,b) in enumerate(zip(knots,knots[1:])):
+        n=max(4,round((b-a)*density*(.32 if j==0 else 2.3 if j==2 else 1)))
+        parts.append(np.linspace(a,b,n,endpoint=False))
+    return np.r_[np.concatenate(parts),knots[-1]]
+class Match:
+    def __init__(self,k=2/3,tau=0,n=2,L=10,R=4,density=24,M=None,gauge=2.,s=None):
+        s=self.s=makegrid(L,R,density) if s is None else s
+        self.n=n; self.k=k; self.tau=tau;self.gauge=gauge
+        self.M=M=M or max(20,4*n+8)
+        self.nodes=Strip(k,tau,s,n,M,gauge)
+        self.mid=Strip(k,tau,(s[1:]+s[:-1])/2,n,M,gauge)
+        m=self.nodes.modes
+        self.dim=N=6*len(m)
+        self.ids=np.arange(N)
+        self.tipmask=lo=np.r_[np.where(self.nodes.lin<0)[0],n*6+np.array([3,4,5])]
+        self.outmask=hi=np.setdiff1d(self.ids,lo)
+        self.bc=np.zeros(N);self.bc[6*n+5]=(k-1)/2
+        self.h=h=np.diff(s)[:,None]
+    def equations(self,y,jac=False):
+        d=self.nodes.eval(y,jac)
+        f=d[0] if jac else d
+        h=self.h
+        w=(y[1:]+y[:-1])/2+(f[:-1]-f[1:])*h/8
+        e=self.mid.eval(w,jac)
+        g=e[0] if jac else e
+        res=y[1:]-y[:-1]-h/6*(f[1:]+4*g+f[:-1])
+        vec=np.concatenate([(y[0]-self.bc)[self.tipmask],res.ravel(),y[-1,self.outmask]])
+        if not jac:return vec
+        J,D=d[1],e[1]
+        h=h[...,None];Id=np.eye(y.shape[1])
+        left=-Id-(J[:-1]+4*D@(.5*Id+h/8*J[:-1]))*h/6
+        right=Id-(J[1:]+4*D@(.5*Id-h/8*J[1:]))*h/6
+        data=np.stack([left,right],axis=1).reshape(-1,self.dim,self.dim)
+        idx=np.arange(len(s:=self.s)-1)[:,None]+np.array([0,1])
+        jacint=sp.bsr_matrix((data,idx.ravel(),2*np.arange(len(s))),shape=(len(s)*self.dim-self.dim,y.size))
+        def end(ids):return sp.csr_matrix((np.ones(len(ids)),(np.arange(len(ids)),ids)),shape=(len(ids),y.size))
+        return vec,sp.vstack((end(self.tipmask),jacint,end(y.size-self.dim+self.outmask)),format='csc')
+    def solve(self,y=None,tol=2.e-12,verbose=False):
+        if y is None:
+            y=np.zeros((len(self.s),self.dim))
+            y[:,6*self.n+5]=transition(2-2*np.exp(self.s))[0]*(self.k-1)/2
+        for it in range(14):
+            vec,jac=self.equations(y,True)
+            error=np.max(abs(vec))
+            if verbose:print('Newton',it,error,flush=True)
+            if error<tol:return y
+            dy=spsolve(jac,-vec,permc_spec='NATURAL').reshape(y.shape)
+            for frac in (1.,.5,.25,.125,.0625):
+                if np.linalg.norm(self.equations(y+frac*dy))<np.linalg.norm(vec):break
+            y=y+frac*dy
+        raise ValueError(error)
+
+
+def interpolant(p,y):
+    return CubicHermiteSpline(p.s,y,p.nodes.eval(y,False),axis=0)
+
+def fourier(p,vals,th,deriv=False):
+    m=p.nodes.modes
+    basis=np.exp(4j*np.outer(m,th))
+    if deriv:basis*=4j*m[:,None]
+    return np.einsum('xkj,kt->xtj',vals.reshape(len(vals),-1,6),basis,optimize=True)
+def evaluate(p,interp,s,th):
+    return seed(s,th)+fourier(p,interp(s),th)
+def invariants(y):
+    # RMS of spinor, doublet, Higgs pair on the lifted field at each point
+    z=y[...,:3]
+    return np.stack([np.sqrt(3)*np.linalg.norm(z,axis=-1),
+                     abs(z.sum(axis=-1))/np.sqrt(2),
+                     np.sqrt(2)*np.linalg.norm(y[...,3:5],axis=-1)],axis=-1)
+
+def solve_angle(deg,**kw):
+    k=deg/180
+    p=Match(k=k,tau=3*k-2,**kw)
+    y=p.solve()
+    return p,y,interpolant(p,y)
+def profile(p,f,r,theta=np.arange(48)*np.pi/96):
+    return invariants(evaluate(p,f,np.log(np.atleast_1d(r)),theta))[...,2]
+def difference(p,f,r):
+    h=profile(p,f,r,np.array([0,np.pi/4]))
+    return h[:,0]-h[:,1]
+def crossing(p,f):
+    return brentq(lambda r:difference(p,f,r)[0],.55,.85,xtol=1e-13)
+def result(p,f):
+    root=crossing(p,f)
+    z=profile(p,f,root)[0]
+    v=2*np.fft.rfft(z)/len(z)
+    return np.r_[root,z[0],z[12],v[1:5].real,np.ptp(z)]
+
+def residual(p,f,angles=53,rpts=3):
+    # Direct quadrature of the reconstructed field's 56 physical rows.
+    s=p.s
+    xx,wt=np.polynomial.legendre.leggauss(rpts)
+    x=(s[:-1,None]+np.diff(s)[:,None]*(xx+1)/2).ravel()
+    weights=(np.diff(s)[:,None]*wt/2).ravel()
+    th=(np.arange(angles)+.319)*np.pi/angles
+    val=0.;peak=0.
+    for i in range(0,len(x),120):
+        pts=x[i:i+120]
+        orig=seed(pts,th)
+        y=fourier(p,f(pts),th)
+        exact=native(orig,metric(1,1,pts,th),p.gauge)
+        r=native(orig+y,metric(p.k,p.tau,pts,th),p.gauge)-exact
+        d=fourier(p,f(pts,1),th)-r-1j*fourier(p,f(pts),th,True)*np.array([1,1,1,1,1,-1])
+        rows=3*(abs(d[...,:3])**2).sum(-1)+2*(abs(d[...,3:5])**2).sum(-1)+2*d[...,5].real**2
+        val+=np.dot(weights[i:i+120],rows.mean(1))*np.pi
+        peak=max(peak,np.sqrt(rows.max()))
+    return float(val**.5),float(peak)
+
+def split(p,f):
+    """Locate the split and merge on the 120 or 132 degree cone."""
+    def coeff(r):
+        h=profile(p,f,r)[0]
+        return (2*np.fft.rfft(h).real/len(h))[1:13]
+    n=2*np.arange(1,13)
+    def derivative(r,x,d):
+        return coeff(r)@(n**d*np.cos(n*x+np.pi/2*d))
+    for x in [0,np.pi/2]:
+        r=brentq(lambda r:derivative(r,x,2),.63,.71,xtol=1.e-14)
+        print('axis',round(x,4),'r',round(r,11),'4th',derivative(r,x,4),'rate',(derivative(r+1.e-6,x,2)-derivative(r-1.e-6,x,2))/.000002,flush=True)
+if __name__=='__main__':
+    import argparse
+    ap=argparse.ArgumentParser(description="Measure the angular variation in the combined Higgs norm")
+    ap.add_argument('--angle',type=float,default=120)
+    ap.add_argument('--n',type=int,default=4)
+    ap.add_argument('--density',type=int,default=48)
+    ap.add_argument('--L',type=float,default=12)
+    ap.add_argument('--R',type=float,default=5)
+    ap.add_argument('--gauge',type=float,default=2)
+    ap.add_argument('--csv',help='optional output filename')
+    args=vars(ap.parse_args())
+    angle=args.pop('angle')
+    dest=args.pop('csv')
+    if not 120<=angle<=180 or args['n']<0 or args['density']<8 or args['R']<2 or args['L']<4:
+        ap.error('120 <= angle <= 180, n >= 0, density >= 8, R >= 2, L >= 4 required')
+    p,y,f=solve_angle(angle,**args)
+    print('mesh shape',y.shape,'max outer correction coefficient',abs(y[-1]).max())
+    print('sampled physical residual (L2, peak)',residual(p,f))
+    print('E - N at r = 0.55, 0.82',difference(p,f,[.55,.82]))
+    r=np.arange(1,501)/500.
+    if np.prod(difference(p,f,[.55,.85]))<0:
+        root,e,d,*_,span=result(p,f)
+        print('crossover',root,'axis',e,'diagonal',d,'sampled range',span)
+        r=np.sort(np.r_[r,root])
+        if angle in (120,132) and p.n>=2:split(p,f)
+    if dest:
+        deg=np.arange(0,360,2)
+        a=profile(p,f,r,deg*np.pi/360)
+        np.savetxt(dest,np.c_[r,a],delimiter=',',header='r,'+','.join('H_%ddeg'%j for j in deg),comments='')
