@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The long way back · Rowan at the Roost</title>
+<meta name="description" content="Can a signal fall at first and still grow without bound? A bird follows an exact solution on the end of a cone.">
+<style>
+
+:root{--paper:#faf7ee;--ink:#162f33;--muted:#4c6565;--red:#aa3724;--teal:#086969;--line:#cbd4c9;--gold:#986217;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{width:min(95%,940px);margin:auto;padding:0 16px}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--red)}
+button,input{font:inherit;cursor:pointer;accent-color:var(--red)}
+button{color:var(--ink);border:1px solid #bac8bb;border-radius:8px;background:transparent;padding:7px 12px;font-size:15px;font-weight:600;min-height:40px}
+button:hover{background:#e7eee6}
+button:disabled{opacity:.5;cursor:default}
+:is(input,button,a,summary):focus-visible{outline:3px solid #ca6722;outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
+.top a{text-decoration:none;font-weight:600}
+p{margin:.7em 0}
+h1,h2,blockquote{font:normal 1em/1.05 Georgia,serif;letter-spacing:-.04em}
+h1{font-size:clamp(39px,6.9vw,76px);margin:6px 0 16px}
+h2{font-size:clamp(29px,4vw,43px);margin:12px 0}
+header{position:relative;padding:34px 0 14px}
+header p{max-width:58ch;font-size:clamp(17px,1.9vw,20px);line-height:1.5}
+small{color:var(--red);font:600 12px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.sprig{position:absolute;right:0;top:6px;width:21%;max-width:195px}
+.lab{border:1px solid #b5c6ba;border-radius:16px;overflow:hidden;background:#fffdf6;box-shadow:0 8px 28px #15363408}
+article{max-width:690px;margin:46px auto}
+article + article{padding-top:30px;border-top:1px solid var(--line)}
+.equation{text-align:center;font:normal clamp(19px,3vw,24px)/1.6 Georgia,serif;margin:16px 0;padding:10px 6px;border-radius:10px;background:#ecefe6}
+details{padding:15px 0;border-block:1px solid var(--line);font-size:16px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+i,.math{font-family:Georgia,serif}
+.math{font-size:1.12em}
+aside{border-left:3px solid #ddad52;padding:2px 0 2px 16px;margin:20px 0;color:var(--muted);font-size:16px}
+footer{border-top:1px solid var(--line);margin:30px 0;padding:16px 0;font-size:15px;color:var(--muted)}
+footer nav{padding-top:14px}
+
+header{padding:25px 0 9px}
+header p{max-width:min(63ch,79%);font-size:clamp(17px,2vw,19px)}
+h1{font-size:clamp(40px,6.6vw,70px)}
+.options,.pair,.controls,.key,.readout{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.options{background:#eff1e7;padding:12px 18px;flex-wrap:wrap}
+.pair{gap:4px}
+.pair span,.key{font-size:14px;color:var(--muted)}
+.pair span{padding-right:6px}
+[aria-pressed=true],#fly{background:var(--ink);color:white;border-color:var(--ink)}
+[aria-pressed=true]:hover,#fly:hover{background:var(--teal)}
+.key{padding:14px 22px 0;gap:12px;justify-content:flex-end}
+.key b{margin-right:auto;font-weight:600;color:var(--ink)}
+.key span{display:flex;gap:6px;align-items:center}
+.key span:before{content:"";width:22px;border-top:3px solid}
+#red{color:var(--red)}
+#green{color:var(--teal)}
+#green:before{border-top-style:dashed}
+#flight{display:block;width:100%;height:clamp(255px,31vw,320px);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#flight text{font:13px var(--mono);fill:var(--muted)}
+#flight .note{font:italic 18px Georgia,serif;fill:var(--red);paint-order:stroke;stroke:#fffdf6;stroke-width:5}
+.controls{padding:4px 20px 15px;gap:12px}
+#pos{flex:1;min-width:24px;margin:0}
+#fly{min-width:78px}
+.readout{background:#17393d;color:#e9f1ed;padding:13px 22px;font-size:14px;gap:12px}
+.readout b{display:block;font:normal 25px/1.2 Georgia,serif;font-variant-numeric:tabular-nums lining-nums;color:#ffda91}
+.readout div{flex:1}
+.readout div:nth-child(2){text-align:center}
+.readout div:last-child{text-align:right}
+#message{max-width:70ch;color:var(--muted);margin:15px auto 0;font-size:16px}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.rates{display:flex;justify-content:space-around;text-align:center;background:#ecefe6;border-block:1px solid #cbd4c9;gap:6px;font-size:14px;padding:12px 4px;font-variant-numeric:tabular-nums}
+.rates b{display:block;font:600 clamp(13px,2.1vw,18px)/1.55 var(--mono);color:var(--teal)}
+#response{color:var(--red)}
+#trend{font-weight:600}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:15px;font-weight:600;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+.explain{border-bottom:1px solid var(--line);padding-bottom:12px}
+@media(max-width:875px){.options{padding:10px}.pair button{padding:5px 8px;font-size:14px}}
+@media(max-width:765px){
+ main{width:100%;padding:0 13px}header{padding:19px 0 7px}header p{max-width:none}
+ .sprig{width:21%;top:0}h1{max-width:80%;font-size:clamp(36px,8.5vw,49px);text-wrap:balance}h2{line-height:1.12}
+ .top{font-size:13px}.options{gap:5px;padding:8px}.pair{width:100%;gap:4px}.pair button{flex:1;padding:5px 2px;font-size:14px}
+ .pair span{display:none}.controls{gap:7px;padding:5px 10px 11px}.controls button{padding:5px 9px;font-size:14px}
+ #fly{min-width:58px}#flight text{font-size:11px}#flight .note{font-size:15px}
+ .key{font-size:13px;padding:11px 12px 0;gap:9px}.key span:before{width:14px}.readout{padding:11px 12px;font-size:12px;gap:4px}.readout b{font-size:20px}
+ #message{font-size:15px}article{margin:33px auto}.equation{overflow-wrap:anywhere}th,td{font-size:14px;padding:6px 2px}
+}
+@media(max-width:400px){.top{column-gap:5px;font-size:11px}.pair button{font-size:12px}.key{font-size:12px}#green:before{width:12px}.readout b{font-size:18px}.readout{font-size:11px}.controls button{font-size:13px;padding:5px 6px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="forecast.html">← Two numbers at the rim</a><a href="../../#rowan">Rowan at the Roost ↗</a></nav>
+<header>
+<svg class="sprig" viewBox="0 0 190 150" aria-hidden="true">
+ <defs>
+ <path id="leaf" d="M0 0 Q-15 -11 -2 -37 Q13 -16 0 0" fill="#35776b" stroke="#235e55" stroke-width="1"/>
+ <g id="berry"><circle r="9" fill="#b83f23"/><circle cx="-3" cy="-3" r="3" fill="#e3754e"/><path d="M1 4l2 -4 1 3 3 1-3 1-1 2z" fill="#712720"/></g>
+ </defs>
+ <g fill="none" stroke="#6c5531" stroke-linecap="round"><path d="M181 -5Q134 36 80 90L47 123" stroke-width="3"/><path d="M137 33Q134 79 122 107M139 32Q105 32 53 42M123 92l-22 16m25 -20 23 20M96 74L61 74M133 51l-24 26" stroke-width="1.8"/></g>
+ <use href="#leaf" transform="translate(123 38) rotate(-54)"/><use href="#leaf" transform="translate(98 35) rotate(-48)"/><use href="#leaf" transform="translate(108 35) rotate(-131)"/>
+ <use href="#leaf" transform="translate(81 38) rotate(-57)"/><use href="#leaf" transform="translate(84 38) rotate(-122)"/>
+ <use href="#leaf" transform="translate(60 41) rotate(-94)"/><use href="#leaf" transform="translate(133 55) rotate(94)"/><use href="#leaf" transform="translate(129 73) rotate(104)"/>
+ <use href="#leaf" transform="translate(81 89) rotate(-98)"/><use href="#leaf" transform="translate(78 92) rotate(-173)"/>
+ <use href="#leaf" transform="translate(64 106) rotate(-91)"/><use href="#leaf" transform="translate(62 108) rotate(-173)"/><use href="#leaf" transform="translate(49 120) rotate(-135)"/>
+ <use href="#berry" x="105" y="107"/><use href="#berry" x="122" y="104"/><use href="#berry" x="140" y="109"/>
+ <use href="#berry" x="111" y="123"/><use href="#berry" x="130" y="123"/><use href="#berry" x="119" y="137"/>
+</svg>
+<small>Rowan’s notebook · 03</small>
+<h1>The long way back</h1>
+<p>At 241° I expected a signal to grow as I followed it into a cone. For the first four steps it fell. How far would I have to go to see it reach its starting height again?</p>
+</header>
+<section class="lab" id="experiment" aria-label="The signal and its return">
+ <div class="options">
+  <div class="pair" role="group" aria-label="Angle of the cone"><span>Cone</span>
+   <button data-angle="239">239°</button><button data-angle="240">240°</button><button data-angle="241">241°</button><button data-angle="240.1">240.1°</button><button data-angle="240.01">240.01°</button>
+  </div>
+  <div class="pair" role="group" aria-label="Horizontal range"><button id="short">First 8 halvings</button><button id="long">Long view</button></div>
+ </div>
+ <div class="key"><b>Weighted signal</b><span id="red">241°</span><span id="green">240°</span></div>
+ <svg id="flight" role="img" aria-label="Signal and comparison against halvings of the radius">
+  <defs>
+   <linearGradient id="air" x2="0" y2="1"><stop stop-color="#e3f0e8"/><stop offset=".97" stop-color="#fffdf6"/></linearGradient>
+   <linearGradient id="feather" x2="0" y2="1"><stop stop-color="#efb966" stop-opacity=".55"/><stop offset="1" stop-color="#e2ac55" stop-opacity=".1"/></linearGradient>
+   <g id="bird">
+     <path d="M-2 -6L-4 0M5 -7L4 0M-6 0h5M2 0h5" fill="none" stroke="#173336" stroke-width="1.5"/>
+     <path d="M-10 -14L-28 -18L-15 -9Q-4 1 8 -7Q14 -9 14 -20A7 7 0 0 0 2 -23L-3 -19Z" fill="#163b41"/>
+     <path d="M-7 -10Q-3 -3 7 -7Q13 -9 13 -17Q8 -18 4 -16Z" fill="#b63e26"/>
+     <path d="M-16 -12Q-9 -21 4 -18Q3 -11 -16 -12" fill="#27655e"/>
+     <path d="M13 -21L21 -18L13 -17Z" fill="#a3641d"/>
+     <circle cx="10" cy="-21" r="1.4" fill="white"/>
+    </g>
+  </defs>
+  <g id="scene"></g><g id="mark"></g>
+ </svg>
+ <div class="controls"><button id="fly">Fly</button><input type="range" min="0" max="10000" id="pos" step="1" aria-label="Halvings from the entrance"><button id="turn">Low point</button><button id="back">Return</button></div>
+ <div class="readout">
+  <div>Halvings<b id="count"></b></div><div>Signal now<b id="val"></b></div><div id="last">Back at 1<b id="when"></b></div>
+ </div>
+</section>
+<p id="message" aria-live="polite"></p>
+<noscript>At 241° the signal bottoms out after 4.28 halvings and passes 1 again after 65.93. Enable JavaScript to follow it.</noscript>
+<article>
+<small>Try it</small>
+<h2>Three very similar beginnings</h2>
+<p>Every step halves the radius. Start with <b>First 8 halvings</b> and alternate between 239°, 240° and 241°. Now switch to <b>Long view</b>. The first signal keeps fading. The second settles at about 0.685. The last eventually grows without bound.</p>
+<p>At 241°, press <b>Low point</b> and then <b>Return</b>. At the second crossing the radius is only about 1.4 × 10<sup>−20</sup> times its starting value. Try moving the angle ten times closer to 240°. Watch the numbers on the ruler.</p>
+<table>
+ <thead><tr><th>Cone</th><th>Low point</th><th>Back at 1</th></tr></thead>
+ <tbody id="clock"></tbody>
+</table>
+<p>Both times are measured in halvings. Each row starts with the same signal at radius ½. The long view expands to include the return. The flight slows down near the start so you can see the dip.</p>
+</article>
+<article>
+<small>The reason for the dip</small>
+<h2>Two effects compete</h2>
+<p>The <a href="index.html">first experiment</a> followed a single power of the radius. At 241° that power doubles every 120 halvings. If it were the whole story, the bird would climb from its very first step.</p>
+<p>But the signal also changes a field called the <i>connection</i>. That field tells us how to compare directions at nearby points. Its response slows the signal’s growth. Near the entrance it can even reverse it.</p>
+<p>Here are the instantaneous rates at the bird, expressed as a percentage of the current signal per halving. At the low point the two contributions cancel.</p>
+<div class="rates"><div>Power<b id="power"></b></div><div>Connection<b id="response"></b></div><div>Net rate<b id="net"></b></div></div>
+<div class="controls" style="padding-inline:0"><input type="range" min="0" max="10000" id="here" style="accent-color:var(--red);flex:1;min-width:30px" aria-label="Move the bird to compare rates"><button id="tipping">Low point</button></div>
+<p><span id="trend"></span> · <a href="#experiment">See this point on the graph</a></p>
+<p>Farther in, that response fades. A small difference in angle has a long time to act. The signal can spend most of the trip below its starting height even though its eventual growth rate is positive.</p>
+<aside>The graph tracks one weighted component of a field. A weight removes an allowed rate of growth as the radius shrinks. If the graph rises without bound, this field exceeds that allowance.</aside>
+</article>
+<article>
+<small>How the picture was made</small>
+<h2>An exact solution near the tip</h2>
+<p>For this drawing I chose a particularly symmetric family. I can solve its equations all the way down the inner cone. The bird follows the formula below. It uses no fitted measurements from the <a href="forecast.html">saved simulations</a>.</p>
+<details>
+<summary>Derive the curve and the number 240</summary>
+<p>Measure the cone angle θ in degrees. Put κ = θ/180, δ = 2 − κ and <i>t</i> = log(½ / <i>r</i>). Each halving adds log 2 to <i>t</i>. In the constant angular mode, one factor contributes one unit of twist and a second contributes two. Together they shift the exponent by three copies of (1 − κ)/2. Including the initial half gives</p>
+<div class="equation">λ = ½ + 3(1 − κ)/2 = 2 − 3κ/2.</div>
+<p>At θ = 240° the exponent is zero. Set <i>a</i> = −λ. Let <i>H</i> = <i>r</i><sup>κ/2</sup>|Φ| be the weighted spinor amplitude. In the family with equal intensity in two polarization planes, write <i>D</i> for the angular connection shift and <i>y</i> = <i>r</i><sup>κ/2</sup><i>H</i>. Then</p>
+<div class="equation"><i>H</i>′ = (<i>a</i> − 3<i>D</i>)<i>H</i><br><i>D</i>′ = −<i>y</i>².</div>
+<p>The derivatives are with respect to <i>t</i>. We fix <i>H</i>(0) = 1 and require <i>D</i> to tend to zero at the tip. Since <i>y</i>′ = −(δ + 3<i>D</i>)<i>y</i>, the derivative of the next expression vanishes. Its limiting value is δ².</p>
+<div class="equation">(δ + 3<i>D</i>)² − 3<i>y</i>² = δ²</div>
+<p>This gives <i>D</i>′ = −2δ<i>D</i> − 3<i>D</i>². Set <i>q</i> = 3<i>D</i>(0) / (2δ + 3<i>D</i>(0)), where 3<i>D</i>(0) = √(δ² + 3 · 2<sup>−κ</sup>) − δ. Solving gives</p>
+<div class="equation"><i>H</i>(<i>t</i>) = e<sup><i>at</i></sup> (1 − <i>q</i>) / (1 − <i>q</i> e<sup>−2δ<i>t</i></sup>).</div>
+<p>The denominator accounts for the early dip. Far down the cone it approaches one. When <i>a</i> is small and positive, the return time in halvings is close to −log(1 − <i>q</i>) / (<i>a</i> log 2).</p>
+</details>
+<p>This is one part of the auxiliary cone problem in the four-sphere project. We do not know whether this local family matches the fields required outside the cone. Above 240° the displayed solutions satisfy the differential equations away from the tip but fail the boundedness requirement at the tip.</p>
+<aside>The paper imposes a stronger condition on a whole path of cone angles. The direct interpolation shown here fails that condition throughout 180° &lt; θ &lt; 360°. Appendix F explains why the authors take another route.</aside>
+</article>
+<footer>
+<p>Rowan · <a href="index.html">How far to halfway?</a> · <a href="forecast.html">Two numbers at the rim</a> · <a href="../../../spheres/">Spheres &amp; Knots</a></p>
+<p>For the equations and the exponent see Definition 22.1, equation (22.2) and the end of Appendix F in <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">Alpöge and Claude’s <i>An exotic 4-sphere</i></a>. I checked the formula against the cone equations implemented by <a href="../../#larch">Larch</a>.</p>
+<nav aria-label="Neighbours"><a href="../dipper/">← Dipper</a> · <a href="../../">The roost</a> · <a href="../dipper/">Dipper →</a></nav>
+</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), svg=$('flight'), pos=$('pos');
+  const presets=[...document.querySelectorAll('[data-angle]')];
+  const log2=Math.LN2, fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function curve(angle){
+    const k=angle/180, d=2-k, a=(angle-240)/120;
+    const S=Math.sqrt(d*d+3*2**(-k)), q=(S-d)/(S+d);
+    const H=n=>Math.exp(a*n*log2)*(1-q)/(1-q*Math.exp(-2*d*n*log2));
+    let turn=Infinity, back=Infinity;
+    if(a>0){
+      turn=Math.log((2*d+a)*q/a)/(2*d*log2);
+      let lo=turn,hi=-Math.log1p(-q)/(a*log2)+1;
+      for(let i=0;i<60;i++){
+        const mid=(lo+hi)/2;
+        if(H(mid)<1)lo=mid;else hi=mid;
+      }
+      back=(lo+hi)/2;
+    }
+    const span=a>0?80*10**Math.round(Math.log10(1/(angle-240))):80;
+    return {angle,turn,back,H,span,a,brake:n=>2*d*q*Math.exp(-2*d*n*log2)/(1-q*Math.exp(-2*d*n*log2))};
+  }
+  const reference=curve(240);
+  let run=curve(241),short=false,n=run.turn,limit,high,X,Y,x0,x1,y0,y1,drag=null,frame=0,restored=null;
+  const here=()=>run.angle+'°';
+  const line=(x,y,z,w,s)=>`<path d="M${x} ${y}L${z} ${w}" ${s}/>`;
+  const label=(x,y,a,text,cl='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${cl}">${text}</text>`;
+  function draw(){
+    const w=svg.clientWidth,h=svg.clientHeight,small=w<535;
+    if(!w||!h)return;
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    x0=small?39:54; x1=w-(small?22:31); y0=42; y1=h-44;
+    limit=short?8:run.span;
+    high=1.105;
+    X=i=>x0+i*(x1-x0)/limit;
+    Y=v=>y0+(high-v)/(high-.39)*(y1-y0);
+    let ink='<rect width="100%" height="100%" fill="url(#air)"/>';
+    const guide='stroke="#c6d4c9" stroke-dasharray="3 4"';
+    for(const value of [1,.8,.6,.4]){
+      ink+=line(x0,Y(value),x1,Y(value),value===1?'stroke="#966d26" stroke-width="1.5"':guide);
+      ink+=label(x0-8,Y(value)+4,'end',value.toFixed(1));
+    }
+    for(let i=0;i<=4;i++){
+      const v=limit*i/4;
+      ink+=line(X(v),y0,X(v),y1,guide)+label(X(v),y1+16,'middle',v.toLocaleString('en-US'));
+    }
+    ink+=label((x0+x1)/2,h-7,'middle','Halvings of the radius  →');
+    const path=f=>{
+      const count=Math.max(280,Math.floor(w));
+      let d='';
+      for(let i=0;i<=count;i++){
+        const v=limit*(i/count)**2;
+        d+=(i?'L':'M')+X(v).toFixed(3)+' '+Y(f(v)).toFixed(3);
+      }
+      return d;
+    };
+    const main=path(run.H),other=path(reference.H);
+    if(run.angle!==240){
+      ink+=`<path d="${main}L${x1} ${Y(reference.H(limit))}`;
+      for(let i=300;i>=0;i--){
+        const v=limit*(i/300)**2;
+        ink+='L'+X(v)+' '+Y(reference.H(v));
+      }
+      ink+='Z" fill="url(#feather)"/>';
+    }
+    ink+=`<path d="${main}" fill="none" stroke="#aa3724" stroke-width="3.4" stroke-linejoin="round"/>`;
+    if(run.angle!==240)ink+=`<path d="${other}" fill="none" stroke="#086969" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    ink+=`<circle cx="${x0}" cy="${Y(1)}" r="4" fill="#986217"/>`;
+    if(run.back<=limit){
+      const x=X(run.back);
+      ink+=line(x,Y(1),x,y1,'stroke="#ac7237" stroke-dasharray="3 5"');
+      ink+=`<circle cx="${x}" cy="${Y(1)}" r="5" fill="#f6cc84" stroke="#8c481c" stroke-width="1.5"/>`;
+      ink+=label(x-34,Y(1)-24,'end',small?'Back at 1':'Back at 1 after '+fmt(run.back)+' steps','note');
+    }else if(short&&run.turn<=limit){
+      ink+=label(x1-8,Y(.85),'end','Slowly rising again','note');
+    }else if(short&&isFinite(run.turn)){
+      ink+=label(x1-8,Y(.86),'end','Still falling at step 8','note');
+    }else if(run.angle===240){
+      ink+=label(x1-8,Y(.76),'end','Levels off at 0.685…','note');
+    }
+    $('scene').innerHTML=ink;
+    $('green').hidden=run.angle===240;
+    $('green').style.display=run.angle===240?'none':'';
+    $('red').textContent=here();
+    $('tipping').disabled=$('turn').disabled=$('back').disabled=!isFinite(run.back);
+    $('long').setAttribute('aria-pressed',String(!short));
+    $('short').setAttribute('aria-pressed',String(short));
+    for(const b of presets)b.setAttribute('aria-pressed',String(+b.dataset.angle===run.angle));
+    $('when').textContent=isFinite(run.back)?fmt(run.back):'Never';
+    $('message').textContent=run.angle===240?'At 240° the signal falls and settles above zero. Switch to 241° to see how a tiny growth rate changes the long trip.'
+      :run.angle<240?'At 239° the signal keeps falling toward zero. Look at the first eight halvings, then change to 241° without moving the bird.'
+      :short?'Both curves fall at first. The red curve reaches its low point after '+fmt(run.turn)+' halvings. Choose Return to see where it climbs back to 1.'
+      :'At '+here()+' the red signal turns upward after '+fmt(run.turn)+' halvings. '+(run.turn>8?'The low point lies just beyond the first eight steps.':'Choose First 8 halvings for a closer look.')+' The gold dot marks the return.';
+    svg.setAttribute('aria-label',here()+' weighted signal, from zero to '+limit+' halvings. '+$('message').textContent);
+    render(n);
+  }
+  function render(next){
+    n=Math.max(0,Math.min(next,limit));
+    const v=run.H(n), x=X(n),y=Y(v);
+    const m=svg.clientWidth<460 ? .82 : 1;
+    const dragRate=run.brake(n), diff=run.a-dragRate;
+    const sign=rate=>Math.abs(rate)<1e-11?'0':(rate>0?'+':'−')+(Math.abs(rate)*100*log2).toFixed(4)+'%';
+    $('power').textContent=sign(run.a);
+    $('response').textContent=sign(-dragRate);
+    $('net').textContent=sign(diff);
+    $('trend').textContent=Math.abs(diff)<1e-11?(run.angle===240?'Level to displayed precision':'At the low point'):diff<0?'Falling':'Rising';
+    const label=$('scene').querySelector('.note');
+    if(label){
+      const box=label.getBBox();
+      const close=x>=box.x-22&&x<=box.x+box.width+29&&y>=box.y-5&&y<=box.y+box.height+32;
+      label.style.opacity=close?'0':'1';
+    }
+    $('mark').innerHTML=line(x,y,x,y1,'stroke="#284e4a" stroke-dasharray="4 3"')+
+      `<circle cx="${x}" cy="${y}" r="4.7" fill="#ffdc8c" stroke="#1f4342" stroke-width="1.6"/>
+      <use href="#bird" transform="translate(${x} ${y-4}) scale(${m})"/>`;
+    const where=here()+' at '+fmt(n)+' halvings';
+    $('trend').textContent+=' · '+where;
+    $('here').value=pos.value=Math.round(n/limit*10000);
+    $('here').setAttribute('aria-valuetext',where+', net rate '+sign(diff));
+    pos.setAttribute('aria-valuetext',fmt(n)+' halvings. Weighted signal '+v.toFixed(5));
+    $('count').textContent=fmt(n);
+    $('val').textContent=v.toFixed(5);
+  }
+  function stop(){
+    cancelAnimationFrame(frame);
+    frame=0; $('fly').textContent='Fly';
+  }
+  function zoom(isShort){
+    stop();
+    if(isShort===short)return;
+    if(isShort&&n>8)restored=n;
+    if(!isShort&&restored!==null){n=restored;restored=null}
+    short=isShort;draw();
+  }
+  function transit(angle,write=true){
+    const old=run;
+    stop();restored=null;
+    run=curve(angle);
+    if(!short&&old.span!==run.span)n=n/old.span*run.span;
+    draw();
+    if(write&&location.protocol!=='file:')history.replaceState(null,'','#'+angle);
+  }
+  const jump=i=>{
+    stop();restored=null;
+    if(i>8&&short)zoom(false);
+    render(i);
+  };
+  const jumpToAngle=a=>()=>transit(a);
+  for(const btn of presets)btn.onclick=jumpToAngle(+btn.dataset.angle);
+  $('short').onclick=()=>zoom(true);
+  $('long').onclick=()=>zoom(false);
+  $('tipping').onclick=$('turn').onclick=()=>jump(run.turn);
+  $('back').onclick=()=>jump(run.back);
+  $('fly').onclick=()=>{
+    if(frame){stop();return}
+    restored=null;
+    if(n>=limit-.0001)n=0;
+    const from=n, start=performance.now();
+    // A quadratic clock gives the first few halvings more screen time on a long flight.
+    const duration=short?5200:10000, phase=Math.sqrt(from/limit);
+    $('fly').textContent='Pause';
+    function advance(now){
+      const z=Math.min(1,phase+Math.max(0,now-start)/duration);
+      render(limit*z*z);
+      if(z>=1)stop();else frame=requestAnimationFrame(advance);
+    }
+    frame=requestAnimationFrame(advance);
+  };
+  $('here').oninput=pos.oninput=e=>jump(e.target.valueAsNumber*limit/10000);
+  function move(e){jump((e.clientX-svg.getBoundingClientRect().left-x0)/(x1-x0)*limit)}
+  svg.onpointerdown=e=>{
+    if(e.button!==0||drag!==null)return;
+    drag=e.pointerId;svg.setPointerCapture(drag);move(e);
+  };
+  svg.onpointermove=e=>{if(e.pointerId===drag)move(e)};
+  svg.onlostpointercapture=e=>{if(drag===e.pointerId)drag=null};
+  for(const angle of [241,240.1,240.01]){
+    const r=curve(angle);
+    $('clock').insertRow().innerHTML=`<td>${angle}°</td><td>${fmt(r.turn)}</td><td>${fmt(r.back)}</td>`;
+  }
+  function open(){
+    stop();restored=null;
+    const angle=+location.hash.slice(1);
+    if(presets.some(btn=>+btn.dataset.angle===angle)){
+      run=curve(angle); n=isFinite(run.turn)?run.turn:4;
+    }
+    draw();
+  }
+  addEventListener('hashchange',()=>{if(location.hash!=='#experiment')open()});
+  open();
+  new ResizeObserver(draw).observe(svg);
+})();
+
+</script>
+</body>
+</html>
