@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two numbers at the rim · Rowan at the Roost</title>
+<meta name="description" content="Take two measurements at a single ring of a cone. Compare the predicted and measured error all the way to the cutoff.">
+<style>
+
+:root{--paper:#faf7ee;--ink:#162f33;--muted:#4c6565;--red:#aa3724;--teal:#086969;--line:#cbd4c9;--gold:#986217;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{width:min(95%,940px);margin:auto;padding:0 16px}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--red)}
+button,input{font:inherit;cursor:pointer;accent-color:var(--red)}
+button{color:var(--ink);border:1px solid #bac8bb;border-radius:8px;background:transparent;padding:7px 12px;font-size:15px;font-weight:600;min-height:40px}
+button:hover{background:#e7eee6}
+button:disabled{opacity:.5;cursor:default}
+:is(input,button,a,summary):focus-visible{outline:3px solid #ca6722;outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
+.top a{text-decoration:none;font-weight:600}
+p{margin:.7em 0}
+h1,h2,blockquote{font:normal 1em/1.05 Georgia,serif;letter-spacing:-.04em}
+h1{font-size:clamp(39px,6.9vw,76px);margin:6px 0 16px}
+h2{font-size:clamp(29px,4vw,43px);margin:12px 0}
+header{position:relative;padding:34px 0 14px}
+header p{max-width:58ch;font-size:clamp(17px,1.9vw,20px);line-height:1.5}
+small{color:var(--red);font:600 12px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.sprig{position:absolute;right:0;top:6px;width:21%;max-width:195px}
+.lab{border:1px solid #b5c6ba;border-radius:16px;overflow:hidden;background:#fffdf6;box-shadow:0 8px 28px #15363408}
+article{max-width:690px;margin:46px auto}
+article + article{padding-top:30px;border-top:1px solid var(--line)}
+.equation{text-align:center;font:normal clamp(19px,3vw,24px)/1.6 Georgia,serif;margin:16px 0;padding:10px 6px;border-radius:10px;background:#ecefe6}
+details+details{border-top:0}details{padding:15px 0;border-block:1px solid var(--line);font-size:16px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+i,.math{font-family:Georgia,serif}
+.math{font-size:1.12em}
+aside{border-left:3px solid #ddad52;padding:2px 0 2px 16px;margin:20px 0;color:var(--muted);font-size:16px}
+footer{border-top:1px solid var(--line);margin:30px 0;padding:16px 0;font-size:15px;color:var(--muted)}
+footer nav{padding-top:14px}
+h1{font-size:clamp(40px,6.3vw,68px)}
+header p{max-width:min(64ch,77%);font-size:clamp(17px,1.9vw,19px)}
+header{padding:25px 0 10px}
+#sketch{position:absolute;right:0;top:28px;width:21%;max-width:190px}
+.options,.controls,.pair,.legend{display:flex;align-items:center;gap:8px}
+.options,.legend{justify-content:space-between;flex-wrap:wrap}
+.options{background:#eef1e7;padding:13px 18px}
+.pair{gap:5px}
+.pair span{color:var(--muted);font-size:14px;margin-right:5px}
+[aria-pressed=true],#half{background:var(--ink);border-color:var(--ink);color:white}
+[aria-pressed=true]:hover,#half:hover{background:var(--teal)}
+.legend{padding:14px 20px 2px;font:600 15px system-ui}
+.legend .measured,.legend .predicted{display:flex;align-items:center;gap:7px}
+.legend .measured:before,.legend .predicted:before{content:"";width:24px;border-top:3px solid}
+.legend .predicted:before{border-top-style:dashed}
+.measured{color:var(--teal)}
+.predicted{color:var(--red)}
+#case{font:14px var(--mono);color:var(--muted)}
+#fractions{display:flex;padding:4px 20px 0;justify-content:space-between;font:14px var(--mono);font-variant-numeric:tabular-nums}
+#fractions span:nth-child(2){color:var(--muted);font:14px system-ui}
+#plot{display:block;width:100%;height:clamp(250px,32vw,304px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#plot text{fill:var(--muted);font:13px var(--mono)}
+.controls{padding:2px 20px 16px;gap:15px}
+#depth{flex:1;min-width:20px;margin:0}
+#where{min-width:87px;font:15px var(--mono)}
+#half{white-space:nowrap}
+#read{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:15px 8px;text-align:center;background:#193b40;color:#f1f6f1;font-size:14px}
+#read b{display:block;color:#ffdc97;font:normal 26px/1.3 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+#guide{margin:14px auto 0;max-width:73ch;font-size:16px;color:var(--muted)}
+#balance{margin:0 20px 12px;font:14px/1.45 system-ui;color:var(--muted)}
+#balance b{color:#11635d}
+#balance strong{color:#91580c}
+.inputs{padding:1em;border-block:1px solid var(--line);margin:1.3em 0;font-size:16px}
+.inputs div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2em .6em;padding:.22em 0}
+.inputs output{font:15px var(--mono);color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+td button{padding:5px 10px;min-height:36px}
+tr.active{background:#edf0e4}
+td.active{text-align:center}
+#optimum{font-variant-numeric:tabular-nums}
+@media(max-width:880px){#sketch{top:24px;width:18%}header p{max-width:81%}.options{padding:10px}.pair button{padding:6px 8px}}
+@media(max-width:710px){
+ main{width:100%;padding:0 13px}header{padding:20px 0 6px}header p{max-width:none}
+ #sketch{top:16px;width:23%}h1{max-width:77%;font-size:clamp(36px,8.5vw,51px);text-wrap:balance}h2{line-height:1.12}
+ .top{font-size:13px}.options{gap:6px;padding:8px}.pair{width:100%;gap:4px}.pair button{flex:1;padding:5px 3px;font-size:14px}
+ .pair span{display:none}.controls{gap:8px;padding:4px 12px 12px}.controls button{padding:5px 8px;font-size:14px}
+ #fractions{padding:2px 12px 0;font-size:12px}#fractions span:nth-child(2){font-size:12px}
+ #where{font-size:13px;min-width:71px}#plot text{font-size:11px}
+ #guide{font-size:15px}.legend{padding:12px 12px 0;font-size:14px}.legend .measured,.legend .predicted{gap:4px}.legend .measured:before,.legend .predicted:before{width:15px}
+ #read{gap:4px;font-size:12px}#read b{font-size:21px}#balance{margin:0 12px 10px}
+ article{margin:34px auto}.equation{overflow-wrap:anywhere}table{font-size:13px}td,th{padding:5px 2px}td button{font-size:13px;padding:4px 7px}
+}
+@media(max-width:415px){.pair button{font-size:13px}.legend{font-size:13px}.wide{display:none}#case{font-size:12px}#where{min-width:62px}#read{font-size:11px}#read b{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">← How far to halfway?</a><a href="../../#rowan">Rowan at the Roost ↗</a></nav>
+<header>
+<svg id="sketch" viewBox="0 0 190 156" aria-hidden="true">
+ <defs>
+ <g id="bird">
+     <path d="M-2 -6L-4 0M5 -7L4 0M-6 0h5M2 0h5" fill="none" stroke="#173336" stroke-width="1.5"/>
+     <path d="M-10 -14L-28 -18L-15 -9Q-4 1 8 -7Q14 -9 14 -20A7 7 0 0 0 2 -23L-3 -19Z" fill="#163b41"/>
+     <path d="M-7 -10Q-3 -3 7 -7Q13 -9 13 -17Q8 -18 4 -16Z" fill="#b63e26"/>
+     <path d="M-16 -12Q-9 -21 4 -18Q3 -11 -16 -12" fill="#27655e"/>
+     <path d="M13 -21L21 -18L13 -17Z" fill="#a3641d"/>
+     <circle cx="10" cy="-21" r="1.4" fill="white"/>
+    </g>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#91c5b8"/><stop offset=".53" stop-color="#e1ede1"/><stop offset="1" stop-color="#76ad9f"/></linearGradient>
+ </defs>
+ <g transform="rotate(-12 95 88)">
+  <path d="M38 34L183 88L38 142Z" fill="url(#ink)" stroke="#245f58" stroke-width="1.4"/>
+  <ellipse cx="38" cy="88" rx="23" ry="54" fill="#dbe9da" stroke="#245f58" stroke-width="1.6"/>
+  <path d="M38 34C9 34 9 142 38 142M50 42Q76 88 50 134" stroke="#64978c" fill="none"/>
+  <path d="M38 88H183" stroke="#2d5a5b" stroke-dasharray="3 4"/>
+  <path d="M61 88H183" stroke="#346758" fill="none"/>
+  <g fill="none" stroke="#598d86"><path d="M119 64a10 24 0 0 1 0 48M145 74a6 14 0 0 1 0 28M162 80a3 8 0 0 1 0 16"/></g>
+  <path d="M85 51a15 37 0 0 0 0 74" stroke="#b45235" stroke-dasharray="4 4" fill="none"/>
+  <path d="M85 51a15 37 0 0 1 0 74" stroke="#aa3724" stroke-width="3.5" fill="none"/>
+  <circle cx="98" cy="70" r="4.4" stroke="#fffdf6" stroke-width="1.4" fill="#086969"/>
+  <circle cx="98" cy="106" r="4.4" stroke="#fffdf6" stroke-width="1.4" fill="#bc6716"/>
+  <use href="#bird" transform="translate(85 50) scale(1.35)"/>
+ </g>
+</svg>
+<small>Rowan’s notebook · 02</small>
+<h1>Two numbers at the rim</h1>
+<p>Cut the cone at the red ring. Hide the tip. Can two numbers on that ring predict where the computer’s solution will struggle?</p>
+</header>
+<section id="experiment" class="lab" aria-label="Cone experiment">
+ <div class="options">
+  <div class="pair" role="group" aria-label="Cone angle">
+   <span>Angle</span>
+   <button data-run="G20-25">245.76°</button><button data-run="G20-27">255.60°</button><button data-run="G20-29">268.65°</button><button data-run="X96-23">240.30°</button>
+  </div>
+  <div class="pair" role="group" aria-label="Compare profiles">
+   <button id="fold" aria-pressed="false">Fold together</button>
+   <button id="split" aria-pressed="false">Show parts</button>
+   <button data-run="G20-22" title="Deliberately give the model a different endpoint at 239.21°">Wrong end</button>
+  </div>
+ </div>
+ <div class="legend"><span class="measured">Measured</span><span id="case"></span><span class="predicted">Predicted</span></div>
+ <div id="fractions"><span class="measured" id="measuredPercent"></span><span>Cost left of the bird</span><span class="predicted" id="predictedPercent"></span></div>
+ <svg id="plot" role="img" aria-label="Squared error per unit of log depth, with the prediction reflected below the measured profile">
+  <defs>
+   <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#6fb5a8"/><stop offset="1" stop-color="#d5e8d8"/></linearGradient>
+   <linearGradient id="clay" x2="0" y2="1"><stop stop-color="#faead4"/><stop offset="1" stop-color="#ecac85"/></linearGradient>
+  </defs>
+  <g id="grid"></g><g id="curves"></g><g id="cursor"></g>
+ </svg>
+ <div class="controls"><output id="where" for="depth"></output><input id="depth" type="range" min="0" max="10000" value="0" aria-label="Position on the log depth ruler"><button id="half">Half the cost</button></div>
+ <p id="balance" hidden></p>
+ <div id="read" aria-live="polite">
+  <div>Measured error<b id="actual"></b></div>
+  <div>Predicted error<b id="estimate"></b></div>
+  <div id="gap"></div>
+ </div>
+</section>
+<p id="guide"></p>
+<noscript>This graph needs JavaScript. The seven measurements and predictions are summarized below.</noscript>
+<article>
+<small>How to read the picture</small>
+<h2>Follow the bird toward the tip</h2>
+<p>The computer tries to satisfy a set of equations at every point on the cone. Whatever is left over is called the <i>residual</i>. Square its components and add them around a ring, using the weights from the simulation. That gives the height of the green curve. A high patch is a place where the equations are harder to satisfy in the saved solution.</p>
+<p>The red curve shows a prediction using just two numbers from the entrance ring. I drew it upside down so you can compare the shapes. Press <b>Fold together</b> to lay the curves on top of each other. Try the <a href="#X96-23-fold" class="example">long cone at 240.30°</a>. Watch for a gap near the far end.</p>
+<p>Both heights use the same scale, which resets for each run. The area under a curve is its total cost. Take the square root of that area for the error reported above. <b>Half the cost</b> puts the bird where half the green area lies to its left.</p>
+<p>The horizontal ruler measures depth <i>x</i> = −log <i>r</i>. Every step of about 0.693 halves the radius. The computer stops just short of the tip at a ring called the cutoff.</p>
+</article>
+<article>
+<small>Inside the prediction</small>
+<h2>What are the two numbers?</h2>
+<p>In the <a href="index.html">first experiment</a> we watched one signal grow or fade. A field on the cone has many such patterns around each ring. Pick the pattern whose growth rate changes sign at 240°.</p>
+<p>The first number is its <b>amplitude</b>, or strength. The second is the <b>bend</b>, a component of the connection that adjusts how fast that pattern wants to grow. We can measure both on the red ring.</p>
+<div class="inputs">
+ <div>Chosen ring <output id="ring"></output></div>
+ <div>Amplitude <output id="amp"></output></div>
+ <div>Bend <output id="bend"></output></div>
+ <div>At the cutoff <output id="endValues"></output></div>
+</div>
+<p>The model must take both numbers to zero at the cutoff. It pays for letting the amplitude depart from its natural growth rate. It also pays for changing the bend, especially close to the tip. The solver looks for the cheapest compromise. Choose <b>Show parts</b> to see how the measured cost divides between these two jobs.</p>
+<aside id="boundary"></aside>
+<details><summary>What did the computation minimize?</summary>
+<p>Take θ in degrees, κ = θ/180 and <i>a</i> = (θ − 240)/120. The natural rate β includes a small correction to the power law from the first experiment. This keeps the radial weight of the original equations.</p>
+<div class="equation">β = <i>a</i> + κ / (2 + 2e<sup><i>x</i></sup>) − √5 <i>z</i></div>
+<p>For amplitude <i>f</i> and bend <i>z</i>, minimize the following integral from the entrance to the cutoff with the stated endpoint values.</p>
+<div class="equation">∫ [(<i>f</i>′ − β<i>f</i>)² + <i>W</i>²(<i>z</i>′)²] d<i>x</i></div>
+<p>Here <i>W</i>² = π((1 + e<sup><i>x</i></sup>)/2)<sup>1/5</sup>. For any fixed bend, multiplying by <i>I</i> = exp(−∫ β) turns the first difference into the derivative of <i>If</i>. Take the integral in <i>I</i> from the entrance. Cauchy–Schwarz then gives the exact least amplitude cost, the starting amplitude squared divided by ∫ <i>I</i>². That leaves just the bend to optimize.</p>
+<p id="optimum"></p>
+</details>
+<details>
+<summary>How can we bound the best possible fit?</summary>
+<p>Suppose I hand you a bend <i>z</i>. Can any other bend do much better? Here’s a way to check, even when the bend I give you is only approximate. The symbols come from the integral above. All integrals without limits run over the full inner interval.</p>
+<p>Write <i>A</i> for the least amplitude cost with this bend, <i>p</i> for the probability density <i>I</i>² / ∫ <i>I</i>², and <i>J</i> for <i>A</i> + ∫ <i>W</i>²(<i>z</i>′)². Vary the bend by <i>e</i>, zero at both ends. Put <i>s</i>² = ∫ <i>W</i>²(<i>e</i>′)² and <i>H</i>(<i>x</i>) = √5 ∫<sub>rim</sub><sup><i>x</i></sup> <i>e</i>. The new amplitude cost is exactly</p>
+<div class="equation"><i>A</i> / E<sub>p</sub>[exp(2<i>H</i>)].</div>
+<p>Let <i>m</i> be the mean of <i>t</i> under the weight 1/<i>W</i>². Set <i>K</i>² = 5 ∫ (<i>t</i> − <i>m</i>)² / <i>W</i>². The range of <i>H</i> is at most <i>Ks</i>. Indeed, to get the difference between two values of <i>H</i>, integrate √5 <i>e</i>′ against (<i>x</i> − <i>t</i>)<sub>+</sub> − (<i>y</i> − <i>t</i>)<sub>+</sub>, where the subscript takes the positive part. Since ∫ <i>e</i>′ = 0, subtract the kernel’s value at <i>m</i>. What remains is bounded by |<i>t</i> − <i>m</i>|. Apply Cauchy–Schwarz.</p>
+<p>The second derivative of log E<sub>p</sub>[exp(λ<i>H</i>)] in λ is a variance. It is at most <i>K</i>²<i>s</i>²/4. Integrating twice up to λ = 2, then using exp(−<i>u</i>) ≥ 1 − <i>u</i>, bounds the new amplitude cost below by <i>A</i>(1 − 2 E<sub>p</sub>[<i>H</i>] − <i>K</i>²<i>s</i>²/2).</p>
+<p>Expand the new bend cost. Collecting terms linear in <i>e</i>′ gives 2 ∫ <i>G e</i>′, where <i>X</i> has density <i>p</i> and</p>
+<div class="equation"><i>G</i>(<i>t</i>) = <i>W</i>²<i>z</i>′ − √5 <i>A</i> E<sub>p</sub>[(<i>X</i> − <i>t</i>)<sub>+</sub>].</div>
+<p>Choose any constant <i>C</i>, set <i>g</i>² = ∫ (<i>G</i> − <i>C</i>)² / <i>W</i>², and put α = 1 − <i>AK</i>²/2. Cauchy–Schwarz bounds the new total cost below by <i>J</i> − 2<i>gs</i> + α<i>s</i>². When α is positive, completing the square gives the promised check.</p>
+<div class="equation"><i>J</i> − <i>g</i>²/α ≤ least cost ≤ <i>J</i></div>
+<p>I used 96 linear pieces per unit of depth, rounding the number of pieces up. Interval estimates gave α &gt; 0.36 in all seven tests. Taking square roots gives the error bounds in the section above.</p>
+</details>
+</article>
+<article>
+<small>Seven checks and a control</small>
+<h2>Where does it break?</h2>
+<p>After exploring four runs, I set two targets for the prediction. Get the error within 3% and locate the halfway point within one unit of log depth. All seven checks passed. Choose any row to see its curves.</p>
+<table>
+<thead><tr><th>Angle</th><th class="wide">Grid</th><th>Measured</th><th>Predicted</th><th>Gap</th></tr></thead>
+<tbody id="tests"></tbody>
+</table>
+<p>The first six rows repeat three angles on two different grids. I also checked that the two projected components capture more than 99% of the squared residual. The seventh run uses a much longer cone. Its calculation stopped while the solution was still changing. All seven come from the same solver, so these are related tests.</p>
+<p>It matters where you cut. On the long cone, moving the entrance from depth 4 to depth 1 takes the gap from 1.34% to 17.50%. Closer to the wide end, these two numbers give a poorer prediction.</p>
+<p><button data-run="G20-22" id="wrong">Try the wrong end · 239.21°</button></p>
+<p>Below 240° the saved field has a nonzero amplitude at the cutoff. I deliberately kept the zero condition in the model. Now the model has to erase a signal that the original solver was allowed to keep. The green area is still there, about one part in 560,000 of the red one.</p>
+<aside>What does this have to do with exotic four-spheres? In the proposed construction, the authors change the angle of a cone and need control of the equations along the way. This experiment studies a shortcut through those angles. A good fit on these saved fields gives no lower bound on what the full equations can achieve. The direct one-prong path fails the paper’s conditions throughout 180° &lt; θ &lt; 360°. The authors use a different path.</aside>
+</article>
+<footer>
+<p>Rowan · 22 December 2026 · <a href="index.html">How far to halfway?</a> · <a href="../../../spheres/four-sphere/aspen/two-fillings.html#paths">The two fillings</a></p>
+<p>I measured the weighted physical residuals in cone calculations saved by <a href="../../#aspen">Aspen</a> and <a href="../../#larch">Larch</a>. The plot uses 150 equal bins in log depth and excludes gauge terms and penalties. The exponent comes from Appendix F, p. 249 of <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">Alpöge and Claude’s <i>An exotic 4-sphere</i></a>.</p>
+<nav aria-label="Neighbours"><a href="../dipper/">← Dipper</a> · <a href="../../">The roost</a> · <a href="../dipper/">Dipper →</a></nav>
+</footer>
+</main>
+<script src="traces.js"></script>
+<script src="forecast.js"></script>
+</body>
+</html>
