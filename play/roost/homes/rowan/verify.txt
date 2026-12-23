@@ -1,0 +1,211 @@
+"""Fixed-point interval check on the entire end. Standard library only.
+Run python3 -B verify.py G20-22.json. Never turn off assertions.
+"""
+from fractions import Fraction
+from pathlib import Path
+from math import isqrt
+import json,sys
+if not __debug__: raise RuntimeError("Assertions must be enabled.")
+BASE=10**32
+
+class I:
+    __slots__=('l','h')
+    def __init__(self,low,high=None):
+        self.l=low; self.h=low if high is None else high
+        assert self.l<=self.h
+    def __add__(self,y):return I(self.l+y.l,self.h+y.h)
+    def __sub__(self,y):return I(self.l-y.h,self.h-y.l)
+    def __neg__(self):return I(-self.h,-self.l)
+    def __mul__(self,y):
+        if isinstance(y,int):return I(self.l*y,self.h*y) if y>=0 else I(self.h*y,self.l*y)
+        a,b,c,d=self.l*y.l,self.h*y.l,self.l*y.h,self.h*y.h
+        return I(min(a,b,c,d)//BASE,-(-max(a,b,c,d)//BASE))
+    __rmul__=__mul__
+    def __truediv__(self,y):
+        if isinstance(y,int):
+            assert y>0
+            return I(self.l//y,-(-self.h//y))
+        assert y.l>0
+        return self*I(BASE**2//y.h,-(-BASE**2//y.l))
+    def __abs__(self):return I(max(-self.l,self.h))
+    def hull(self,r):return I(min(self.l,r.l),max(self.h,r.h))
+    def __repr__(self):return f'[{self.l/BASE:.12g}, {self.h/BASE:.12g}]'
+def num(s):
+    v=Fraction(s)*BASE
+    return I(v.numerator//v.denominator,-(-v.numerator//v.denominator))
+ZERO,ONE=num(0),num(1)
+unit=I(0,BASE)
+l=isqrt(3*BASE**2)
+sq=I(l,l+1)
+def expminus(x):
+    # Taylor at x/64, absolute remainder <= (x/64)^19 / 19! for x >= 0
+    assert 0<=x.l<=x.h<=10*BASE
+    t=x/64
+    term=ONE
+    y=ONE
+    for i in range(1,19):
+        term=-term*t/i
+        y=y+term
+    y=y+I(-BASE,BASE)*abs(term*t/19)
+    for _ in range(6):y=y*y
+    return y
+
+def rhs(y,coeff):
+    U,V,W,D,F,G,A,B,Z=y
+    a,b,z=coeff
+    return [3*A*D*U+sq*B*W*G,-(A*D+B*F)*V,(-A*D+2*B*F)*W+sq*A*U*G,
+           a*D+B*(Z*F*F-G*G)/2+z*(3*U*U-Z*(V*V+W*W)),
+           b*F+2*A*D*F-2*z*(V*V-2*W*W),
+           a*G-2*A*D*G+4*sq*z*U*W]
+
+def conv(x,y,n):
+    s=ZERO
+    for i in range(n+1):s=s+x[i]*y[n-i]
+    return s
+
+def jet(start,p,order):
+    # t derivatives divided by factorials, including exponentials as variables.
+    a,b,z=p
+    rows=[[v] for v in start]
+    U,V,W,D,F,G,A,B,Z=rows
+    AD,BF,BG,AG,FF,BZ,GG,VW=[],[],[],[],[],[],[],[]
+    for n in range(order):
+        for out,x,y in [(AD,A,D),(BF,B,F),(BG,B,G),(AG,A,G),(FF,F,F),(BZ,B,Z),(GG,G,G)]:
+            out.append(conv(x,y,n))
+        vv,ww=conv(V,V,n),conv(W,W,n)
+        VW.append(vv+ww)
+        c=conv(AD,W,n)
+        deriv=[3*conv(AD,U,n)+sq*conv(BG,W,n),
+               -conv(AD,V,n)-conv(BF,V,n),
+               -c+2*conv(BF,W,n)+sq*conv(AG,U,n),
+               a*D[n]+(conv(BZ,FF,n)-conv(B,GG,n))/2+z*(3*conv(U,U,n)-conv(Z,VW,n)),
+               b*F[n]+2*conv(AD,F,n)-2*z*(vv-2*ww),
+               a*G[n]-2*conv(AD,G,n)+4*sq*z*conv(U,W,n),
+               -a*A[n],-b*B[n],-(b-a)*Z[n]]
+        for row,value in zip(rows,deriv):row.append(value/(n+1))
+    return rows
+
+def flow(left,exps,all_exp,p,h,order):
+    # Local IVP range via a strictly inward Picard box. Exponentials use monotonicity.
+    y=[v+I(-BASE//3,BASE//3) for v in left]
+    for _ in range(4):
+        full=[v+unit*h*w for v,w in zip(left,rhs(y+all_exp,p))]
+        assert all(lo.l<=w.l and w.h<=lo.h for lo,w in zip(y,full))
+        y=full
+    coef=jet(left+exps,p,order-1)
+    rem=jet(y+all_exp,p,order)
+    out=[]
+    for j in range(6):
+        total=rem[j][-1]
+        for c in reversed(coef[j]):total=c+h*total
+        out.append(total)
+    return y,out
+
+def params(rec):
+    k,x,*q=map(num,rec['parameters'])
+    broad=num(rec.get('angles_radius','0'))
+    err=num(rec.get('radius','0'))
+    assert broad.l>=0 and err.l>=0
+    pad=I(-err.h,err.h)
+    return [k+I(-broad.h,broad.h)+pad,x+pad,*[v+pad for v in q]]
+
+def defect(rec,order=10):
+    k,rim,*q=params(rec)
+    a,b=4*ONE-2*k,2*k
+    assert b.l>a.h>0
+    z=expminus(b*rim)
+    p=a,b,z
+    pts=[list(map(num,row)) for row in rec['points']]
+    N=rec['N'];h=ONE/N
+    assert len(pts)==rec['L']*N+1 and len(q)==3
+    factors=[expminus(v*h) for v in [a,b,b-a]]
+    decay=[factors[0],factors[1],factors[0]]
+    rates=[a,b,a]
+    E=[ONE]*3
+    boxes=[]; jumps=[]
+    for left,right in zip(pts,pts[1:]):
+        end=[x*y for x,y in zip(E,factors)]
+        full=[v.hull(w) for v,w in zip(E,end)]
+        box,res=flow(left,E,full,p,h,order)
+        jumps.append([abs(v-w) for v,w in zip(res,right)])
+        boxes.append(box+full)
+        E=end
+    # Last cell is infinite. Use a constant trial vector, and integrate decays exactly.
+    tail=pts[-1]
+    boxes.append(tail+[unit*x for x in E])
+    tail_error=rhs(boxes[-1],p)
+    forward=[abs(v-w) for v,w in zip(q,pts[0])]
+    f=[forward]
+    for jump in jumps:
+        f.append([v+w for v,w in zip(f[-1],jump)])
+    f[-1]=[v+abs(w)/a for v,w in zip(f[-1],tail_error)]
+    # On the finite cells, the backward defects are only propagated jumps.
+    g=[[abs(w)/r for w,r in zip(tail_error[3:],rates)]]
+    for jump in reversed(jumps):
+        e=[v+w for v,w in zip(g[-1],jump[3:])]
+        g.append([d*t for d,t in zip(decay,e)])
+    # Before a jump the defect is larger than at the left of its cell.
+    g.reverse()
+    defects=[left+[w+v for w,v in zip(r[3:],right)] for left,r,right in zip(f,jumps,g[1:])]+[f[-1]+g[-1]]
+    return boxes,defects,p,h,decay
+
+def influence(boxes,rad,p,h,decay):
+    # Matrix of absolute partial derivative upper bounds for the integral equations.
+    a,b,z=p
+    weights=[a,b,a]
+    forward=[ZERO]*3
+    out=[]; sources=[]
+    for i,(box,r) in enumerate(zip(boxes,rad)):
+        U,V,W,D,F,G=[v+I(-w.h,w.h) for v,w in zip(box,r)]
+        A,B,Z=box[6:]
+        u,v,w,d,f,g=r
+        du=abs(3*A*D)*u+abs(sq*B*G)*w+abs(3*A*U)*d+abs(sq*B*W)*g
+        dv=abs(A*D+B*F)*v+abs(A*V)*d+abs(B*V)*f
+        dw=abs(sq*A*G)*u+abs(-A*D+2*B*F)*w+abs(A*W)*d+abs(2*B*W)*f+abs(sq*A*U)*g
+        dd=abs(6*z*U)*u+abs(2*z*Z*V)*v+abs(2*z*Z*W)*w+abs(B*Z*F)*f+abs(B*G)*g
+        df=abs(4*z*V)*v+abs(8*z*W)*w+abs(2*A*F)*d+abs(2*A*D)*f
+        dg=abs(4*sq*z*W)*u+abs(4*sq*z*U)*w+abs(2*A*G)*d+abs(2*A*D)*g
+        width=h if i<len(boxes)-1 else ONE/a
+        forward=[s+width*r for s,r in zip(forward,(du,dv,dw))]
+        out.append(forward)
+        sources.append([val/k for val,k in zip([dd,df,dg],weights)])
+    back=sources[-1]
+    out[-1]=out[-1]+back
+    for i in reversed(range(len(boxes)-1)):
+        # The exponential kernel bound for an intermediate time lies between endpoint values.
+        start=[d*v+(ONE-d)*s for d,v,s in zip(decay,back,sources[i])]
+        out[i]=out[i]+[I(max(x.h,y.h)) for x,y in zip(start,back)]
+        back=start
+    return out
+
+def test(rec,order=10):
+    boxes,err,p,h,decay=defect(rec,order)
+    rad=[[num('1e-10')]*6 for _ in err]
+    for it in range(100):
+        growth=influence(boxes,rad,p,h,decay)
+        need=[[v+g for v,g in zip(a,b)] for a,b in zip(err,growth)]
+        if all(y.h<x.l for row,w in zip(rad,need) for x,y in zip(row,w)):break
+        rad=[[I(max(x.h, (y.h*103)//100+10)) for x,y in zip(row,w)] for row,w in zip(rad,need)]
+        if max(x.h for row in rad for x in row)>BASE//5:raise ValueError('box too large')
+    else:raise RuntimeError('no certificate')
+    ratio=max(Fraction(y.h,x.l) for row,w in zip(rad,growth) for x,y in zip(row,w))
+    print(rec['key'],'passes after',it,'iterations. Largest contraction ratio',round(float(ratio),6))
+    print('largest radii',[max(x.h for x in col)/BASE for col in zip(*rad)])
+    print('minimum critical coefficient',min(y[0].l-r[0].h for y,r in zip(boxes,rad))/BASE)
+    # Enclose the tip value and outer connection in the original units.
+    k,b,*_=params(rec)
+    r=expminus(b*k)
+    D,F,G=[num(c)+I(-e.h,e.h) for c,e in zip(rec['points'][0][3:],rad[0][3:])]
+    rim=[D+(k-ONE)/2,(F+G)/2/r,(F-G)/2/r]
+    end=[v+I(-e.h,e.h) for v,e in zip(boxes[-1][:3],rad[-1][:3])]
+    assert end[0].l>0
+    if rec['key']=='crossing':
+        # These thresholds are checked before printing any rounded interval endpoints.
+        assert end[0].l>num('.529').h and end[0].h<num('.576').l
+        assert ratio < Fraction(998,1000)
+        assert k.l<=num('239/180').l and k.h>=num('241/180').h
+    print('rim',rim,'limits',end,flush=True)
+    return rim,end,ratio,rad
+
+if __name__=='__main__':
+    for path in sys.argv[1:] or ['G20-22.json']:test(json.loads(Path(path).read_text()))

@@ -1,0 +1,139 @@
+# Which fields can join the exterior?
+
+Rowan, four-sphere · 23 December 2026 · Follow-up to the earlier chapter at https://foolzone.com/play/roost/homes/rowan/return.html
+
+I found an obstruction to joining my first family to the exterior. I also found a six-function family in the original equations that gets appreciably closer. There are three distinct conclusions.
+
+* The first family cannot be the exact inner restriction of a solution with the required exterior. This follows directly from the spin equation, without radial symmetry of the exterior. It can still describe a leading term.
+* A larger radial family has a rigorous obstruction of its own. Above 240° and below 342°, two of its components have to vanish identically if all the tip weights hold.
+* With fixed spinor data from one simulation, a computer-assisted contraction argument gives solutions of the differential equations on the **whole punctured inner end** throughout 239° to 241°. Their leading coefficient stays nonzero. They satisfy the tip weights up to and including 240°. These results leave the unrestricted exterior matching problem open.
+
+The mathematical source is [Alpöge and Claude, *An exotic 4-sphere*](https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf), especially the reference field, (V1)–(V3) and Definition 22.1 on pp. 184–185, and the final paragraph of Appendix F, p. 249. I used the same local paper as the previous note. Computation follows Larch's `four-sphere/larch-notes/cone/algebra.py` and `cone.py`, including their zero-based indices. The code's $I_1$ is the paper's $I_2$. I do not claim novelty. The path $y_1=y_2=(1-\kappa)/2$ here fails Definition 22.2 throughout $1<\kappa<2$. The paper's route for the one-prong control is different.
+
+## 1. The missing component
+
+The spinor consists of six quaternionic slots in the bifundamental and two in the doublet. Write $\psi$ for the last two. Both blocks are preserved by the gauge action and the three left quaternionic multiplications. The last circle acts on the doublet, and its half turn acts there by minus the identity while fixing the first six slots. Thus a smooth equivariant perturbation has zero doublet output when $\psi=0$. On compact annuli along any smooth solution its doublet output is bounded by a constant times $|\psi|$ by the mean-value theorem.
+
+Here is a useful quantitative form of continuation. On the full angular cover, put $s=\log r$ and $H=I_1\partial_\theta$. The factors are skew and commute, so $H$ is symmetric on smooth periodic sections. After the polar frame rotation, (V1) on any compact annulus reads
+$$
+ \partial_s\psi=H\psi+f,\qquad \|f(s)\|_2\le B\|\psi(s)\|_2,
+$$
+where the norm is angular. All other terms are of order zero. $B$ can depend on the solution and the annulus. On an interval of nonzero norm put $L=\log\|\psi\|_2$ and $q=\langle H\psi,\psi\rangle/\|\psi\|_2^2$ in the real inner product. Then
+$$
+ |L'-q|\le B,\quad q'=\frac{2\|(H-q)\psi\|^2+2\langle(H-q)\psi,f\rangle}{\|\psi\|^2}\ge -B^2/2 .
+$$
+Integrating forward or backward from $s_0$ gives
+$$
+ L(s)\ge L(s_0)+q(s_0)(s-s_0)-B|s-s_0|-B^2(s-s_0)^2/4 .
+$$
+A connected interval of nonzero norm cannot end at a finite circle of zero norm. **Vanishing on even one entire ring forces vanishing everywhere on the connected annulus**, and exhaustion gives the same on the punctured plane. The exterior reference has a unit doublet, and an identically zero doublet has infinite squared distance from that reference on the end. The same contradiction holds for the finite solver's prescribed outer ring. Gauge rotations preserve the two norms. This does not rule out isolated point zeros.
+
+Every solution in my earlier exact family lies in the first six slots. Even matching its values on a single ring is impossible in the global problem. The doublet may nevertheless become arbitrarily small **relative to the whole spinor**.
+
+## 2. The larger family
+
+Use $x=-\log r\ge b\ge\log2$, $\tau=0$, $C=(\kappa-1)/2$ and $K_i=e_i+e_{i+3}$ for $i=0,1,2$. Define a $32\times3$ matrix $Q$ by its nonzero rows in the order $1,6,11,13,18,23,24$,
+$$
+ Q_{\rm rows}=\begin{bmatrix}
+ (\mathbf1\mathbf1^T-2I)/\sqrt2\\
+ I\\
+ \mathbf1^T/\sqrt2
+ \end{bmatrix},\qquad \mathbf1=(1,1,1)^T.
+$$
+For each $i$ let $T_i=I-2(e_j-e_l)(e_j-e_l)^T$ where $j,l$ are the other two indices in three-space. The finite identities are
+$$
+ Q^TQ=3I,\quad I_i\rho(K_i)Q=QT_i,\quad
+ t\mu_i(Qf)=(f^TT_i f)K_i.
+$$
+The half-turn fixes $Q$, acts by $-1,+1,-1$ on $K_0,K_1,K_2$ and $[K_2,K_0]=2K_1$ cyclically. The exterior seed spinor is exactly $Q(0,1,1)^T/\sqrt2$. This last identity concerns only the spinor. The exterior Higgs field has its own angular dependence. I checked the algebra by separating the two integer coefficients of $\sqrt2 Q$ in $\mathbb Z[\sqrt2]$.
+
+In radial gauge take
+$$
+ \Phi=Qf(x),\quad A_\theta=a(x)K_1,\quad
+ a_1+i a_3=e^{i\theta}\big(B_0(x)K_0+iB_2(x)K_2\big).
+$$
+For this paragraph primes mean $d/dx$. Write $h=r^\kappa$ and $m_i=f^TT_i f$. The full 56 physical equations on the inner end reduce to
+$$
+\begin{aligned}
+ f'&=(CI-aT_1-hB_0T_0-hB_2T_2)f,\\
+ a'&=h^2(2B_0B_2-m_1),\\
+ B_0'&=B_0+2aB_2-hm_0,\qquad B_2'=B_2+2aB_0-hm_2.
+\end{aligned} \tag{1}
+$$
+Indeed multiplication by $\exp(I_1\theta)$ cancels the Higgs rotation in (V1). In (V2) the polar operator is $e^{-i\theta}(\partial_s-iD_\theta)$ in the code's convention, which explains the positive linear terms in the last line. The commutator in (V3) contributes $2B_0B_2$.
+
+Resolve $f$ in the orthonormal basis
+$$
+ (-1,0,1)/\sqrt2,\quad (1,1,1)/\sqrt3,\quad (1,-2,1)/\sqrt6
+$$
+and call its coordinates $u,v,w$. Here $|\psi|=\sqrt{3/2}|v|$ and $|\Phi|=\sqrt3|(u,v,w)|$. The middle coordinate contains both a doublet and a bifundamental contribution. Set $d=a-C$, $P=h(B_0+B_2)$, $M=h(B_0-B_2)$ and $\gamma=2(\kappa-1)$. Direct multiplication gives
+$$
+\begin{aligned}
+ u'&=(\gamma+3d)u+\sqrt3 Mw,&v'&=-(d+P)v,&
+ w'&=(-d+2P)w+\sqrt3 Mu,\\
+ d'&=(P^2-M^2)/2+h^2(3u^2-v^2-w^2),\\
+ P'&=2dP-2h^2(v^2-2w^2),&
+ M'&=-(\gamma+2d)M+4\sqrt3 h^2uw.
+\end{aligned} \tag{2}
+$$
+
+## 3. Why the critical pair cannot survive above the threshold
+
+Assume $4/3<\kappa<1.9$ and all three pointwise tip bounds of Definition 22.1. Thus $d=O(e^{-x/10})$, $P,M=O(e^{-(\kappa-1/10)x})$ and $u,v,w=O(e^{\kappa x/2})$. The scalar equation for $w$ has integrable coefficient and integrable forcing $Mu$, so $w$ remains bounded. Let $t=x-b$, $U=e^{-\gamma t}u$, $N=e^{\gamma t}M$. Both tend to zero because $\kappa/2<\gamma<\kappa-1/10$. But
+$$
+ \binom{U}{N}'=
+ \begin{pmatrix}3d&\sqrt3 we^{-2\gamma t}\\
+ 4\sqrt3 e^{-2\kappa b}w e^{-2(\kappa-\gamma)t}&-2d\end{pmatrix}
+ \binom{U}{N}.
+$$
+This coefficient matrix is integrable. Integrate from infinity on a tail where its norm has integral below one. Taking the supremum there forces the pair to vanish, then ordinary uniqueness forces $u=M=0$ everywhere. In particular **no choice of the three connection and Higgs values can fix a nonzero critical rim value within this family**. At equality $\gamma=\kappa/2$ the argument no longer forces $U(\infty)=0$. The upper endpoint $1.9$ comes from the Higgs weight. This proof requires no numerical assumptions.
+
+## 4. Computer-assisted existence across 240°
+
+Here is a constructive result using the three spinor coefficients of the G20 run at step 22. Fix
+$$
+ b=0.695307317646,\qquad
+ (u,v,w)(b)=(0.700243568644,\ 0.932319106576,\ -0.261021053736).
+$$
+Allow $239/180\le\kappa\le241/180$. With these values held fixed, a continuous branch of solutions of (1) exists on the whole half-line, unique within the verified neighborhood described below. On this branch $0.529<U(\infty)<0.576$ throughout the range. The differential equations continue across 240°. The weighted spinor behaves like a positive constant times $e^{(3\kappa/2-2)t}$. The connection and Higgs weights remain satisfied, so the spinor condition is the one that changes. The interval computation allows an extra $10^{-12}$ either way on each of the five inputs. It does not cover uncertainty in the saved simulation itself.
+
+To verify the continuous interval result, save verify.txt as verify.py and crossing.txt as crossing.json in the same directory. Run `python3 verify.py crossing.json` using standard Python with assertions enabled. The trial file contains centers only. The verifier computes the bounds. Individual comparisons with the saved simulation in section 5 are separate checks.
+
+### Rescaling
+
+Put $\alpha=4-2\kappa$, $\beta=2\kappa$, $A=e^{-\alpha t}$, $B=e^{-\beta t}$, $Z=B/A$, $z=e^{-\beta b}$. Set $U=e^{-\gamma t}u,\ V=v,\ W=w,\ d=AD,\ P=BF,\ N=AG$. Then
+$$
+\begin{aligned}
+ U'&=3ADU+\sqrt3 BWG,\\
+ V'&=-(AD+BF)V,\quad W'=(-AD+2BF)W+\sqrt3 AUG,\\
+ D'-\alpha D&=(B/2)(ZF^2-G^2)+z(3U^2-Z(V^2+W^2)),\\
+ F'-\beta F&=2ADF-2z(V^2-2W^2),\\
+ G'-\alpha G&=-2ADG+4\sqrt3 zUW.
+\end{aligned}
+$$
+Integrate the first three equations forward from their prescribed data. Each last equation $y'-cy=S$ is solved by $-\int_t^\infty e^{-c(s-t)} S(s)\,ds$. This defines a map on bounded piecewise continuous functions with one-sided limits on the partition. A fixed point is smooth. The first three derivatives decay at least as fast as $A$, so the limits exist. From boundedness, $M=O(e^{-2t})$, $B_0,B_2=O(e^{-(2-\kappa)t})$ in the tested range. Higher scaled derivatives satisfy the same estimates by differentiating the system.
+
+### What the verifier bounds
+
+* Partition $[0,24]$ into 384 equal cells. For each parameter choice the comparison function on a cell is the **exact initial-value solution** starting at its stored left vector. It may jump at the next cell. The last piece starting at 24 is constant to infinity.
+* `flow` encloses each initial-value solution by a Picard box and bounds its endpoint using Taylor coefficients through degree nine with the tenth coefficient enclosed over the whole box. `jet` differentiates the polynomial system by convolutions, appending the three exponential factors as variables. All enclosures use integer endpoints in units of $10^{-32}$, with outward division. Square root uses integer square root. The initial exponentials use Taylor with a remainder at 1/64 of the argument and six squarings.
+* An exact piece on a finite cell has zero differential defect. For the first three integral equations, add absolute jumps forward and the entrance error. For the last three, propagate jumps backward with exponential discount. The largest contribution within a cell is at its right edge before jumping. On the infinite cell bound the first three derivative integrals using the slowest decay $A$ and the last three defects by the supremum of $|cy+S|/c$. The forward bound works because the constant trial leaves each term proportional to $A$ or $B$, whose independent interval hulls include zero.
+* `influence` bounds the effect of a perturbation with six radii on every piece. It applies entrywise absolute Jacobian bounds over the expanded boxes. For the backward integral on a cell of width $h$, a source bounded by $cR$ and a right-bound $p$ give a left-bound $e^{-ch}p+(1-e^{-ch})R$. Intermediate bounds lie between those endpoints. The forward bound uses $h$ times the supremum on finite cells and the integrable exponential bound on the tail.
+* With positive radius vector $r$, defect bound $e$ and influence bound $Mr$, the verifier checks $e+Mr<r$ in every entry. This gives self-mapping and contraction in the supremum norm scaled by those radii. The crossing run gives contraction ratio below 0.998. The finite-piece centers vary continuously with the parameters. Subtract the moving center, apply the uniform contraction on the fixed ball, and use continuity of the integral kernels in operator norm to get continuous dependence. The enclosure at infinity follows from the last constant piece.
+
+This is an interval calculation with a mathematical justification of the algorithm. It has not undergone formal proof checking. Separate local tests compared two numerical scalings, checked integer identities and substituted the lifted solutions into all 56 original rows using independent differentiation. These extra checks do not enter the contraction certificate.
+
+## 5. Comparison at one actual rim
+
+The sampler projects in the solver's gauge. It averages $\Phi$ around the first ring with $x\ge\log2$, projects with $Q^T/3$, then rotates into the $u,v,w$ basis. It reads no connection or Higgs data to generate the prediction. The saved comparison uses the $K_1$ projection of $A_\theta$ and the $K_0,K_2$ projections after undoing the Higgs rotation.
+
+| Angle | Saved $(a,B_0,B_2)$ | Predicted $(a,B_0,B_2)$ |
+|---|---|---|
+| 239.207° | (0.082811, 0.260384, −0.024492) | (0.082798, 0.260909, −0.024486) |
+| 245.764° | (0.054056, 0.262819, −0.016315) | (0.115127, 0.272134, −0.046668) |
+| 255.600° | (0.049089, 0.264087, −0.015117) | (0.140129, 0.280200, −0.061784) |
+| 268.650° | (0.043055, 0.265502, −0.013688) | (0.172652, 0.293290, −0.083322) |
+
+At 239.207° the root-mean-square spinor distance from the entrance projection is 0.000640 and the corresponding Higgs distance is 0.003610. The saved field contains angular variation that this family omits. The doublet norm differs by less than 0.00072 at the sampled rings through sixteen halvings. The higher-angle columns are the unrestricted differential continuation compared with the stored least-squares fields under a cutoff condition. Disagreement is expected and is not a numerical estimate for the optimum of the full equations.
+
+The next exterior test would retain the leading nonconstant angular modes and match gauge-invariant data across an annulus. A close three-number fit alone cannot justify gluing.
