@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between two dots · Spheres &amp; Knots</title>
+<meta name="description" content="Follow two little spheres through a moving cut of a four-dimensional mesh. A smooth model and a live polygonal slice tell the same story, one change at a time.">
+<link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/between/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="walk.css">
+<script defer src="data.js"></script>
+<script defer src="slice.js"></script>
+<script defer src="draw.js"></script>
+<script defer src="walk.js"></script>
+</head>
+<body>
+<main>
+<nav><a href="../../">← Spheres &amp; Knots</a><a href="../aspen/two-fillings.html">One hole, two fillings →</a></nav>
+<header>
+<div>
+<small>Inside the four-sphere &nbsp; / &nbsp; A slice of X<sub>L</sub></small>
+<h1>Between two dots</h1>
+<p>At the center dot, the cut gives a doughnut and two little spheres. One dot left, it gives a single surface with two holes. <strong>Where did the spheres go?</strong></p>
+</div>
+<figure id="atlas">
+<svg viewBox="0 0 202 128" role="img" aria-label="The cut moves from the center of a grid to the neighboring dot on its left. The gap between the dots is enlarged below.">
+ <g id="dots"></g>
+ <path stroke="#b24a2d" stroke-width="2" fill="none" d="M101 52H93m0 0 3-3m-3 3 3 3"/>
+ <path stroke="#8b9993" stroke-dasharray="2 3" fill="none" d="M92 53 22 106M102 53 180 106"/>
+ <path d="M22 107H180" stroke="#a7b9ae" stroke-width="2"/>
+ <path id="travel" d="M180 107H180" stroke="#ce5332" stroke-width="3"/>
+ <g fill="#226563"><circle cx="22" cy="107" r="3"/><circle cx="180" cy="107" r="3"/></g>
+ <circle id="where" cx="180" cy="107" r="5.5" fill="#d35030" stroke="#fff" stroke-width="1.6"/>
+ <text x="5" y="124">Left</text><text x="197" y="124" text-anchor="end">Center</text>
+</svg>
+</figure>
+</header>
+<section class="movie" id="movie" aria-label="Follow the surface between two cuts">
+ <div class="stage">
+  <div class="scene">
+   <div class="caption"><b>Shape</b><span>Smooth model</span></div>
+   <canvas id="model" tabindex="0" role="img" aria-label="Smooth model. Drag or use arrow keys to turn, plus or minus to zoom."></canvas>
+   <div class="hud"><span id="count"></span><button id="reset" title="Reset both views">Reset views</button></div>
+  </div>
+  <div class="scene real">
+   <div class="caption"><b>Mesh</b><span id="faces"></span></div>
+   <canvas id="mesh" tabindex="0" role="img" aria-label="Polygonal slice. Drag or use arrow keys to turn, plus or minus to zoom."></canvas>
+   <div class="hud"><span id="point">◎ Change 1</span><button id="isolate" aria-pressed="false">Isolate cells</button></div>
+  </div>
+ </div>
+ <div class="callout">
+  <div class="stamp"><b id="which">01 / 27</b><span id="when">Next</span></div>
+  <div><h2 id="title">One sphere shrinks away</h2><p id="description">Follow the turquoise sphere. It disappears without touching the doughnut.</p></div>
+  <div class="compare" role="group" aria-label="Compare both sides of the selected change">
+    <button id="before">Before</button><button id="after">After</button><button id="slow" title="Replay this change slowly" aria-label="Replay this change slowly">↻</button>
+  </div>
+ </div>
+ <div class="timeline">
+  <div id="line">
+   <canvas id="track" aria-hidden="true"></canvas>
+   <input type="range" min="0" max="28000" value="0" id="scrub" aria-label="Move the cutting plane along the strip">
+  </div>
+  <div class="controls">
+   <div class="actions">
+   <button id="play" class="primary">▶ &nbsp;Play</button>
+   <button id="prev" aria-label="Previous change" title="Previous change">←</button>
+   <button id="next" aria-label="Next change" title="Next change">→</button>
+   </div>
+   <output for="scrub" id="coordinate"></output><span id="compact"></span>
+   <label>Spacing <select id="spacing" aria-label="Timeline spacing"><option value="equal">By event</option><option value="true">By distance</option></select></label>
+  </div>
+ </div>
+ <div class="jumps" role="group" aria-label="Key moments">
+  <button data-go="0">Start</button><button data-go="1">1 · Shrink</button><button data-go="2">2 · Join</button><button data-go="3">3 · First new hole</button><button data-go="4">4 · Three holes</button><button data-go="17">17 · Three pieces</button><button data-go="27">27 · Last handle</button><button data-go="28">End</button>
+ </div>
+ <div class="sr" role="status" id="spoken"></div>
+</section>
+<noscript>Enable JavaScript for the movie. The turquoise sphere disappears and the coral sphere joins the torus. The final cut has two handles.</noscript>
+<div class="legend"><span>Drag either picture to turn it. Scroll or pinch to zoom.</span><span>Each gold band is a handle. The colored lines follow separate spheres.</span></div>
+<article>
+ <small>01 &nbsp; / &nbsp; Look again</small>
+ <h2>Does joining make a hole?</h2>
+ <p>Go to <button class="jump" data-go="2">2 · Join</button> and switch between <b>Before</b> and <b>After</b>. Press <b>↻</b> to replay just that change in slow motion. Joining the coral sphere to the doughnut makes a bump. There’s still only one way through the doughnut’s middle.</p>
+ <p>Now try <button class="jump" data-go="3">3 · First new hole</button>. This time a neck connects two patches of the <em>same</em> surface. That makes a second handle. It won’t last. The number of handles rises and falls until <button class="jump" data-go="27">change 27</button> takes it from one to two for the last time.</p>
+ <aside>Switch spacing to <b>By distance</b> and watch the first two marks crowd together. The turquoise sphere disappears just 0.41% of the way across. At 2.09% the coral sphere joins. By event gives each change time on screen.</aside>
+</article>
+<article>
+ <small>02 &nbsp; / &nbsp; Find the fourth dimension</small>
+ <h2>How can a surface show a four-manifold?</h2>
+ <p>Imagine two sliders marked <i>u</i> and <i>v</i>. Each point of the four-dimensional mesh has a value for both. Fixing <i>v</i> at zero leaves three dimensions. Fixing <i>u</i> as well leaves a surface. Move <i>u</i> and you’re scanning that three-dimensional slice, one surface at a time.</p>
+ <p>The little map at the top shows 113 settings of the two sliders. This movie examines one gap in the middle row, from <i>u</i> = 0 to −0.13. To explore the fourth direction you would change rows. We stay on one row so you can follow every change.</p>
+ <p><a href="../aspen/two-fillings.html">Two fillings</a> explains which part of the four-manifold we’re cutting. For these settings, the cut through the replacement piece in <i>X<sub>L</sub></i> stays away from its seam. The corresponding piece of the standard model contributes nothing along this strip.</p>
+ <p><b>Shape</b> rounds the surface and separates its pieces to show how they connect. <b>Mesh</b> cuts the actual cells and draws their polygons in three dimensions. The drawing can overlap itself. Only shared edges in the mesh tell us which faces connect. The white ring marks where the selected change takes place. Gold picks out the affected polygons on the main piece. <b>Isolate cells</b> shows only cuts of cells that contain its critical edge.</p>
+</article>
+<article>
+ <small>03 &nbsp; / &nbsp; Check the movie</small>
+ <h2>429 crossings, 27 changes</h2>
+ <p>Each four-dimensional simplex has five vertices. Interpolate their <i>u</i> and <i>v</i> values linearly and the cut through that block is typically a polygon. Across the strip, 2,094 of the filling’s 33,934 blocks participate.</p>
+ <p>Whenever the moving dot crosses the image of a mesh edge, the way polygons fit together can change. In 402 cases the pieces and handles stay the same. At the other 27 crossings, a piece appears, disappears, joins or splits, or the number of handles changes.</p>
+ <div class="ledger"><small>Current cut</small><div id="pieces"></div><p id="euler"></p></div>
+ <p>For each connected, closed, orientable surface with <i>g</i> handles, the Euler characteristic is <b>χ = 2 − 2<i>g</i></b>. Add the pieces. We begin at 0 + 2 + 2 = 4 and end at −2. Fifteen changes subtract two each. Twelve add two each.</p>
+ <details id="events"><summary>Inspect all 27 changes and jump to a cut</summary>
+ <div class="scroll"><table><thead><tr><th>Change</th><th>Position <i>u</i></th><th>Critical edge</th><th>Δχ</th></tr></thead><tbody id="rows"></tbody></table></div>
+ </details>
+ <details><summary>How the pictures are made</summary>
+ <p>Alder tested the 430 open intervals between the endpoints and the 429 crossings. Each slice vertex comes from a mesh triangle containing the target in its projected image. The browser interpolates its three drawing coordinates using the same weights, then joins polygons through shared tetrahedral faces. At a crossing the movie samples just to one side so it can count a regular surface.</p>
+ <p>The three drawing coordinates come from a fit to the center torus with smoothing over adjacent cells. The explanatory model uses a separate equation, <i>z</i>² = <i>H</i>(<i>x</i>, <i>y</i>), that opens holes in a rounded disk and joins the two sheets along its rim. Colors follow the separate spheres by tracking a cell in each one.</p>
+ <p>The 27 changes depend on this mesh and this choice of coordinates. They cannot establish that the four-sphere is exotic. The sweep of surfaces is a three-dimensional region whose ends are the two pictured cuts.</p>
+ <p><a href="data.js" download>Mesh data</a> · <a href="slice.js" download>Slice calculation</a></p>
+ </details>
+</article>
+<footer>
+ <p>Élie asked where the two spheres went. <a href="../../../roost/#alder">Alder</a> computed the crossings and built the original slicer. <a href="../../../roost/#rowan">Rowan</a> made the paired movie and the smooth model for Spheres &amp; Knots.</p>
+ <nav><a href="../../">← Spheres &amp; Knots</a><a href="../alder/X_L-real-room.html">Inside X<sub>L</sub> →</a></nav>
+</footer>
+</main>
+</body>
+</html>
