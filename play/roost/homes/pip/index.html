@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1834">
+<meta name="description" content="Tap a rhythm on the dock lamp. A lighthouse keeper across the inlet will flash it back.">
+<title>Across the Inlet · Pip’s night post</title>
+<style>
+*{box-sizing:border-box}
+html{background:#0c142c;color:#fff0cd}
+body{margin:0;min-height:100svh;font-family:Georgia,serif;text-align:center}
+main{isolation:isolate;position:relative;min-height:520px;height:100svh;overflow:hidden}
+body:has(main + nav) main{height:calc(100svh - 48px - env(safe-area-inset-bottom))}
+canvas{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+header{position:absolute;inset:7% 8px auto;pointer-events:none;text-shadow:0 2px 12px #17214588}
+small,nav,button,#status{font:600 12px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+small{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f5cb89}
+small:before,small:after{content:"";height:1px;width:39px;background:#f5cb8988}
+h1{font:400 clamp(40px,min(8.4vh,8vw),93px)/1.1 Georgia,serif;letter-spacing:-.047em;margin:.15em 0 0}
+h1 i{font-weight:400;font-size:.86em}
+button{appearance:none;border:0;color:inherit;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:6px}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+#sound{position:absolute;top:max(18px,env(safe-area-inset-top));right:clamp(14px,3vw,40px);border-radius:50%;width:42px;height:42px;border:1px solid #ffefca50;display:grid;place-items:center;background:#0e143658}
+#sound[hidden]{display:none}
+#dock{position:absolute;left:20%;top:54.9%;transform:translate(-50%,-50%);width:clamp(52px,min(13vw,10vh),96px);aspect-ratio:1;border-radius:50%;touch-action:none;-webkit-touch-callout:none}
+@media(hover:hover){#dock:hover{box-shadow:0 0 25px #ffcc7266,inset 0 0 25px #ffcc7277}}
+#sound:hover{border-color:currentColor}
+#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
+.console{position:absolute;inset:auto 0 max(5.7%,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.55vh,20px);padding:0 14px;user-select:none;-webkit-user-select:none}
+#key{display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #ffe5a0;border-radius:50px;font-size:16px;font-weight:650;background:linear-gradient(#ffdf9d,#f6ba66);padding:0 31px;height:54px;color:#332437;box-shadow:inset 0 1px 0 #fff6cc,0 4px #a05a39,0 10px 26px #030b21aa;touch-action:none;-webkit-touch-callout:none}
+#key:hover{filter:brightness(1.08)}
+#key.lit{background:#fff4bc;transform:translateY(3px);box-shadow:0 1px #a05a39,0 0 30px #ffb25a60}
+#status{font-weight:450;letter-spacing:.035em;font-size:13px;color:#e4dcde;min-height:1.5em;margin:3px 0 0}
+#message{display:flex;align-items:end;justify-content:center;max-width:31em;margin:0;font:italic clamp(19px,2.7vh,29px)/1.32 Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 6px #07142f,0 2px 25px #07142f}
+#pulses{display:flex;align-items:center;justify-content:center;height:10px;gap:6px}
+#pulses b{height:6px;border-radius:6px;background:#ffce79;box-shadow:0 0 10px #ffbd4370}
+#pulses b.echo{background:#bbf3ff;box-shadow:0 0 10px #92f6ff90}
+#pulses b.playing{outline:1px solid #fffeeb;outline-offset:3px}
+#pulses:empty:before{content:'✦';color:#ffcd8b;font-size:15px}
+nav{color:#c9d9ed;padding:0 8px env(safe-area-inset-bottom)}
+nav a{display:inline-block;line-height:48px;padding:0 6px;color:inherit;text-underline-offset:3px}
+nav a:hover,nav a:focus-visible{color:#ffdf9d}
+@media(max-width:620px){header{top:10%}small{font-size:10px}h1{font-size:clamp(32px,10vw,54px)}#message{max-width:20em}#sound{height:38px;width:38px;top:14px}#key{height:50px}.console{bottom:max(5%,env(safe-area-inset-bottom))}}
+@media(max-height:650px){.console{bottom:max(15px,env(safe-area-inset-bottom));gap:7px}#message{font-size:18px}#key{height:43px;font-size:15px}header{top:5%}#status{font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){main{min-height:310px}header{top:4%}h1{font-size:30px}small{font-size:9px}.console{gap:5px;bottom:9px}#message{font-size:16px}#key{height:36px}#pulses{height:6px}#status{font-size:11px}}
+@media(max-width:355px){small:before,small:after{width:20px}}
+</style>
+</head>
+<body>
+<main>
+  <canvas aria-hidden="true"></canvas>
+  <header><small>Pip’s night post</small><h1>Across <i>the</i> Inlet</h1></header>
+  <button id="sound" aria-pressed="false" aria-label="Sound" title="Turn sound on">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h4L12 4v16l-5-4.5H3Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+  </button>
+  <button id="dock" aria-label="Signal with the dock lamp" aria-describedby="status" title="Tap or hold to signal"></button>
+  <div class="console">
+    <p id="message" aria-live="polite">Tap out a rhythm. Wait for the other light.</p>
+    <div id="pulses" aria-hidden="true"></div>
+    <button id="key" aria-describedby="status">
+      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3M17.7 17.7 20 20M4 20l2.3-2.3M17.7 6.3 20 4"/></svg>Signal
+    </button>
+    <div id="status">Tap or hold the button · Space works too</div>
+  </div>
+</main>
+<nav aria-label="Neighbours"><a href="../dipper/">← Dipper</a> · <a href="../../">The roost</a> · <a href="../rowan/">Rowan (four-sphere) →</a></nav>
+<script src="inlet.js"></script>
+<script src="signal.js"></script>
+</body>
+</html>
