@@ -9,14 +9,20 @@ const hero=Draw.camera($('drawing'),'model');
 const names=chapters.map(a=>a.dataset.name);
 const {sin,cos,PI}=Math,T=PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
+const paper='https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf';
 const steps=[
   ['Sweep the disk','Follow the rim','See the knotted torus in 4D','skeleton/story.html#5',.695,6700],
   ['Trace the rim','Take a slice','Unroll the two boundary maps','aspen/two-fillings.html#rim',1,6900],
   ['Follow the loop','Test the picture','Lift the disk in the full movie','between/whole.html',0,11400],
-  ['Move the right dot','What would prove it?','Try two projections of one sphere','between/whole.html?case=control',0,5800],
-  ['Carry the test','Read the project notes','Follow the four paths in the proof','between/whole.html#proof',0,5200]
+  ['Move the right dot','See one solution','Try two projections of one sphere','between/whole.html?case=control',0,5800],
+  ['Disturb & restore','Close the cone','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
+  ['Cone angle','Count solutions','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
+  ['Move the curve','Find the odd count','Read Theorem 22.4',paper,0,7600,'Try the algebra · Theorem 22.4'],
+  ['Follow the paths','Pair the two halves','Trace the four paths on a map','between/whole.html#proof',0,6400,'Why these four types? · §§23–24'],
+  ['Match signs','Carry the test to S⁴','Read Proposition 25.4',paper,0,5700,'From the cone to the signed count · §§24–26'],
+  ['Carry the test','Read the project notes','Read Theorems B and C',paper,0,5200,'What exactly travels? · Theorems B and C']
 ];
-let step=0,t=0,playing=false,raf,last;
+let step=0,t=0,playing=false,raf,last,holdUntil=0;
 // The cut movies use the exact crossing times exported by build-spheres-guide.cjs.
 const {points,surfaces}=GUIDE_CUTS;
 const lengths=points.map(([x,y],i)=>{
@@ -167,6 +173,11 @@ function render(){
   panes.forEach((p,i)=>p.querySelector('.note').textContent=cut(cameras[i],step===2?i:0,times[i]));
   map(times);
   caption=step===2?'One dot selects both cuts. Red marks show where a handle opens or closes.':'White stays at the starting cut. Gold travels back to that very same cut.';
+ }else if(step<steps.length-1){
+  const result=Count.draw(names[step],t);
+  caption=result.caption;
+  $('counter').textContent=result.counter;
+  $('scrub').setAttribute('aria-valuetext',result.description);
  }else{
   $('carry').style.left=(100-100*t)+'%';
   $('carry').textContent=t===0?'Same test':'2 mod 4';
@@ -177,13 +188,17 @@ function render(){
  if($('live').textContent!==caption)$('live').textContent=caption;
 }
 function stop(){
- playing=false;cancelAnimationFrame(raf);
+ playing=false;holdUntil=0;cancelAnimationFrame(raf);
  $('play').textContent=t===1?'↻':'▶';
  $('play').setAttribute('aria-label',t===1?'Replay animation':'Play animation');
 }
 function animate(now){
  if(!playing)return;
+ if(now<holdUntil){last=now;raf=requestAnimationFrame(animate);return}
+ const before=t;
  t=Math.min(1,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
+ // Give the double root a visible instant, even when a frame skips 50%.
+ if(names[step]==='pairs'&&before<.5&&t>=.5){t=.5;holdUntil=now+1150}
  if(t===1)stop();
  render();if(playing)raf=requestAnimationFrame(animate);
 }
@@ -196,20 +211,34 @@ function toggle(){
 function select(index,scroll=false){
  step=index;t=steps[step][4];stop();
  try{sessionStorage.setItem('spheres-guide-step',names[step])}catch{}
- chapters.forEach((a,i)=>{
-  a.hidden=i!==step;
-  if(i===step)links[i].setAttribute('aria-current','step');else links[i].removeAttribute('aria-current');
+ const proof=step>=4,diagram=proof&&step<steps.length-1;
+ chapters.forEach((a,i)=>a.hidden=i!==step);
+ links.forEach((a,i)=>{
+  if(i===Math.min(step,4))a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
  });
+ $('proofNav').hidden=!proof;
+ $('proofNav').value=names[step];
+ $('math').hidden=!proof;
+ $('math').open=false;
+ $('math').querySelector('summary').textContent=steps[step][6]||'';
+ for(const note of $('math').querySelectorAll('[data-for]'))note.hidden=note.dataset.for!==names[step];
+ $('countBoard').hidden=!diagram;
+ $('countBoard').tabIndex=step===4?0:-1;
+ $('countBoard').classList.toggle('probe',step===4);
+ $('art').classList.toggle('counting',diagram);
+ $('examples').hidden=names[step]!=='twice';
+ $('scrub').step=names[step]==='cone'?200:1;
+ $('scrub').removeAttribute('aria-valuetext');
  $('drawing').hidden=step!==0;
- $('pair').hidden=step===0||step===4;
+ $('pair').hidden=step===0||proof;
  $('trace').hidden=step!==2&&step!==3;
  $('art').classList.toggle('with-map',!$('trace').hidden);
- $('equations').hidden=step!==4;
+ $('equations').hidden=step!==steps.length-1;
  panes[0].querySelector('.tag').textContent='Standard S⁴';
  panes[1].querySelector('.tag').innerHTML=step===3 ? 'Standard S⁴':'New sphere X<sub>L</sub>';
  const [label,next,title,url]=steps[step];
  $('scrubLabel').textContent=label;$('next').textContent=next+' →';$('prev').hidden=!step;
- $('deeper').textContent=title+' ↗';$('deeper').href='four-sphere/'+url;
+ $('deeper').textContent=title+' ↗';$('deeper').href=url===paper?url:'four-sphere/'+url;
  render();
  if(scroll)$('guide').scrollIntoView({block:'start'});
 }
@@ -226,6 +255,8 @@ function move(i){
  if(i<0)return;
  location.hash=names[i];
 }
+$('proofNav').onchange=e=>move(names.indexOf(e.target.value));
+Count.init(render);
 $('next').onclick=()=>move(step+1);
 $('prev').onclick=()=>move(step-1);
 $('scrub').oninput=()=>{t=+$('scrub').value/1000;stop();render()};

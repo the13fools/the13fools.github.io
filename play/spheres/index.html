@@ -8,10 +8,12 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=1">
+<link rel="stylesheet" href="guide.css?v=2">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
-<script defer src="guide.js?v=1"></script>
+<script defer src="guide-fields.js?v=1"></script>
+<script defer src="count.js?v=1"></script>
+<script defer src="guide.js?v=2"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -41,6 +43,12 @@
 <div class="half"><div class="tag"></div><canvas></canvas><div class="note"></div></div>
 </div>
 <canvas id="trace" hidden aria-hidden="true"></canvas>
+<canvas id="countBoard" role="img" hidden aria-describedby="live"></canvas>
+<div id="examples" role="group" aria-label="Try another odd signed sum" hidden>
+<button type="button" aria-pressed="true" data-sum="1">+1</button>
+<button type="button" aria-pressed="false" data-sum="3">+3</button>
+<button type="button" aria-pressed="false" data-sum="-3">−3</button>
+</div>
 <div id="equations" hidden>
 <div class="proof-title">Suppose a smooth match exists</div>
 <div class="proof-sides">
@@ -60,6 +68,14 @@
 <figcaption id="live"></figcaption>
 </figure>
 <div class="text">
+<select id="proofNav" aria-label="Jump within the proof" hidden>
+<option value="proof">Proof 1/6 · One solution</option>
+<option value="cone">Proof 2/6 · The cone</option>
+<option value="pairs">Proof 3/6 · Pairs</option>
+<option value="odd">Proof 4/6 · The odd count</option>
+<option value="twice">Proof 5/6 · The factor of two</option>
+<option value="match">Proof 6/6 · The contradiction</option>
+</select>
 <div id="stepText" aria-live="polite">
 <article data-name="disk">
 <small>01 / 05 &nbsp; · &nbsp; Start in three dimensions</small>
@@ -87,14 +103,43 @@
 <h2>Could the view fool us?</h2>
 <p>Here’s the same opening contrast. This time <b>both pictures come from ordinary S⁴</b>. We chose two different dots on the very same map.</p>
 <p>Keep the left dot still. Move the right one around to meet it. By the end both cuts agree.</p>
-<p>A different number of handles tells us about a cut. It can’t establish that two whole spaces differ smoothly.</p>
+<p>The handle count depends on the cut. We need a test of the whole space, one that would travel with any smooth match.</p>
 </article>
 <article data-name="proof" hidden>
-<small>05 / 05 &nbsp; · &nbsp; The argument</small>
+<h2>What does one solution look like?</h2>
+<p>Alpöge and Claude use differential equations. They ask how many ways we can assign values at <em>every</em> point of the space so that neighboring values fit together as the equations require.</p>
+<p>Here’s an exact solution in a simpler model near the torus. The arrows encode two components of a <em>connection</em>, which compares nearby frames. The dots show the size of a second field, a <em>spinor</em>.</p>
+<p><b>The whole field counts once.</b> Press play to change the spinor in one patch. Even one failed check disqualifies the whole field.</p>
+</article>
+<article data-name="cone" hidden>
+<h2>Follow the field to a sharper cone</h2>
+<p>In the flat drawing, opposite points represent the same place. Take half the plane and join its two straight edges. You get a cone with 180° around its tip. That’s where we know the exact solution.</p>
+<p>The surgery model identifies thirds of a turn, giving <b>120°</b>. Play to close the cone. In these numerical approximations the spinor shrinks near the tip and stays almost unchanged far away.</p>
+<p>We’ve followed one field. How could we know whether we’ve missed others?</p>
+</article>
+<article data-name="pairs" hidden>
+<h2>How can one become three?</h2>
+<p>Try a simpler equation. Each place the curve crosses the horizontal line is one solution. Play until the dip just touches the line. Push a little farther and <b>two new solutions</b> appear together.</p>
+<p>One became three. Both are odd. Run it backwards and the pair disappears.</p>
+<p>Now picture each dot standing for an entire field. For the paths used in the paper, a theorem guarantees that the two ends agree on <em>odd or even</em>. That’s called parity.</p>
+</article>
+<article data-name="odd" hidden>
+<h2>Where does the odd one come from?</h2>
+<p>Group fields by how they twist on a trip around the cone tip. Reflection pairs most types. The two counts in each pair have the same parity, so their sum is even.</p>
+<p>Four types are their own mirror images. Each has two twists, with two choices apiece. At 180°, any red half-turn is forbidden by the equations. The only remaining case has <b>just the solution we drew</b>, up to changes of frame.</p>
+<p>Follow the four paths to 120°. One odd contribution plus any number of even ones is still odd.</p>
+</article>
+<article data-name="twice" hidden>
+<h2>Why double it?</h2>
+<p>The paper splits the solutions on the whole space into two classes. Its gluing argument connects the odd count on the cone to <b>one class</b>. Each regular solution contributes +1 or −1. An odd number of these signs still gives an odd sum.</p>
+<p>Now a different symmetry, <em>conjugation</em>, exchanges the two halves. It preserves orientation, so each partner has the <b>same sign</b>.</p>
+<p>Add the halves. Twice an odd number always leaves remainder two on division by four. Even reversing the overall sign gives <b>2&nbsp;mod&nbsp;4</b>.</p>
+</article>
+<article data-name="match" hidden>
 <h2>A test that travels</h2>
-<p>Alpöge and Claude count solutions to differential equations on the whole space, with signs. On standard S⁴ every defined count meeting its conditions is zero. On X<sub>L</sub> the authors find one that’s twice an odd number.</p>
-<p>Imagine a smooth match with a smooth inverse. It would carry that test, its conditions and its count over to S⁴. Continuity alone gives no way to transport the derivatives in the equations.</p>
-<p><b>The count would have to be both zero and nonzero.</b> That’s why no such match can exist.</p>
+<p>Now we have a test on X<sub>L</sub> with a nonzero signed count. The other half of the argument is a theorem about ordinary S⁴. Every count satisfying the paper’s conditions there is zero.</p>
+<p>Imagine a smooth match with a smooth inverse. It would carry the equations, their conditions and their count over to S⁴. Continuity alone gives no way to transport the derivatives.</p>
+<p><b>The count would have to be both zero and nonzero.</b> That’s why no such smooth match can exist.</p>
 </article>
 </div>
 <div class="turn">
@@ -104,13 +149,46 @@
 <a id="deeper" href="four-sphere/skeleton/story.html">Explore the full construction ↗</a>
 </div>
 </div>
+<details id="math" hidden>
+<summary></summary>
+<div data-for="proof" hidden>
+<p>These are equations of Seiberg–Witten type. They relate the curvature of the connection to a quadratic expression in the spinor and constrain how the spinor varies from point to point. Use coordinates <i>x, y</i> on the double cover of the cone. In the frame of §22.1, the base connection vanishes. Its other two components are <i>f ξ₀</i> and <i>g ξ₀</i>, where <i>f = ½ tanh x</i> and <i>g = ½ tanh y</i>. We use these coefficients as the two coordinates of an arrow. The spinor Φ₀ has constant length √3. Different allowed local frame choices (gauge transformations) describe the same solution.</p>
+<p>Keep the connection fixed and replace Φ₀ by λΦ₀. One component of equation (V2), in units where the original right side is 1, reads</p>
+<p class="formula">∂<sub>x</sub> f + f tanh x + ∂<sub>y</sub> g + g tanh y = λ².</p>
+<p>Each pair of terms on the left adds to ½ because sech² x + tanh² x = 1. Play sets λ = 1 − a exp(−x² − y²), with <i>a</i> rising from 0 to 0.7 and back. The right side changes quadratically. Removing the disturbance restores the exact solution of all three equations (V1)–(V3). This animation checks a single component of one equation.</p>
+</div>
+<div data-for="cone" hidden>
+<p>The surgery region has two directions along the torus and two transverse to it. The paper collapses the torus directions in a long tube around the core. In the local model we keep track of the torus directions through the connection components and draw the remaining two on a cone. The angle here is the length around the tip divided by distance from it. The paper’s path of type 00 varies both this angle and the twisting around the tip.</p>
+<p>These are six saved approximations from Larch’s D12f run on a 139 × 18 grid. Color shows |Φ| on the inner cone (coordinate radius <i>r</i> ≤ ½). The graph averages all 18 directions on each ring. The logarithmic axis spreads out the region closest to the tip. The dashed line marks the exact starting length √3. The grid runs from exp(−12) to 3.5, so even the first sample is a short distance from the tip.</p>
+<p id="gridReading"></p>
+</div>
+<div data-for="pairs" hidden>
+<p class="formula">F(x, s) = (x + 1)((x − 1)² − s) = 0</p>
+<p>There’s always a root at −1. For positive <i>s</i> two more appear at 1 ± √s. At <i>s = 0</i> the touching root is double. This is a singular instant, so we compare regular values on either side.</p>
+<p>For the field equations, a solution could in principle escape to infinity. The paper needs compactness to rule out that kind of loss. Theorem 22.4 defines parity using regular solutions after small perturbations and proves it agrees at the ends of a good path. The cubic illustrates the mechanism.</p>
+</div>
+<div data-for="odd" hidden>
+<p>For the four types fixed by reflection, two rotations record what happens on a loop about the tip. At 120°, each normalized SU(2) entry is a cube root of −1. Up to conjugacy it has two possibilities. Three 60° turns make 180°, and three 180° turns make 540°, equivalent to 180°. Two choices in each slot give four rows.</p>
+<p>The dials trace exp(π(<i>y</i>ᵢ − ½)<i>j</i>) along the paths in Lemma 23.6. Each red entry stays at <i>y</i>ᵢ = −½. At the 180° cone end Proposition 23.10 excludes such entries. Only 00 has both coordinates zero.</p>
+<p>Why just one solution there? An energy identity forces the spinor to be parallel. Its behavior far away lets us choose a frame making it equal to Φ₀ throughout. Then the equations also fix the connection. So all solutions at that end are changes of frame of the same field. Proposition 23.10 also proves it is regular.</p>
+<p>Theorem 23.5 transports the resulting parities. Proposition 24.10 ensures the types that actually occur are closed under reflection and include 00. It doesn’t matter which of the other three occur. At 120° we know parity, and the exact sizes of the lists could have changed.</p>
+</div>
+<div data-for="twice" hidden>
+<p>The two halves are regions of the space of possible fields in the paper’s pinned problem. The distinction comes from a sign picked up along a particular path outside the surgery tube. Conjugating a line bundle switches this sign. This label is separate from the orientation sign used for counting, which conjugation preserves (Proposition 24.4). To pass from the cone to the whole space, the authors show that every relevant solution in one half lies near one of the model fields that fits the exterior. Near each of those fields they can deform the equations to a problem with exactly one regular solution. Compactness keeps solutions from escaping during the deformation (§§24–26). Each isolated regular contribution has sign +1 or −1 according to the orientation of the linearized problem.</p>
+<p>In Proposition 25.4 the signed degree on one half is called <i>k</i><sub>+</sub>. Conjugation takes it to an equal degree on the other half. With the overall orientation choice, the full degree is ±2<i>k</i><sub>+</sub>. Writing any odd integer as 2<i>m</i> + 1 gives 2(2<i>m</i> + 1) = 4<i>m</i> + 2. The animation uses example signs. The proof only needs this remainder.</p>
+</div>
+<div data-for="match" hidden>
+<p>The invariant here is the degree of a family of equations with extra data and hypotheses. Theorem B gives vanishing for every qualifying family on standard S⁴. Theorem C gives a qualifying family with nonzero degree on the constructed sphere. One such family is enough to rule out a diffeomorphism.</p>
+</div>
+<a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">An Exotic 4-Sphere · Read the paper ↗</a>
+</details>
 </section>
 <noscript>Enable JavaScript to play the guide, or <a href="four-sphere/aspen/two-fillings.html">read the illustrated construction</a>.</noscript>
 <section id="known">
 <div><small>Project notes</small><h2>Where we are</h2></div>
 <div>
 <p><b>What we’ve built.</b> This guide follows the Alpöge–Claude construction. We can now <a href="four-sphere/between/whole.html">slice both complete mesh models</a>, keep the exterior fixed and trace a loop through both views. The slice movies here use the computed moments when handles change. We redraw the surfaces so the handles are easier to see.</p>
-<p><b>What’s still open here.</b> Can we see a trace of the smooth obstruction directly in those meshes? Our slice experiments haven’t found one. The final step explains the paper’s argument. We haven’t computed its signed count on the meshes.</p>
+<p><b>What’s still open here.</b> Can we see a trace of the smooth obstruction directly in those meshes? Our slice experiments haven’t found one. The final step shows an exact local solution, numerical fields near the torus and the paper’s counting argument. We haven’t computed its signed count on the meshes.</p>
 <details>
 <summary>How do the two papers fit together?</summary>
 <p>We set out to understand two constructions of exotic four-spheres. The guide follows <a href="https://github.com/manolesc/ExoticFourSphere">X<sub>L</sub></a>. We call <a href="https://github.com/openai/math">OpenAI’s example</a> E. Both are compared with ordinary S⁴. That leaves a separate question of whether they are smoothly equivalent to each other.</p>
