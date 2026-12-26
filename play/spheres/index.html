@@ -8,12 +8,13 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=2">
+<link rel="stylesheet" href="guide.css?v=3">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
 <script defer src="count.js?v=1"></script>
-<script defer src="guide.js?v=2"></script>
+<script defer src="collapse.js?v=1"></script>
+<script defer src="guide.js?v=3"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -44,6 +45,21 @@
 </div>
 <canvas id="trace" hidden aria-hidden="true"></canvas>
 <canvas id="countBoard" role="img" hidden aria-describedby="live"></canvas>
+<div id="tube" hidden>
+<div class="fillings" role="group" aria-label="Compare the two filling rules">
+<button type="button" data-turns="3" aria-pressed="true">Three crossings</button>
+<button type="button" data-turns="1" aria-pressed="false">One crossing</button>
+</div>
+<canvas id="tubeBoard" role="img" aria-describedby="live"></canvas>
+<canvas id="tubeTorus" aria-hidden="true"></canvas>
+<canvas id="wrappedSector" aria-hidden="true"></canvas>
+<div class="stops" role="group" aria-label="Jump to a moment in the collapse">
+<button type="button" data-time="250">1. Rim</button>
+<button type="button" data-time="540">2. Turn</button>
+<button type="button" data-time="680">3. Shrink</button>
+<button type="button" data-time="1000">4. Join</button>
+</div>
+</div>
 <div id="examples" role="group" aria-label="Try another odd signed sum" hidden>
 <button type="button" aria-pressed="true" data-sum="1">+1</button>
 <button type="button" aria-pressed="false" data-sum="3">+3</button>
@@ -69,12 +85,13 @@
 </figure>
 <div class="text">
 <select id="proofNav" aria-label="Jump within the proof" hidden>
-<option value="proof">Proof 1/6 · One solution</option>
-<option value="cone">Proof 2/6 · The cone</option>
-<option value="pairs">Proof 3/6 · Pairs</option>
-<option value="odd">Proof 4/6 · The odd count</option>
-<option value="twice">Proof 5/6 · The factor of two</option>
-<option value="match">Proof 6/6 · The contradiction</option>
+<option value="proof">Proof 1/7 · One solution</option>
+<option value="collapse">Proof 2/7 · Why 120°?</option>
+<option value="cone">Proof 3/7 · The field on the cone</option>
+<option value="pairs">Proof 4/7 · Pairs</option>
+<option value="odd">Proof 5/7 · The odd count</option>
+<option value="twice">Proof 6/7 · The factor of two</option>
+<option value="match">Proof 7/7 · The contradiction</option>
 </select>
 <div id="stepText" aria-live="polite">
 <article data-name="disk">
@@ -89,7 +106,7 @@
 <h2>Where does the rim go?</h2>
 <p>The piece surrounds a particular knotted torus. To put it back, we have to say where the edge of each disk goes on the wall of the hole.</p>
 <p>The wall has three directions. Hold one fixed to get these two maps. Trace the gold rim. On the left it crosses the red seam once. On the right it crosses three times and winds once around the long way.</p>
-<p>The first choice restores ordinary S⁴. Call the new sphere <b>X<sub>L</sub></b>.</p>
+<p>The first choice restores ordinary S⁴. Call the new sphere <b>X<sub>L</sub></b>. Keep that three in mind. It explains <a href="#collapse">why a 120° cone appears in the proof</a>.</p>
 </article>
 <article data-name="slices" hidden>
 <small>03 / 05 &nbsp; · &nbsp; The experiment</small>
@@ -111,10 +128,26 @@
 <p>Here’s an exact solution in a simpler model near the torus. The arrows encode two components of a <em>connection</em>, which compares nearby frames. The dots show the size of a second field, a <em>spinor</em>.</p>
 <p><b>The whole field counts once.</b> Press play to change the spinor in one patch. Even one failed check disqualifies the whole field.</p>
 </article>
+<article data-name="collapse" hidden>
+<div id="threeTurns">
+<h2>Why 120°?</h2>
+<p>Watch the same gold rim on the wall and on its disk. It makes <b>three short turns</b> on the wall for every <b>one turn</b> around the disk. So from A to B the old angle advances 360° and the disk angle advances 120°.</p>
+<p>The torus in <a href="#rim">Step 2</a> was a map of the wall. The <em>core torus</em> is made of the disk centers. The gluing ties one trip around its gold loop to that turn from A to B.</p>
+<p>Shrink both loops. The dashed path from a copy of A down to B shrinks to zero. The same happens from B to C. In the limit, the three sectors represent the same points.</p>
+<p>Join the edges of one sector. There are <b>360° ÷ 3 = 120°</b> around the tip. The cone appears in this two-dimensional limit. The four-manifold itself stays smooth.</p>
+</div>
+<div id="oneTurn" hidden>
+<h2>What if we shrink without a twist?</h2>
+<p>Try the other rim from <a href="#rim">Step 2</a>. One trip around the disk makes just one short turn on the wall. There’s a single crossing at A.</p>
+<p>In this comparison the two loops on the core torus return the disk unchanged. Every marked point sits directly above its own copy.</p>
+<p>Shrink the loops. No two different points of the disk have to come together. All <b>360°</b> remain.</p>
+<p>Switch back to three crossings at the same moment to see what the twist changes.</p>
+</div>
+</article>
 <article data-name="cone" hidden>
 <h2>Follow the field to a sharper cone</h2>
-<p>In the flat drawing, opposite points represent the same place. Take half the plane and join its two straight edges. You get a cone with 180° around its tip. That’s where we know the exact solution.</p>
-<p>The surgery model identifies thirds of a turn, giving <b>120°</b>. Play to close the cone. In these numerical approximations the spinor shrinks near the tip and stays almost unchanged far away.</p>
+<p>The collapse gave us a 120° cone. To count solutions the authors open that cone to <b>180°</b>, where they know an exact solution. The flat field we saw earlier shows that easier cone twice, with opposite points identified.</p>
+<p>Play the deformation backwards, from 180° to 120°. In these numerical approximations the spinor shrinks near the tip and stays almost unchanged far away.</p>
 <p>We’ve followed one field. How could we know whether we’ve missed others?</p>
 </article>
 <article data-name="pairs" hidden>
@@ -156,6 +189,15 @@
 <p>Keep the connection fixed and replace Φ₀ by λΦ₀. One component of equation (V2), in units where the original right side is 1, reads</p>
 <p class="formula">∂<sub>x</sub> f + f tanh x + ∂<sub>y</sub> g + g tanh y = λ².</p>
 <p>Each pair of terms on the left adds to ½ because sech² x + tanh² x = 1. Play sets λ = 1 − a exp(−x² − y²), with <i>a</i> rising from 0 to 0.7 and back. The right side changes quadratically. Removing the disturbance restores the exact solution of all three equations (V1)–(V3). This animation checks a single component of one equation.</p>
+</div>
+<div data-for="collapse" hidden>
+<p><b>Which torus shrinks?</b> The boundary of the filling is a three-torus. Step 2 fixes one direction and shows a two-dimensional map of that wall. The core is a different torus, formed by the centers of all the disks. Near it we have two directions along the core, <i>p</i> and <i>q</i>, and two across it, drawn as a disk with complex coordinate <i>u</i>.</p>
+<p><b>Why a third of a turn?</b> Write <i>z</i> for the short loop on the old wall and δ for the long one. The new disk rim winds along 3<i>z</i> − δ, running once backwards along the long direction as it completes three short turns. So if its angle is α, its old short angle is 3α, up to a choice of starting point. One full turn of that old angle advances α by 360°/3. The core angle is the old long angle plus α. It stays fixed along the new rim. On the old loop <i>z</i> the long angle stays fixed, so the core angle and α both advance by a third of a turn. In the paper’s coordinates the transverse relation is ζ² = <i>u</i>³. The three red rays are where ζ is real.</p>
+<p><b>What disappears?</b> Before identifying points, the tube is a disk times a plane. In one direction we identify by a translation. In the other we translate and rotate together, a screw motion.</p>
+<p class="formula">(<i>u</i>, p, q) ∼ (e<sup>2πi/3</sup><i>u</i>, p + ℓ₁, q) ∼ (e<sup>2πi/3</sup><i>u</i>, p + ℓ₁, q + ℓ₂)</p>
+<p>Near the core, A at the bottom of the stack is the same point as B on the next disk. The straight segment down to B on the first disk has length |ℓ₁|. That bounds the distance from A to B in the tube. The same argument works at every radius in the flat part of the model. The bound tends to zero even though the disk radius stays fixed. The green loop, of length |ℓ₂| at the core, also shrinks. With one crossing the disk returns without a twist and the same collapse leaves a full disk.</p>
+<p><b>Where is the singularity?</b> The authors smooth the metric at the core before collapsing. The four-manifold stays smooth for positive periods. The sharp point belongs to the two-dimensional limit. A small circle of radius <i>r</i> there has circumference 2π<i>r</i>/3. That ratio gives the angle around the tip, distinct from the opening seen in a side view.</p>
+<p>Opening the 120° cone to 180° is a separate deformation for the proof. That 180° case differs from the full 360° disk in the one-crossing comparison. The limiting fields can still change frame under the turn. That is why twists around the tip matter in <a href="#odd">the four cases</a>. See Figure 4, Definition 14.8, §16.1, Figure 19 and Theorem 24.6.</p>
 </div>
 <div data-for="cone" hidden>
 <p>The surgery region has two directions along the torus and two transverse to it. The paper collapses the torus directions in a long tube around the core. In the local model we keep track of the torus directions through the connection components and draw the remaining two on a cone. The angle here is the length around the tip divided by distance from it. The paper’s path of type 00 varies both this angle and the twisting around the tip.</p>

@@ -15,7 +15,8 @@ const steps=[
   ['Trace the rim','Take a slice','Unroll the two boundary maps','aspen/two-fillings.html#rim',1,6900],
   ['Follow the loop','Test the picture','Lift the disk in the full movie','between/whole.html',0,11400],
   ['Move the right dot','See one solution','Try two projections of one sphere','between/whole.html?case=control',0,5800],
-  ['Disturb & restore','Close the cone','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
+  ['Disturb & restore','Where does the cone come from?','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
+  ['Collapse','See the field on the cone','Compare the disk patterns','aspen/two-fillings.html#prongs',.25,19800,'From the rim to the screw motion · §§14, 16, 22'],
   ['Cone angle','Count solutions','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
   ['Move the curve','Find the odd count','Read Theorem 22.4',paper,0,7600,'Try the algebra · Theorem 22.4'],
   ['Follow the paths','Pair the two halves','Trace the four paths on a map','between/whole.html#proof',0,6400,'Why these four types? · §§23–24'],
@@ -65,7 +66,7 @@ function map(times){
 }
 // A circle of disks. An open sweep has a warm end cap. The wire arcs
 // complete the reference torus so the missing direction stays visible.
-function torus(cam,fraction,turns=0){
+function torus(cam,fraction,turns=0,core=false){
  const swept=!turns;
  cam.tilt=swept ? -.92 : -.94;cam.yaw=0;
  const r=cam.begin(playing,swept?[3.68,2.56]:[3.27,2.95],[0,0,0]);
@@ -106,7 +107,14 @@ function torus(cam,fraction,turns=0){
   ctx.lineWidth=width*d;ctx.strokeStyle=color;ctx.stroke();
  };
  const strips=path=>path.slice(1).map((p,i)=>[path[i],p]);
- if(swept){
+ if(core){
+  // The central T² is separate from the boundary map in the rim scene.
+  for(let i=0;i<24;i++)paint(arc(a=>P(i*T/24,a*T)),'#d0f7f748',.85);
+  for(let i=0;i<12;i++)paint(arc(a=>P(a*T,i*T/12)),'#d0f7f748',.85);
+  r.ink(strips(arc(a=>P(-PI/2,a*T))),1,true);
+  r.ink(strips(arc(a=>P(-PI/2+a*T,PI/2),180)),4,true);
+  dot(ctx,P(-PI/2+fraction*T,PI/2),5.2*d,'#ffee9e','#102d35',1.6*d);
+ }else if(swept){
   for(let i=0;i<36;i++){
    const u=start+T*i/36;
    const ring=arc(a=>P(u,a*T));
@@ -138,6 +146,10 @@ function torus(cam,fraction,turns=0){
    if(x<=fraction)dot(ctx,Q(x),4*d,'#fff1bd','#73341d',1.2*d);
   }
   dot(ctx,Q(fraction),5.5*d,'#ffc351','#0b2230',1.8*d);
+  return Array.from({length:turns},(_,j)=>{
+   const [x,y]=Q((j+.5)/turns);
+   return [x/cv.width,y/cv.height];
+  });
  }
 }
 function cut(cam,side,x){
@@ -174,7 +186,7 @@ function render(){
   map(times);
   caption=step===2?'One dot selects both cuts. Red marks show where a handle opens or closes.':'White stays at the starting cut. Gold travels back to that very same cut.';
  }else if(step<steps.length-1){
-  const result=Count.draw(names[step],t);
+  const result=names[step]==='collapse'?Collapse.draw(t):Count.draw(names[step],t);
   caption=result.caption;
   $('counter').textContent=result.counter;
   $('scrub').setAttribute('aria-valuetext',result.description);
@@ -204,7 +216,7 @@ function animate(now){
 }
 function toggle(){
  if(playing){stop();render();return}
- if(t===1||(step===0&&t===steps[0][4]))t=0;
+ if(t===1||((step===0||names[step]==='collapse')&&t===steps[step][4]))t=0;
  playing=true;$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause animation');
  last=performance.now();raf=requestAnimationFrame(animate);
 }
@@ -222,7 +234,9 @@ function select(index,scroll=false){
  $('math').open=false;
  $('math').querySelector('summary').textContent=steps[step][6]||'';
  for(const note of $('math').querySelectorAll('[data-for]'))note.hidden=note.dataset.for!==names[step];
- $('countBoard').hidden=!diagram;
+ $('tube').hidden=names[step]!=='collapse';
+ $('countBoard').hidden=!diagram||!$('tube').hidden;
+ if(!$('tube').hidden)Collapse.reset();
  $('countBoard').tabIndex=step===4?0:-1;
  $('countBoard').classList.toggle('probe',step===4);
  $('art').classList.toggle('counting',diagram);
@@ -257,6 +271,7 @@ function move(i){
 }
 $('proofNav').onchange=e=>move(names.indexOf(e.target.value));
 Count.init(render);
+Collapse.init(torus,render,value=>{t=value;stop();render()});
 $('next').onclick=()=>move(step+1);
 $('prev').onclick=()=>move(step-1);
 $('scrub').oninput=()=>{t=+$('scrub').value/1000;stop();render()};

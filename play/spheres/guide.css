@@ -134,3 +134,29 @@ figcaption{font-size:14px;color:#c4dddf;padding:0 21px 16px;min-height:3.85em}
  #math{margin:0 0 18px}
  #examples button{padding:4px 16px;min-height:32px}
 }
+
+/* A single movie with four checkpoints, using the guide's player. */
+#tube{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 0 7px}
+#tubeBoard{position:relative;min-height:0}
+#tubeTorus,#wrappedSector{width:50%;height:62%;visibility:hidden;pointer-events:none}
+#tube .fillings,#tube .stops{display:flex;justify-content:center;margin:0 4%;gap:5px}
+#tube button{color:#d2e6e7;border-color:transparent;min-height:36px;font-size:14px;padding:5px clamp(9px,1.3vw,18px)}
+#tube .fillings button{border-color:#56818b;border-radius:20px}
+#tube button:hover{background:#284e59;color:white}
+#tube button[aria-pressed=true]{color:#102d35;background:#c6f2e2;border-color:#c6f2e2}
+#tube .stops button{flex:1;padding:3px;font-weight:540}
+#tube .stops button[aria-current]{color:var(--gold);background:#ffffff10}
+#art:has(#tube:not([hidden])){min-height:clamp(394px,37vw,475px)}
+#art:has(#tube:not([hidden])) ~ figcaption{min-height:5.5em}
+@media(max-width:930px){
+ #tube button{font-size:13px}
+ #tube .stops{gap:2px;margin:0 2%}
+}
+@media(max-width:750px){
+ #art:has(#tube:not([hidden])){min-height:clamp(310px,89vw,425px)}
+ #tube{padding:10px 0 4px}
+ #tube button{min-height:33px}
+ #art:has(#tube:not([hidden])) ~ figcaption{min-height:6.65em}
+}
+@media(max-width:390px){#tube button{font-size:12px}}
+#tubeBoard.inspect{cursor:crosshair;touch-action:pan-y;outline-offset:-4px}

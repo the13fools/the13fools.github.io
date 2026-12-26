@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const search=$('search');
-const labels={disk:'The disk',rim:'The rim',slices:'The slices',test:'The test',proof:'One solution',cone:'The cone',pairs:'Pairs',odd:'The odd count',twice:'The factor of two',match:'The contradiction'};
+const labels={disk:'The disk',rim:'The rim',slices:'The slices',test:'The test',proof:'One solution',collapse:'Why 120°?',cone:'The cone',pairs:'Pairs',odd:'The odd count',twice:'The factor of two',match:'The contradiction'};
 function resume(){
  let name;
  try{name=sessionStorage.getItem('spheres-guide-step')}catch{}
