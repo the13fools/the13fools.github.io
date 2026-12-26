@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winding around critical values · Spheres &amp; Knots</title>
+<meta name="description" content="Draw loops around the critical values of two maps of a four-manifold. Follow two curves on a torus and compare their winding numbers on return.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="walk.css?v=critical1">
+<link rel="stylesheet" href="critical.css?v=critical1">
+<script defer src="atlas-data.js?v=paths1"></script>
+<script defer src="critical-data.js?v=critical1"></script>
+<script defer src="slice.js?v=critical1"></script>
+<script defer src="transport.js?v=paths1"></script>
+<script defer src="draw.js?v=critical1"></script>
+<script defer src="critical.js?v=critical1"></script>
+</head>
+<body>
+<main class="lab">
+<nav><a href="./">← Between two dots</a><a href="../../">Spheres &amp; Knots →</a></nav>
+<header>
+<div><small>Four dimensions &nbsp; / &nbsp; Monodromy</small>
+<h1 id="mainTitle">One lap, two reversals</h1></div>
+<p>Draw a loop in the plane. Each regular point picks out a surface in four dimensions. When it comes back, do the curves on it still run the same way?</p>
+</header>
+<section id="lab" aria-label="Critical values and torus transport">
+<div class="mode">
+ <div><button data-mode="half">Half-turn map</button><button data-mode="atlas">Original atlas</button></div>
+ <span id="where"></span>
+</div>
+<div class="board">
+ <div class="chart">
+  <div class="top"><b>Critical values</b><span id="loc"></span></div>
+  <canvas id="chart" aria-label="Base plane. Trace a loop by dragging, or select Draw loop and tap corners."></canvas>
+  <div class="key"><span><i></i>Critical</span><span><i></i>Path</span><span><i></i>You</span></div>
+  <div id="zoom" hidden><button id="out" aria-label="Zoom out">−</button><button id="all">Full atlas</button><button id="island">Island</button><button id="in" aria-label="Zoom in">+</button></div>
+ </div>
+ <div class="surface">
+  <div class="top"><b id="surfaceTitle">The torus</b><span id="frame"></span></div>
+  <canvas id="surface" tabindex="0" role="img" aria-label="A fiber in three coordinates. Drag or use arrow keys to rotate."></canvas>
+  <div class="base"><span>Drag to rotate</span><button id="shape" hidden>Shape</button><button id="camera">Reset view</button></div>
+ </div>
+ <div class="result">
+  <small id="badge">One circuit</small>
+  <h2 id="headline"></h2>
+  <p id="explain"></p>
+  <div id="matrixBlock">
+   <div id="matrix" aria-label="Return on first homology"><b></b><b></b><b></b><b></b></div>
+   <div id="columns"><span></span><span></span></div>
+  </div>
+  <div id="read"></div>
+ </div>
+</div>
+<div class="strip">
+ <button id="play" class="primary">▶ Play</button>
+ <div class="range"><div id="ticks"></div><input id="time" type="range" min="0" max="10000" value="0" aria-label="Position on the complete loop"></div>
+ <output id="pct" for="time">0%</output>
+ <div><button id="start">Start</button><button id="end">Return</button></div>
+</div>
+<div id="actions">
+ <button id="edit">Draw loop</button>
+ <div id="choices"><button id="one">One lap</button><button id="two">Two laps</button><button id="zero">Off center</button><button id="cross" hidden>Cross folds</button></div>
+ <div id="pen" hidden><button id="undo">Undo</button><button id="clear">Clear</button><button id="cancel">Cancel</button><button class="primary" id="finish">Close &amp; play</button></div>
+ <span id="note" role="status"></span>
+</div>
+</section>
+<div class="under"><span id="hint"></span><a href="#math">How is the return computed? ↓</a></div>
+
+<article id="math">
+<small>01 &nbsp; / &nbsp; The half-turn map</small>
+<h2>Watch the arrow on the tube</h2>
+<p>Play <button class="jump" data-run="half">one lap</button>. The red circle A goes the long way around the torus. The turquoise circle B goes around the tube. Imagine holding the torus by a horizontal diameter and turning it over. Halfway through the movie it’s edge-on to its starting plane. After a whole lap it occupies the original space, upside down.</p>
+<p>Both arrows have reversed. On first homology, a loop traveled backwards counts with a minus sign. The first column of the return matrix records where A goes, the second where B goes. The matrix is <b>−I</b>. A second lap reverses both signs again. Try drawing a loop that leaves the central point outside. The winding number about that point is what matters.</p>
+<aside>We changed the map to the plane. This example fits inside one coordinate ball of the four-manifold, so it works equally well on the standard sphere. It cannot distinguish smooth structures.</aside>
+<details><summary>Build the map inside a four-dimensional ball</summary>
+<p>After scaling to fit the chart, use a tube around a circle in four-space. Write a point as ((3 + <i>s</i>) cos θ, (3 + <i>s</i>) sin θ, <i>y</i>, <i>z</i>) with |<i>s</i>|, |<i>y</i>|, |<i>z</i>| &lt; 2. The movie shows the last three free coordinates (<i>s</i>, <i>y</i>, <i>z</i>) at a given angle θ. They give the same frame at the start and finish.</p>
+<p>Rotate the pair (<i>y</i>, <i>z</i>) by −θ/2 to get (<i>b</i>, <i>c</i>). Let <i>d</i> be the squared distance to the unit circle in the (<i>s</i>, <i>b</i>) plane.</p>
+<p class="eq">d = (√(s² + b²) − 1)² + c²</p>
+<p>Send the point to the plane at angle θ and radius exp(−<i>d</i>/(0.64 − <i>d</i>)) when <i>d</i> &lt; 0.64. Send everything else to the origin. This tapers smoothly to zero before reaching the chart boundary. Adding 2π to θ negates both <i>b</i> and <i>c</i>, leaving the formula unchanged.</p>
+<p>The critical values are the origin and the unit circle. In between, θ is free and the radius decreases strictly with distance to the core circle. The fiber over radius <i>r</i> is a round torus of tube radius 0.8√(−log <i>r</i> / (1 − log <i>r</i>)). Its plane turns by half the continuously tracked change of angle.</p>
+<p>In the two angular coordinates on the torus, the one-lap map is (α, β) ↦ (−α, −β). A little white bead shows one point carried along by this choice of motion. A loop with winding <i>w</i> has return (−I)<sup><i>w</i></sup>.</p>
+</details>
+<details><summary>Check the sign with a triangulation</summary>
+<p>As a separate test, sample the formula on a periodic angular grid times an ordinary three-dimensional box. The two ends of the grid join at identical coordinates. Split each box in four dimensions into 24 simplices. For this numerical version, rescale the radial values into [0.2, 1] and slightly perturb the two output coordinates to break ties. The test loops stay away from the boundary image.</p>
+<p>The same integer edge transport used on the original filling gives −I on grids with 16 angular steps and 8, 10 or 12 subdivisions in each transverse direction. On the coarsest grid one circuit crosses 11,204 mesh edges, and two circuits give I. The animation above uses the smooth formula.</p>
+<p><a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/check-critical.cjs">Run the mesh checks</a></p>
+</details>
+</article>
+
+<article>
+<small>02 &nbsp; / &nbsp; The original X<sub>L</sub> filling</small>
+<h2>A fold thinner than a pixel</h2>
+<p>Switch to the <button class="jump" data-run="atlas">original atlas</button>. The red marks are images of critical edges of the four-dimensional mesh. An isolated group of three edges makes a long, thin triangle. Outside it, the cut is a torus. Just inside it, a second handle opens.</p>
+<figure><canvas id="detail" role="img" aria-label="The three critical edges of the narrow island with transverse distances magnified"></canvas>
+<figcaption>Only the short direction is enlarged, by a factor of 100. The triangle is about 0.00041 units thick at its widest. One step on the old grid spans 0.13.</figcaption></figure>
+<p>The triangle crosses two grid lines and contains no grid dot. On <a href="./?from=2,1&amp;to=3,1">the horizontal step from (2, 1)</a>, a handle opens and closes within 0.00025 units.</p>
+<p>The preset loop goes around all three edges without crossing one. We transport both curves through 825 regular mesh crossings. Their winding numbers return unchanged. Enclosing a critical value can therefore leave both winding numbers unchanged. <button class="jump" data-run="cross">Cross the folds</button> to see the second handle appear and disappear.</p>
+<p>Use <b>Full atlas</b> to see the other critical edges. Zoom with the buttons or wheel. Draw by tapping corners or dragging. A stroke crossing red can still be played as a movie. If the surface changes type, a single torus cannot be followed all the way around, so we withhold the matrix.</p>
+<details><summary>Could another loop in this atlas give a twist?</summary>
+<p>There’s a way to check without sampling ever smaller squares. Look at the connected pieces of the red graph. We can follow shared endpoints in the mesh, even before we account for segments that cross in the picture.</p>
+<p>There are five groups. Four reach outside the radius-0.80 disk. Attach the outside to them, like a frame around a drawing. Every face left by that connected planar graph is simply connected. The fifth group, the tiny triangle, sits entirely inside one face and touches no other group. We checked this by enclosing it in the four-sided preset path and testing each other segment for intersection.</p>
+<p>The interior of the triangle is a disk. The region immediately outside it has just one hole. A loop there can be deformed to some number of trips around our preset. A loop in any other face contracts. The transported winding matrix multiplies when paths are joined, so an identity return on the preset gives the identity for every regular torus loop in this disk.</p>
+<p>One subtlety is a possible isolated singular value at a projected vertex. At every interior vertex away from critical edges, the incident edges are regular, and a ray through its image cuts a disk page in the vertex link. Even if we puncture the picture at these vertices, winding around one can only change how a disk is filled. That leaves the winding classes unchanged.</p>
+<p>This argument concerns the original piecewise-linear map on the displayed disk. The half-turn example changes that map.</p>
+</details>
+<details><summary>Which values are drawn?</summary>
+<p>The map is linear on each four-simplex. At an interior edge, cut its spherical link using the line through the two projected endpoints. One circle gives the ordinary disk replacement. Zero circles or several circles mark a critical edge. We use integer orientation tests on the stored coordinates.</p>
+<p>The full filling has 373 such edges before clipping. We also check that the ray pages at the other 1,514 interior vertices are disks. The display is restricted to radius 0.80, inside the image-free region of the boundary. It shows the replacement piece alone. The crossing count agrees on all 200 original steps.</p>
+<p>For a regular torus movie, A and B follow integer chains in the polygon mesh. Each crossing replaces a disk. Close each chain through the new disk, then at the end subtract face boundaries to read both coefficients in the original basis. The image shows edges in X-ray view. The computation keeps orientations and multiplicities.</p>
+<p><a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/build-critical.py">Critical edge calculation</a> · <a href="transport.js">Transport code</a> · <a href="https://pub.ista.ac.at/~edels/Papers/2004-02-JacobiSets.pdf">Edelsbrunner &amp; Harer on Jacobi sets</a></p>
+</details>
+</article>
+<footer><nav><a href="./">← Draw paths on the grid</a><a href="../../">Spheres &amp; Knots →</a></nav></footer>
+</main>
+</body>
+</html>

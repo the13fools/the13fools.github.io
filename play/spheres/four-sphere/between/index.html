@@ -7,13 +7,14 @@
 <meta name="description" content="Explore 113 cuts of a four-dimensional mesh. Pick neighboring dots and watch a smooth model alongside the moving polygonal slice.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/between/">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="walk.css?v=paths1">
+<link rel="stylesheet" href="walk.css?v=critical1">
 <script defer src="atlas-data.js?v=paths1"></script>
-<script defer src="slice.js?v=paths1"></script>
+<script defer src="critical-data.js?v=critical1"></script>
+<script defer src="slice.js?v=critical1"></script>
 <script defer src="transport.js?v=paths1"></script>
 <script defer src="paths.js?v=paths1"></script>
-<script defer src="draw.js?v=paths1"></script>
-<script defer src="walk.js?v=paths1"></script>
+<script defer src="draw.js?v=critical1"></script>
+<script defer src="walk.js?v=critical1"></script>
 </head>
 <body>
 <main>
@@ -30,7 +31,8 @@
  <div class="pathbar">
   <button class="primary" id="drawPath"><svg width="21" height="16" viewBox="0 0 21 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12V4H17V12H10"/><circle cx="3" cy="12" r="2.1" fill="#006a69"/><circle cx="10" cy="12" r="2.1" fill="#006a69"/></svg> <span id="drawLabel">Draw path</span></button>
   <button data-film="71.LDRU">Torus loop</button><button data-film="56.ULDR">Loop through changes</button>
-  <a href="#return">What is monodromy?</a>
+  <button class="locus" aria-pressed="false">Critical values</button>
+  <a href="critical.html">Find a nontrivial return →</a>
  </div>
  <div class="routebar">
   <div class="routeLabel"><b id="routeName"></b><span id="direction"></span></div>
@@ -111,21 +113,23 @@
 <dialog id="largeMap" aria-label="Enlarged slice atlas">
  <div><b id="mapHint">Pick a start</b><button id="closeMap">Done</button></div>
  <canvas id="bigAtlas" tabindex="0" aria-label="Enlarged atlas. In path mode, tap or drag to draw. Home adds the center, arrows extend, Backspace undoes, Enter plays."></canvas>
- <p id="twoHint">Pick a starting dot, then a green neighbor. Dark lines mark paths where pieces or handles change.</p>
+ <div class="fineLinks"><button class="locus" aria-pressed="false">Critical values</button><a href="critical.html?map=atlas">Draw between dots →</a></div>
+ <p id="twoHint">Pick a starting dot, then a green neighbor. <span class="edgeKey">Dark lines mark steps where the surface changes type.</span></p>
  <div id="editor" hidden>
   <p id="pathState" role="status"></p>
   <div class="edTools">
    <button id="undo">Undo</button><button id="clear">Clear</button><button id="closeLoop">Close loop</button>
    <button class="primary" id="playPath">▶ Play path</button>
   </div>
-  <p>Drag or tap dots in order. Gaps fill with horizontal and vertical steps. Dark lines cross a change in surface type. Follow pale lines to carry curves on a torus.</p>
+  <p>Drag or tap dots in order. Gaps fill with horizontal and vertical steps. <span class="edgeKey">Dark lines mark steps where the surface changes type.</span></p>
  </div>
 </dialog>
 <noscript>Enable JavaScript to explore the atlas. Going left from the center, one sphere disappears and one joins the torus. Going up reverses their roles.</noscript>
-<div class="legend"><span><b>Atlas</b> · Dark paths change the number of pieces or handles.</span><span>Drag to turn. Scroll or pinch to zoom.</span><span id="timelineKey">Gold bands count handles on the main piece. Colors track smaller pieces.</span></div>
+<div class="legend"><span><b>Atlas</b> · <span class="edgeKey">Dark lines mark steps where the surface changes type.</span></span><span>Drag to turn. Scroll or pinch to zoom.</span><span id="timelineKey">Gold bands count handles on the main piece. Colors track smaller pieces.</span></div>
 <article>
  <small id="return">01 &nbsp; / &nbsp; Monodromy</small>
  <h2>Same torus, same curves?</h2>
+ <aside>New experiment · <a href="critical.html?map=atlas">Wind around the actual critical values</a>, then <a href="critical.html">try a different map</a> that reverses both winding directions in a single lap.</aside>
  <p>Play the <button class="jump" data-film="71.LDRU">torus loop</button>. Start at (3, −1) and go left, down, right, up. The last dot fixes exactly the same two coordinates as the first. Even the polygons have to be the same. But we’ve carried two curves all the way around. What became of them?</p>
  <p>Tap <b>At start</b> and <b>On return</b> to compare. The coral curve A and the turquoise curve B follow edges of the cut. Turn off either one to see the other. We draw them through the mesh so folds can’t hide them. The smooth torus assigns A to the long way around and B to the short way. These are names for two independent windings. The lengths in the projected mesh can look very different.</p>
  <p>At the end, choose <b>Show faces</b> and leave just one curve visible. White traces the original route. Gold marks the faces whose combined boundary is the difference between the colored route and the white one. When you add the oriented boundaries of adjacent faces, their shared edges cancel. The calculation keeps signs and repeated faces even though the picture colors each face once.</p>

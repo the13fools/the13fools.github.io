@@ -264,6 +264,14 @@ function plane(el){
   ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,W,H);
   return {ctx,W,H};
 }
+let locusVisible=false;
+document.querySelectorAll('.locus').forEach(b=>b.onclick=()=>{
+  locusVisible=!locusVisible;
+  for(const key of document.querySelectorAll('.edgeKey'))key.textContent=locusVisible?
+    'Red shows critical values. Use the finer map to wind between them.':'Dark lines mark steps where the surface changes type.';
+  for(const button of document.querySelectorAll('.locus'))button.setAttribute('aria-pressed',locusVisible);
+  drawMap($('atlas'));if(dialog.open)drawMap($('bigAtlas'));
+});
 function drawMap(el){
   const p=plane(el);if(!p)return;
   const {ctx:c,W}=p,q=W/13.6,m=W/2;
@@ -278,12 +286,18 @@ function drawMap(el){
   c.lineCap='round';
   for(let i=0;i<dots.length;i++)for(const [d,j] of neighbors[i].entries())if(j>i){
     const n=pathCounts[i][d];
-    path(coord(i),coord(j),n?'#447d77':'#cbded7',n?Math.max(1.8,marker*.52):1);
+    path(coord(i),coord(j),locusVisible?'#cbded7':n?'#447d77':'#cbded7',!locusVisible&&n?Math.max(1.8,marker*.52):1);
   }
   for(let i=0;i<dots.length;i++){
     const v=coord(i);
     if(i===hover)circle(v,marker*1.57,'#f9cd86');
     circle(v,marker*.68,i===center?'#425e63':'#85a69e');
+  }
+  if(locusVisible){
+    const project=i=>[m+ATLAS_DATA.xy[i][0]*q/13e6,m-ATLAS_DATA.xy[i][1]*q/13e6];
+    c.save();c.beginPath();c.arc(m,m,q*.8/.13,0,Math.PI*2);c.clip();
+    for(const [i,j] of CRITICAL)path(project(i),project(j),'#bd3f2caa',W>320?1.42:.92);
+    c.restore();
   }
   const editing=el.id==='bigAtlas'&&draft!==null;
   if(trip||editing)diagramPath(c,coord,path,circle,marker,editing);

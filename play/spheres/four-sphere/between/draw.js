@@ -21,7 +21,7 @@ function camera(canvas,kind) {
   cam.begin=(moving,diam,origin)=>{
     const dpr=moving?1.12:Math.min(2.5,Math.max(2,devicePixelRatio));
     const W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
-    if(w!==W||h!==H){
+    if(w!==W||h!==H||canvas.width!==W||canvas.height!==H){
       canvas.width=w=W;canvas.height=h=H;
       frame=ctx.createImageData(w,h);depth=new Float32Array(w*h);
     }else frame.data.fill(0);

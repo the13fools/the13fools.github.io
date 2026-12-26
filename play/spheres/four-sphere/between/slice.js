@@ -11,11 +11,22 @@
   const [ZX,ZY,ZZ]=XYZ;
   const dots=D.dots, find=(x,y)=>dots.findIndex(p=>p[0]===x&&p[1]===y);
   const neighbors=dots.map(([x,y])=>[[1,0],[0,1],[-1,0],[0,-1]].map(([i,j])=>find(x+i,y+j)));
-  function route(from,to){
-    const A=dots[from],B=dots[to],axis=A[0]===B[0]?1:0,dir=B[axis]-A[axis];
-    const X0=Float64Array.from(D.xy,p=>(13000000*A[axis]-p[axis])*dir/1e8);
-    const Y0=Float64Array.from(D.xy,p=>(p[1-axis]-13000000*A[1-axis])/1e8);
-    const uv=px=>A.slice(0,2).map((v,i)=>v*STEP-(i===axis?px*dir:0));
+  function route(from,to,line){
+    const A=dots[from],B=dots[to];
+    let axis,dir,X0,Y0,uv;
+    if(line){
+      // Move the requested segment onto the slicer's horizontal axis.
+      const [[u,v],[x,y]]=line,dx=x-u,dy=y-v,l2=dx*dx+dy*dy;
+      if(!(l2>0))throw RangeError('Select distinct endpoints');
+      X0=Float64Array.from(D.xy,([a,b])=>-STEP*((a/1e8-u)*dx+(b/1e8-v)*dy)/l2);
+      Y0=Float64Array.from(D.xy,([a,b])=>((b/1e8-v)*dx-(a/1e8-u)*dy)/Math.sqrt(l2));
+      uv=t=>[u-t/STEP*dx,v-t/STEP*dy];
+    }else{
+      axis=A[0]===B[0]?1:0;dir=B[axis]-A[axis];
+      X0=Float64Array.from(D.xy,p=>(13000000*A[axis]-p[axis])*dir/1e8);
+      Y0=Float64Array.from(D.xy,p=>(p[1-axis]-13000000*A[1-axis])/1e8);
+      uv=px=>A.slice(0,2).map((v,i)=>v*STEP-(i===axis?px*dir:0));
+    }
     const cellIds=[],low=[],high=[],crossings=new Map();
     for(let base=0;base<cells.length;base+=5){
       let lo=Infinity,hi=-Infinity;
@@ -36,8 +47,13 @@
       for(let j=0;j<5;j++){
         const slot=5*i+j;
         C_SORT[slot]=cells[base+j];
+        // Four digits in base V can exceed the exact integer range on
+        // a refined mesh. Use a tuple key in that case.
         let key=0;
-        for(let k=0;k<5;k++)if(k!==j)key=key*V+cells[base+k];
+        if(V>9741){
+          key='';
+          for(let k=0;k<5;k++)if(k!==j)key+=','+cells[base+k];
+        }else for(let k=0;k<5;k++)if(k!==j)key=key*V+cells[base+k];
         const other=facets.get(key);
         if(other===undefined)facets.set(key,slot);
         else{ADJ_SORT[slot]=(other/5)|0;ADJ_SORT[other]=i;facets.delete(key)}
@@ -415,5 +431,6 @@
       sliceAt:x=>r.sliceAt(flip(x)),
       edges:r.edges.slice().reverse().map(flip),knots:r.knots.slice().reverse().map(flip)};
   }
-  window.Atlas={route:select,dots,neighbors,find};
+  const line=(a,b)=>route(-1,-1,[a,b]);
+  window.Atlas={line,route:select,dots,neighbors,find};
 })();
