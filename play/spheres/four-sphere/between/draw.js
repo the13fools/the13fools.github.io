@@ -13,7 +13,11 @@ function camera(canvas,kind) {
   let w,h,depth,frame;
   const cam={yaw:overview?-.24:-.18,tilt:overview ? .70 : -2.61,zoom:1};
   const initial={...cam};
-  cam.reset=()=>Object.assign(cam,initial);
+  cam.reset=()=>{
+    Object.assign(cam,initial);cam.adjusted=false;
+    // Face the marked example along its thin axis to separate the strands.
+    if(cam.marked){cam.yaw=2.09;cam.tilt=.45}
+  };
   cam.begin=(moving,diam,origin)=>{
     const dpr=moving?1.12:Math.min(2.5,Math.max(2,devicePixelRatio));
     const W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
@@ -78,12 +82,38 @@ function camera(canvas,kind) {
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,2,0,2*Math.PI);ctx.fill();
       ctx.restore();
     }
-    return {vertex,shade,lit,triangle,finish,scale};
+    // Overlay an edge chain. On the model, dim the hidden arc using the
+    // same depth buffer as the surface. The mesh has an x-ray overlay.
+    function ink(segments,index,occlude=false){
+      ctx.save();
+      const colors=['#ff765e','#3af7de','#fffdf3'];
+      ctx.lineCap='round';
+      if(index===2)ctx.setLineDash([3*dpr,4*dpr]);
+      for(const pass of [0,1]){
+        for(const hidden of occlude?[true,false]:[false]){
+          ctx.beginPath();
+          for(const [a,b] of segments){
+            if(occlude){
+              const x=Math.round((a[0]+b[0])/2),y=Math.round((a[1]+b[1])/2);
+              const back=(a[2]+b[2])/2+.035<depth[y*w+x];
+              if(hidden!==back)continue;
+            }
+            ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+          }
+          ctx.lineWidth=(pass?(index?3:3.8):(index?5.6:6.5))*dpr*(W/dpr<260 ? .68:1);
+          ctx.strokeStyle=pass?colors[index]:'#092630';
+          ctx.globalAlpha=hidden ? .22:1;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    return {vertex,shade,lit,triangle,finish,ink,scale};
   };
   return cam;
 }
 
-function mesh(cam,cut,ev,local,moving,wire,groups){
+function mesh(cam,cut,ev,local,moving,wire,groups,cycles,visible,proof){
   const {vx,vy,vz,comps,polyVerts,activeCells,polyRoleRank}=cut;
   const colors=comps.map((comp,i)=>{
     if(!i)return [110,176,201];
@@ -106,7 +136,8 @@ function mesh(cam,cut,ev,local,moving,wire,groups){
     if(involved)count++;
     if(!involved&&local)continue;
     const face=polyVerts[i],a=pts[face[0]],b=pts[face[1]],c=pts[face[2]];
-    const rank=polyRoleRank[i],color=involved&&!rank?gold:colors[rank];
+    const marked=proof&&proof.fillings.some((faces,k)=>visible[k]&&faces.has(i));
+    const rank=polyRoleRank[i],color=marked||(involved&&!rank)?gold:colors[rank];
     const bx=(b[0]-a[0])/render.scale,by=(a[1]-b[1])/render.scale,bz=b[2]-a[2];
     const cx=(c[0]-a[0])/render.scale,cy=(a[1]-c[1])/render.scale,cz=c[2]-a[2];
     const l=render.lit(by*cz-bz*cy,bz*cx-bx*cz,bx*cy-by*cx,color,1);
@@ -114,6 +145,15 @@ function mesh(cam,cut,ev,local,moving,wire,groups){
       render.triangle(a,pts[face[j-1]],pts[face[j]],l,l,l,wire?(2|(j===2?1:0)|(j===face.length-1?4:0)):0);
   }
   render.finish(ev?.xyz);
+  function drawChain(chain,k){
+    const lines=[];
+    Transport.each(chain,(a,b)=>lines.push([pts[cut.triVertMap.get(a)],pts[cut.triVertMap.get(b)]]));
+    render.ink(lines,k);
+  }
+  if(proof)proof.reference.forEach((chain,k)=>{if(visible[k])drawChain(chain,2)});
+  if(cycles)cycles.forEach((chain,k)=>{
+    if(visible[k])drawChain(chain,k);
+  });
   return count;
 }
 
@@ -230,5 +270,43 @@ function model(cam,t,moving,route){
   }
   r.finish();
 }
-window.Draw={camera,mesh,model,diagram,palette};
+// A marked reference torus. The model encodes homology classes only.
+// "twist" belongs exclusively to the separate comparison example.
+function torus(cam,moving,visible,twist=0){
+  const r=cam.begin(moving,[3.95,3.52],[0,0,0]),tau=2*Math.PI;
+  function point(u,v){
+    const C=Math.cos(v),R=1.02+.43*C;
+    return r.vertex(R*Math.cos(u),R*Math.sin(u),.43*Math.sin(v));
+  }
+  const N=moving?72:136,M=N/2;
+  let row;
+  for(let i=0;i<=N;i++){
+    const u=i*tau/N;
+    const next=[];
+    for(let j=0;j<=M;j++){
+      const v=j*tau/M;
+      const node=[point(u,v),r.shade(Math.cos(u)*Math.cos(v),Math.sin(u)*Math.cos(v),Math.sin(v),[222,159,67],1)];
+      next.push(node);
+      if(i&&j){
+        const a=row[j-1],b=row[j],c=next[j-1],d=node;
+        r.triangle(a[0],b[0],c[0],a[1],b[1],c[1]);
+        r.triangle(b[0],c[0],d[0],b[1],c[1],d[1]);
+      }
+    }
+    row=next;
+  }
+  r.finish();
+  for(let k=0;k<2;k++)if(visible[k]){
+    let prev;
+    const lines=[];
+    for(let j=0;j<=340;j++){
+      const v=j*tau/340;
+      const x=k?point(.59+twist*(v-tau/4),v):point(v,tau/4);
+      if(prev)lines.push([prev,x]);
+      prev=x;
+    }
+    r.ink(lines,k,true);
+  }
+}
+window.Draw={camera,mesh,model,diagram,palette,torus};
 })();

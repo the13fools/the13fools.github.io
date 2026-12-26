@@ -54,6 +54,7 @@
     // For a projected edge crossing, the local change of Euler characteristic
     // is the signed count of entering/leaving triangles, tetrahedra and
     // 4-simplices. Each contributes a vertex, edge or face in the fiber.
+    const patches=[];
     function changes(){
       const stars=new Map(ordered.map(([key])=>[key,[]]));
       for(let i=0;i<N;i++)for(let j=0;j<5;j++)for(let k=j+1;k<5;k++){
@@ -79,7 +80,12 @@
           }
           if(sign[0]===sign[1]&&sign[1]===sign[2])delta+=sign[0];
         }
-        if(!delta)continue;
+        // A regular crossing replaces the part of the fiber carried by
+        // one side of the edge link with the part on its other side.
+        if(!delta){
+          patches.push({a,b,star,xc});
+          continue;
+        }
         const w=Y0[a]/(Y0[a]-Y0[b]);
         const before=sliceAt(((edges[t-1]??0)+xc)/2);
         const after=sliceAt(((edges[t+1]??-STEP)+xc)/2);
@@ -94,6 +100,21 @@
           edge:[D.labels[a],D.labels[b]],cells:new Set(star),xyz:XYZ.map(q=>q[a]*(1-w)+q[b]*w)});
       }
       return list;
+    }
+    function link({a,b,star,xc}){
+      const old=new Set(), fresh=new Set(),triangles=[];
+      for(const id of star){
+        const tri=[];
+        for(let j=0;j<5;j++){
+          const v=C_SORT[5*id+j];
+          if(v===a||v===b)continue;
+          const s=xc-X0[v]+(X0[b]-X0[a])*Y0[v]/(Y0[b]-Y0[a]);
+          (s<0?old:fresh).add(v);
+          tri.push(v);
+        }
+        triangles.push(tri);
+      }
+      return {a,b,old,fresh,triangles};
     }
     // Precompute all 10 triangle combinations of 5 sorted vertices (with 5-bit mask and indices)
     const TRI10 = [];
@@ -286,7 +307,7 @@
       const rank = new Int32Array(comps.length);
       comps.forEach((c,i)=>rank[c.id]=i);
       return {
-        px, vx, vy, vz, polyVerts, comps, activeCells,
+        px, vx, vy, vz, polyVerts, comps, activeCells, triVertMap,
         polyRoleRank: Int32Array.from(compOf,c=>rank[c]),
         totalV: vx.length, totalE: comps.reduce((v,c)=>v+c.E,0),
         totalF:F, totalChi:comps.reduce((v,c)=>v+c.chi,0)
@@ -305,7 +326,7 @@
       const k=Math.max(1,knots.findIndex(v=>v<=Math.max(-STEP,x)));
       return k-1+(x-knots[k-1])/(knots[k]-knots[k-1]);
     }
-    return {from,to,A,B,axis,dir,uv,cellIds,edges,events,step:STEP,sliceAt,toX,toTime,end,knots};
+    return {from,to,A,B,axis,dir,uv,cellIds,edges,events,step:STEP,sliceAt,toX,toTime,end,knots,patches,link};
   }
   // A branch is one secondary component between its appearance and its
   // disappearance. Match sets of 4-cells, never component ranks or colors.

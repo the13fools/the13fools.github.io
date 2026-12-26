@@ -7,11 +7,13 @@
 <meta name="description" content="Explore 113 cuts of a four-dimensional mesh. Pick neighboring dots and watch a smooth model alongside the moving polygonal slice.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/four-sphere/between/">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="walk.css?v=atlas1">
-<script defer src="atlas-data.js?v=atlas1"></script>
-<script defer src="slice.js?v=atlas1"></script>
-<script defer src="draw.js?v=atlas1"></script>
-<script defer src="walk.js?v=atlas1"></script>
+<link rel="stylesheet" href="walk.css?v=paths1">
+<script defer src="atlas-data.js?v=paths1"></script>
+<script defer src="slice.js?v=paths1"></script>
+<script defer src="transport.js?v=paths1"></script>
+<script defer src="paths.js?v=paths1"></script>
+<script defer src="draw.js?v=paths1"></script>
+<script defer src="walk.js?v=paths1"></script>
 </head>
 <body>
 <main>
@@ -21,12 +23,20 @@
 <div>
 <small>Inside the four-sphere &nbsp; / &nbsp; The slice atlas of X<sub>L</sub></small>
 <h1>Between two dots</h1>
-<p>Pick a dot, then a neighbor. Move <b>left or right</b> to vary <i>u</i>. Move <b>up or down</b> to vary <i>v</i>. Each dot fixes two coordinates of a four-dimensional space and leaves a surface to explore.</p>
+<p>A dot fixes two coordinates of a four-dimensional space, leaving a surface. Pick two neighbors or draw a whole path. If you return to your starting dot, do the curves on the surface come back too?</p>
 </div>
 </header>
 <section class="movie" id="movie" aria-label="Follow a moving cut of the four-dimensional mesh">
+ <div class="pathbar">
+  <button class="primary" id="drawPath"><svg width="21" height="16" viewBox="0 0 21 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12V4H17V12H10"/><circle cx="3" cy="12" r="2.1" fill="#006a69"/><circle cx="10" cy="12" r="2.1" fill="#006a69"/></svg> <span id="drawLabel">Draw path</span></button>
+  <button data-film="71.LDRU">Torus loop</button><button data-film="56.ULDR">Loop through changes</button>
+  <a href="#return">What is monodromy?</a>
+ </div>
  <div class="routebar">
   <div class="routeLabel"><b id="routeName"></b><span id="direction"></span></div>
+  <div class="tripTools" hidden>
+   <button class="primary" id="playTop">▶ Play</button><button id="reverseTrip">⇄ Reverse path</button><button id="exitTrip">Single step</button>
+  </div>
   <div class="examples" role="group" aria-label="Compare paths from the center">
     <span>From center</span>
     <button data-demo="2">← Left</button><button data-demo="1">↑ Up</button><button data-demo="0">→ Right</button><button data-demo="3">↓ Down</button>
@@ -38,6 +48,10 @@
     <canvas id="atlas" tabindex="0" aria-label="Slice atlas. Choose the starting dot and its neighbor. Arrow keys play from the anchor. Use the start list below to choose by coordinates."></canvas>
     <div class="mapButtons"><button id="larger" title="Enlarge atlas" aria-label="Enlarge atlas"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6V1H6 M10 1H15V6 M15 10V15H10 M6 15H1V10"/></svg></button></div>
    </div>
+   <div id="tripGuide" hidden>
+    <b id="stepNo"></b><span id="tripKind"></span>
+    <div id="directions"></div>
+   </div>
    <div class="steer">
     <label>Start <select id="origin" aria-label="Start dot"></select></label>
     <div class="arrows" role="group" aria-label="Move to a neighboring dot">
@@ -48,7 +62,7 @@
    </div>
   </div>
   <div class="scene">
-   <div class="caption"><b>Shape</b><span>Smooth model</span></div>
+   <div class="caption"><b>Shape</b><span id="modelLabel">Smooth model</span></div>
    <canvas id="model" tabindex="0" role="img" aria-label="Smooth model. Drag or use arrow keys to turn, plus or minus to zoom."></canvas>
    <div class="hud"><span id="count"></span><button id="reset" title="Reset both views">Reset views</button></div>
   </div>
@@ -57,6 +71,15 @@
    <canvas id="mesh" tabindex="0" role="img" aria-label="Polygonal slice. Drag or use arrow keys to turn, plus or minus to zoom."></canvas>
    <div class="hud"><span id="point">◎ Change 1</span><button id="isolate" aria-pressed="false">Isolate cells</button></div>
   </div>
+ </div>
+ <div id="marked" hidden>
+  <div id="curves" role="group" aria-label="Show transported curves">
+   <button data-curve="0" aria-pressed="true"><i></i>A</button>
+   <button data-curve="1" aria-pressed="true"><i></i>B</button>
+  </div>
+  <span id="edgeRead"></span>
+  <button id="fill" hidden aria-pressed="false">Show faces</button>
+  <span id="matrix"></span>
  </div>
  <div class="callout">
   <div class="stamp"><b id="which">01 / 27</b><span id="when">Next</span></div>
@@ -77,6 +100,7 @@
    <button id="next" aria-label="Next change" title="Next change">→</button>
    </div>
    <output for="scrub" id="coordinate"></output><span id="compact"></span>
+   <label id="rateLabel" hidden>Speed <select id="rate" aria-label="Path speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
    <label>Spacing <select id="spacing" aria-label="Timeline spacing"><option value="equal">By event</option><option value="true">By distance</option></select></label>
   </div>
  </div>
@@ -86,22 +110,52 @@
 </section>
 <dialog id="largeMap" aria-label="Enlarged slice atlas">
  <div><b id="mapHint">Pick a start</b><button id="closeMap">Done</button></div>
- <canvas id="bigAtlas" tabindex="0" aria-label="Enlarged view of the same atlas. Select two adjacent dots."></canvas>
- <p>Pick a starting dot, then a green neighbor. Dark lines mark paths where pieces or handles change.</p>
+ <canvas id="bigAtlas" tabindex="0" aria-label="Enlarged atlas. In path mode, tap or drag to draw. Home adds the center, arrows extend, Backspace undoes, Enter plays."></canvas>
+ <p id="twoHint">Pick a starting dot, then a green neighbor. Dark lines mark paths where pieces or handles change.</p>
+ <div id="editor" hidden>
+  <p id="pathState" role="status"></p>
+  <div class="edTools">
+   <button id="undo">Undo</button><button id="clear">Clear</button><button id="closeLoop">Close loop</button>
+   <button class="primary" id="playPath">▶ Play path</button>
+  </div>
+  <p>Drag or tap dots in order. Gaps fill with horizontal and vertical steps. Dark lines cross a change in surface type. Follow pale lines to carry curves on a torus.</p>
+ </div>
 </dialog>
 <noscript>Enable JavaScript to explore the atlas. Going left from the center, one sphere disappears and one joins the torus. Going up reverses their roles.</noscript>
-<div class="legend"><span><b>Atlas</b> · Dark paths change the number of pieces or handles.</span><span>Drag to turn. Scroll or pinch to zoom.</span><span><b>Timeline</b> · Gold bands count handles on the main piece. Colors track smaller pieces.</span></div>
+<div class="legend"><span><b>Atlas</b> · Dark paths change the number of pieces or handles.</span><span>Drag to turn. Scroll or pinch to zoom.</span><span id="timelineKey">Gold bands count handles on the main piece. Colors track smaller pieces.</span></div>
 <article>
- <small>01 &nbsp; / &nbsp; Try both directions</small>
+ <small id="return">01 &nbsp; / &nbsp; Monodromy</small>
+ <h2>Same torus, same curves?</h2>
+ <p>Play the <button class="jump" data-film="71.LDRU">torus loop</button>. Start at (3, −1) and go left, down, right, up. The last dot fixes exactly the same two coordinates as the first. Even the polygons have to be the same. But we’ve carried two curves all the way around. What became of them?</p>
+ <p>Tap <b>At start</b> and <b>On return</b> to compare. The coral curve A and the turquoise curve B follow edges of the cut. Turn off either one to see the other. We draw them through the mesh so folds can’t hide them. The smooth torus assigns A to the long way around and B to the short way. These are names for two independent windings. The lengths in the projected mesh can look very different.</p>
+ <p>At the end, choose <b>Show faces</b> and leave just one curve visible. White traces the original route. Gold marks the faces whose combined boundary is the difference between the colored route and the white one. When you add the oriented boundaries of adjacent faces, their shared edges cancel. The calculation keeps signs and repeated faces even though the picture colors each face once.</p>
+ <p>Small detours around faces don’t change a winding. Count how many times the returning curve winds in each of the two original directions, with a sign for the direction of travel. The two pairs of counts are the columns of the <b>monodromy matrix</b>. They describe the return on first homology, written <i>H</i>₁.</p>
+ <figure class="twistExample">
+  <canvas id="example" role="img" aria-label="Torus showing the two original winding directions"></canvas>
+  <figcaption><small>Comparison model</small>
+   <div><button data-twist="0" aria-pressed="true">Identity</button> <button data-twist="1" aria-pressed="false">One twist</button></div>
+   <b id="twistResult"></b><p id="twistText"></p></figcaption>
+ </figure>
+ <p>In the comparison, a single twist sends B once around A as well. That’s a different gluing rule. In this particular atlas, all 33 independent loops made of pale steps give the identity matrix. The curves can take new routes through the mesh while keeping their original windings.</p>
+ <p>Now try the <button class="jump" data-film="56.ULDR">loop through changes</button>. The movie still returns to the same surface. A handle can close along the way, taking a winding direction with it. There’s no single torus bundle along this path, so we leave the return matrix blank.</p>
+ <details><summary>How the return is computed</summary>
+ <p>At the first dot we choose a spanning tree on the polygon edges and a second tree connecting faces across unused edges. Two edges are left over. Closing each of these along the first tree gives two integer cycles A and B.</p>
+ <p>At every crossing on a pale step, the mesh edge has a spherical link. We check that its dividing line is one circle. The cut replaces a disk with another disk. We keep the curve outside, reconnect its ends inside, and carry the resulting integer edge counts forward. Different reconnections inside a disk differ by face boundaries. The colored lines show the edges used, without signs or multiplicities.</p>
+ <p>On return we subtract face boundaries along the second tree and read off both coefficients in the original basis. We also check that the remainder is zero. A spanning forest of the 122 pale steps leaves 33 independent loops to test. Their matrices determine every loop on that graph. This calculation concerns these paths in this projection of the filling.</p>
+ <p><a href="transport.js">Transport calculation</a> · <a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/check-transport.cjs">All loop checks</a> · <a href="https://pi.math.cornell.edu/~apatotski/GSCAGT_slides.pdf">Background on torus mapping classes</a></p>
+ </details>
+</article>
+<article>
+ <small>02 &nbsp; / &nbsp; Try both directions</small>
  <h2>Which sphere disappears?</h2>
  <p>Start at the center. There’s a torus and two little spheres. <button class="jump" data-path="2">Go left</button> and follow the turquoise one. It shrinks to a point. The coral one joins the torus. Joining leaves a bump, with the same single hole through the middle.</p>
  <p>Return to the center and <button class="jump" data-path="1">go up</button>. A third sphere briefly pinches off. Then the <em>coral</em> one disappears and the turquoise one joins the torus. The same starting pieces have different futures. Use <b>↻</b> to replay a single change slowly.</p>
  <aside>Compare <button class="jump" data-lesson="2">change 2</button> and <button class="jump" data-lesson="3">change 3</button> on the leftward path. Joining two different pieces keeps one handle. Connecting two patches of the same torus opens a second handle.</aside>
 </article>
 <article>
- <small>02 &nbsp; / &nbsp; The fourth dimension</small>
+ <small>03 &nbsp; / &nbsp; The fourth dimension</small>
  <h2>Change the cut you’re walking through</h2>
- <p>Fix <i>v</i> at zero. That usually leaves three dimensions. Sweeping <i>u</i> across the center row shows that three-dimensional region one surface at a time. Now walk up a step. You’ve changed <i>v</i>, so the next horizontal sweep explores a different three-dimensional region.</p>
+ <p>Move horizontally to change <i>u</i> or vertically to change <i>v</i>. Fix <i>v</i> at zero. That usually leaves three dimensions. Sweeping <i>u</i> across the center row shows that three-dimensional region one surface at a time. Now walk up a step. You’ve changed <i>v</i>, so the next horizontal sweep explores a different three-dimensional region.</p>
  <p>Try walking a square. <button class="jump" data-path="1">Start upward</button>. At the end, use the arrows under the atlas to go left, down and right. You’ll arrive at the original surface by a different route.</p>
  <p>Of the 200 paths, 78 change the number of pieces or handles. On the other 122, watch the polygons in the mesh change as the cutting plane moves. The smooth picture stays still because it shows only the surface type.</p>
  <p>The dot labels count grid steps. Each step changes one coordinate by 0.13. The map shows your actual position even when <b>By event</b> stretches the time between changes. Switch to <b>By distance</b> to move at a constant coordinate speed.</p>
@@ -109,7 +163,7 @@
  <p><b>Shape</b> rounds and separates the pieces so you can count the handles. <b>Mesh</b> cuts the actual four-dimensional cells and draws the polygons in three dimensions. The drawing can overlap itself. Only shared edges tell us which faces connect. The white ring locates a change. <b>Isolate cells</b> shows just the cells containing its critical edge.</p>
 </article>
 <article>
- <small>03 &nbsp; / &nbsp; Check this path</small>
+ <small>04 &nbsp; / &nbsp; Check this step</small>
  <h2 id="census"></h2>
  <p id="account"></p>
  <div class="ledger"><small>Current cut</small><div id="pieces"></div><p id="euler"></p></div>
