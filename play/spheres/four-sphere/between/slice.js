@@ -1,9 +1,11 @@
-// Cut a line segment of the PL map (u,v) on the XL filling. Adapted from
+// Cut a line segment of a PL map (u,v) on a filling. Adapted from
 // Alder's slicer. Use a local coordinate x that decreases from 0 to -0.13
 // in the requested direction. The other coordinate vanishes on the line.
 (function(){
   'use strict';
-  const D=window.ATLAS_DATA, STEP=.13, V=D.labels.length;
+  function create(D){
+  const STEP=.13, V=D.labels.length;
+  const singular=new Set((Array.isArray(D.critical)?D.critical:[]).map(([a,b])=>Math.min(a,b)*V+Math.max(a,b)));
   const packed=atob(D.packed);
   const cells=new Uint16Array(packed.length/2);
   for(let i=0;i<cells.length;i++)cells[i]=packed.charCodeAt(i*2)+256*packed.charCodeAt(i*2+1);
@@ -11,7 +13,7 @@
   const [ZX,ZY,ZZ]=XYZ;
   const dots=D.dots, find=(x,y)=>dots.findIndex(p=>p[0]===x&&p[1]===y);
   const neighbors=dots.map(([x,y])=>[[1,0],[0,1],[-1,0],[0,-1]].map(([i,j])=>find(x+i,y+j)));
-  function route(from,to,line){
+  function route(from,to,line,summaryOnly=false){
     const A=dots[from],B=dots[to];
     let axis,dir,X0,Y0,uv;
     if(line){
@@ -98,11 +100,16 @@
         }
         // A regular crossing replaces the part of the fiber carried by
         // one side of the edge link with the part on its other side.
-        if(!delta){
+        if(!delta&&!(summaryOnly&&singular.has(key))){
           patches.push({a,b,star,xc});
           continue;
         }
         const w=Y0[a]/(Y0[a]-Y0[b]);
+        if(summaryOnly){
+          list.push({xc,delta,index:list.length+1,edge:[D.labels[a],D.labels[b]],cells:new Set(star),
+            xyz:XYZ.map(q=>q[a]*(1-w)+q[b]*w)});
+          continue;
+        }
         const before=sliceAt(((edges[t-1]??0)+xc)/2);
         const after=sliceAt(((edges[t+1]??-STEP)+xc)/2);
         const m=after.comps.length-before.comps.length;
@@ -111,7 +118,7 @@
           delta<0?'handle_up':'handle_down';
         const compact=c=>c.comps.map(({g,V,E,F,chi})=>({g,V,E,F,chi}));
         const records=cut=>cut.comps.map((c,k)=>({g:c.g,ids:k?c.faces.map(f=>cut.activeCells[f]):[]}));
-        const hit=cut=>cut.comps[0].faces.some(f=>star.includes(cut.activeCells[f]));
+        const hit=cut=>!!cut.comps[0]?.faces.some(f=>star.includes(cut.activeCells[f]));
         list.push({left:records(before),right:records(after),leftHit:hit(before),rightHit:hit(after),xc,delta,index:list.length+1,kind,before:compact(before),after:compact(after),
           edge:[D.labels[a],D.labels[b]],cells:new Set(star),xyz:XYZ.map(q=>q[a]*(1-w)+q[b]*w)});
       }
@@ -431,6 +438,9 @@
       sliceAt:x=>r.sliceAt(flip(x)),
       edges:r.edges.slice().reverse().map(flip),knots:r.knots.slice().reverse().map(flip)};
   }
-  const line=(a,b)=>route(-1,-1,[a,b]);
-  window.Atlas={line,route:select,dots,neighbors,find};
+  const line=(a,b,summaryOnly=false)=>route(-1,-1,[a,b],summaryOnly);
+  return {line,route:select,dots,neighbors,find};
+  }
+  window.createAtlas=create;
+  if(window.ATLAS_DATA)window.Atlas=create(window.ATLAS_DATA);
 })();

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One loop, two fillings · Spheres &amp; Knots</title>
+<meta name="description" content="Draw one loop on two slice atlases. Compare changing handles, winding numbers and monodromy for the standard filling and the X_L construction.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="walk.css?v=critical1">
+<link rel="stylesheet" href="compare.css?v=pair1">
+<script defer src="paired-data.js?v=pair1"></script>
+<script defer src="slice.js?v=pair1"></script>
+<script defer src="transport.js?v=pair1"></script>
+<script defer src="draw.js?v=pair1"></script>
+<script defer src="periods.js?v=pair1"></script>
+<script defer src="paired.js?v=pair1"></script>
+<script defer src="compare.js?v=pair1"></script>
+</head>
+<body>
+<main>
+<nav><a href="./">← Between two dots</a><a href="../../">Spheres &amp; Knots →</a></nav>
+<header>
+<div><small>Inside the four-sphere &nbsp; / &nbsp; 03 &nbsp; / &nbsp; A shared atlas</small>
+<h1>One loop, two fillings</h1>
+<p>Cut one piece out of a four-sphere. Fill the hole two ways. Press play or draw a loop on either map. Each gold dot picks out a surface inside the filling.</p></div>
+</header>
+<section aria-label="Compare the two fillings" id="lab">
+<div class="choices">
+<button data-key="handle">1 &nbsp; Open a handle</button>
+<button data-key="tori">2 &nbsp; Two tori</button>
+<button data-key="marks">3 &nbsp; Follow the marks</button>
+<button data-key="sphere">Extra sphere</button>
+<button id="edit">Draw a loop</button>
+</div>
+<div class="movie">
+<div id="screens">
+<article><h2>Standard S⁴ <span>Original filling</span></h2></article>
+<article><h2>X<sub>L</sub> <span>Replacement filling</span></h2></article>
+</div>
+<template id="screen">
+<div class="pictures">
+<div class="map"><canvas aria-label="Atlas. Click or drag to draw the same loop on both maps."></canvas></div>
+<div class="render"><canvas class="shape" aria-label="Surface of the current cut. Drag to rotate both views."></canvas><canvas hidden class="disk" aria-label="Marked points where this fiber meets one meridian disk"></canvas>
+<span class="caption"></span><output class="number"></output></div>
+</div>
+<div class="facts"><div><small class="what"></small><div class="crossings"></div></div><div><small>Return on H₁</small><div class="return"></div></div></div>
+</template>
+<div id="editing" hidden>
+<span id="hint"></span>
+<button id="undo">Undo</button><button id="cancel">Cancel</button><button class="primary" id="close">Close &amp; play</button>
+</div>
+<p id="error" role="alert" hidden></p>
+<div id="playback">
+<button class="primary" id="play">Play</button>
+<button id="start" title="Jump to the start">Start</button>
+<div class="ruler"><input type="range" aria-label="Position along the loop" id="time" value="5000" min="0" max="10000"><div id="ticks"></div></div>
+<output id="percent"></output>
+<button id="finish">End</button>
+<button id="reverse">Reverse</button>
+</div>
+<div class="options">
+<div class="group"><button data-view="shape">Shape</button><button data-view="mesh">Mesh</button><button data-view="disk">Disk model</button></div>
+<button id="fit">Full atlas</button><button id="home">Reset view</button>
+<label id="lapsBox" hidden><input type="checkbox" id="laps"> Three laps</label>
+<label id="stripeBox" hidden>Core stripe <input type="range" id="stripe" aria-label="Angle of a stripe on each core torus" min="0" max="360" value="62"></label>
+<output id="coords"></output>
+</div>
+</div>
+<div class="key"><span><i></i> Shared path</span><span><i></i> Critical values</span><span><i></i> You</span><span id="tip"></span></div>
+<div class="lesson">
+<div><small id="topic"></small><h2 id="headline"></h2></div>
+<div><p id="read"></p><p id="more"></p><div id="algebra"></div></div>
+</div>
+<noscript>Please enable JavaScript to calculate the slices.</noscript>
+</section>
+<section class="story">
+<small>The construction</small>
+<h2>What counts as the same cut?</h2>
+<p>Imagine a doughnut with a tiny disk attached at every point. That makes a four-dimensional piece, T² × D². Its skin is a three-torus. On the skin, fix three directions once and for all. Call the old disk boundary <i>z</i> and the other two directions δ and μ.</p>
+<p>On the left a disk caps off <i>z</i>. On the right it caps off <b>3<i>z</i> − δ</b>. So a trip around the new disk goes three times in the old disk direction and once backwards in δ. Both pieces meet the very same exterior. See the <a href="../aspen/two-fillings.html">gluing diagram</a> and <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">the X<sub>L</sub> construction, §1.1</a>.</p>
+<h3>Make the old disk angle into a compass</h3>
+<p>Send a point of the skin to the unit circle using its <i>z</i> angle. Extend the two coordinates of that circle into each piece using the same averaging rule on its mesh. Now a dot in the plane specifies two real numbers. Keeping both fixed leaves a two-dimensional surface, exactly what the movies show.</p>
+<p>The <b>degree</b> counts how many times that surface covers the core torus when we forget the disk coordinate, adding sheets with orientation and taking the absolute value of the total. A disk over one core point meets the cut with signed count given by the winding of its boundary around the dot. That forces 1 on the left and 3 on the right. It even survives a handle change.</p>
+<h3>Why can both return matrices be the identity?</h3>
+<p>Choose two independent curves on a torus cut. For each, count its turns in the two core directions. Write those pairs as the columns of a matrix <i>P</i>. The absolute determinant is the degree. In <button class="text" data-go="tori">Two tori</button> the columns on each side are independent.</p>
+<p>Now carry a curve all the way around a regular loop. It sweeps out a cylinder in the filling, so its two winding counts stay fixed. If <i>M</i> is the return on first homology then <b><i>P M</i> = <i>P</i></b>. Since <i>P</i> is invertible over the rationals, <i>M</i> has to be the identity. This argument applies to a single regular torus. At a red crossing the family ceases to be a surface bundle.</p>
+<h3>Where the three-cycle comes from</h3>
+<p><button class="text" data-go="marks">Follow the marks</button> uses a separate, exact model of the same boundary rule. Let <i>s</i> and μ be angles around the core and <i>w</i> a complex disk coordinate with angle φ. On the right take <i>z</i> = <i>s</i> + 3φ and δ = −φ on the skin. The two maps to the plane are</p>
+<div class="formula"><span>S⁴ &nbsp; <i>u</i> = <i>w</i></span><span>X<sub>L</sub> &nbsp; <i>u</i> = e<sup>i<i>s</i></sup><i>w</i>³</span></div>
+<p>Hold <i>s</i> = μ = 0 to look at just one disk. For a nonzero <i>u</i>, its three cube roots are the marks on the right. They all lie on <b>one connected torus</b>. Let φ and μ vary freely and set <i>s</i> = arg <i>u</i> − 3φ to trace it. A lap translates the torus by a third of a turn in φ. This permutes the marks while preserving both homology classes. Only the right map has a critical value at zero.</p>
+<details><summary>How the mesh movies are calculated</summary>
+<p>The two meshes use Larch’s standard and X<sub>L</sub> fillings. Following Élie’s boundary construction, we smooth the angular coordinate, subdivide long edges on both skins identically, then extend its cosine and sine by solving the graph Laplace equation separately in each interior. The atlas shows the disk of radius 0.53. Every boundary tetrahedron maps outside this disk. We only slice the replacement region. The common exterior is omitted.</p>
+<p>Each four-simplex maps linearly to the plane. The red segments come from testing the links of interior edges. Across a regular edge the link is cut in one circle. Zero or several circles flag critical values. Paths through projected vertices are rejected. At an exact crossing the display takes a nearby regular cut.</p>
+<p><b>Shape</b> redraws the computed components and handle counts schematically. <b>Mesh</b> shows the cut polygons in three graph eigenvector coordinates, which can overlap. The two meshes have independent drawing coordinates. For regular tori, the striped diagram uses the linear covering in coordinates adapted to the period lattice. Its degree 1 or 3 lets us choose bases with matrix diag(degree, 1). The stripe slider changes a reference angle independently of the movie. Changes in the silhouette alone have no topological meaning.</p>
+<p>The signed degree is computed on the actual cut polygons using two integral cocycles extending δ, μ on the left and <i>z</i> + 3δ, μ on the right. On regular loops we also transport integral cycles across local changes of triangulation and express their endpoints in the initial basis. The basis is chosen independently on each side. The disk animation is analytic and does not use the graph interpolation.</p>
+<p>Inspect the <a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/build-paired.py">mesh preparation</a> and <a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/check-paired.cjs">numerical checks</a>. Built on Alder’s slice atlas and Larch’s mesh work.</p>
+</details>
+<h3>Does this detect exotic smoothness?</h3>
+<p>We can distinguish the two <em>marked fillings</em>. The degree remembers a chosen boundary direction. The red curves and extra handles also depend on the interpolation and triangulation. A diffeomorphism of the closed spaces could move the whole marked region. Ruling that out requires a separate smooth obstruction.</p>
+</section>
+<footer><nav><a href="critical.html">← A nontrivial torus return</a><a href="../aspen/two-fillings.html">One hole, two fillings →</a></nav></footer>
+</main>
+</body>
+</html>

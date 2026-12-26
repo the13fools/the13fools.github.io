@@ -1,0 +1,114 @@
+main{width:min(94%,1190px)}
+header{padding:27px 0 22px}
+h1{font-size:clamp(42px,6vw,72px)}
+header p{max-width:74ch}
+#lab{scroll-margin-top:10px}
+.choices,.options,#playback,#editing,.key,.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.choices{margin:0 0 14px}
+#edit{margin-left:auto;color:var(--teal);border-color:var(--teal)}
+#editing,#error{padding:10px 14px;background:#eeeee2;margin:0 0 12px;border-radius:10px;font-size:15px}
+#hint{flex:1 1 270px}
+#error{color:#9d3620;background:#fee8db}
+button:disabled{opacity:.55;cursor:default}
+#screens{display:grid;grid-template-columns:1fr 1fr}
+#screens article{max-width:none;margin:0;padding:0;border:none;min-width:0}
+#screens article+article{border-left:2px solid var(--paper)}
+#screens h2{background:#102d38;color:#f9f6ed;letter-spacing:-.02em;font:normal 28px/1 Georgia,serif;padding:0 20px;height:58px;display:flex;align-items:center;margin:0}
+h2 sub{font-size:60%;margin-top:.68em}
+#screens h2 span{margin-left:auto;font:14px system-ui;letter-spacing:0;color:#bfd8de}
+.pictures{display:grid;grid-template-columns:41% 59%;height:clamp(236px,23vw,298px)}
+#screens .map,.render{width:100%;min-width:0;position:relative;background:#e1ebe6;overflow:hidden}
+#screens canvas{width:100%;height:100%;touch-action:none;position:absolute;inset:0}
+.map canvas{cursor:crosshair}
+.render{background:radial-gradient(ellipse at 46% 42%,#244d58,#0c2533 80%);color:white}
+.shape{cursor:grab}
+.shape:active{cursor:grabbing}
+.render .caption,.number{position:absolute;pointer-events:none;left:12px;right:12px;text-align:center;display:block;line-height:1.2;text-shadow:0 1px 3px #10232c}
+.render .caption{top:11px;color:#f7fbf6;font:600 16px system-ui}
+.number{bottom:12px;color:#b6e7df;font:13px var(--mono)}
+.facts{padding:13px 18px;display:grid;grid-template-columns:1.2fr 1fr;gap:8px;border-bottom:1px solid var(--rule);font:600 16px/1.35 system-ui}
+.facts small{display:block;font-size:11px;margin-bottom:5px}
+.return,.crossings{min-height:38px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.crossings button,.text{font:inherit;min-height:0;border:0;padding:0;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.matrix{display:inline-grid;grid-template-columns:1fr 1fr;gap:1px 9px;text-align:right;vertical-align:middle;border-left:1.5px solid;border-right:1.5px solid;border-radius:4px;font:14px/1.2 var(--mono);padding:2px 6px}
+#playback,.options{padding:14px 18px;gap:10px}
+#play{min-width:86px}
+#percent,#coords{font:14px var(--mono);color:var(--copy);text-align:right}
+#percent{min-width:4ch}
+.ruler{position:relative;flex:1}
+#time{width:100%;height:28px;margin:0;display:block;accent-color:var(--teal)}
+#ticks{position:absolute;inset:0 7px;pointer-events:none}
+#ticks i{height:6px;background:#ba462e;position:absolute;width:2px;top:0}
+#ticks i.right{bottom:0;top:auto}
+.options{padding-top:0}
+.options button{font-size:14px;padding:6px 10px;min-height:34px}
+.group{gap:0}
+.group button{border-radius:0}
+.group button:first-child{border-radius:8px 0 0 8px}
+.group button:last-child{border-radius:0 8px 8px 0}
+#coords{margin-left:auto}
+#lapsBox{font-size:15px;cursor:pointer}
+.key{gap:12px 18px;margin:12px 0 28px;color:var(--copy);font-size:14px}
+.key i{display:inline-block;width:20px;height:3px;background:#006a69;margin:0 3px 3px 0}
+.key span:nth-child(2) i{background:#cb543a}
+.key span:nth-child(3) i{border-radius:50%;width:11px;height:11px;background:#f9ba4d;border:1px solid var(--ink);margin-bottom:0}
+#tip{margin-left:auto}
+.lesson{display:grid;grid-template-columns:36% 1fr;gap:30px;border-top:1px solid var(--rule);padding:26px 0;border-bottom:1px solid var(--rule)}
+.lesson h2{font-size:clamp(30px,3vw,41px);max-width:18ch}
+.lesson p{margin:4px 0 10px}
+#more{color:var(--copy);font-size:16px}
+#algebra{display:flex;gap:14px 36px;flex-wrap:wrap;align-items:center}
+#algebra details{max-width:100%}
+#algebra pre{max-height:180px;overflow:auto;font-size:13px}
+.story{max-width:710px;margin:55px auto;font-size:18px}
+.story h3{font:normal 29px/1.15 Georgia,serif;margin:36px 0 10px}
+.story p{color:#29474a}
+.story details{border-bottom:1px solid var(--rule);font-size:16px}
+.formula{display:flex;justify-content:space-around;align-items:baseline;background:#e2ede7;border-radius:10px;padding:19px 9px;font:clamp(19px,3vw,26px) Georgia,serif}
+@media(max-width:960px){
+ #screens h2{font-size:22px;padding:0 12px;height:48px}
+ #screens h2 span{font-size:12px}
+ .choices button,#playback button{font-size:14px;padding:7px 9px}
+ .facts{font-size:14px;padding:12px}
+ .pictures{height:220px}
+ .render .caption{font-size:14px}
+ .number{font-size:12px}
+ #tip{margin:0}
+}
+@media(max-width:750px){
+ header{padding:18px 0}
+ .pictures{grid-template-columns:1fr;grid-template-rows:1fr 1.15fr;height:clamp(326px,86vw,440px)}
+ .choices{gap:5px}
+ #edit{margin:0}
+ #screens h2{height:55px;display:block;padding-top:8px;font-size:21px}
+ #screens h2 sub{margin:0;line-height:0}
+ #screens h2 span{display:block;margin-top:4px;font-size:11px}
+ .facts{grid-template-columns:1fr;gap:8px;padding:10px}
+ .return,.crossings{min-height:21px;gap:5px}
+ .return{min-height:36px}
+ .facts small{margin-bottom:2px;font-size:10px}
+ .render .caption{top:6px;font-size:13px}
+ .number{bottom:7px;font-size:11px}
+ #playback,.options{padding:10px;gap:6px}
+ .options{padding-top:0}
+ .options button,.choices button,#playback button{font-size:13px;padding:6px 8px;min-height:35px}
+ #coords{font-size:12px}
+ #play{min-width:65px}
+ .ruler{order:-1;flex:1 1 78%}
+ #percent{order:-1}
+ .key{font-size:12px;gap:6px 12px}
+ .lesson{display:block}
+ .lesson h2{max-width:none}
+ .story{font-size:16px;margin:36px 0}
+ .matrix{font-size:12px}
+}
+#editing{border-radius:0;margin-bottom:10px}
+#stripeBox{display:flex;align-items:center;font-size:14px;font-weight:600;gap:6px}
+#stripe{width:100px;accent-color:var(--teal)}
+@media(max-width:750px){
+ header{padding:14px 0}
+ header p{font-size:15px}
+ .choices{margin-bottom:9px}
+ .pictures{height:clamp(292px,79vw,420px)}
+ #screens .facts{gap:5px}
+}

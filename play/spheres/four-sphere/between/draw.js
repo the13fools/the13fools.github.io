@@ -147,7 +147,7 @@ function mesh(cam,cut,ev,local,moving,wire,groups,cycles,visible,proof){
   render.finish(ev?.xyz);
   function drawChain(chain,k){
     const lines=[];
-    Transport.each(chain,(a,b)=>lines.push([pts[cut.triVertMap.get(a)],pts[cut.triVertMap.get(b)]]));
+    (cam.transport||Transport).each(chain,(a,b)=>lines.push([pts[cut.triVertMap.get(a)],pts[cut.triVertMap.get(b)]]));
     render.ink(lines,k);
   }
   if(proof)proof.reference.forEach((chain,k)=>{if(visible[k])drawChain(chain,2)});
@@ -272,20 +272,24 @@ function model(cam,t,moving,route){
 }
 // A marked reference torus. The model encodes homology classes only.
 // "twist" belongs exclusively to the separate comparison example.
-function torus(cam,moving,visible,twist=0){
+function torus(cam,moving,visible,twist=0,bands=null){
   const r=cam.begin(moving,[3.95,3.52],[0,0,0]),tau=2*Math.PI;
   function point(u,v){
     const C=Math.cos(v),R=1.02+.43*C;
     return r.vertex(R*Math.cos(u),R*Math.sin(u),.43*Math.sin(v));
   }
-  const N=moving?72:136,M=N/2;
+  const N=bands?(moving?120:204):(moving?72:136),M=moving?36:68;
   let row;
   for(let i=0;i<=N;i++){
     const u=i*tau/N;
+    // One meridian band on the core, pulled back by a linear torus map.
+    const v0=bands?bands.degree*u-bands.phase:0;
+    const mix=bands?ease((.57-Math.abs(Math.atan2(Math.sin(v0),Math.cos(v0))))/.18):0;
+    const material=[222-181*mix,159+55*mix,67+119*mix];
     const next=[];
     for(let j=0;j<=M;j++){
       const v=j*tau/M;
-      const node=[point(u,v),r.shade(Math.cos(u)*Math.cos(v),Math.sin(u)*Math.cos(v),Math.sin(v),[222,159,67],1)];
+      const node=[point(u,v),r.shade(Math.cos(u)*Math.cos(v),Math.sin(u)*Math.cos(v),Math.sin(v),material,1)];
       next.push(node);
       if(i&&j){
         const a=row[j-1],b=row[j],c=next[j-1],d=node;

@@ -1,8 +1,9 @@
-// Integral cycles on a regular torus fiber. A node in the slice is identified
+// Integral cycles on a regular orientable surface fiber. A node in the slice is identified
 // by the triangle of the 4-mesh on which it lies, independently of the camera.
 (function(){
 'use strict';
-const V=ATLAS_DATA.labels.length;
+function create(D){
+const V=D.labels.length;
 function key(a,b,c){
   if(a>b)[a,b]=[b,a];
   if(b>c)[b,c]=[c,b];
@@ -10,7 +11,7 @@ function key(a,b,c){
   return (a*V+b)*V+c;
 }
 const decode=v=>[Math.floor(v/V/V),Math.floor(v/V)%V,v%V];
-function check(ok){if(!ok)throw Error('Could not certify torus transport')}
+function check(ok){if(!ok)throw Error('Could not certify cycle transport')}
 const I=[1,0,0,1],det=([a,b,c,d])=>a*d-b*c;
 const mul=([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w];
 function inv(M){
@@ -35,7 +36,7 @@ function clone(chain){
   return new Map(Array.from(chain,([x,row])=>[x,new Map(row)]));
 }
 function basis(cut){
-  check(cut.comps.length===1&&cut.comps[0].g===1);
+  const rank=2*cut.comps.reduce((n,c)=>n+c.g,0);
   // Primal spanning tree, then a dual spanning tree disjoint from it.
   const nodes=[...cut.triVertMap.keys()],faces=cut.polyVerts,N=nodes.length;
   const edges=new Map(),adj=nodes.map(()=>[]);
@@ -47,11 +48,11 @@ function basis(cut){
     }
     edges.get(k).push(i);
   }
-  const available=new Set(edges.keys()),parent=new Map([[0,-1]]);
+  const available=new Set(edges.keys()),parent=new Map(cut.comps.map(c=>[faces[c.faces[0]][0],-1]));
   for(const v of parent.keys())for(const w of adj[v])if(!parent.has(w)){
     parent.set(w,v);available.delete(edge(v,w));
   }
-  const dual=new Map([[0,null]]);
+  const dual=new Map(cut.comps.map(c=>[c.faces[0],null]));
   for(const i of dual.keys()){
     const f=faces[i];
     for(let j=0;j<f.length;j++){
@@ -63,13 +64,13 @@ function basis(cut){
       }
     }
   }
-  check(parent.size===N&&dual.size===faces.length&&available.size===2);
+  check(parent.size===N&&dual.size===faces.length&&available.size===rank);
   const pivots=[...available].map(e=>[Math.floor(e/N),e%N]);
   const cycles=pivots.map(([x,y])=>{
     const c=new Map();
     add(c,nodes[x],nodes[y],1);
-    for(let v=x;v;v=parent.get(v))add(c,nodes[v],nodes[parent.get(v)],-1);
-    for(let v=y;v;v=parent.get(v))add(c,nodes[v],nodes[parent.get(v)],1);
+    for(let v=x;parent.get(v)>=0;v=parent.get(v))add(c,nodes[v],nodes[parent.get(v)],-1);
+    for(let v=y;parent.get(v)>=0;v=parent.get(v))add(c,nodes[v],nodes[parent.get(v)],1);
     return c;
   });
   // Reduce modulo face boundaries starting at the root of the dual tree.
@@ -175,9 +176,11 @@ function carry(r,initial){
   const end=basis(r.sliceAt(-r.step));
   // Each certificate is a signed 2-chain. Its boundary is the arrived
   // cycle minus its winding combination of the endpoint basis.
-  const fillings=[new Map(),new Map()];
-  const [[a,c],[b,d]]=dest.map((chain,i)=>end.coordinates(chain,fillings[i]));
-  const M=[a,b,c,d];check(Math.abs(det(M))===1);
+  const fillings=dest.map(()=>new Map());
+  const columns=dest.map((chain,i)=>end.coordinates(chain,fillings[i]));
+  check(dest.length===end.cycles.length);
+  const M=columns.flatMap((_,i)=>columns.map(col=>col[i]));
+  if(dest.length===2)check(Math.abs(det(M))===1);
   let pair=cycles.map(clone),cursor=0;
   function at(cut){
     // cut.px lives on the canonical strip, even in reverse.
@@ -190,5 +193,8 @@ function carry(r,initial){
   }
   return {M,cycles,advance,dest,at,fillings,reference:end.cycles};
 }
-window.Transport={basis,carry,I,inv,mul,det,each,clone,add};
+return {basis,carry,I,inv,mul,det,each,clone,add};
+}
+window.createTransport=create;
+if(window.ATLAS_DATA)window.Transport=create(window.ATLAS_DATA);
 })();
