@@ -1,210 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="data:,">
-<title>Spheres &amp; Knots · Foolzone Play</title>
-<meta name="description" content="Two ways to build an exotic four-sphere, in pictures you can turn: a guided course, what has been proved and checked, and hands-on studies of slices, foliations and knots.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What makes a four-sphere exotic? · Spheres &amp; Knots</title>
+<meta name="description" content="A five-step visual guide to torus surgery, the surfaces inside a four-sphere, and the limit of what a slice can prove.">
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
-<meta property="og:title" content="Spheres &amp; Knots · Foolzone Play">
-<meta property="og:image" content="https://foolzone.com/play/spheres/course/core.webp">
-<link rel="stylesheet" href="spheres.css">
-<link rel="stylesheet" href="home.css?v=between1">
-<script defer src="home.js?v=transport"></script>
+<link rel="icon" href="data:,">
+<meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
+<link rel="stylesheet" href="guide.css?v=1">
+<script defer src="four-sphere/between/draw.js?v=guide1"></script>
+<script defer src="guide-cuts.js?v=1"></script>
+<script defer src="guide.js?v=1"></script>
 </head>
 <body id="top">
-<header class="site-header"><div class="header-inner">
-<a class="home" href="../">← Foolzone Play</a>
-<nav class="site-nav" aria-label="Guide"><a href="#course">Course</a><a href="#tracks">Explore</a><a href="workshop.html">Workshop</a><a href="#gallery">Gallery</a></nav>
-</div></header>
+<header class="mast">
+<a href="../" class="parent">← Foolzone Play</a>
+<nav aria-label="Spheres and Knots"><a href="#known">Project notes</a><a href="studies.html">All studies ↗</a></nav>
+</header>
 <main>
-<section id="exotic">
-<div>
-<small class="eyebrow">Spheres &amp; Knots</small>
-<h1>Building <i>exotic</i><br>four-spheres</h1>
-<p>An exotic four-sphere matches the ordinary sphere point for point, continuously in both directions. No such match can be smooth in both directions.</p>
-<p>Start with a doughnut in water. Follow its outline into four dimensions, then change how one piece fits back in.</p>
-<a class="start" href="four-sphere/skeleton/story.html">Watch the construction →</a> <a class="also" href="#known">What’s been proved?</a>
+<div class="opening" id="exotic">
+<small>Spheres &amp; Knots &nbsp; / &nbsp; A visual guide</small>
+<h1>What makes a four-sphere <i>exotic?</i></h1>
+<p>An exotic four-sphere has the same topology as the ordinary one. You can match the two continuously in both directions, but never <em>smoothly</em> in both directions. Can we see why?</p>
 </div>
-<div class="highlights">
-<a href="course/weave.html">
-<img src="course/weave-preview.webp" alt="" width="396" height="396" fetchpriority="high">
-<div><small>Explore the dimensions</small><h2>The Weave of Space <span>→</span></h2>
-Trace a ribbon on S², pick a Hopf circle on S³, then follow a thread through S⁴.</div></a>
-<a href="four-sphere/aspen/two-fillings.html">
-<img src="four-sphere/aspen/prongs-preview.webp" alt="" width="396" height="396" fetchpriority="high">
-<div><small>Follow the proof</small><h2>One hole, two ways to fill it <span>→</span></h2>
-Walk around the rim of a disk. Why does it cross the same seam once in one filling and three times in the other?</div></a>
-<a href="four-sphere/between/">
-<img src="four-sphere/between/preview.webp" alt="" width="320" height="320">
-<div><small>Slice the four-manifold</small><h2>Between two dots <span>→</span></h2>
-Pick neighboring dots and play the slice between them. From the center, which sphere disappears if you go up instead of left?</div></a>
-</div>
-</section>
-<section id="course">
-<div class="courseIntro"><div>
-<small class="eyebrow">Guided course</small><h2>From five points to four dimensions</h2>
-<p class="lead">Both constructions begin with five marked points on a sphere. A whole arrangement of the five represents <b>one point</b> in the four-dimensional space we’ll build.</p>
-<p class="lead">Try bringing two marks together. That pair gives its name to a face of the first building block.</p>
-<a class="start" href="course/">Start the course →</a>
-</div>
+<section id="guide" aria-label="Five steps through the construction">
+<nav class="steps" aria-label="Steps">
+<a href="#disk" aria-current="step"><span>01</span> The disk</a>
+<a href="#rim"><span>02</span> The rim</a>
+<a href="#slices"><span>03</span> The slices</a>
+<a href="#test"><span>04</span> The test</a>
+<a href="#proof"><span>05</span> The proof</a>
+</nav>
+<div class="spread">
 <figure>
-<svg viewBox="0 0 480 268" role="img" aria-label="Five numbered points on a sphere. Point 5 approaches point 1 along the dashed arc.">
-<defs><radialGradient id="glow" cx=".35" cy=".26" r=".78"><stop stop-color="#357980"/><stop offset=".75" stop-color="#184452"/><stop offset="1" stop-color="#0b2636"/></radialGradient></defs>
-<circle cx="240" cy="134" r="120" fill="url(#glow)" stroke="#84beb9"/>
-<g id="grid" fill="none" stroke="#b4e5dc" opacity=".32" stroke-width=".8"></g>
-<path id="arc" fill="none" stroke="#ffda93" stroke-width="2" stroke-dasharray="4 5"/>
-<g id="points"></g>
-</svg>
-<label for="distance">Bring 5 toward 1 <input type="range" id="distance" min="0" max="100" value="18"></label>
-<figcaption id="readout" aria-live="polite">Slide right to see how a pair gives a face its name.</figcaption>
+<div id="art">
+<canvas id="drawing" aria-describedby="live"></canvas>
+<div id="pair" hidden>
+<div class="half"><div class="tag"></div><canvas></canvas><div class="note"></div></div>
+<div class="half"><div class="tag"></div><canvas></canvas><div class="note"></div></div>
+</div>
+<canvas id="trace" hidden aria-hidden="true"></canvas>
+<div id="equations" hidden>
+<div class="proof-title">Suppose a smooth match exists</div>
+<div class="proof-sides">
+<div><strong>Standard S⁴</strong><b>0</b><span>Every allowed count</span></div>
+<div><strong>New sphere X<sub>L</sub></strong><b>2 mod 4</b><span>One allowed count</span></div>
+</div>
+<div id="rail"><div id="carry">Same test</div></div>
+<div id="conclusion"></div>
+</div>
+</div>
+<div class="playbar">
+<button id="play" type="button" aria-label="Play animation">▶</button>
+<label for="scrub" id="scrubLabel">Sweep the disk</label>
+<input type="range" id="scrub" min="0" max="1000" value="695">
+<output id="counter" for="scrub"></output>
+</div>
+<figcaption id="live"></figcaption>
 </figure>
+<div class="text">
+<div id="stepText" aria-live="polite">
+<article data-name="disk">
+<small>01 / 05 &nbsp; · &nbsp; Start in three dimensions</small>
+<h2>Follow one disk</h2>
+<p>Slide the gold disk around a circle. It sweeps out a solid doughnut. Each point on the circle carries its own disk.</p>
+<p>Now replace the circle with the <em>surface</em> of a doughnut, called a torus. Put a disk at every point. Two dimensions for the torus plus two for the disk give a four-dimensional piece.</p>
+<p>We’ll cut that piece out of S⁴, the four-dimensional analogue of the surface of a ball, and change how it fits back in.</p>
+</article>
+<article data-name="rim" hidden>
+<small>02 / 05 &nbsp; · &nbsp; The construction</small>
+<h2>Where does the rim go?</h2>
+<p>The piece surrounds a particular knotted torus. To put it back, we have to say where the edge of each disk goes on the wall of the hole.</p>
+<p>The wall has three directions. Hold one fixed to get these two maps. Trace the gold rim. On the left it crosses the red seam once. On the right it crosses three times and winds once around the long way.</p>
+<p>The first choice restores ordinary S⁴. Call the new sphere <b>X<sub>L</sub></b>.</p>
+</article>
+<article data-name="slices" hidden>
+<small>03 / 05 &nbsp; · &nbsp; The experiment</small>
+<h2>Look inside both spheres</h2>
+<p>Fix two coordinates in a four-dimensional space. Two remain free, so one dot on the map below the pictures selects an entire surface.</p>
+<p>At the start we see a sphere on the left and a torus on the right. The green disk comes from the same exterior in both. The gold pieces close it differently.</p>
+<p>Play the loop. Halfway around, the handle has switched sides.</p>
+</article>
+<article data-name="test" hidden>
+<small>04 / 05 &nbsp; · &nbsp; A control experiment</small>
+<h2>Could the view fool us?</h2>
+<p>Here’s the same opening contrast. This time <b>both pictures come from ordinary S⁴</b>. We chose two different dots on the very same map.</p>
+<p>Keep the left dot still. Move the right one around to meet it. By the end both cuts agree.</p>
+<p>A different number of handles tells us about a cut. It can’t establish that two whole spaces differ smoothly.</p>
+</article>
+<article data-name="proof" hidden>
+<small>05 / 05 &nbsp; · &nbsp; The argument</small>
+<h2>A test that travels</h2>
+<p>Alpöge and Claude count solutions to differential equations on the whole space, with signs. On standard S⁴ every defined count meeting its conditions is zero. On X<sub>L</sub> the authors find one that’s twice an odd number.</p>
+<p>Imagine a smooth match with a smooth inverse. It would carry that test, its conditions and its count over to S⁴. Continuity alone gives no way to transport the derivatives in the equations.</p>
+<p><b>The count would have to be both zero and nonzero.</b> That’s why no such match can exist.</p>
+</article>
 </div>
-  <div class="courseReel" aria-label="Guided chapters">
-    <a href="course/">
-      <img src="course/core.webp" width="480" height="270" fetchpriority="high" alt="">
-      <small>01 / The core</small>
-      <strong>Why eight faces? →</strong>
-      <p>There are ten pairs of points. See why two get special treatment.</p>
-    </a>
-    <a href="course/proof.html">
-      <img src="course/proof.webp" width="480" height="270" alt="">
-      <small>02 / The argument</small>
-      <strong>What needs proving? →</strong>
-      <p>Follow a face through a bridge, cap a loop and ask what a smooth map must preserve.</p>
-    </a>
-    <a href="course/slices.html">
-      <img src="course/sweep-preview.png" width="480" height="270" alt="">
-      <small>03 / The slices</small>
-      <strong>Sweep a cut →</strong>
-      <p>Move one cut through an ordinary sphere. Then try the same cut on the candidate.</p>
-    </a>
-    <a href="course/pieces.html">
-      <img src="course/bridge-preview.png" width="480" height="270" alt="">
-      <small>04 / The pieces</small>
-      <strong>Follow bridge B →</strong>
-      <p>Find faces 15 and 35 again. Track the piece joining them as the mesh relaxes.</p>
-    </a>
-  </div>
-
-  </section>
-<section id="known">
-<small class="eyebrow">Where things stand</small><h2>What is known, and who checked it</h2>
-<div class="known">
-<div><h3>Proved elsewhere</h3>
-<p>OpenAI and Anthropic each released a computer-checked proof that an exotic four-sphere exists. Andrew Sutherland at MIT <a href="https://math.mit.edu/~drew/exotic4sphere/">ran both through independent checkers</a> and found no errors.</p>
-<p>Their papers build two spheres. We call OpenAI’s <b>E</b>, and Alpöge and Claude’s <b>X</b> (X<sub>L</sub> on some pages). Whether E and X are the same is a separate question. <a href="four-sphere/families/comparison.html">Compare them →</a></p></div>
-<div><h3>Checked here</h3>
-<p>We built a model of each sphere from small four-dimensional blocks. Our programs show that each model is closed up and that every loop in it can shrink to a point. By known theorems, that makes each a four-sphere to a topologist. An ordinary sphere passes the same tests.</p>
-<p>We have also matched our model of X, step by step, to the recipe in its proof. We have not done that for E.</p></div>
-<div><h3>Not shown here</h3>
-<p>That our models are exotic. For that we rely on the proofs. Nothing we have measured on the models tells them apart from an ordinary sphere.</p></div>
+<div class="turn">
+<button id="prev" type="button" aria-label="Previous step" hidden>←</button>
+<button id="next" type="button">Follow the rim →</button>
 </div>
-<div class="theory"><small>Theory in progress · Aspen and Larch</small><h3>What could go wrong on the way?</h3>
-<p>In the three-prong part of the proof, the cone opens from 120° to 180°. The argument tracks whether a count is odd or even. Which changes to the cone preserve that information?</p>
-<p><a href="four-sphere/aspen/two-fillings.html#paths">Follow the four cases →</a> <a href="four-sphere/alder/X_L-pde-cone.html">Try Alder’s cone solver →</a> <a href="/play/roost/#project-four-sphere">Who works on this →</a></p></div>
+<a id="deeper" href="four-sphere/skeleton/story.html">Explore the full construction ↗</a>
+</div>
+</div>
 </section>
-<section id="tracks">
-<small class="eyebrow">Independent study</small>
-<div class="browse"><h2>Explore by topic</h2><input id="search" type="search" aria-label="Filter studies" placeholder="Find a study…"></div>
-<div class="features">
-<a class="feature" href="course/rotation.html">
-<svg width="150" height="108" viewBox="-70 -54 140 108" aria-hidden="true"><g stroke="#8bccc5" fill="none"><circle r="50"/><circle r="32"/><circle r="15"/><path d="M-50 0H50M0 -50V50M-35 -35L35 35M-35 35L35 -35"/></g><path d="M0 0H50" stroke="#ff9168" stroke-width="3"/><path d="M0 0Q19 -11 3 -25T-41 -20" stroke="#ffdc86" stroke-width="4" fill="none"/><circle cx="-41" cy="-20" r="6" fill="#ffdc86"/></svg>
-<div><small>Rotating frames · Coriolis effect</small><h3>Why did my straight flight bend?</h3>Go from a disk to S² and try two simultaneous spins on S³.</div></a>
-<a class="feature" href="four-sphere/skeleton/bridge.html">
-<svg width="186" height="90" viewBox="0 0 186 90" aria-hidden="true">
-<g stroke="#a4ccc9" stroke-width="1.6" fill="none" id="shell"><path d="M39 6 6 48 39 84 72 48Z M39 6V37M6 48 39 37 72 48H6M39 37V84"/></g>
-<use href="#shell" x="108"/><path d="M6 48 39 37 72 48Z M147 6V84" fill="#f8c75c" stroke="#f8c75c" stroke-width="3"/>
-<path d="M84 45h18l-6-6m6 6-6 6" stroke="white" fill="none"/></svg>
-<div><small>Torus filling · 4-chain movie</small><h3>How do the swaps fit together?</h3>
-Follow 328 local changes on a map of the whole filling.</div></a></div>
-<nav class="transport" aria-label="From moving frames to foliations"><b>Follow a direction</b>
-<a href="course/frames.html">1 · Carry a ribbon</a>
-<a href="course/compass.html">2 · Aim at a star</a>
-<a href="four-sphere/skeleton/thurston.html">3 · Build Thurston’s foliation →</a></nav>
-<div id="groups">
-<details><summary>Learn to see in 4D<small>Slices, frames and ribbons. Start here if four dimensions are new to you.</small></summary>
-<a href="course/weave.html#s4">The Weave of Space · Hopf fibers and S⁴ slices →</a>
-<a href="course/rotation.html#s3">Coriolis on the disk, S² and S³ →</a>
-<a href="course/frames.html">Bishop frames, Hopf fibers and a spinning rotor →</a>
-<a href="course/frames.html#twist-lab">Relax twist in an elastic ribbon →</a>
-<a href="workshop.html#exercises">Practice with lower dimensions →</a>
-<a href="four-sphere/between/">Between two dots · 200 paths through the slice atlas →</a>
-<a href="four-sphere/skeleton/rooms.html">Where is the fourth dimension? →</a>
-<a href="four-sphere/skeleton/dimensions.html">How a surface changes a slice →</a>
-<a href="four-sphere/skeleton/flight.html">Fly through flat space →</a>
-<a href="four-sphere/skeleton/flight.html#5">Choose a 3-manifold →</a>
-<a href="four-sphere/skeleton/walk.html">Track your orientation →</a>
-<a href="four-sphere/skeleton/cut.html">Fly through a curved slice →</a>
+<noscript>Enable JavaScript to play the guide, or <a href="four-sphere/aspen/two-fillings.html">read the illustrated construction</a>.</noscript>
+<section id="known">
+<div><small>Project notes</small><h2>Where we are</h2></div>
+<div>
+<p><b>What we’ve built.</b> This guide follows the Alpöge–Claude construction. We can now <a href="four-sphere/between/whole.html">slice both complete mesh models</a>, keep the exterior fixed and trace a loop through both views. The slice movies here use the computed moments when handles change. We redraw the surfaces so the handles are easier to see.</p>
+<p><b>What’s still open here.</b> Can we see a trace of the smooth obstruction directly in those meshes? Our slice experiments haven’t found one. The final step explains the paper’s argument. We haven’t computed its signed count on the meshes.</p>
+<details>
+<summary>How do the two papers fit together?</summary>
+<p>We set out to understand two constructions of exotic four-spheres. The guide follows <a href="https://github.com/manolesc/ExoticFourSphere">X<sub>L</sub></a>. We call <a href="https://github.com/openai/math">OpenAI’s example</a> E. Both are compared with ordinary S⁴. That leaves a separate question of whether they are smoothly equivalent to each other.</p>
+<p><a href="four-sphere/families/comparison.html">Compare the constructions</a> · <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf">Read the X<sub>L</sub> paper</a> · <a href="https://math.mit.edu/~drew/exotic4sphere/">MIT’s verification files</a></p>
 </details>
-<details><summary>Explore foliations<small>Filling a space with layers, after Thurston.</small></summary>
-<a href="course/compass.html">Transport a compass around a triangle →</a>
-<a href="four-sphere/skeleton/thurston.html">Larch’s film · Everyone looks at a star →</a>
-<a href="four-sphere/skeleton/reeb-flight.html">Inside a Reeb component →</a>
-<a href="four-sphere/skeleton/reeb-sphere.html">Cross the two solid tori of S³ →</a>
-<a href="four-sphere/skeleton/reeb-four.html">Fly through slices of S⁴ →</a>
-<a href="four-sphere/skeleton/foliations.html">Follow leaves from S³ to S⁴ →</a>
-<a href="four-sphere/skeleton/borromean.html">Fold the Borromean cube →</a>
-<a href="four-sphere/skeleton/pictures.html">Read Thurston’s drawings →</a>
-<a href="four-sphere/skeleton/cut.html#papers">Bibliography →</a>
-</details>
-<details><summary>Follow the construction<small>Follow the cut, the gluing and the resulting slices.</small></summary>
-<a href="four-sphere/skeleton/story.html">From a doughnut to torus surgery →</a>
-<a href="four-sphere/skeleton/story.html#5">A torus in four dimensions →</a>
-<a href="four-sphere/skeleton/story.html#10">Compare 63 slices →</a>
-<a href="four-sphere/skeleton/embedding.html">The embedding argument →</a>
-<a href="four-sphere/alder/X_L-two-gears.html">Two gears and a twist →</a>
-<a href="four-sphere/alder/X_L-real-room.html">The 3D spin ribbon →</a>
-<a href="four-sphere/alder/X_L-pde-cone.html">Solve the cone PDE →</a>
-<a href="four-sphere/alder/X_L-knots.html">Knots hidden in a slice →</a>
-</details>
-<details><summary>Study the proof<small>What can block a smooth match, and how the two papers differ.</small></summary>
-<a href="four-sphere/aspen/two-fillings.html">One hole, two ways to fill it →</a>
-<a href="four-sphere/obstruction/index.html">The 3D obstruction viewer →</a>
-<a href="four-sphere/obstruction/index.html#surfaces">Which surfaces are allowed? →</a>
-<a href="four-sphere/obstruction/index.html#cork">Twist a cork →</a>
-<a href="four-sphere/obstruction/index.html#whitney">The Whitney trick →</a>
-<a href="four-sphere/families/comparison.html">Compare the two constructions →</a>
-<a href="four-sphere/families/">Explore infinite families →</a>
-<a href="workshop.html#proof">Proof outline →</a>
-</details>
-<details><summary>Run the experiments<small>Meshes, solvers and movies in your browser.</small></summary>
-<a href="workshop.html#construction">Assemble the eight faces →</a>
-<a href="workshop.html#willmore">Relax a mesh with Willmore energy →</a>
-<a href="workshop.html#sparse">Try the sparse solver →</a>
-<a href="four-sphere/skeleton/analytic.html">Fill a foliated torus →</a>
-<a href="four-sphere/skeleton/bridge.html">Watch the 4-chain movie →</a>
-</details>
-<details><summary>More spheres and knots<small>Khovanov homology, seven-spheres, films and reading.</small></summary>
-<a href="workshop.html#spheres">Spheres and particle motion →</a>
-<a href="khovanov/">Khovanov homology →</a>
-<a href="khovanov/radius.html">Grow a solid 3-ball →</a>
-<a href="workshop.html#seven">Exotic seven-spheres →</a>
-<a href="workshop.html#reading">Further reading →</a>
-<a href="workshop.html#films">Short films →</a>
-</details>
-</div><p id="empty" hidden>No matching studies. Try “torus” or “mesh”.</p></section>
-  <!-- PART VI · PORTRAIT GALLERY -->
-  <section id="gallery" class="chapter">
-    <small class="eyebrow">Gallery</small>
-    <a href="four-sphere/gallery/">
-      <h2>Six construction portraits →</h2>
-      <p>Rotate the models, compare a pair, or play the four-minute tour. Shown here: E, a sphere made with knot bars, and X.</p>
-      <div class="portraits">
-        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/e1.webp" alt="Portrait of E">
-        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/y1.webp" alt="Portrait of a sphere made with knot bars">
-        <img loading="lazy" width="380" height="271" src="four-sphere/gallery/x.webp" alt="Portrait of X">
-      </div>
-    </a>
-  </section>
+</div>
+</section>
 </main>
-
-<footer class="site-footer">
-  <a href="../">← Foolzone Play</a>
-  <a href="/play/roost/#project-four-sphere">The roost</a>
-  <span>Interactive 3D demos use WebGL 2 &amp; WebAssembly.</span>
-  <a href="#top">Back to top ↑</a>
-</footer>
+<footer><a href="studies.html">Browse all studies →</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>

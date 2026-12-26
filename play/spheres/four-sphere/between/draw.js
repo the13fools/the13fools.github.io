@@ -11,7 +11,7 @@ function camera(canvas,kind) {
   const overview=kind==='model';
   const ctx=canvas.getContext('2d');
   let w,h,depth,frame;
-  const cam={yaw:overview?-.24:-.18,tilt:overview ? .70 : -2.61,zoom:1};
+  const cam={canvas,yaw:overview?-.24:-.18,tilt:overview ? .70 : -2.61,zoom:1};
   const initial={...cam};
   cam.reset=()=>{
     Object.assign(cam,initial);cam.adjusted=false;
@@ -86,7 +86,7 @@ function camera(canvas,kind) {
     // same depth buffer as the surface. The mesh has an x-ray overlay.
     function ink(segments,index,occlude=false){
       ctx.save();
-      const colors=['#ff765e','#3af7de','#fffdf3','#fffbe7'];
+      const colors=['#ff765e','#3af7de','#fffdf3','#fffbe7','#ffcf66'];
       ctx.lineCap='round';
       if(index===2)ctx.setLineDash([3*dpr,4*dpr]);
       for(const pass of [0,1]){
@@ -108,7 +108,11 @@ function camera(canvas,kind) {
       }
       ctx.restore();
     }
-    return {vertex,shade,lit,triangle,finish,ink,scale};
+    function visible(p){
+      const i=Math.round(p[1])*w+Math.round(p[0]);
+      return depth[i]<=p[2]+.014;
+    }
+    return {vertex,shade,lit,triangle,finish,ink,scale,visible};
   };
   return cam;
 }

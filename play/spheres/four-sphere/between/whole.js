@@ -249,6 +249,8 @@ function play(){
 }
 function describe(){
   const shared=key==='common',control=key==='control';
+  $('guideLink').href=shared?'../../#slices':'../../#test';
+  $('guideLink').textContent=shared?'← Guide · The slices':'← Guide · The test';
   $('side1').innerHTML=control?'Standard S⁴':'X<sub>L</sub>';
   $('tag0').textContent=shared?'139,454 cells':'Modes 1 + 2';
   $('tag1').textContent=shared?'154,260 cells':control?'Modes 4 + 5':'Modes 1 + 2';

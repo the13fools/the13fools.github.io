@@ -1,0 +1,237 @@
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const chapters=Array.from(document.querySelectorAll('#stepText article'));
+const links=Array.from(document.querySelectorAll('.steps a'));
+const panes=Array.from(document.querySelectorAll('.half'));
+const cameras=panes.map(el=>Draw.camera(el.querySelector('canvas'),'model'));
+const hero=Draw.camera($('drawing'),'model');
+const names=chapters.map(a=>a.dataset.name);
+const {sin,cos,PI}=Math,T=PI*2;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const steps=[
+  ['Sweep the disk','Follow the rim','See the knotted torus in 4D','skeleton/story.html#5',.695,6700],
+  ['Trace the rim','Take a slice','Unroll the two boundary maps','aspen/two-fillings.html#rim',1,6900],
+  ['Follow the loop','Test the picture','Lift the disk in the full movie','between/whole.html',0,11400],
+  ['Move the right dot','What would prove it?','Try two projections of one sphere','between/whole.html?case=control',0,5800],
+  ['Carry the test','Read the project notes','Follow the four paths in the proof','between/whole.html#proof',0,5200]
+];
+let step=0,t=0,playing=false,raf,last;
+// The cut movies use the exact crossing times exported by build-spheres-guide.cjs.
+const {points,surfaces}=GUIDE_CUTS;
+const lengths=points.map(([x,y],i)=>{
+ const q=points[(i+1)%points.length];return Math.hypot(q[0]-x,q[1]-y);
+});
+function pointAt(x){
+ let d=x*lengths.reduce((a,b)=>a+b,0);
+ for(let i=0;i<points.length;i++){
+  if(d<=lengths[i]){
+   const q=points[(i+1)%points.length];
+   return points[i].map((p,j)=>p+(q[j]-p)*d/lengths[i]);
+  }
+  d-=lengths[i];
+ }
+ return points[0];
+}
+const dot=(ctx,p,r,fill,edge,width=1.5)=>{
+ ctx.beginPath();ctx.arc(p[0],p[1],r,0,T);ctx.fillStyle=fill;ctx.fill();
+ if(edge){ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke()}
+};
+function stroke(ctx,pts,col,width=1){
+ ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));
+ ctx.strokeStyle=col;ctx.lineWidth=width;ctx.stroke();
+}
+function map(times){
+ const cv=$('trace'),w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);
+ cv.width=w*dpr;cv.height=h*dpr;
+ const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+ const sx=Math.min(w*.33,h*2.6)/.003;
+ const at=([x,y])=>[w/2+(x-.61008)*sx,h*.51-(y+.61358)*sx];
+ const a=at(pointAt(times[0])),b=at(pointAt(times[1]));
+ stroke(ctx,[...points,points[0]].map(at),'#75d3c7',2);
+ if(step===2){
+  for(const s of surfaces)for(const x of s.changes)dot(ctx,at(pointAt(x)),3.8,'#f1816a','#0d2c38');
+  dot(ctx,b,6.8,'#ffc660','#0e2734',2);
+ }else{
+  dot(ctx,a,7.8,'#f4fbec','#09232d');
+  dot(ctx,b,5.5,'#ffc660','#09232d');
+ }
+}
+// A circle of disks. An open sweep has a warm end cap. The wire arcs
+// complete the reference torus so the missing direction stays visible.
+function torus(cam,fraction,turns=0){
+ const swept=!turns;
+ cam.tilt=swept ? -.92 : -.94;cam.yaw=0;
+ const r=cam.begin(playing,swept?[3.68,2.56]:[3.27,2.95],[0,0,0]);
+ const cv=cam.canvas,ctx=cv.getContext('2d'),d=cv.width/cv.clientWidth;
+ const start=swept?-.72:0,R=1,rho=swept ? .395 : .38;
+ const P=(u,v,k=1)=>r.vertex((R+k*rho*cos(v))*cos(u),(R+k*rho*cos(v))*sin(u),k*rho*sin(v));
+ const N=playing?104:168,M=playing?42:74;
+ const base=swept?[50,174,171]:[49,143,148];
+ const face=(a,b,c)=>r.triangle(a[0],b[0],c[0],a[1],b[1],c[1]);
+ let row;
+ const n=swept?Math.ceil(fraction*N):N;
+ for(let i=0;i<=n;i++){
+  const u=start+T*(swept?Math.min(i/N,fraction):i/N);
+  const next=[];
+  for(let j=0;j<=M;j++){
+   const v=T*j/M;
+   const p=[P(u,v),r.shade(cos(v)*cos(u),cos(v)*sin(u),sin(v),base,1)];
+   next.push(p);
+   if(i&&j){face(row[j-1],row[j],next[j-1]);face(row[j],next[j],next[j-1])}
+  }
+  row=next;
+ }
+ const end=start+T*fraction;
+ if(swept)for(const [u,c] of [[start,[34,103,116]],[end,[255,185,68]]]){
+  const center=P(u,0,0);
+  for(let i=0;i<M;i++)r.triangle(center,P(u,i*T/M),P(u,(i+1)*T/M),c,c,c);
+ }
+ r.finish();
+ const arc=(fn,n=96)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+ const paint=(path,color,width)=>{
+  ctx.beginPath();
+  let down=false;
+  for(const p of path){
+   if(!r.visible(p)){down=false;continue}
+   if(down)ctx.lineTo(...p);else ctx.moveTo(...p);
+   down=true;
+  }
+  ctx.lineWidth=width*d;ctx.strokeStyle=color;ctx.stroke();
+ };
+ const strips=path=>path.slice(1).map((p,i)=>[path[i],p]);
+ if(swept){
+  for(let i=0;i<36;i++){
+   const u=start+T*i/36;
+   const ring=arc(a=>P(u,a*T));
+   if(i/36>fraction)paint(ring,'#97c5c94a',.9);
+   else{
+    const z=sin(u)*sin(cam.tilt);
+    const b=Math.atan2(cos(cam.tilt),z);
+    paint(arc(a=>P(u,b+(a-.5)*PI)), '#d6fbf957',.86);
+   }
+  }
+  if(fraction<1){
+   for(let j=0;j<8;j++)paint(arc(a=>P(end+a*T*(1-fraction),T*j/8)),'#b5e6eb52',.8);
+   ctx.setLineDash([4*d,5*d]);paint(arc(a=>P(end+a*T*(1-fraction),0,0)),'#f4e0b7a8',1.4);ctx.setLineDash([]);
+  }
+  const rim=arc(a=>P(end,T*a));
+  r.ink(strips(rim),4,true);
+  if(r.visible(P(end,0,0)))dot(ctx,P(end,0,0),3.7*d,'#6c3c18','#ffe2a1',1.6*d);
+ }else{
+  // One of the two displayed coordinates goes up around the short
+  // direction. The second rim also travels once backwards in longitude.
+  const seam=arc(a=>P(T*a,PI/2),180);
+  r.ink(strips(seam),0,true);
+  const Q=x=>P(-1.12-(turns===3?T*x:0),-PI/2+T*turns*x);
+  const path=arc(x=>Q(x*fraction),Math.ceil(290*fraction)+1);
+  const parts=strips(path);
+  r.ink(parts,4,true);
+  for(let j=0;j<turns;j++){
+   const x=(j+.5)/turns;
+   if(x<=fraction)dot(ctx,Q(x),4*d,'#fff1bd','#73341d',1.2*d);
+  }
+  dot(ctx,Q(fraction),5.5*d,'#ffc351','#0b2230',1.8*d);
+ }
+}
+function cut(cam,side,x){
+ const {genus,changes}=surfaces[side],g=genus[changes.filter(a=>x>a).length];
+ const near=changes.findIndex(a=>Math.abs(x-a)<.076);
+ const config={startGenus:g,events:[],end:1,branches:[],cap:{gap:0}};
+ let time=0;
+ if(near>=0){
+  config.startGenus=genus[near];config.end=2;
+  config.events=[{before:[{g:genus[near]}],after:[{g:genus[near+1]}],index:1}];
+  time=1+(x-changes[near])/.152;
+ }
+ cam.tilt=.56;cam.yaw=-.19;cam.zoom=1.47;
+ Draw.model(cam,time,playing,config);
+ return g?'Torus':'Sphere';
+}
+function render(){
+ $('scrub').value=Math.round(t*1000);
+ $('counter').textContent=Math.round(t*100)+'%';
+ let caption;
+ if(step===0){
+  torus(hero,t);
+  caption='The gold circle is the disk’s rim. The thin hoops show where the disk travels.';
+ }else if(step===1){
+  panes.forEach((p,i)=>{
+   const n=i?3:1,count=Math.floor(t*n+.5);
+   torus(cameras[i],t,n);
+   p.querySelector('.note').textContent=count+(count===1?' crossing':' crossings');
+  });
+  caption='One trip around a disk. Count where the gold curve meets the red seam.';
+ }else if(step<4){
+  const times=step===2?[t,t]:[0,.5+.5*t];
+  panes.forEach((p,i)=>p.querySelector('.note').textContent=cut(cameras[i],step===2?i:0,times[i]));
+  map(times);
+  caption=step===2?'One dot selects both cuts. Red marks show where a handle opens or closes.':'White stays at the starting cut. Gold travels back to that very same cut.';
+ }else{
+  $('carry').style.left=(100-100*t)+'%';
+  $('carry').textContent=t===0?'Same test':'2 mod 4';
+  $('rail').classList.toggle('conflict',t===1);
+  $('conclusion').textContent=t===1?'Impossible. Zero is never twice an odd number.':'A smooth match would preserve the count.';
+  caption='“2 mod 4” means two more than a multiple of four. The sign of the count makes no difference here.';
+ }
+ if($('live').textContent!==caption)$('live').textContent=caption;
+}
+function stop(){
+ playing=false;cancelAnimationFrame(raf);
+ $('play').textContent=t===1?'↻':'▶';
+ $('play').setAttribute('aria-label',t===1?'Replay animation':'Play animation');
+}
+function animate(now){
+ if(!playing)return;
+ t=Math.min(1,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
+ if(t===1)stop();
+ render();if(playing)raf=requestAnimationFrame(animate);
+}
+function toggle(){
+ if(playing){stop();render();return}
+ if(t===1||(step===0&&t===steps[0][4]))t=0;
+ playing=true;$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause animation');
+ last=performance.now();raf=requestAnimationFrame(animate);
+}
+function select(index,scroll=false){
+ step=index;t=steps[step][4];stop();
+ try{sessionStorage.setItem('spheres-guide-step',names[step])}catch{}
+ chapters.forEach((a,i)=>{
+  a.hidden=i!==step;
+  if(i===step)links[i].setAttribute('aria-current','step');else links[i].removeAttribute('aria-current');
+ });
+ $('drawing').hidden=step!==0;
+ $('pair').hidden=step===0||step===4;
+ $('trace').hidden=step!==2&&step!==3;
+ $('art').classList.toggle('with-map',!$('trace').hidden);
+ $('equations').hidden=step!==4;
+ panes[0].querySelector('.tag').textContent='Standard S⁴';
+ panes[1].querySelector('.tag').innerHTML=step===3 ? 'Standard S⁴':'New sphere X<sub>L</sub>';
+ const [label,next,title,url]=steps[step];
+ $('scrubLabel').textContent=label;$('next').textContent=next+' →';$('prev').hidden=!step;
+ $('deeper').textContent=title+' ↗';$('deeper').href='four-sphere/'+url;
+ render();
+ if(scroll)$('guide').scrollIntoView({block:'start'});
+}
+function route(scroll,first=false){
+ const hash=location.hash.slice(1);
+ const workshop=['construction','willmore','sparse','exercises','demos','appendix','spheres','seven','reading','films'];
+ if(workshop.includes(hash)){location.replace('workshop.html#'+hash);return}
+ if(['course','gallery','tracks'].includes(hash)){location.replace('studies.html#'+hash);return}
+ const i=names.indexOf(hash);
+ if(first||i!==-1||!hash)select(Math.max(0,i),scroll&&i!==-1);
+}
+function move(i){
+ if(i===steps.length){stop();location.hash='known';return}
+ if(i<0)return;
+ location.hash=names[i];
+}
+$('next').onclick=()=>move(step+1);
+$('prev').onclick=()=>move(step-1);
+$('scrub').oninput=()=>{t=+$('scrub').value/1000;stop();render()};
+$('play').onclick=toggle;
+window.addEventListener('hashchange',()=>route(true));
+window.addEventListener('resize',render);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+route(true,true);
+})();
