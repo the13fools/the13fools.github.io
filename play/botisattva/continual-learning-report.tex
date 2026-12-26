@@ -171,11 +171,29 @@ When weights stay frozen, adaptation moves into the context window and external 
 \bottomrule
 \end{longtable}
 
-All rows are \nr. Training the agent to manage its own context is a separate line: \A{MEM1}{2506.15841} trains for a compact internal state, \A{Context-Folding}{2510.11967} folds finished sub-trajectories, and \A{ACON}{2510.00615} optimizes how context is compressed (all \nr). On the systems side, local-first coding-agent stores such as \href{https://github.com/zero8dotdev/smriti}{Smriti} (Zero8 Dot Dev 2026) pair hybrid local retrieval (SQLite BM25 and vector search) with Git-synced checkpoints anchored to repository \texttt{HEAD}, flagging codebase drift before an agent acts on stale context briefs.
+All rows are \nr. Training the agent to manage its own context is a separate line: \A{MEM1}{2506.15841} trains for a compact internal state, \A{Context-Folding}{2510.11967} folds finished sub-trajectories, and \A{ACON}{2510.00615} optimizes how context is compressed (all \nr).
 
 Two older traditions supply vocabulary that contemporary agent-memory papers often rediscover piecemeal. Symbolic truth-maintenance systems track explicit justification dependencies and alternative assumption sets so that retracting a premise propagates to downstream conclusions (\D{Doyle 1979}{10.1016/0004-3702(79)90008-0}; \D{de Kleer 1986}{10.1016/0004-3702(86)90080-9}), and AGM belief revision formalizes minimal contraction and revision under inconsistency (\D{Alchourr\'on 1985}{10.2307/2274239}). On the interactive side, conversational grounding (\D{Clark 1991}{10.1037/10096-006}) and distributed cognition (\D{Hutchins 1995}{10.7551/mitpress/1881.001.0001}) treat shared records and repair protocols as external cognitive infrastructure rather than private state (all five \nr).
 
 \textbf{Learned memory management and offline consolidation.} Memory-R1 trains a manager that issues add, update, delete or no-op operations and an answer agent that filters retrieved entries, both by outcome-based reinforcement learning from 152 training question--answer pairs. The table I read puts overall LoCoMo F1 at 30.41 for Mem0 and 45.02 for Memory-R1-GRPO with a LLaMA-3.1-8B backbone, but the introduction states smaller relative gains than that table implies, so I rely on no percentage (\D{Yan 2026}{10.18653/v1/2026.acl-long.583}) \pr{}. Mem-$\alpha$ gives an agent core, episodic and semantic stores and rewards it by question answering over the full history (\A{Y.\ Wang 2025}{2509.25911}) \nr. Auto-Dreamer separates fast per-session writing from a learned offline consolidator that reads provenance-linked source trajectories as read-only evidence and writes a compact replacement set that supersedes the old region (\A{Ye 2026}{2605.20616}) \nr. That design matches recommendation~2's archive with pointers; in my reading, its replacement step is where a summary error would become durable. Sleep-time compute precomputes inferences about a context before queries arrive and cut the test-time compute needed for the same accuracy by about five times on two stateful reasoning tasks (\A{Lin 2025c}{2504.13171}) \nr, which bears on the scheduled unassigned windows of section~9.
+
+\subsection{Open-source systems landscape}
+
+Alongside the academic papers above, open-source engineering has moved quickly from flat vector RAG toward versioned stores, capability kernels, and scheduled offline consolidation. Four architectural strata are now active in public repositories:
+
+\begin{longtable}{@{}p{2.4cm}p{5.5cm}p{3.0cm}p{3.0cm}@{}}
+\toprule
+\rowcolor{tblhead}\thdr{Stratum} & \thdr{Representative systems} & \thdr{Core mechanism} & \thdr{What stays open}\\
+\midrule
+\endhead
+\tb{Git-backed ledgers} & \tb{\href{https://github.com/zero8dotdev/smriti}{Smriti} (Zero8 Dot Dev 2026); \href{https://github.com/gastownhall/beads}{Beads} (Yegge 2025--2026)} & \tb{SQLite hybrid retrieval + \texttt{HEAD}-anchored drift checks (\texttt{.smriti/}); Git-committed dependency task graphs (\texttt{.beads/})} & \tb{Summary overstatement; circular corroboration across shared notes}\\
+\tb{Agent \& memory OS kernels} & \tb{\href{https://octopus-os.si}{Octopus OS} (vechen 2026); \A{AIOS}{2403.16971}\nr; \A{MemOS}{2507.03724}\nr; \href{https://github.com/letta-ai/letta}{Letta}} & \tb{Runs-as-data, deterministic policy ceilings, verifier marks; kernel scheduling; unified plaintext/activation/weight MemCubes; self-editing blocks} & \tb{Epistemic provenance during consolidation; persona stability across updates}\\
+\tb{Consolidation \& skill libraries} & \tb{\A{Voyager}{2305.16291}\nr; \href{https://github.com/NousResearch/hermes-agent}{Hermes Agent}; \href{https://github.com/vectorize-io/hindsight}{Hindsight}} & \tb{Executable skill petrification; always-on background consolidation; Postgres parallel retrieval with belief reflection} & \tb{Closed-book gating against self-generated error amplification}\\
+\tb{Graph, bi-temporal \& user stores} & \tb{\href{https://github.com/topoteretes/cognee}{Cognee}; \href{https://github.com/getzep/graphiti}{Graphiti}; \href{https://github.com/plastic-labs/honcho}{Honcho}; \href{https://github.com/langchain-ai/langmem}{LangMem}} & \tb{Extract--Cognify--Load graphs; bi-temporal validity intervals; longitudinal counterpart modeling; framework-native background extraction} & \tb{Binding permissions and persona commitments under repeated compaction}\\
+\bottomrule
+\end{longtable}
+
+Each stratum operationalizes a real piece of the persistence stack---from codebase-freshness checks (Smriti, Beads) and deterministic capability boundaries (Octopus OS) to unified memory lifecycles (MemOS, Letta) and counterpart modeling (Honcho). None yet closes the behavioural failure modes documented in Sections~4.3 and 5 on its own: keeping constraints from silently eroding or inflating under compaction, separating independent witnesses from circular corroboration, and verifying that offline consolidation improves later actions rather than cementing yesterday's errors.
 
 \subsection{What goes wrong under compaction}
 \begin{itemize}
@@ -345,7 +363,7 @@ The central gap is that no source in this review manipulates weight updates, com
 \begin{itemize}
 \item \emph{Preprint reliance.} Most 2026 sources are preprints that have not yet undergone peer review, and several rest on a single benchmark built by the same authors.
 \item \emph{Reading depth.} Citations marked \nr{} were read as abstracts and registry metadata only (including Mrad 2026 and the Kirste 2026 NeurIPS listing). Citations marked \pr{} (ContextEcho, Yan 2026, Shenfeld 2026, \A{Yuanzhe Hu 2025}{2507.05257}, \A{He 2026}{2602.16313}, \A{Jiang 2026}{2602.19320}) were read through a fetch-tool account covering the first 100,000 characters, so late appendices were not seen. Unmarked load-bearing studies (\A{S.\ Chen 2026}{2606.22528}, Chu 2026, \A{Pakhomov 2026}{2610.08722}, \D{Betley 2026}{10.1038/s41586-025-09937-5}, \A{Shenfeld 2025}{2509.04259}, \A{Luo 2026}{2610.05076}, \A{Ying 2026}{2609.11024}, \A{Z.\ Wang 2026}{2608.11242}, \A{Salle 2026}{2610.31778}) were read in full via fetch-tool accounts with methods, numbers, and author-stated limitations intact; verify exact figures against original PDFs before reuse. Sample-size estimates in Section~7 are normal approximations computed here from reported rates.
-\item \emph{Non-systematic search.} The bibliography (111 verified arXiv/Crossref records) was assembled through iterative topic searches and reference chasing rather than a preregistered systematic protocol with fixed date windows or screening counts. Related work filed under alternative terms (such as ``context reset'' or ``prompt refresh'') may be missing.
+\item \emph{Non-systematic search.} The bibliography (116 verified arXiv/Crossref records, plus open-source system repositories and design drafts listed separately) was assembled through iterative topic searches and reference chasing rather than a preregistered systematic protocol with fixed date windows or screening counts. Related work filed under alternative terms (such as ``context reset'' or ``prompt refresh'') may be missing.
 \item \emph{Synthesis scope.} Section~6 and the hypotheses in Section~7 are this report's own synthesis and protocol proposals. Section~9 summarizes an applied testbed whose empirical entries were verified directly against raw run logs on 12 December 2026.
 \end{itemize}
 
@@ -390,7 +408,17 @@ All Diffuse Dream counts above (\texttt{keepsake-1}, \texttt{keepsake-audit-1}, 
 \item \textbf{Rewriting drift.} One run of tone drifting under repeated self-rewriting resembles the context collapse that \A{Zhang 2025}{2510.04618} describes. It is an illustration, not a test of H1b.
 \item \textbf{A testbed for supersession.} A withdrawn permission is a superseding fact, so the archive study's scenario is a behavioural test for H5 and for the never-compact tier. Its handoff and persistent-record arms map onto this report's plain-summary and summary-with-pointers arms.
 \item \textbf{Judge validity.} The proposal's benchmark uses blinded judges with a Fleiss' $\kappa$ gate, built after scalar judges rewarded vocabulary over grounded reasoning (experiments page). That is the right instinct; Section~7 adds a second agreement statistic because $\kappa$ can mislead when one outcome dominates.
-\item \textbf{Runtime and shared-memory substrates.} Independent open-source systems are beginning to build the execution and persistence layers directly. \href{https://octopus-os.si}{Octopus OS} (vechen 2026) implements persistent runs-as-data, deterministic policy ceilings recomputed outside the model, verifier-gated completion marks, and an append-only movement ledger, while treating memory and persona as content-addressed artifacts with quiet-period consolidation. \href{https://github.com/zero8dotdev/smriti}{Smriti} (Zero8 Dot Dev 2026) targets the shared-memory layer for multi-agent coding teams, combining local SQLite hybrid retrieval (BM25 plus vectors) with Git-synced \texttt{.smriti/} exports, time-bounded active claims, and \texttt{HEAD}-anchored checkpoints that detect repository drift before agents act on stale assumptions. Together they operationalize much of the execution, claim-coordination, and codebase-freshness infrastructure, while leaving open the compaction-overstatement, circular-corroboration, persona-coherence, and weight-update questions studied in this report.
+\item \textbf{Runtime and shared-memory substrates.} Independent open-source systems (catalogued in Section~4.2) are beginning to build the execution and persistence layers directly: \href{https://octopus-os.si}{Octopus OS} operationalizes persistent runs-as-data, deterministic policy ceilings recomputed outside the model, verifier-gated completion marks, and an append-only ledger; \href{https://github.com/zero8dotdev/smriti}{Smriti} and \href{https://github.com/gastownhall/beads}{Beads} anchor shared reasoning state and task graphs in Git with \texttt{HEAD}-level drift checks; and \A{MemOS}{2507.03724}\nr{} formalizes unified lifecycles across plaintext, activation, and parametric memory. Together they supply concrete substrates for the archive study while leaving its core compaction, provenance, and continual-learning questions open.
+\end{itemize}
+
+\subsection{Design precursor: The Cyborg PI and human-legible persistence}
+
+The architectural instincts behind \emph{Time of Their Own} trace directly to an earlier design essay by the same author, \emph{The Cyborg PI: A Research Operating System for Human Understanding} (Vekhter 2025, v5.1). Framing scientific progress around human understanding rather than paper volume (\D{Thurston 1994}{10.1090/S0273-0979-1994-00502-6}\nr), it rejects closed-loop ``Level~5'' automation in favour of exposed, inspectable instruments (Feynman's Princeton cyclotron; Engelbart's intelligence augmentation) and proposes four mechanisms that map tightly onto this report's empirical concerns:
+
+\begin{itemize}
+\item \textbf{Inscription Engine and contrastive provenance.} Drawing on Latour and Woolgar's account of scientific inscriptions and contrastive explanation (\D{Miller 2019}{10.1016/j.artint.2018.07.007}\nr; ``why $P$ rather than $Q$?''), the essay replaces raw log dumps with immutable \emph{Verified Insight} objects bundling a claim, reasoning genealogy, exact Git commit, reproducibility environment, adversarial stress-test score, and counterfactual rejection trace. That is the direct design motivation for Recommendations~1 and 2 (immutable archive plus pointered summaries) as a defence against institutional amnesia.
+\item \textbf{Night Shift and Tool Forge as a consolidation test case.} Inspired by sleep-time compute (\A{Lin 2025c}{2504.13171}\nr) and persistent skill libraries (\A{G.\ Wang 2023}{2305.16291}\nr), the essay proposes an overnight consolidation pass that clusters failed runs into Safety Kernel rules and ``petrifies'' robust modules into a permanent library (\texttt{cyborg\_lib}). Read through Sections~3.3 and 4.3, this makes the consolidation hazard concrete: turning noisy run clusters into durable constraints or code libraries requires adversarial gating and primary-source verification, lest overstatement or unsupported policies (\A{Chu 2026}{2611.06545}; \D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr) harden into permanent infrastructure.
+\item \textbf{Lab as Git Repository and Peer Review as Pull Request.} Treating hypotheses as branches, experiments as commits, and adversarial checks as pull-request gates links the essay directly to the Git-native agent memory substrates in Section~4.2 (Smriti, Beads, and Octopus OS worktrees), keeping human stewards in control of what merges into durable shared state.
 \end{itemize}
 
 \subsection{Changes this suggests to the protocol}
@@ -398,7 +426,7 @@ Fix trial counts per condition before the run, since the proposal does not. Add 
 
 \section{Sources}\label{sec:sources}
 
-Each paper's title, first author and year were matched against its arXiv record (86 preprints) or its Crossref record (the other 25), and no mismatch remains. That shows the paper exists and is the one named; it does not show that the paper says what the sentence citing it claims. All 111 identifiers resolve. The conference listing under the web pages has no identifier and is not counted. The 25 Crossref entries show no retraction notice; one, \D{Shumailov 2024}{10.1038/s41586-024-07566-y}, carries an author correction (listed below). Preprints use their arXiv DOI, which is registered outside Crossref, so their retraction status was not checked. Entries are listed by first author. Where a preprint has since been accepted at a venue, the venue is given as its arXiv comment or the conference page states it; I cited the arXiv record and did not check the published proceedings.
+Each paper's title, first author and year were matched against its arXiv record (89 preprints) or its Crossref record (the other 27), and no mismatch remains. That shows the paper exists and is the one named; it does not show that the paper says what the sentence citing it claims. All 116 identifiers resolve. The conference listing, open-source repositories and design drafts under the web pages section have no registry identifier and are not counted. The 27 Crossref entries show no retraction notice; one, \D{Shumailov 2024}{10.1038/s41586-024-07566-y}, carries an author correction (listed below). Preprints use their arXiv DOI, which is registered outside Crossref, so their retraction status was not checked. Entries are listed by first author. Where a preprint has since been accepted at a venue, the venue is given as its arXiv comment or the conference page states it; I cited the arXiv record and did not check the published proceedings.
 
 \begingroup\small\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \begin{itemize}
@@ -453,6 +481,7 @@ Each paper's title, first author and year were matched against its arXiv record 
 \item \D{F.\ Li 2026}{10.3390/sym18061037}. Verification-Gated Persona State Transitions for Memory-Augmented Language Agents. \emph{Symmetry}.
 \item \A{K.\ Li 2024}{2402.10962}. Measuring and Controlling Instruction (In)Stability in Language Model Dialogs.
 \item \A{Y.\ Li 2024}{2404.14469}. SnapKV: LLM Knows What You are Looking for Before Generation.
+\item \A{Z.\ Li 2025}{2507.03724}. MemOS: A Memory OS for AI System.
 \item \A{Lin 2025a}{2510.15103}. Continual Learning via Sparse Memory Finetuning.
 \item \A{Lin 2025b}{2508.09494}. Learning Facts at Scale with Active Reading.
 \item \A{Lin 2025c}{2504.13171}. Sleep-time Compute: Beyond Inference Scaling at Test-time.
@@ -466,8 +495,10 @@ Each paper's title, first author and year were matched against its arXiv record 
 \item \A{Maharana 2024}{2402.17753}. Evaluating Very Long-Term Conversational Memory of LLM Agents.
 \item \D{McClelland 1995}{10.1037/0033-295X.102.3.419}. Why there are complementary learning systems in the hippocampus and neocortex. \emph{Psychological Review}.
 \item \D{McCloskey 1989}{10.1016/S0079-7421(08)60536-8}. Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem.
+\item \A{Mei 2024}{2403.16971}. AIOS: LLM Agent Operating System.
 \item \A{Meng 2022a}{2202.05262}. Locating and Editing Factual Associations in GPT.
 \item \A{Meng 2022b}{2210.07229}. Mass-Editing Memory in a Transformer.
+\item \D{Miller 2019}{10.1016/j.artint.2018.07.007}. Explanation in artificial intelligence: Insights from the social sciences. \emph{Artificial Intelligence}.
 \item \A{Mitchell 2022}{2206.06520}. Memory-Based Model Editing at Scale. ICML 2022.
 \item \D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}. Constraint Inflation: Context Compaction in LLM Agents Rarely Loses Instructions but Often Overstates Them. Research Square preprint, not peer reviewed.
 \item \A{Ng 2026}{2608.15844}. MicroVerse: An Instrument for Measuring Self-Authored Identity Drift in Long-Horizon Multi-Agent Language-Model Simulations.
@@ -492,6 +523,8 @@ Each paper's title, first author and year were matched against its arXiv record 
 \item \A{M.\ Su 2026}{2601.07468}. Beyond Dialogue Time: Temporal Semantic Memory for Personalized LLM Agents.
 \item \A{Sun 2024}{2407.04620}. Learning to (Learn at Test Time): RNNs with Expressive Hidden States.
 \item \A{Sun 2025}{2510.11967}. Scaling Long-Horizon LLM Agent via Context-Folding.
+\item \D{Thurston 1994}{10.1090/S0273-0979-1994-00502-6}. On Proof and Progress in Mathematics. \emph{Bulletin of the American Mathematical Society}.
+\item \A{G.\ Wang 2023}{2305.16291}. Voyager: An Open-Ended Embodied Agent with Large Language Models.
 \item \D{L.\ Wang 2024}{10.1109/TPAMI.2024.3367329}. A Comprehensive Survey of Continual Learning: Theory, Method and Application. \emph{IEEE TPAMI}.
 \item \A{M.\ Wang 2025}{2506.19823}. Persona Features Control Emergent Misalignment.
 \item \A{Q.\ Wang 2023}{2308.15022}. Recursively Summarizing Enables Long-Term Dialogue Memory in Large Language Models.
@@ -515,9 +548,10 @@ Each paper's title, first author and year were matched against its arXiv record 
 \end{itemize}
 \endgroup
 
-\textbf{Web pages, a conference listing and a later preprint} (mostly not peer reviewed; read through a fetch tool's account, accessed 11 and 12 December 2026)
+\textbf{Web pages, software repositories, a conference listing and design drafts} (mostly not peer reviewed; accessed 11--26 December 2026)
 \begingroup\small\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \begin{itemize}
+\item Vekhter 2025. The Cyborg PI: A Research Operating System for Human Understanding (v5.1, December 2025 design essay, unpublished manuscript).
 \item \href{https://foolzone.com/play/time-of-their-own/}{Vekhter 2026a}. Time of Their Own. Foolzone Play essay, dated 11 December 2026.
 \item \href{https://foolzone.com/play/botisattva/}{Vekhter 2026b}. Research proposal on archive, free-time and shared-resource studies. Foolzone Play.
 \item \href{https://foolzone.com/play/experiments.html}{Vekhter 2026c}. Experiments page. Foolzone Play.
@@ -527,6 +561,14 @@ Each paper's title, first author and year were matched against its arXiv record 
 \item \A{Kruthof 2026}{2604.28031}. Constraint Adherence in Multi-Turn LLM Ideation (earlier version titled Models Recall What They Violate). Abstract read only; the DOI resolves and the arXiv record matches.
 \item \href{https://octopus-os.si}{vechen 2026}. Octopus OS: An agentic OS for long-horizon autonomy (MIT-licensed research preview, \href{https://github.com/miuuyy/Octopus-SI-OS}{GitHub}). Documentation and architecture pages accessed 21 December 2026.
 \item \href{https://github.com/zero8dotdev/smriti}{Zero8 Dot Dev 2026}. Smriti: Local-first shared memory and Git-synced reasoning-state layer for AI coding agents (MIT license, \href{https://smritistate.dev}{smritistate.dev}). Repository and documentation summaries accessed 26 December 2026.
+\item \href{https://github.com/gastownhall/beads}{Yegge 2025--2026}. Beads: Git-backed dependency-aware task and memory graph for coding agents (\texttt{gastownhall/beads}). Accessed 26 December 2026.
+\item \href{https://github.com/letta-ai/letta}{Letta AI}. Letta: Stateful agent runtime with self-editing core memory blocks (Apache-2.0). Accessed 26 December 2026.
+\item \href{https://github.com/NousResearch/hermes-agent}{Nous Research}. Hermes Agent: Persistent open-source agent harness with background consolidation and evolving skills. Accessed 26 December 2026.
+\item \href{https://github.com/vectorize-io/hindsight}{Vectorize}. Hindsight: PostgreSQL-backed agent memory with parallel retrieval and belief reflection (MIT). Accessed 26 December 2026.
+\item \href{https://github.com/topoteretes/cognee}{Topoteretes}. Cognee: Local-first Extract--Cognify--Load knowledge-graph memory (Apache-2.0). Accessed 26 December 2026.
+\item \href{https://github.com/getzep/graphiti}{Zep}. Graphiti: Open-source bi-temporal knowledge-graph engine (Apache-2.0). Accessed 26 December 2026.
+\item \href{https://github.com/plastic-labs/honcho}{Plastic Labs}. Honcho: Longitudinal user-modeling and behavioral-state memory engine. Accessed 26 December 2026.
+\item \href{https://github.com/langchain-ai/langmem}{LangChain}. LangMem: Framework-native background memory extraction library for LangGraph (MIT). Accessed 26 December 2026.
 \end{itemize}
 \endgroup
 
