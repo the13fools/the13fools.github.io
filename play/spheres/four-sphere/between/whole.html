@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The whole four-sphere · Between two dots</title>
+<meta name="description" content="Slice both closed four-manifolds. Lift the common disk, remove the marking, test two projections on the very same sphere, and follow the four paths of the gauge-theory argument.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="walk.css?v=critical1">
+<link rel="stylesheet" href="compare.css?v=pair1">
+<link rel="stylesheet" href="whole.css?v=whole1">
+<script defer src="whole-data.js?v=whole1"></script>
+<script defer src="slice.js?v=whole1"></script>
+<script defer src="transport.js?v=pair1"></script>
+<script defer src="draw.js?v=whole1"></script>
+<script defer src="paired.js?v=whole1"></script>
+<script defer src="closed.js?v=whole1"></script>
+<script defer src="whole.js?v=whole1"></script>
+</head>
+<body>
+<main>
+<nav><a href="compare.html">← One loop, two fillings</a><a href="../../">Spheres &amp; Knots →</a></nav>
+<header><div>
+<small>Between two dots &nbsp; / &nbsp; 04 &nbsp; / &nbsp; Closed manifolds</small>
+<h1>The whole four-sphere</h1>
+<p>Put the exterior back. Follow a single loop through both four-dimensional meshes. Which differences survive a change of view?</p>
+</div></header>
+<section id="lab" aria-label="Compare whole-manifold cuts">
+<div class="choices"><button data-case="common" aria-pressed="true">1 &nbsp; Shared exterior</button><button data-case="blind">2 &nbsp; Remove the marking</button><button data-case="control">3 &nbsp; Same sphere twice</button><label id="keepBox" hidden><input type="checkbox" checked id="keep"> Keep my loop</label><button id="edit">Draw a loop</button></div>
+<div class="movie">
+<div id="screens">
+<article><h2>Standard S⁴ <span id="tag0">139,454 cells</span></h2></article>
+<article><h2><b id="side1">X<sub>L</sub></b> <span id="tag1">154,260 cells</span></h2></article>
+</div>
+<template id="screen">
+<div class="pictures">
+<div class="map"><canvas aria-label="Shared loop editor. Click or drag to draw."></canvas></div>
+<div class="render"><canvas class="shape" aria-label="Complete surface cut. Drag to turn both cameras."></canvas>
+<span class="caption"></span><output class="number"></output></div>
+</div>
+<div class="facts"><div><small class="what">Cut polygons</small><div class="pieces"></div></div><div><small>Return on H₁</small><div class="return"></div></div></div>
+</template>
+<div id="editing" hidden><span id="hint"></span><button id="undo">Undo</button><button id="cancel">Cancel</button><button id="close" class="primary">Close &amp; play</button></div>
+<p id="error" role="alert" hidden></p>
+<div id="playback">
+<button class="primary" id="play" disabled>Loading…</button><button id="start">Start</button>
+<div class="ruler"><input type="range" aria-label="Loop position" id="time" value="0" min="0" max="10000"><div id="ticks"></div></div><output id="percent">0%</output>
+<button id="finish">End</button><button id="reverse">Reverse</button>
+</div>
+<div class="options">
+<div class="group"><button data-view="shape" aria-pressed="true">Shape</button><button data-view="mesh">Cut mesh</button></div>
+<label id="liftBox"><span id="liftLabel">Lift the disk</span> <input type="range" id="lift" min="0" max="100" value="0" aria-label="Separate the exterior from the filling"></label>
+<div class="group"><button id="fit">Full atlas</button><button id="out" aria-label="Zoom maps out">−</button><button id="in" aria-label="Zoom maps in">+</button><button id="pan" aria-pressed="false">Pan</button></div><button id="home">Reset view</button>
+<output id="coords"></output>
+</div>
+</div>
+<div class="key"><span><i></i> Shared loop</span><span><i></i> Critical values</span><span><i></i> You</span>
+<span id="legend"><b class="sea">● Exterior</b> &nbsp; <b class="sun">● Filling</b> &nbsp; · &nbsp; Drag either surface to rotate</span></div>
+<div id="steps"><button data-x="0">Sphere / torus</button><button data-x=".31">Two spheres</button><button data-x=".5">Torus / sphere</button><button data-x="1">Return</button></div>
+<div class="lesson">
+<div><small id="topic">01 &nbsp; / &nbsp; The common disk</small><h2 id="headline">Which side has the handle?</h2></div>
+<div><p id="read"></p><p id="more"></p><a href="#proof">What does the smooth obstruction see? ↓</a></div>
+</div>
+<details id="ledger"><summary>Check the cut and its monodromy</summary><div id="math"></div></details>
+</section>
+<noscript>Please enable JavaScript to slice the two meshes.</noscript>
+
+<section class="story">
+<small>A test you can try</small>
+<h2>Could the camera be responsible?</h2>
+<p>In the first movie, every vertex of the exterior has exactly the same coordinates on both sides. The green disk is part of the surface. Lift it away and compare what its rim touches. A disk glued to a disk makes a sphere. A disk glued to a punctured torus makes a torus. The <b>Cut mesh</b> view keeps every polygon, including those on the far side of the join.</p>
+<p>Now <button class="text" data-go="blind">remove the marking</button>. Give a computer just the edges of each closed triangulation. Ask for two functions that vary as gently as possible from vertex to neighboring vertex, like the first two vibration patterns of a drum. Use their values as the two atlas coordinates. No torus, meridian or gluing direction enters this calculation.</p>
+<p>In the selected window the left surface has two handles and the right has none. The return acts on four independent curve classes on the left. The sphere on the right has no such curves. That looks promising.</p>
+<p>Now try <button class="text" data-go="control">the same sphere twice</button>. Leave the loop and the left movie alone. On the right use the standard mesh again, with its fourth and fifth vibration patterns. You get the same two handle counts and the same homology returns. Here we know both spaces are identical down to the last cell.</p>
+<p><strong>Forgetting the marking removes one choice.</strong> The triangulation and the two functions still influence the movie. This experiment rules out that particular comparison of handles and returns as a smoothness test.</p>
+</section>
+
+<section id="proof">
+<div class="story"><small>From the paper &nbsp; / &nbsp; §§22–26</small>
+<h2>A different kind of movie</h2>
+<p>The paper changes the question. Instead of counting holes in a surface, count solutions of differential equations on the <em>entire four-manifold</em>. These equations involve fields living at every point. A single solution is a whole configuration of those fields.</p>
+<p>The authors reduce a parity calculation to a model near the surgery torus. In the model, transport around a small circle can rotate a field. Two numbers, <i>y</i>₁ and <i>y</i>₂, record that rotation for each of four special types. Follow them as a cone opens from 120° to 180°.</p>
+</div>
+<div id="argument">
+<div class="plot"><canvas id="holonomy" aria-label="Four holonomy paths. Only the gold path ends at the origin."></canvas></div>
+<div class="explain">
+<small>Model paths &nbsp; / &nbsp; Lemma 23.6</small>
+<h3 id="phase">Four types remain</h3>
+<p id="argumentText"></p>
+<div id="counts"><span>00 <b></b></span><span>01 <b></b></span><span>10 <b></b></span><span>11 <b></b></span></div>
+<div class="argumentPlay"><button class="primary" id="run">Play paths</button><input id="tau" aria-label="Cone deformation" type="range" min="0" max="1000" value="0"><output id="angle">120°</output></div>
+</div>
+</div>
+<div class="story">
+<p>The gold path ends at the canonical solution. The paper proves that its type contributes an <b>odd</b> count, and the other three contribute even counts. Along the allowed paths the parity persists, even if solutions appear or disappear in pairs. Those conclusions use the analysis in Theorems 22.4 and 23.5. The moving points above show the parameters in the proof.</p>
+<p>The types outside these four cancel in pairs modulo two. A second symmetry, conjugation, exchanges two classes of solutions. The orientation argument makes their counts add. Theorem 24.1 and the comparison of degrees give</p>
+<div class="equation"><span>2 × an odd integer</span><b>≡ 2 &nbsp; (mod 4)</b></div>
+<h3>What if a diffeomorphism moves the torus?</h3>
+<p>It can move the torus. It would also carry the metric, bundles, equations and solutions along with it. The paper’s obstruction is the <em>existence</em> of a suitable family with a nonzero signed count.</p>
+<p><b>Theorem B</b> says every defined count for a family meeting the paper’s hypotheses on standard S⁴ is zero. <b>Theorem C</b> constructs such a family with nonzero count on the authors’ homotopy sphere. Transporting the family to standard S⁴ would contradict Theorem B. No identification of a preferred torus is required in that last step.</p>
+<details><summary>Which families qualify?</summary>
+<p>The paper calls a path of metrics and couplings with three emptiness conditions a “sandwich.” For the specified bundle levels and higher ones, the system S must have no solutions along the path and U₂ none at the start. At the end U₁ must have none at higher levels. Its degree, when defined, counts the irreducible solutions at the specified levels at the end, modulo gauge, with signs and multiplicities. The overall sign can change. The distinction between zero and nonzero survives.</p>
+<p>The paper does not assign a single choice-independent integer to every homotopy sphere. This degree and the winding degree in <a href="compare.html">the filling movie</a> are different quantities.</p>
+</details>
+<details><summary>What was computed here?</summary>
+<p>The browser slices two complete, finite models of the construction. Every four-simplex carries a linear map to the plane. A regular dot cuts a polygon out of each simplex it meets. We identify shared edges, find connected components and compute Euler characteristics on the glued surface. In the shared view we also split it at the join. Each seam circle has Euler characteristic zero, so the two pieces’ characteristics add.</p>
+<p>The shared chart uses the first two nonconstant eigenfunctions of the normalized graph Laplacian on the exterior, extended by discrete harmonic interpolation inside each filling. The other tests solve the eigenproblem on a closed graph. We fix the sign and scale of each function by setting its largest absolute entry to +1. Vertex values are rounded to eight decimal places. The control keeps the same loop in the new coordinates. These projections are experiments devised for this page.</p>
+<p>Red segments mark projected edges where a transverse cut of the edge link has zero or several circles. We reject paths through projected vertices. On regular loops we transport integral cycles by local disk replacements and express them in the original basis. At a crossing the page samples a nearby regular cut. The shape diagram smooths each handle change for legibility. Cut mesh uses three more graph functions as drawing coordinates, so surfaces can overlap in the projection. We rescale and orthogonalize these three coordinates for visibility, using one common transform in the shared view.</p>
+<p>The model-path animation draws the four formulas in Lemma 23.6. It does not solve the gauge equations on the meshes or verify that either finite triangulation realizes the specific analytic data in Theorem C. The paper’s construction involves a large length and choices of gluing data.</p>
+</details>
+<h3>Read the argument</h3>
+<p>Levent Alpöge and Claude, <a href="https://github.com/manolesc/ExoticFourSphere/blob/main/exotic4sphere.pdf"><i>An Exotic 4-Sphere</i></a>. See §§1.2 and 6 for the logic, §13 for vanishing, §§22–25 for the paths and count, and §26 for the role of the choice of torus. The <a href="https://github.com/manolesc/ExoticFourSphere">authors’ repository</a> includes the outline and Lean files.</p>
+<p>Meshes by Larch. Based on Alder’s slicer. Inspect the <a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/build-whole.py">coordinate construction</a> and <a href="https://github.com/the13fools/the13fools.github.io/blob/master/tools/check-whole.cjs">tests</a>.</p>
+</div>
+</section>
+<footer><nav><a href="./">← Between two dots</a><a href="compare.html">One loop, two fillings →</a></nav></footer>
+</main></body></html>

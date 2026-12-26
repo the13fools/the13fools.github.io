@@ -14,15 +14,15 @@ const presets={
   marks:circle(0,0,.365,28),
   sphere:circle(.26,-.4,.025)
 };
-const sides=PAIR_DATA.map(d=>({d,atlas:createAtlas(d),transport:createTransport(d),forms:classes(d),
+const sides=(window.PAIR_DATA||[]).map(d=>({d,atlas:createAtlas(d),transport:createTransport(d),forms:classes(d),
   xy:d.xy.map(p=>p.map(x=>x/1e8))}));
-function loop(points){
+function loop(points,radius=.53){
   if(points.length<3)throw Error('Choose at least three corners.');
   const legs=[];
   let length=0,theta=Math.atan2(points[0][1],points[0][0]),clearance=Infinity;
   const start=theta;
   points.forEach((p,i)=>{
-    if(!Number.isFinite(norm(p))||norm(p)>.53)throw Error('Keep the path inside the atlas disk.');
+    if(!Number.isFinite(norm(p))||norm(p)>radius)throw Error('Keep the path inside the atlas disk.');
     const q=points[(i+1)%points.length],v=diff(q,p),d=norm(v);
     if(d<1e-9)return;
     const s=Math.min(1,Math.max(0,-(p[0]*v[0]+p[1]*v[1])/(d*d)));
@@ -86,10 +86,10 @@ function makeSide(path,side){
     carry=transport.carry(r,legs[i].input);
     if(!i){
       initial=carry.cycles;
-      columns=initial.map(forms.period);
+      columns=forms?initial.map(forms.period):null;
     }
     if(i===legs.length-1){
-      const after=carry.dest.map(forms.period);
+      const after=forms?carry.dest.map(forms.period):null;
       if(JSON.stringify(columns)!==JSON.stringify(after))throw Error('Transport changed an ambient period.');
       // Verify the output in the original basis even if a different
       // orientation of the slicing line changed the local ordering.
@@ -105,7 +105,7 @@ function makeSide(path,side){
       active={r,i:pos.k,move:events.length?null:transport.carry(r,legs[pos.k].input)};
     }
     const {r,move}=active,cut=r.sliceAt(-pos.t*r.step);
-    const counts=forms.measure(r,cut).counts;
+    const counts=forms?forms.measure(r,cut).counts:[];
     const degree=Math.abs(counts.reduce((a,b)=>a+b,0));
     return {r,cut,degree,counts,cycles:move?.at(cut)};
   }

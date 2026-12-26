@@ -86,7 +86,7 @@ function camera(canvas,kind) {
     // same depth buffer as the surface. The mesh has an x-ray overlay.
     function ink(segments,index,occlude=false){
       ctx.save();
-      const colors=['#ff765e','#3af7de','#fffdf3'];
+      const colors=['#ff765e','#3af7de','#fffdf3','#fffbe7'];
       ctx.lineCap='round';
       if(index===2)ctx.setLineDash([3*dpr,4*dpr]);
       for(const pass of [0,1]){
@@ -172,7 +172,7 @@ function diagram(t,route){
     more=Math.abs(change);
     p=(t-e.index)*Math.sign(change);
   }
-  const stride=1.57,half=(base-1+more*ease((p+.46)/.42))*stride*.5;
+  const stride=1.57,half=Math.max(0,base-1+more*ease((p+.46)/.42))*stride*.5;
   const R=1.18,A=.4,K=.155;
   const outer=Math.sqrt(R*R+K/(4*A)),reach=A*outer,rad2=reach**2-K/4;
   const balls=[];
@@ -234,15 +234,25 @@ function model(cam,t,moving,route){
   const dx=moving ? .048 : .028, nx=Math.ceil((half+2.65)/dx),ny=Math.ceil((balls.some(b=>Math.abs(b.y)>.8)?1.86:1.33)/dx);
   const stride=2*nx+1, values=new Float64Array(stride*(2*ny+1));
   const nodes=new Array(values.length),tint=[0,0,0];
+  // In a one-disk decomposition of a sphere or torus, the left cap
+  // represents the common disk. Duplicate its rim before sliding it off.
+  const cap=route.cap, split=Math.round(.90/dx), gap=cap?.gap||0;
+  let left=false;
   function node(x,y,z){
     const dh=.00025;
     const u=field(x-dh,y)-field(x+dh,y),v=field(x,y-dh)-field(x,y+dh);
     field(x,y,tint);
+    if(cap){
+      if(left){tint[0]=61;tint[1]=202;tint[2]=187}
+      if(Math.abs(x+split*dx)<.028){tint[0]=251;tint[1]=249;tint[2]=226}
+      x+=left?-gap*.68:gap*.32;
+    }
     const ink=.96+.04*Math.abs(z);
     return [r.vertex(x,y,z),r.vertex(x,y,-z),r.shade(u,v,4*dh*z,tint,ink),r.shade(u,v,-4*dh*z,tint,ink)];
   }
   for(let j=-ny,i=0;j<=ny;j++)for(let k=-nx;k<=nx;k++,i++){
     const x=k*dx,y=j*dx,h=values[i]=field(x,y);
+    left=cap&&k< -split;
     if(h>=0)nodes[i]=node(x,y,Math.sqrt(h));
   }
   function face(a,b,c){
@@ -255,8 +265,12 @@ function model(cam,t,moving,route){
     const y=Math.floor(a/stride)+(Math.floor(b/stride)-Math.floor(a/stride))*f-ny;
     return node(x*dx,y*dx,0);
   }
+  function pick(i){
+    if(!left||!nodes[i]||i%stride!==nx-split)return nodes[i];
+    return node(-split*dx,(Math.floor(i/stride)-ny)*dx,Math.sqrt(values[i]));
+  }
   function clip(a,b,c){
-    const A=nodes[a],B=nodes[b],C=nodes[c];
+    const A=pick(a),B=pick(b),C=pick(c);
     if(A&&B&&C)return face(A,B,C);
     if(!A&&!B&&!C)return;
     if(!A){if(B)return clip(b,c,a);return clip(c,a,b)}
@@ -266,6 +280,7 @@ function model(cam,t,moving,route){
     face(A,B,p);face(A,p,q);
   }
   for(let j=0;j<2*ny;j++)for(let k=0,i=j*stride;k<2*nx;k++,i++){
+    left=cap&&k<nx-split;
     clip(i,i+1,i+stride);clip(i+stride+1,i+stride,i+1);
   }
   r.finish();

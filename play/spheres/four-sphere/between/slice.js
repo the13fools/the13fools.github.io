@@ -6,7 +6,7 @@
   function create(D){
   const STEP=.13, V=D.labels.length;
   const singular=new Set((Array.isArray(D.critical)?D.critical:[]).map(([a,b])=>Math.min(a,b)*V+Math.max(a,b)));
-  const packed=atob(D.packed);
+  const packed=Array.isArray(D.packed)?D.packed.map(p=>atob(p)).join(''):atob(D.packed);
   const cells=new Uint16Array(packed.length/2);
   for(let i=0;i<cells.length;i++)cells[i]=packed.charCodeAt(i*2)+256*packed.charCodeAt(i*2+1);
   const XYZ=[0,1,2].map(k=>Float64Array.from(D.z,q=>q[k]/1e4));

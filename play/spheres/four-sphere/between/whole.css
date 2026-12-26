@@ -1,0 +1,67 @@
+header h1{font-size:clamp(38px,5.6vw,68px)}
+#screens h2 b{font-weight:inherit}
+#screens h2 b sub{line-height:0}
+#legend{margin-left:auto}
+.sea{color:#007773}
+.sun{color:#925300}
+#liftBox,.argumentPlay,#counts,#steps,.equation{display:flex;align-items:center;gap:10px}
+#liftBox{font:600 14px system-ui}
+#lift{accent-color:var(--teal);width:120px}
+#steps{justify-content:center;gap:8px;margin:-2px 0 22px;flex-wrap:wrap}
+#steps button{font-size:14px;border-radius:24px;min-height:32px}
+#steps button:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d4a563;margin:0 9px 1px 0}
+.facts{grid-template-columns:1fr 1fr}
+.return,.pieces{display:flex;min-height:30px;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px}
+#lab .lesson{border-bottom:none}
+#ledger{border-bottom:1px solid var(--rule)}
+#math{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#math>div{min-width:0}
+#math p{font-size:15px}
+#math pre{max-height:190px;overflow:auto;font-size:14px;background:#e6efea;padding:12px}
+#math button{min-height:30px;padding:3px 6px;margin:2px}
+#proof{scroll-margin-top:20px;border-top:1px solid var(--rule)}
+#proof .story:first-child{margin:32px auto 22px}
+#argument{display:grid;grid-template-columns:45% 1fr;max-width:945px;margin:0 auto 24px;border-radius:18px;overflow:hidden;background:#102e39;color:#f5f7ee}
+#argument+.story{margin-top:25px}
+#holonomy{width:100%;height:100%;position:absolute}
+.plot{position:relative;min-height:340px;background:radial-gradient(ellipse at center,#234a57,#0a202c)}
+.explain{padding:26px;min-width:0}
+.explain h3{font:normal clamp(27px,3.2vw,36px)/1.06 Georgia,serif;margin:16px 0}
+.explain small{color:#ffca77}
+.explain p{min-height:5em;color:#d8e8e9;font-size:16px}
+#counts{margin:14px 0 20px;font:14px var(--mono)}
+#counts span{flex:1;background:#1d424b;padding:8px;text-align:center;border-radius:7px;color:#c1dbde}
+#counts span:first-child{background:#6b5129;color:#ffe2a7}
+#counts b{display:block;font-size:15px;margin-top:3px}
+#angle{font:16px var(--mono)}
+.argumentPlay button{background:#cdefde;color:#123038}
+.argumentPlay button:hover{background:#fff7cf}
+#tau{flex:1;min-width:35px;accent-color:#ffc25c}
+.equation{background:#e1eeea;justify-content:space-evenly;padding:20px 12px;font:24px Georgia,serif;border-radius:12px;flex-wrap:wrap}
+@media(max-width:960px){#legend{margin-left:0}.explain{padding:20px}.return,.pieces{font-size:14px}}
+@media(max-width:750px){
+  #screens h2{height:57px}
+  #screens h2 span{font-size:11px;line-height:1.15}
+  #steps{gap:5px}
+  #steps button{font-size:12px;padding:5px 7px}
+  #steps button:before{width:6px;height:6px;margin-right:5px}
+  .return,.pieces{min-height:22px;font-size:12px;gap:2px 6px}
+  #lift{width:92px}
+  #liftBox{gap:4px;font-size:13px}
+  #legend{font-size:12px}
+  #argument,#math{grid-template-columns:1fr}
+  .plot{min-height:300px}
+  .explain{padding:16px}
+  .explain p{min-height:0}
+  #counts{gap:6px}
+  #counts span{padding:6px}
+  .equation{font-size:21px}
+}
+#keepBox{font-size:14px}
+#out,#in{min-width:32px}
+@media(max-width:420px){
+  .facts{gap:7px}
+  #screens .facts small{letter-spacing:.035em;font-size:9px}
+  #screens .facts{padding:8px}
+  .pieces,.return{font-size:12px;align-content:start}
+}
