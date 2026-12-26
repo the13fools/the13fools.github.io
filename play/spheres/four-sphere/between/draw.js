@@ -2,20 +2,11 @@
 // outline of each cut polygon. No dependence on WebGL or polygon sort order.
 (function(){
 'use strict';
-const {events}=Strip;
+const clampRange=(a,b,x)=>Math.min(b,Math.max(a,x));
 const clamp=x=>Math.max(0,Math.min(x,1));
 const ease=x=>(x=clamp(x),x*x*(3-2*x));
 const gold=[244,174,73],red=[255,108,86],mint=[65,220,200],blue=[152,156,255];
-const spheres=[
-  // A cell in the component throughout its life, checked on all 430 intervals.
-  {cell:1002,start:-1,end:1,color:mint,side:-1},
-  {cell:27,start:-1,end:2,color:red,side:1,join:true},
-  {cell:20,start:6,end:8,color:red,side:1,join:true},
-  {cell:364,start:14,end:18,color:mint,side:-1,pinch:true},
-  {cell:1361,start:17,end:21,color:blue,side:1,pinch:true},
-  {cell:1337,start:20,end:22,color:mint,side:-1,pinch:true},
-  {cell:1467,start:23,end:24,color:red,side:1,join:true}
-];
+const palette=[red,mint,blue,[240,145,210]];
 function camera(canvas,kind) {
   const overview=kind==='model';
   const ctx=canvas.getContext('2d');
@@ -92,23 +83,26 @@ function camera(canvas,kind) {
   return cam;
 }
 
-function mesh(cam,cut,ev,local,moving,wire){
+function mesh(cam,cut,ev,local,moving,wire,groups){
   const {vx,vy,vz,comps,polyVerts,activeCells,polyRoleRank}=cut;
   const colors=comps.map((comp,i)=>{
     if(!i)return [110,176,201];
-    return spheres.find(s=>comp.faces.some(f=>activeCells[f]===s.cell)).color;
+    return palette[groups[i].slot];
   });
   let radius=0;
   if(local)for(let i=0;i<polyVerts.length;i++)if(ev.cells.has(activeCells[i])){
     for(const v of polyVerts[i])radius=Math.max(radius,Math.hypot(vx[v]-ev.xyz[0],vy[v]-ev.xyz[1],vz[v]-ev.xyz[2]));
   }
   const span=Math.max(.16,2.16*radius);
-  const late=ease((-cut.px-.042)/.088);
-  const render=cam.begin(moving,local?[span,span]:[3.65-late*1.16,3.29-late*.68],local?ev.xyz:[.02,-.02,-.03]);
+  // One projection for the entire atlas, including shared endpoint cuts.
+  const bound=[vx,vy,vz].map(q=>[Math.min(...q),Math.max(...q)]);
+  const center=bound.map(([a,b])=>(a+b)/2);
+  const width=Math.max(...bound.map(([a,b])=>b-a),.01);
+  const render=cam.begin(moving,local?[span,span]:[width*1.24,width*1.14],local?ev.xyz:center);
   const pts=vx.map((x,i)=>render.vertex(x,vy[i],vz[i]));
   let count=0;
   for(let i=0;i<polyVerts.length;i++){
-    const involved=ev.cells.has(activeCells[i]);
+    const involved=ev?.cells.has(activeCells[i]);
     if(involved)count++;
     if(!involved&&local)continue;
     const face=polyVerts[i],a=pts[face[0]],b=pts[face[1]],c=pts[face[2]];
@@ -119,51 +113,70 @@ function mesh(cam,cut,ev,local,moving,wire){
     for(let j=2;j<face.length;j++)
       render.triangle(a,pts[face[j-1]],pts[face[j]],l,l,l,wire?(2|(j===2?1:0)|(j===face.length-1?4:0)):0);
   }
-  render.finish(ev.xyz);
+  render.finish(ev?.xyz);
   return count;
 }
 
-// Independent teaching model. Double a perforated planar disk by z² = H(x,y).
-// Turning one factor of H through zero opens a hole. A separate component
-// joins at a saddle of a smooth maximum. The mesh supplies the sequence and time.
+// A double of a perforated planar region. H=0 is the rim. Holes pass
+// through radius zero together if the PL crossing has multiplicity two.
 const smoothMax=(a,b,k)=>Math.max(a,b)+Math.max(0,k-Math.abs(a-b))**2/(4*k);
-function diagram(t){
-  let g=1,hole=1;
-  for(const e of events){
-    if(!e.kind.startsWith('handle'))continue;
-    const sign=e.kind==='handle_up'?1:-1;
-    if(t>=e.index+.48){g+=sign;continue}
-    if(t<=e.index-.48)break;
-    if(sign<0)g--;
-    hole=(t-e.index)*sign;break;
+function diagram(t,route){
+  if(route.original)return diagram(route.end-t,route.original);
+  const k=clampRange(0,route.end-1,Math.floor(t));
+  const g=k?route.events[k-1].after[0].g:route.startGenus;
+  let base=g,more=0,p=0;
+  const e=route.events[Math.round(t)-1];
+  if(e){
+    const change=e.after[0].g-e.before[0].g;
+    base=Math.min(e.before[0].g,e.after[0].g);
+    more=Math.abs(change);
+    p=(t-e.index)*Math.sign(change);
   }
-  const extra=hole<1, stretch=extra?ease((hole+.48)/.42):0;
-  const stride=1.57,half=(g-1+stretch)*stride*.5;
-  const R=1.18,A=.40,K=.155;
-  // At contact both fields are -K/4, with opposite gradients of equal length.
-  const outer=Math.sqrt(R*R+K/(4*A)),reach=A*outer,rad2=reach*reach-K/4;
+  const stride=1.57,half=(base-1+more*ease((p+.46)/.42))*stride*.5;
+  const R=1.18,A=.4,K=.155;
+  const outer=Math.sqrt(R*R+K/(4*A)),reach=A*outer,rad2=reach**2-K/4;
   const balls=[];
-  for(const obj of spheres){
+  for(const obj of route.branches){
     const age=t-obj.start,remaining=obj.end-t;
-    if((obj.pinch?age<=-.45:age<=0)||(obj.join?remaining<=-.45:remaining<=0))continue;
-    const dist=obj.pinch?age:obj.join?remaining:1;
+    if((obj.source?age<=-.45:age<=0)||(obj.target?remaining<=-.45:remaining<=0))continue;
+    const dist=Math.min(obj.source?age:1,obj.target?remaining:1);
     const blend=ease((dist+.45)/.38);
-    const size=(obj.start<0||obj.pinch?1:ease(age/.43))*(obj.join?1:ease(remaining/.81))*blend;
+    const size=(obj.source?1:ease(age/.47))*(obj.target?1:ease(remaining/.54))*blend;
     const projection=outer+reach+(dist<0 ? .75 : .44)*Math.tanh(2.6*dist);
-    const a=obj.side>0?-.12:2.91;
-    balls.push({x:obj.side*half+projection*Math.cos(a),y:projection*Math.sin(a),
-      rr:rad2*size*(obj.start<0&&obj.end===1 ? .55 : 1),rgb:obj.color,blend});
+    let a=[-.12,Math.PI-.23,.66,Math.PI+.57][obj.slot];
+    const peer=[obj.source,obj.target].find(v=>v&&v!=='main');
+    if(peer){
+      // In five strips a small piece branches off another small piece.
+      // Place both on the same side and bring the two rims into contact.
+      const d=2*reach+.42*Math.tanh(4*dist);
+      const da=2*Math.asin(d/(2*(outer+reach+.44*Math.tanh(2.6))));
+      a=peer.slot===0?-.12+da:Math.PI+(peer.slot===3 ? .57-da:-.23+da);
+    }
+    const d=peer?outer+reach+.44*Math.tanh(2.6):projection;
+    const side=Math.sign(Math.cos(a)),x=side*half+d*Math.cos(a),y=d*Math.sin(a);
+    let hole=-.3;
+    for(const q of obj.genus){
+      const z=q.g ? .036 : -.3;
+      if(q.at===obj.start)hole=z;
+      else if(Math.abs(t-q.at)<=.48)hole=clampRange(-.3,.036,(t-q.at)*(q.g?1:-1)*.66);
+      else if(t>q.at)hole=z;
+    }
+    if(obj.target==='main')hole=Math.min(hole,remaining*.8);
+    const small=obj.start<0&&obj.slot===1;
+    const radiusFactor=small ? .55+.45*(obj.target?ease(2-remaining*2):0):1;
+    balls.push({x,y,rr:rad2*size*radiusFactor,hole,rgb:palette[obj.slot],blend});
   }
   function field(x,y,tint){
     let value=A*(R*R-Math.max(0,Math.abs(x)-half)**2-y*y);
-    for(let j=0;j<g+(extra?1:0);j++){
-      const rr=j<g ? .53**2 : Math.max(-1,Math.min(.53**2,hole*1.03));
+    for(let j=0;j<base+more;j++){
+      const rr=j<base ? .53**2 : clampRange(-1,.53**2,p*1.03);
       const inside=(x+half-j*stride)**2+y*y-rr;
       value=-smoothMax(-value,-inside,.30);
     }
     if(tint){tint[0]=gold[0];tint[1]=gold[1];tint[2]=gold[2]}
     for(const b of balls){
-      const v=b.rr-(x-b.x)**2-(y-b.y)**2;
+      const rad=(x-b.x)**2+(y-b.y)**2;
+      const v=b.hole<=-.29?b.rr-rad:-smoothMax(rad-b.rr,b.hole-rad,.064);
       if(tint){
         const mix=b.blend*ease(.5+(v-value)/(2*K));
         for(let i=0;i<3;i++)tint[i]+=(b.rgb[i]-tint[i])*mix;
@@ -174,12 +187,11 @@ function diagram(t){
   }
   return {field,half,balls};
 }
-
-function model(cam,t,moving){
-  const {field,half,balls}=diagram(t);
+function model(cam,t,moving,route){
+  const {field,half,balls}=diagram(t,route);
   const span=5.32+half*1.78;
   const r=cam.begin(moving,[span,3.49+half*.90],[.06,0,0]);
-  const dx=moving ? .048 : .028, nx=Math.ceil((half+2.65)/dx),ny=Math.ceil(1.33/dx);
+  const dx=moving ? .048 : .028, nx=Math.ceil((half+2.65)/dx),ny=Math.ceil((balls.some(b=>Math.abs(b.y)>.8)?1.86:1.33)/dx);
   const stride=2*nx+1, values=new Float64Array(stride*(2*ny+1));
   const nodes=new Array(values.length),tint=[0,0,0];
   function node(x,y,z){
@@ -218,5 +230,5 @@ function model(cam,t,moving){
   }
   r.finish();
 }
-window.Draw={camera,mesh,model,diagram,spheres};
+window.Draw={camera,mesh,model,diagram,palette};
 })();

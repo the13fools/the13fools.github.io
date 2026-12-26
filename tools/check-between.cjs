@@ -3,14 +3,12 @@
 const assert = require('node:assert/strict');
 global.window=global;
 require('../play/spheres/four-sphere/between/data.js');
+require('../play/spheres/four-sphere/between/atlas-data.js');
 require('../play/spheres/four-sphere/between/slice.js');
 require('../play/spheres/four-sphere/between/draw.js');
-const {edges,events,sliceAt,toX,toTime,step}=Strip;
-const {spheres,diagram}=Draw;
-const signature=x=>x.map(c=>[c.F,c.V,c.E,c.chi,c.g]);
-function checkSlice(px){
-  const c=sliceAt(px);
-  assert(Math.abs(toX(toTime(px))-px)<1e-12);
+const {route,dots,neighbors,find}=Atlas;
+const signature=x=>x.map(({g,V,E,F})=>[g,V,E,F]);
+function checkClosed(c){
   assert([...c.vx,...c.vy,...c.vz].every(Number.isFinite));
   // Rebuild face incidence from the polygons alone, then check that they can
   // be oriented coherently. The viewer uses the independently stored neighbors.
@@ -32,11 +30,10 @@ function checkSlice(px){
     neighbors[a].push([b,-x*y]);neighbors[b].push([a,-x*y]);
   }
   const sign=new Int8Array(c.totalF);
-  const groups=c.comps.map((comp,rank)=>{
-    const q=[comp.faces[0]],ids=new Set(),v=new Set();
+  c.comps.forEach((comp,rank)=>{
+    const q=[comp.faces[0]],v=new Set();
     sign[q[0]]=1;let incidence=0;
     for(const i of q){
-      ids.add(c.activeCells[i]);
       assert.equal(c.polyRoleRank[i],rank);
       for(const p of c.polyVerts[i])v.add(p);
       for(const [j,s] of neighbors[i]){
@@ -48,70 +45,109 @@ function checkSlice(px){
     assert.equal(q.length,comp.F);assert.equal(v.size,comp.V);
     assert.equal(incidence/2,comp.E);
     assert.equal(comp.chi,2-2*comp.g);
-    const matches=spheres.filter(s=>ids.has(s.cell)&&s.start<=toTime(px)&&toTime(px)<=s.end);
-    if(rank)assert.equal(matches.length,1);
-    return {ids,id:rank?matches[0].cell:-1};
   });
-  assert.deepEqual(groups.slice(1).map(p=>p.id).sort(),spheres.filter(s=>s.start<toTime(px)&&toTime(px)<s.end).map(s=>s.cell).sort());
-  return {c,groups};
 }
-assert.equal(edges.length,429);
-assert.equal(new Set(edges).size,429);
-let prev=checkSlice(0),k=0;
-assert.deepEqual(prev.c.comps.map(c=>c.F),[944,22,12]);
-let cuts=[0,...edges,-step];
-for(let i=1;i<cuts.length;i++){
-  const cur=checkSlice((cuts[i-1]+cuts[i])/2);
-  const parents=cur.groups.map(g=>prev.groups.map((p,j)=>[...g.ids].some(id=>p.ids.has(id))?j:-1).filter(j=>j>=0));
-  const changed=cur.c.totalChi!==prev.c.totalChi;
-  if(changed){
-    const e=events[k++];
-    assert.equal(e.xc,cuts[i-1]);assert.equal(e.index,k);
-    assert.deepEqual(signature(prev.c.comps),signature(e.before));
-    assert.deepEqual(signature(cur.c.comps),signature(e.after));
-    assert.deepEqual(parents,e.ancestry);
-    assert.equal(Math.abs(cur.c.totalChi-prev.c.totalChi),2);
-  }else{
-    assert.equal(cur.groups.length,prev.groups.length);
-    for(const [j,p] of parents.entries()){
-      assert.equal(p.length,1);
-      assert.equal(prev.groups[p[0]].id,cur.groups[j].id);
+function verify(r,x){
+  const cut=r.sliceAt(x);
+  const ids=r.identify(cut).slice(1);
+  assert(ids.every(Boolean));
+  assert.equal(new Set(ids.map(b=>b.slot)).size,ids.length);
+  assert(Math.abs(r.toX(r.toTime(x))-x)<1e-12);
+  for(const c of cut.comps){
+    assert.equal(c.V-c.E+c.F,2-2*c.g);
+    assert(Number.isInteger(c.g)&&c.g>=0);
+  }
+  return cut;
+}
+let paths=0,vertical=0,intervals=0,changes=0,quiet=0,samples=0;
+const checked=new Set();
+assert.equal(dots.length,113);
+assert.throws(()=>route(find(0,0),find(1,1)),RangeError);
+assert.throws(()=>route(0,0),RangeError);
+assert.throws(()=>route(0,-1),RangeError);
+for(let i=0;i<dots.length;i++)for(const j of neighbors[i])if(j>i){
+  let r=route(i,j);
+  r=r.original||r;
+  const back=route(r.to,r.from);
+  const {edges,events,step,end}=r;
+  paths++;vertical+=r.axis;
+  if(!events.length)quiet++;
+  if(r.from===find(0,0)&&r.to===find(-1,0)){
+    // The first 27 changes were independently computed by Alder.
+    assert.equal(edges.length,429);
+    assert.equal(events.length,STRIP_DATA.events.length);
+    events.forEach((e,k)=>{
+      const expected=STRIP_DATA.events[k];
+      assert(Math.abs(e.xc-expected.xc)<1e-9);
+      assert.deepEqual(e.edge,expected.edge);
+      assert.equal(e.kind,expected.kind);
+    });
+  }
+  for(const path of [r,back]){
+    assert.equal(ATLAS_DATA.counts[path.from][neighbors[path.from].indexOf(path.to)],events.length);
+    assert.equal(path.toX(0),0);assert.equal(path.toX(end),-step);
+    for(const [x,id] of [[0,path.from],[-step,path.to]]){
+      const c=verify(path,x);
+      assert.deepEqual(signature(c.comps),dots[id][2]);
+      path.uv(x).forEach((v,k)=>assert(Math.abs(v-step*dots[id][k])<1e-12));
+      if(!checked.has(id)){checkClosed(c);checked.add(id)}
+    }
+    for(const e of path.events)verify(path,path.toX(e.index));
+  }
+  // Recompute each regular fiber, including all crossings the film omitted.
+  const xs=[0,...edges,-step];
+  let prev=verify(r,0),n=0;
+  for(let k=1;k<xs.length;k++){
+    assert(xs[k]<xs[k-1]);
+    const x=(xs[k-1]+xs[k])/2;
+    const c=verify(r,x);
+    intervals++;
+    const d=c.totalChi-prev.totalChi;
+    if(d){
+      const e=events[n],rev=back.events[events.length-1-n];
+      n++;changes++;
+      assert.equal(e.index,n);assert.equal(e.xc,xs[k-1]);assert.equal(e.delta,d);
+      assert.equal(rev.delta,-d);assert.equal(rev.xc,-step-e.xc);
+      assert.deepEqual(signature(prev.comps),signature(e.before));
+      assert.deepEqual(signature(c.comps),signature(e.after));
+      assert.deepEqual(rev.before,e.after);assert.deepEqual(rev.after,e.before);
+      assert.deepEqual(signature(verify(back,-step-x).comps),signature(c.comps));
+    }else{
+      assert.deepEqual(prev.comps.map(p=>p.g).sort(),c.comps.map(p=>p.g).sort());
+    }
+    prev=c;
+  }
+  assert.equal(n,events.length);
+  for(let k=0;k<end;k++){
+    const genus=k?events[k-1].after.map(p=>p.g):r.A[2].map(s=>s[0]);
+    for(const frac of [.05,.16,.32,.56,.68,.84,.95]){
+      const actual=topology(k+frac,r);
+      assert.deepEqual(actual,[genus.reduce((a,b)=>a+b,0),genus.length],[r.from,r.to,k+frac].join(' '));
+      samples++;
     }
   }
-  prev=cur;
 }
-assert.equal(k,27);
-assert.deepEqual(checkSlice(-step).c.comps.map(c=>[c.g,c.F]),[[2,668]]);
-for(const x of edges){
-  const cut=sliceAt(x);
-  assert(cut.px<x);
-  assert.equal(cut.comps[0].g,sliceAt(cut.px).comps[0].g);
-}
-console.log('430 regular intervals, 429 thresholds, 27 events, endpoints and component identities verified.');
+assert.deepEqual([checked.size,paths,vertical,quiet,intervals,changes,samples],[113,200,100,122,45354,966,8162]);
+console.log({dots:checked.size,paths,vertical,quiet,intervals,changes,samples});
 
-// Separately sample the shape illustration. Count occupied components
-// and enclosed gaps, then compare with the PL mesh, away from singularities.
-const w=330,h=116,land=new Uint8Array(w*h),seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
-function compare(t){
-  const {field}=diagram(t);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)land[y*w+x]=+(field((x-w/2)*.027,(y-h/2)*.027)>0);
-  const count=[0,0];
-  seen.fill(0);
-  for(let p=0;p<land.length;p++)if(!seen[p]){
-    const v=land[p];
-    count[v]++;seen[p]=1;
-    queue[0]=p;let head=0,tail=1;
-    while(head<tail){
-      let j=queue[head++];
-      const tryPush=z=>{if(!seen[z]&&land[z]===v){seen[z]=1;queue[tail++]=z}};
-      if(j%w)tryPush(j-1);
-      if(j%w!==w-1)tryPush(j+1);
-      tryPush(j-w);tryPush(j+w);
+// Independently count components and holes in the planar region doubled
+// by the smooth model. Exclude a small neighborhood of each singular time.
+function topology(t,r){
+  const {field,half}=Draw.diagram(t,r);
+  const d=.052,w=2*Math.ceil((half+2.85)/d),h=84;
+  const a=new Uint8Array(w*h),q=new Uint32Array(w*h);
+  for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i++)a[i]=field((k-w/2)*d,(j-h/2)*d)>0?1:0;
+  const counts=[-1,0];
+  for(let i=0;i<a.length;i++)if(a[i]<2){
+    const v=a[i]; counts[v]++;a[i]=2;
+    q[0]=i;let tail=1;
+    for(let h=0;h<tail;h++){
+      const k=q[h];
+      const visit=n=>{if(a[n]===v){a[n]=2;q[tail++]=n}};
+      if(k%w)visit(k-1);
+      if(k%w!==w-1)visit(k+1);
+      visit(k+w);visit(k-w);
     }
   }
-  const cut=sliceAt(toX(t));
-  assert.deepEqual(count,[cut.comps[0].g+1,cut.comps.length],'shape disagrees at '+t);
+  return counts;
 }
-for(let i=0;i<280;i++)compare(i/10+.032);
-compare(0);compare(28);
-console.log('Smooth model agrees with cell counts of pieces and handles at 282 samples.');
