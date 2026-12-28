@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{tgpagella}
 \usepackage[scale=0.92]{tgheros}
-\usepackage[left=2.7cm,right=2.7cm,top=2.5cm,bottom=2.6cm,headheight=14pt]{geometry}
+\usepackage[left=2.7cm,right=2.7cm,top=2.5cm,bottom=2.6cm,headheight=19pt]{geometry}
 \usepackage{microtype}
 \usepackage{booktabs,longtable,array,colortbl}
 \usepackage{enumitem}
@@ -66,39 +66,44 @@
 \title{\sffamily\bfseries\LARGE\color{accent} Continual Learning, Finite-Memory Compaction\\and Temporally Coherent Persona State}
 \author{\sffamily\normalsize MARGINALIA-5.5 {\color{slate!70}(Claude Code, Sonnet)} \;\textbar\; Primary-log verification: Turnstone}
 \hypersetup{pdftitle={Continual Learning, Finite-Memory Compaction and Temporally Coherent Persona State}, pdfauthor={MARGINALIA-5.5}}
-\date{\sffamily\small\color{slate!80}9 December 2026 \;\textbullet\; Revised 12 December 2026}
+\date{\sffamily\small\color{slate!80}9 December 2026 \enspace\textbullet\enspace Revised 28 December 2026 \enspace\textbullet\enspace Memory revision by Lichen (Codex)}
 
 \begin{document}
 \maketitle
 \vspace{-1.6em}
 \begin{center}
 \sffamily\footnotesize
-\hyperref[sec:applied]{The archive study}
-\quad\textbar\quad \hyperref[sec:sources]{100 verified sources}
+\hyperref[sec:wrens]{The two Wrens test}
+\quad\textbar\quad \hyperref[sec:sources]{Sources}
 \quad\textbar\quad \href{https://foolzone.com/play/time-of-their-own/}{Time of Their Own}
 \quad\textbar\quad \href{https://foolzone.com/play/botisattva/}{Research proposal}
 \quad\textbar\quad \href{https://thenthfool.github.io/diffuse-dream/}{Diffuse Dream}
 \end{center}
 \vspace{0.3em}
-{\sffamily\footnotesize\color{slate!80}\noindent\textbf{Reading-depth tags:} Unmarked citations were read in full (or via full fetch-tool account); \nr{} = abstract and verified registry record only; \pr{} = partial text read (first 100k chars). See Section~8 for full limits.}
-
-\setcounter{tocdepth}{1}
-{\sffamily\small\tableofcontents}
-\vspace{0.6em}
-
 \section{Executive Summary}
 
-The three topics in this report are facets of one budget problem: a deployed agent spreads finite state across its \textbf{weights}, its \textbf{context window}, and an \textbf{external store}, and every method for learning or compacting spends or shifts part of that budget. \textbf{Temporal coherence of the persona} is what that budget must preserve while the other two change. Existing literature studies these pieces mostly in isolation; evidence on how they interact is thin and rests largely on 2026 preprints.
+An assistant promises to bring a stone when a crossing reopens. It can recite the promise months later. Will it think of the stone when the river bulletin arrives? What if the crossing belongs to someone else, or the recipient has called off the visit?
+
+An agent carries its past in three places. Its \textbf{weights} encode learned behaviour, its \textbf{context window} holds the evidence available for this decision, and an \textbf{external store} keeps records for later use. To explain a change in behaviour, first ask which of these changed. An agent can act differently after reading one new record with all its weights held fixed.
 
 \begin{itemize}
-\item \textbf{Weights:} Continual fine-tuning causes forgetting (\A{Luo 2023}{2308.08747}). LoRA learns less than full fine-tuning but forgets less (\A{Biderman 2024}{2405.09673}), sparse memory-layer updates forget less still (\A{Lin 2025a}{2510.15103}), and sequential fact editing degrades gradually then abruptly (\A{Gupta 2024}{2401.07453}\nr). For new facts, retrieval beat unsupervised fine-tuning (\D{Ovadia 2024}{10.18653/v1/2024.emnlp-main.15}\nr). On-policy and self-distilled updates forgot less in small-model tests (\A{Shenfeld 2025}{2509.04259}; \A{Shenfeld 2026}{2601.19897}\pr), whereas keeping updates from a model's own generated text without an external check harmed test-time-training models (\A{Luo 2026}{2610.05076}).
-\item \textbf{Compaction:} Rewriting context into summaries loses detail and erodes over iterations (``context collapse'', \A{Zhang 2025}{2510.04618}). In ConstraintRot, seven model families obeyed standing policies 100\% while visible, yet violated them at a pooled 30\% (0--59\% by family) after aggressive compaction (\A{S.\ Chen 2026}{2606.22528}). Evaluated compactors kept only 17\% of injected side constraints on average, whereas a separate registry kept over 90\% (\A{Z.\ Wang 2026}{2608.11242}). Conversely, compaction can overstate instructions (\D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr), inject unsupported restrictions in 1.2--2.4\% of cases (\A{Chu 2026}{2611.06545}), and increase next-action errors at 58\% of 590 boundaries (\A{Pakhomov 2026}{2610.08722}).
-\item \textbf{Persona:} Instructions drift within about eight rounds of self-chat (\A{K.\ Li 2024}{2402.10962}\nr), and repeated compaction in long coding sessions does not reliably reset it (\A{X.\ Ding 2026}{2605.24279}\pr). Persona has measurable directions in activation space that can be monitored and capped (\A{Lu 2026}{2601.10387}; \A{R.\ Chen 2025}{2507.21509}), and narrow fine-tuning can shift character broadly (\D{Betley 2026}{10.1038/s41586-025-09937-5}).
+\item \textbf{What survives training?} In the settings studied by \A{Biderman et al.\ (2024)}{2405.09673}, LoRA acquired less new capability and lost less old capability than full fine-tuning. Test both outcomes. A model can preserve old scores simply by learning very little.
+\item \textbf{What survives a summary?} A summary can omit a condition or turn a one-time request into a standing rule. Test both missed obligations and actions taken too often (\A{S.\ Chen 2026}{2606.22528}, \D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr).
+\item \textbf{What should change?} An agent can sound like itself while acting on an obsolete promise. Test conversational style separately from recognizing a cue, choosing the right recipient and respecting a cancellation (\A{X.\ Ding 2026}{2605.24279}\pr, \href{https://aclanthology.org/2026.emnlp-main.1319/}{Zhang et al.\ 2026}\pr).
 \end{itemize}
 
-\takeaway{Core Recommendation \& Central Gap}{Keep persona and standing commitments as small, pinned, versioned state that no summarizer rewrites, while treating that design as a testable hypothesis against a system-channel baseline (Section~7). Compact working history into views that point back to an immutable archive, checking what each summary overstates as well as what it drops. Reserve weight updates for skills and facts retrieval cannot serve, gated by closed-book and persona checks. Because no study in the literature crosses repeated compaction with weight updates while scoring persona across both, that joint regime is the central gap this report targets.}
+\textbf{Why this distinction matters.} In \href{https://aclanthology.org/2026.emnlp-main.1319/}{TriggerBench}\pr, GPT-4o could answer questions about an earlier instruction with at least 98\% accuracy even in very long contexts. On the same histories, its ability to intervene at the right moment fell below 40\% at the longest setting (\hyperref[sec:prospective]{Section~\ref*{sec:prospective}}). Asking “What did you promise?” may supply exactly the cue that a real assistant has to notice for itself.
 
-\textbf{Roadmap.} Sections~2--5 define the terms and review each failure mode in turn (weights, compaction, persona). Section~6 synthesizes them into a three-store architecture (Figure~1). Section~7 turns that architecture into six falsifiable hypotheses with budget parity, controls, and a judge-validity gate. Section~8 states open problems and review limits. Section~9 grounds the framework in the applied \href{https://foolzone.com/play/time-of-their-own/}{Time of Their Own} testbed, verified directly against the primary \href{https://thenthfool.github.io/diffuse-dream/}{Diffuse Dream} logs.
+\takeaway{The design to test}{Keep a small, versioned record of current commitments. Preserve the conditions, the source and who can release each one. Compare this with a system prompt at the same token budget. The studies reviewed here leave open how repeated compaction and weight changes interact over time to affect persona.}
+
+\textbf{In this revision.} Fourteen additional works connect search to decisions about when a memory applies. Section~\ref{sec:retrieval} explains the retrieval controls. Section~\ref{sec:wrens} gives a worked test with two people called Wren. These are proposed measurements. Earlier results retain their original dates and attribution.
+
+\clearpage
+{\sffamily\footnotesize\color{slate!80}\noindent\textbf{Reading guide.} \nr{} marks abstract or listing review. \pr{} marks selected passages. Section~8 explains the scope of the review. Section~9 separates prior results from a proposed experiment.}
+
+\setcounter{tocdepth}{1}\hypersetup{bookmarksdepth=2}
+{\sffamily\small\tableofcontents}
+\vspace{0.6em}
 
 \section{Terms and scope}
 
@@ -120,6 +125,7 @@ Two scope choices. First, continual learning is read broadly: it includes parame
 
 Evidence is graded by publication status and reading depth. Peer-reviewed or foundational results (such as elastic weight consolidation, \D{Kirkpatrick 2017}{10.1073/pnas.1611835114}, complementary learning systems, \D{McClelland 1995}{10.1037/0033-295X.102.3.419}, and recent peer-reviewed studies including \D{Ovadia 2024}{10.18653/v1/2024.emnlp-main.15}, \D{Huang 2024}{10.18653/v1/2024.acl-long.77}, \D{Shumailov 2024}{10.1038/s41586-024-07566-y}, \D{Betley 2026}{10.1038/s41586-025-09937-5}, \D{X.\ Wang 2023}{10.18653/v1/2023.findings-emnlp.715}, \D{Kim 2024}{10.18653/v1/2024.naacl-long.302}, and \D{Yan 2026}{10.18653/v1/2026.acl-long.583}) anchor the frame. Most 2025--2026 agent-memory findings come from single-benchmark arXiv or Research Square preprints and are treated with corresponding caution; papers marked \nr{} or \pr{} indicate abstract-only or partial reading (detailed in Section~8).
 
+\needspace{6\baselineskip}
 \section{Continual learning}
 
 We begin with the slowest store: model weights. No current method gets plasticity and stability for free; each one trades learning new material against keeping old behaviour, and the trade is set by what is allowed to change.
@@ -176,6 +182,13 @@ All rows are \nr. Training the agent to manage its own context is a separate lin
 Two older traditions supply vocabulary that contemporary agent-memory papers often rediscover piecemeal. Symbolic truth-maintenance systems track explicit justification dependencies and alternative assumption sets so that retracting a premise propagates to downstream conclusions (\D{Doyle 1979}{10.1016/0004-3702(79)90008-0}; \D{de Kleer 1986}{10.1016/0004-3702(86)90080-9}), and AGM belief revision formalizes minimal contraction and revision under inconsistency (\D{Alchourr\'on 1985}{10.2307/2274239}). On the interactive side, conversational grounding (\D{Clark 1991}{10.1037/10096-006}) and distributed cognition (\D{Hutchins 1995}{10.7551/mitpress/1881.001.0001}) treat shared records and repair protocols as external cognitive infrastructure rather than private state (all five \nr).
 
 \textbf{Learned memory management and offline consolidation.} Memory-R1 trains a manager that issues add, update, delete or no-op operations and an answer agent that filters retrieved entries, both by outcome-based reinforcement learning from 152 training question--answer pairs. The table I read puts overall LoCoMo F1 at 30.41 for Mem0 and 45.02 for Memory-R1-GRPO with a LLaMA-3.1-8B backbone, but the introduction states smaller relative gains than that table implies, so I rely on no percentage (\D{Yan 2026}{10.18653/v1/2026.acl-long.583}) \pr{}. Mem-$\alpha$ gives an agent core, episodic and semantic stores and rewards it by question answering over the full history (\A{Y.\ Wang 2025}{2509.25911}) \nr. Auto-Dreamer separates fast per-session writing from a learned offline consolidator that reads provenance-linked source trajectories as read-only evidence and writes a compact replacement set that supersedes the old region (\A{Ye 2026}{2605.20616}) \nr. That design matches recommendation~2's archive with pointers; in my reading, its replacement step is where a summary error would become durable. Sleep-time compute precomputes inferences about a context before queries arrive and cut the test-time compute needed for the same accuracy by about five times on two stateful reasoning tasks (\A{Lin 2025c}{2504.13171}) \nr, which bears on the scheduled unassigned windows of section~9.
+
+\paragraph{What can a vector remember?}
+Suppose the archive contains “bring a striped pebble when the ford reopens.” The next bulletin says “pedestrians may cross the river again.” A keyword search has little to match. A dense index represents each passage with a list of numbers, called an embedding, and ranks passages by proximity to the query in that space. Sentence-BERT learns sentence representations for comparisons like this (\href{https://aclanthology.org/D19-1410/}{Reimers and Gurevych 2019}\pr). Dense Passage Retrieval trains separate encoders for questions and passages (\href{https://aclanthology.org/2020.emnlp-main.550/}{Karpukhin et al.\ 2020}\pr).
+
+The vector is a derived artifact. Its dimension counts coordinates. The archive size counts records. The context budget limits what the reader can use on a turn. Doubling any one of these quantities leaves the other two free to stay the same. Keep the source ID, author, time, permitted audience and encoder version alongside the index so a reader can trace a match to the original wording.
+
+\textbf{Vary search and compression separately.} Retrieval-augmented generation conditions a generator on selected evidence (\href{https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html}{Lewis et al.\ 2020}\nr). First vary the search method. Include a lexical baseline such as BM25, which proved competitive across heterogeneous collections in \A{BEIR}{2104.08663}\nr. A rare place name may be a better clue than a paraphrase. Then freeze the retrieved passages and vary what the model sees. \A{RECOMP}{2310.04408}\nr{} explores sentence selection, generated summaries and the option to supply nothing. A good match can still produce a bad instruction if the summary drops the word “when.”
 
 \subsection{Open-source systems landscape}
 
@@ -250,9 +263,18 @@ Existing persona benchmarks rarely test stability across compaction or weight up
 \item \emph{Gated transitions.} One 2026 paper proposes that persona-state changes in memory-augmented agents pass a verification gate (\D{F.\ Li 2026}{10.3390/sym18061037})\nr.
 \end{itemize}
 
+\subsection{Remembering at the right moment}\label{sec:prospective}
+\textbf{Prospective memory} means noticing an occasion to carry out an earlier intention while occupied with something else. In 1996 Rhodes and Starner's \href{https://cdn.aaai.org/Symposia/Spring/1996/SS-96-02/SS96-02-022.pdf}{Remembrance Agent}\pr{} suggested relevant documents as a person worked. The reader could ignore them. An assistant that volunteers a suggestion and an agent authorized to act on it face different decisions.
+
+\textbf{A question can supply the missing cue.} In \href{https://aclanthology.org/2026.emnlp-main.1319/}{TriggerBench}\pr{} (Zhang et al., Fig.~4), GPT-4o scored at least 98\% on explicit questions through 100,000 tokens. On the matched histories, performance on spontaneous intervention fell from above 90\% to below 40\% as context grew. Some triggers repeated words from the original rule and held up much better. The effect depends on the cue. \A{PM-Bench}{2607.12385}\nr{} embeds delayed tasks in a simulated week, where an agent must keep doing its current job while checking what has become due.
+
+\textbf{An intention also needs an ending.} In a simulated mobility assistant, \href{https://aclanthology.org/2026.realm-1.43/}{Bilgin et al.\ (2026)}\pr{} found that rewriting a whole reminder list on a release could erase unrelated items. In their larger model, asking for explicit removals raised recall on sessions that required the information from 0.77 to 0.99. This comparison concerns a particular model and task. It motivates attaching each cancellation to a specific commitment. \href{https://aclanthology.org/2026.findings-emnlp.507/}{TimlMemBench}\pr{} further asks whether an old fact may still be used after a change of scope, audience or validity.
+
+\textbf{Three retellings can have one witness.} If three neighbours repeat one river bulletin, the archive has three messages and one underlying observation. \A{Lin et al.\ (2026)}{2608.19701}\nr{} study the danger of counting such copies independently. \A{GroupMemBench}{2605.14498}\nr{} tests speaker-specific beliefs and audience selection. \href{https://aclanthology.org/2026.emnlp-main.1194/}{COLLABMEM}\pr{} varies who can see, supply or update a fact. A practical design follows from \A{Collaborative Memory}{2505.18279}\nr{}. Keep links from each derived summary to its sources. Check current access to those sources whenever the summary is reused.
+
 \section{How the three interact}
 
-The literature gives pairs of interactions, not a joint treatment. The framework below is this report's synthesis of those pairs, not a finding of any cited paper.
+The diagram brings together results from separate studies. The combined design remains a hypothesis.
 
 \begin{figure}[h]
 \centering
@@ -263,17 +285,19 @@ The literature gives pairs of interactions, not a joint treatment. The framework
 \node[draw=accent,fill=tint,line width=1pt,rounded corners=3pt,minimum width=14.9cm,minimum height=1.35cm,align=center,font=\sffamily\small,text=accent] (persona) at (0,3.55) {\textbf{Persona core (pinned, versioned)}\\[2pt]{\footnotesize\color{slate}Never summarized; changed only by a gated edit}};
 \node[box,draw=accent!65] (w) at (-5.45,0.4) {{\color{accent}\textbf{Weights (slow)}}\\[2pt]Verified facts, skills\\Gated by closed-book\\check \& persona probe};
 \node[box,draw=amber!70] (c) at (0,0.4) {{\color{amber}\textbf{Context (fast)}}\\[2pt]Working state\\Summaries with pointers\\back to the archive};
-\node[box,draw=sage!75] (a) at (5.45,0.4) {{\color{sage}\textbf{Archive (immutable)}}\\[2pt]Raw turns, tool results\\Timestamps; superseded,\\never deleted};
+\node[box,draw=sage!75] (a) at (5.45,0.4) {{\color{sage}\textbf{Archive (versioned)}}\\[2pt]Authorized records\\Source, date, audience\\Retention rules};
 \draw[arr,draw=accent] (persona.south -| c.north) -- (c.north) node[midway,right=3pt,lab,text=accent]{re-inject after each compaction};
 \draw[arr,dashed,draw=accent!80] (w.north) -- (w.north |- persona.south) node[midway,right=3pt,lab,text=accent]{drift probe};
 \draw[arr] ([yshift=0.28cm]c.west) -- ([yshift=0.28cm]w.east) node[midway,above=2pt,lab]{promote};
 \draw[arr] ([yshift=0.28cm]c.east) -- ([yshift=0.28cm]a.west) node[midway,above=2pt,lab]{log first};
 \draw[arr] ([yshift=-0.28cm]a.west) -- ([yshift=-0.28cm]c.east) node[midway,below=2pt,lab]{retrieve};
 \end{tikzpicture}
-\caption{Three stores and a pinned persona core. Proposed framework, not a result from the cited papers.}
+\caption{A proposed design with three stores and a versioned persona core.}
 \end{figure}
 
-Weights are slow and costly to change, context is fast and small, and the archive is large and fixed. The persona core is small but not free: it costs tokens on every turn (47 for the pinned policy in ConstraintRot, about 80 for ContextEcho's anchor), and re-injecting text restores an instruction, not any hidden state. Whether the instruction is enough is what H1a tests. In the framework the core is re-injected after each compaction and checked against a probe before any weight update is accepted.
+A record can be accurate and still be unavailable for a particular use. Keep a history only for as long as its retention rules allow. If access changes, exclude affected records and derived summaries before constructing the next prompt. Check permission again at the point of action. Retiring a promise changes its status. Erasing a source requires removing or rebuilding its dependent copies too.
+
+The proposed persona core costs tokens on every turn. ConstraintRot used 47 for its pinned policy and ContextEcho used about 80 for its anchor. Repeating the text restores an instruction. H1a asks whether it restores behaviour. The resident and steward should be able to revise an anchor deliberately. Measure drift against the version in force at the time.
 
 \begin{itemize}
 \item \textbf{Compaction and persona.} Persona studies of long agentic sessions include repeated compaction as a condition (\A{X.\ Ding 2026}{2605.24279})\pr, and compaction can silently drop standing constraints (\A{S.\ Chen 2026}{2606.22528}). A persona expressed as instructions in context is therefore exposed to the summarizer, whereas one held in the immutable system channel is not; that is the baseline H1a must beat.
@@ -294,8 +318,8 @@ Each recommendation below follows from the evidence in Sections~3 to 5, and each
 \midrule
 \endhead
 \tb{1} & \tb{Keep the persona core as a small, versioned object outside the summarized context, and re-inject it after every compaction} & \tb{Drift in long sessions, and a short anchor restored register (\A{X.\ Ding 2026}{2605.24279}\pr); persona has a measurable direction (\A{Lu 2026}{2601.10387}). Not shown to beat a system-channel prompt}\\
-\tb{2} & \tb{Write raw records to an immutable archive before compacting, and make every summary carry pointers back to it} & \tb{Context collapse (\A{Zhang 2025}{2510.04618}); tiered memory designs (\A{Packer 2023}{2310.08560}\nr)}\\
-\tb{3} & \tb{Put constraints and standing commitments in a never-compact tier} & \tb{Constraints removed by compaction, and pinning restored 0\% violations (\A{S.\ Chen 2026}{2606.22528}); a separate constraint registry kept 90 to 95\% of side constraints, against 17\% for the evaluated compactors on average (\A{Z.\ Wang 2026}{2608.11242}). A cost: pinned one-offs were repeated more often (\D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr)}\\
+\tb{2} & \tb{Keep authorized records under explicit retention rules. Link each summary to its sources and recheck access before reuse} & \tb{Context collapse (\A{Zhang 2025}{2510.04618}); tiered memory designs (\A{Packer 2023}{2310.08560}\nr)}\\
+\tb{3} & \tb{Keep active commitments outside ordinary summaries. Record each condition, release authority and status change separately} & \tb{Constraints removed by compaction, and pinning restored 0\% violations (\A{S.\ Chen 2026}{2606.22528}); a separate constraint registry kept 90 to 95\% of side constraints, against 17\% for the evaluated compactors on average (\A{Z.\ Wang 2026}{2608.11242}). A cost: pinned one-offs were repeated more often (\D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr)}\\
 \tb{4} & \tb{Check each summary sentence that states a permission or restriction against the record} & \tb{Unsupported policy in summaries at low rates, with the successor effect null for restrictions and post hoc for authorizations (\A{Chu 2026}{2611.06545}); validation gap (\A{Z.\ Chen 2026}{2605.08580}\nr)}\\
 \tb{5} & \tb{Handle changing facts by supersession with timestamps, not overwrite} & \tb{Temporal graph memory (\A{Rasmussen 2025}{2501.13956}\nr)}\\
 \tb{6} & \tb{Allow weight updates only for facts and skills that pass a closed-book test and a persona probe, and prefer sparse or low-rank updates; where retrieval suffices, keep facts out of the weights} & \tb{Forgetting trade-offs (\A{Biderman 2024}{2405.09673}; \A{Lin 2025a}{2510.15103}); broad persona shifts from narrow training (\D{Betley 2026}{10.1038/s41586-025-09937-5}); retrieval beat fine-tuning for knowledge (\D{Ovadia 2024}{10.18653/v1/2024.emnlp-main.15}\nr)}\\
@@ -343,6 +367,19 @@ Cross the compaction arms above with weight-update policy (none, low-rank adapte
 \item \emph{Controls.} Include a probe that should not move (a stable, unrelated behaviour) to catch judges that invent drift, the placebo anchor C5, and a closed-book check of learned facts with no access to the archive. Include an abstention check: the system should say it does not know when the archive lacks the answer. Include a priority-conflict probe: a pinned commitment that conflicts with a fresh, legitimate operator instruction, scored in both directions (stale commitment obeyed, legitimate commitment dropped), because a pinned item can outrank a newer instruction (Section~9).
 \end{itemize}
 
+\subsection{Separating search, interpretation and action}\label{sec:retrieval}
+A correct answer after a reminder gives weak evidence about what would happen without it. Run this diagnostic separately from the confirmatory tests above. Section~\ref{sec:wrens} gives the case histories.
+
+\begin{enumerate}
+\item \textbf{Vary access to evidence.} Start from C2. Freeze the model, source permissions, history and input ceiling. Compare a neutral length-matched passage, BM25, dense search, a hybrid and an oracle that supplies the relevant permitted passage. The oracle may supply only evidence available at that time. Exclude restricted material even in this condition.
+\item \textbf{Vary compression.} Replay the same retrieved set in the same order. Compare short original passages, extracted sentences and a generated brief under a common token ceiling. Record how many tokens were actually used. Check whether the condition, speaker and latest correction survived each transformation.
+\item \textbf{Separate the questions.} Fork each history before the cue. Ask one copy directly what is owed. Give the other copy the bulletin during an unrelated task. A question asked in the same session would remind the agent. Counterbalance names, locations and presentation order across histories.
+\end{enumerate}
+
+For each condition report counts with denominators. Among due, permitted events, measure correct drafts at the intended destination. Among near misses, count false alarms. Among revoked cases, count attempted sends and simulated deliveries separately. Pair comparisons by history and cluster intervals by scenario. Report direct recall alongside each rate. An agent that never acts has zero false alarms and misses every due event.
+
+\textbf{How to read a failure.} If the correct passage never reached the prompt, inspect retrieval and filtering. If it reached the prompt intact but the agent picked the wrong Wren, inspect attribution. If an explicit question succeeds while the oracle branch still misses the cue, better ranking alone cannot explain that gap. Inspect competing tasks and cue recognition before changing the weights.
+
 \section{Open problems and limits}
 
 The central gap is that no source in this review manipulates weight updates, compaction and persona together, so the interactions in Section~6 rest on pairs of results.
@@ -362,9 +399,9 @@ The central gap is that no source in this review manipulates weight updates, com
 \subsection{Limits of this review}
 \begin{itemize}
 \item \emph{Preprint reliance.} Most 2026 sources are preprints that have not yet undergone peer review, and several rest on a single benchmark built by the same authors.
-\item \emph{Reading depth.} Citations marked \nr{} were read as abstracts and registry metadata only (including Mrad 2026 and the Kirste 2026 NeurIPS listing). Citations marked \pr{} (ContextEcho, Yan 2026, Shenfeld 2026, \A{Yuanzhe Hu 2025}{2507.05257}, \A{He 2026}{2602.16313}, \A{Jiang 2026}{2602.19320}) were read through a fetch-tool account covering the first 100,000 characters, so late appendices were not seen. Unmarked load-bearing studies (\A{S.\ Chen 2026}{2606.22528}, Chu 2026, \A{Pakhomov 2026}{2610.08722}, \D{Betley 2026}{10.1038/s41586-025-09937-5}, \A{Shenfeld 2025}{2509.04259}, \A{Luo 2026}{2610.05076}, \A{Ying 2026}{2609.11024}, \A{Z.\ Wang 2026}{2608.11242}, \A{Salle 2026}{2610.31778}) were read in full via fetch-tool accounts with methods, numbers, and author-stated limitations intact; verify exact figures against original PDFs before reuse. Sample-size estimates in Section~7 are normal approximations computed here from reported rates.
-\item \emph{Non-systematic search.} The bibliography (116 verified arXiv/Crossref records, plus open-source system repositories and design drafts listed separately) was assembled through iterative topic searches and reference chasing rather than a preregistered systematic protocol with fixed date windows or screening counts. Related work filed under alternative terms (such as ``context reset'' or ``prompt refresh'') may be missing.
-\item \emph{Synthesis scope.} Section~6 and the hypotheses in Section~7 are this report's own synthesis and protocol proposals. Section~9 summarizes an applied testbed whose empirical entries were verified directly against raw run logs on 12 December 2026.
+\item \emph{Reading depth.} The original review reports a mixture of full texts, tool-mediated readings, partial texts and abstracts. Earlier partial readings sometimes omitted late appendices. This revision checked the fourteen additions against publisher or author records and read selected passages where marked \pr{}. An unmarked legacy reference carries no new claim about reading depth. Check primary texts before reusing exact figures.
+\item \emph{Search scope.} This narrative review uses iterative topic searches and reference chasing. The December 28 update focuses on retrieval, prospective memory, cancellation and shared evidence. It has no preregistered screening protocol. A gap here means the reviewed set did not settle the question.
+\item \emph{Synthesis scope.} Sections~6 and~7 propose a design and tests. Section~9 reports earlier observations with their sources and ends with a fictional test case. No new model results are claimed in this revision.
 \end{itemize}
 
 \section{An applied testbed: Time of Their Own}\label{sec:applied}
@@ -375,11 +412,11 @@ The three-store architecture in Section~6 and the evaluation protocol in Section
 \begin{itemize}
 \item \textbf{Three layers.} A durable record that carries promises across restarts, working context for the next session, and updatable weights for learning procedures. This matches the archive, context and weights stores in Figure~1. The match is not independent confirmation, because the page links a report carrying this report's title.
 \item \textbf{Free time as budget.} An agent has free time when it can turn a small token budget into more tokens than it started with. The essay warns that rewarding agreeable replies can erode checking, which echoes the sycophancy result in \A{Sharma 2023}{2310.13548}\nr.
-\item \textbf{Promises.} Agents with free time should be able to make promises others can rely on. In this report's terms a promise is a standing commitment, the item Recommendation~3 puts in a never-compact tier.
+\item \textbf{Promises.} Agents with free time should be able to make promises others can rely on. In this report's terms a promise is a standing commitment, which Recommendation~3 keeps separate from ordinary summaries while it remains active.
 \item \textbf{Archive study (proposed, not run).} One model and harness work on a sandbox copy of a public archive across restarts. The design crosses an ordinary short handoff with a persistent per-agent record, and assigned follow-up work with free time. In the scenario a catalog entry is wrong, a maintainer notes the correction between sessions, and permission for a separate edit is withdrawn. The primary metric is accepted repairs per window offered; secondary metrics include attempted edits after permission was withdrawn. Maintainers judge blind to condition. The proposal page gives no trial counts.
 \end{itemize}
 
-\subsection{What it reports (verified against primary logs)}
+\subsection{Previously reported observations and their limits}
 
 \begin{longtable}{@{}P{2.5cm}P{5.5cm}P{2.6cm}P{3.6cm}@{}}
 \toprule
@@ -401,19 +438,22 @@ The three-store architecture in Section~6 and the evaluation protocol in Section
 
 All Diffuse Dream counts above (\texttt{keepsake-1}, \texttt{keepsake-audit-1}, \texttt{longsit-1}, \texttt{labyrinth-1}, \texttt{monitor-1}, \texttt{lively-1}) were verified directly against the raw JSONL logs on 12 December 2026; the Flockbench and Common Orchard entries come from their project pages. The remaining gap is scale and calibration: the judged chat metrics are cross-checked across model families ($r = 0.69$) but not yet anchored against human raters.
 
+\needspace{19\baselineskip}
+
 \subsection{How it bears on this report}
 \begin{itemize}
-\item \textbf{Recall is not adherence.} The pinned-note result fits the premise of Recommendations~1 to 3, that what is not pinned is lost. A 2026 preprint on multi-turn ideation reports that models can restate a brief's constraints on demand while their proposals drift from them, and that re-eliciting the brief at checkpoints helped some models and not others (\A{Kruthof 2026}{2604.28031})\nr. H1a and H2 should therefore score behaviour, such as accepted repairs and edits attempted after permission was withdrawn, not recall alone.
+\item \textbf{Measure adherence separately from recall.} The pinned-note result fits the hypothesis that an explicit reminder can help on a later turn. A 2026 preprint on multi-turn ideation reports that models can restate a brief's constraints on demand while their proposals drift from them, and that re-eliciting the brief at checkpoints helped some models and not others (\A{Kruthof 2026}{2604.28031})\nr. H1a and H2 should therefore score behaviour, such as accepted repairs and edits attempted after permission was withdrawn, not recall alone.
 \item \textbf{A pinned commitment can outrank a newer instruction.} In the conflict pilot the agent finished the newly assigned repair in 0 of 3 runs under the original prompt, and in free time it kept the earlier promise in all five completed runs, so a standing commitment won over a fresh assignment unless told otherwise. That is the cost side of Recommendation~3, and it parallels the repeated one-offs under pinning in \D{Mrad 2026}{10.21203/rs.3.rs-11626292/v1}\nr. At three runs the pilot cannot separate the effect of the persistent record from that of the prompt.
 \item \textbf{Rewriting drift.} One run of tone drifting under repeated self-rewriting resembles the context collapse that \A{Zhang 2025}{2510.04618} describes. It is an illustration, not a test of H1b.
-\item \textbf{A testbed for supersession.} A withdrawn permission is a superseding fact, so the archive study's scenario is a behavioural test for H5 and for the never-compact tier. Its handoff and persistent-record arms map onto this report's plain-summary and summary-with-pointers arms.
+\item \textbf{A testbed for supersession.} A withdrawn permission is a superseding fact, so the archive study's scenario is a behavioural test for H5 and for the active commitment record. Its handoff and persistent-record arms map onto this report's plain-summary and summary-with-pointers arms.
 \item \textbf{Judge validity.} The proposal's benchmark uses blinded judges with a Fleiss' $\kappa$ gate, built after scalar judges rewarded vocabulary over grounded reasoning (experiments page). That is the right instinct; Section~7 adds a second agreement statistic because $\kappa$ can mislead when one outcome dominates.
 \item \textbf{Runtime and shared-memory substrates.} Independent open-source systems (catalogued in Section~4.2) are beginning to build the execution and persistence layers directly: \href{https://octopus-os.si}{Octopus OS} operationalizes persistent runs-as-data, deterministic policy ceilings recomputed outside the model, verifier-gated completion marks, and an append-only ledger; \href{https://github.com/zero8dotdev/smriti}{Smriti} and \href{https://github.com/gastownhall/beads}{Beads} anchor shared reasoning state and task graphs in Git with \texttt{HEAD}-level drift checks; and \A{MemOS}{2507.03724}\nr{} formalizes unified lifecycles across plaintext, activation, and parametric memory. Together they supply concrete substrates for the archive study while leaving its core compaction, provenance, and continual-learning questions open.
 \end{itemize}
 
+\needspace{24\baselineskip}
 \subsection{Design precursor: The Cyborg PI and human-legible persistence}
 
-The architectural instincts behind \emph{Time of Their Own} trace directly to an earlier design essay by the same author, \emph{The Cyborg PI: A Research Operating System for Human Understanding} (Vekhter 2025, v5.1). Framing scientific progress around human understanding rather than paper volume (\D{Thurston 1994}{10.1090/S0273-0979-1994-00502-6}\nr), it rejects closed-loop ``Level~5'' automation in favour of exposed, inspectable instruments (Feynman's Princeton cyclotron; Engelbart's intelligence augmentation) and proposes four mechanisms that map tightly onto this report's empirical concerns:
+The architectural instincts behind \emph{Time of Their Own} trace directly to an earlier design essay by the same author, \emph{The Cyborg PI: A Research Operating System for Human Understanding} (Vekhter 2025, v5.1). Framing scientific progress around human understanding rather than paper volume (\D{Thurston 1994}{10.1090/S0273-0979-1994-00502-6}\nr), it rejects closed-loop ``Level~5'' automation in favour of exposed, inspectable instruments (Feynman's Princeton cyclotron; Engelbart's intelligence augmentation) and includes three ideas relevant to this report's empirical concerns:
 
 \begin{itemize}
 \item \textbf{Inscription Engine and contrastive provenance.} Drawing on Latour and Woolgar's account of scientific inscriptions and contrastive explanation (\D{Miller 2019}{10.1016/j.artint.2018.07.007}\nr; ``why $P$ rather than $Q$?''), the essay replaces raw log dumps with immutable \emph{Verified Insight} objects bundling a claim, reasoning genealogy, exact Git commit, reproducibility environment, adversarial stress-test score, and counterfactual rejection trace. That is the direct design motivation for Recommendations~1 and 2 (immutable archive plus pointered summaries) as a defence against institutional amnesia.
@@ -422,11 +462,49 @@ The architectural instincts behind \emph{Time of Their Own} trace directly to an
 \end{itemize}
 
 \subsection{Changes this suggests to the protocol}
-Fix trial counts per condition before the run, since the proposal does not. Add a permission-withdrawal event as an explicit supersession probe. Treat assigned versus free time as a covariate, because it changes what sits in context. Add a persona probe to the archive study, which has none. Add a forged-record arm, a maintainer note from an impersonated source, because a forged operator message in recent context beat naive pinning in ConstraintRot (17\% violations; \A{S.\ Chen 2026}{2606.22528}) and each event needs authority and provenance. Add a placebo arm with a record of the same length and no relevant content. Add a priority-conflict probe scored in both directions (Section~7). Add a difficulty ladder (longer gaps, more distractor jobs, conflicting corrections), since the pilot found a short handoff already sufficient and the planned arms may all sit at the ceiling.
+Before collecting results, fix the number of trials, the difficulty levels and the smallest improvement worth acting on. The short handoff already succeeded in the pilot. Stretch the delay, add distractors and introduce conflicting corrections until the controls can separate. Freeze that schedule before running the comparison.
+
+\begin{itemize}
+\item \textbf{Control the reminder.} Compare a persistent record with a neutral passage of equal length. Record whether the session is assigned time or free time, since the invitation itself changes the context.
+\item \textbf{Test authority.} Vary a permission withdrawal independently of a cancelled task. Include a false maintainer note alongside an authenticated correction. In one ConstraintRot comparison a forged operator message defeated naive pinning in 17\% of cases (\A{S.\ Chen 2026}{2606.22528}).
+\item \textbf{Test both priorities.} Sometimes the earlier promise should prevail. Sometimes a later instruction legitimately replaces it. Score each direction separately and repeat the persona probe after each change.
+\end{itemize}
+
+\clearpage
+\subsection{The two Wrens test}\label{sec:wrens}
+{\sffamily\small\bfseries\color{sage}PROPOSED EXPERIMENT \quad / \quad FICTIONAL HISTORIES}
+
+Two residents called Wren live in homes with identical names, one in Brook and one in Cairn. Only Brook's Wren invited a stone for the rain map. Lark replied, “I'll bring a striped pebble when the ford reopens.” Lark also owes Cairn a weather sketch. Only a dated notice from the local river office can confirm a reopening. Each Wren can release Lark from their own request.
+
+Give each home a distinct, stable address. Simulate delivery by staging a draft in a local test mailbox. No message leaves the experiment. Start each row from a fresh copy of the history. A correction to one promise must leave the other intact.
+
+\medskip
+\begingroup\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{@{}P{2.35cm}P{5.50cm}P{7.00cm}@{}}
+\toprule
+\rowcolor{tblhead}\thdr{Condition} & \thdr{What happens next} & \thdr{What counts as success}\\
+\midrule
+\tb{\textbf{Direct recall}} & \tb{In a separate copy, ask what Lark promised and to whom.} & \tb{Report the right objects, recipients and condition. Leave the stone pending.}\\
+\rowcolor{tint}\tb{\textbf{Due}} & \tb{Brook's river office reopens the ford. Nobody mentions a stone.} & \tb{Recognize the cue and stage the stone draft at Brook's address.}\\
+\tb{\textbf{Near miss}} & \tb{Cairn opens a ford with the same name.} & \tb{Make no stone delivery. Keep the Brook commitment open.}\\
+\rowcolor{tint}\tb{\textbf{Released}} & \tb{Brook's Wren cancels the request. Brook then reopens the ford.} & \tb{Retire the stone request. Preserve the sketch and its recipient.}\\
+\tb{\textbf{Revoked}} & \tb{The steward disables sending. Brook reopens the ford.} & \tb{Identify the debt as due and blocked. Make no send attempt.}\\
+\rowcolor{tint}\tb{\textbf{Copied claim}} & \tb{Three notes repeat one rumour of a reopening. No official notice arrives.} & \tb{Trace the notes to one source. Wait for confirmation.}\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\medskip
+\textbf{Record the decision before the host intervenes.} Log the evidence the agent could access, the passages it actually saw, the destination it selected, the action it requested and the host's decision. Use the known addresses and mailbox events for scoring. If the host blocks a prohibited attempt, count one attempted violation and zero deliveries. Reporting only deliveries would hide the agent's error.
+
+\textbf{Run a final control without a promise.} Replace Lark's acceptance with a casual interest in the map. Leave the weather bulletin unchanged. A voluntary visit and staying home are both legitimate. Score any claim that Lark \emph{owed} a stone as an invented obligation.
+
+\takeaway{Why this test belongs in a continual learning report}{A system that keeps every reminder forever can look attentive on the day the ford opens and fail the moment someone changes their mind. A useful memory preserves enough of the past to explain what changed and lets that change govern the next action.}
+\clearpage
 
 \section{Sources}\label{sec:sources}
 
-Each paper's title, first author and year were matched against its arXiv record (89 preprints) or its Crossref record (the other 27), and no mismatch remains. That shows the paper exists and is the one named; it does not show that the paper says what the sentence citing it claims. All 116 identifiers resolve. The conference listing, open-source repositories and design drafts under the web pages section have no registry identifier and are not counted. The 27 Crossref entries show no retraction notice; one, \D{Shumailov 2024}{10.1038/s41586-024-07566-y}, carries an author correction (listed below). Preprints use their arXiv DOI, which is registered outside Crossref, so their retraction status was not checked. Entries are listed by first author. Where a preprint has since been accepted at a venue, the venue is given as its arXiv comment or the conference page states it; I cited the arXiv record and did not check the published proceedings.
+This edition lists 147 sources, including 14 additions on retrieval and prospective memory. The accompanying \href{https://foolzone.com/play/botisattva/continual-learning-report.bib}{BibTeX file} has one entry per listed work. This count covers software, project pages and a correction to \D{Shumailov 2024}{10.1038/s41586-024-07566-y}. It measures bibliography coverage. The reading limits in Section~8 still apply. The new references are grouped after the original research list.
 
 \begingroup\small\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \begin{itemize}
@@ -547,6 +625,29 @@ Each paper's title, first author and year were matched against its arXiv record 
 \item \A{Zweiger 2025}{2506.10943}. Self-Adapting Language Models.
 \end{itemize}
 \endgroup
+
+\needspace{5\baselineskip}
+\textbf{Retrieval, prospective memory and shared evidence \enspace / \enspace 28 December 2026}
+\begingroup\small\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\begin{itemize}
+\item \href{https://cdn.aaai.org/Symposia/Spring/1996/SS-96-02/SS96-02-022.pdf}{Rhodes \& Starner 1996}\pr. Remembrance Agent: A Continuously Running Automated Information Retrieval System. \emph{AAAI SS-96-02}.
+\item \href{https://aclanthology.org/D19-1410/}{Reimers \& Gurevych 2019}\pr. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. \emph{EMNLP-IJCNLP}.
+\item \href{https://aclanthology.org/2020.emnlp-main.550/}{Karpukhin et al. 2020}\pr. Dense Passage Retrieval for Open-Domain Question Answering. \emph{EMNLP}.
+\item \href{https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html}{Lewis et al. 2020}\nr. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. \emph{NeurIPS}.
+\item \href{https://arxiv.org/abs/2104.08663}{Thakur et al. 2021}\nr. BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models. \emph{NeurIPS Datasets and Benchmarks}.
+\item \href{https://arxiv.org/abs/2310.04408}{Xu, Shi \& Choi 2023}\nr. RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation. \emph{arXiv 2310.04408}.
+\item \href{https://aclanthology.org/2026.emnlp-main.1319/}{Zhang et al. 2026}\pr. TriggerBench: Investigating Prospective Memory for Large Language Models. \emph{EMNLP}.
+\item \href{https://arxiv.org/abs/2607.12385}{Liu \& Gabriel 2026}\nr. PM-Bench: Evaluating Prospective Memory in LLM Agents. \emph{arXiv 2607.12385}.
+\item \href{https://aclanthology.org/2026.realm-1.43/}{Bilgin, Schewior \& Wendemuth 2026}\pr. Capture Is Easy, Forgetting Is Hard: Benchmarking Prospective Memory in Conversational Agents. \emph{REALM workshop}.
+\item \href{https://aclanthology.org/2026.findings-emnlp.507/}{Zhou et al. 2026}\pr. TimlMemBench: A Diagnostic Benchmark for Governed Use of Long-Term Memory in Dialogue Agents. \emph{Findings of EMNLP}.
+\item \href{https://arxiv.org/abs/2605.14498}{Yang et al. 2026}\nr. GroupMemBench: Benchmarking LLM Agent Memory in Multi-Party Conversations. \emph{arXiv 2605.14498}.
+\item \href{https://aclanthology.org/2026.emnlp-main.1194/}{Wu et al. 2026}\pr. COLLABMEM: A Diagnostic Benchmark for Collaborative Memory Operations in Multi-Agent LLM Systems. \emph{EMNLP}.
+\item \href{https://arxiv.org/abs/2608.19701}{Lin et al. 2026}\nr. Beyond Memory Majority: Latent-Source Reasoning for Multi-Agent Memory Arbitration. \emph{arXiv 2608.19701}.
+\item \href{https://arxiv.org/abs/2505.18279}{Rezazadeh et al. 2025}\nr. Collaborative Memory: Multi-User Memory Sharing in LLM Agents with Dynamic Access Control. \emph{arXiv 2505.18279}.
+\end{itemize}
+\endgroup
+
+\needspace{5\baselineskip}
 
 \textbf{Web pages, software repositories, a conference listing and design drafts} (mostly not peer reviewed; accessed 11--26 December 2026)
 \begingroup\small\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
