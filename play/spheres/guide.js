@@ -16,14 +16,14 @@ const steps=[
   ['Follow the loop','Test the picture','Lift the disk in the full movie','between/whole.html',0,11400],
   ['Move the right dot','See one solution','Try two projections of one sphere','between/whole.html?case=control',0,5800],
   ['Disturb & restore','Where does the cone come from?','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
-  ['Collapse','See the field on the cone','Compare the disk patterns','aspen/two-fillings.html#prongs',.25,19800,'From the rim to the screw motion · §§14, 16, 22'],
+  ['Whole movie','See the field on the cone','Compare the disk patterns','aspen/two-fillings.html#prongs',.16,26400,'From the rim to the screw motion · §§14, 16, 22'],
   ['Cone angle','Count solutions','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
   ['Move the curve','Find the odd count','Read Theorem 22.4',paper,0,7600,'Try the algebra · Theorem 22.4'],
   ['Follow the paths','Pair the two halves','Trace the four paths on a map','between/whole.html#proof',0,6400,'Why these four types? · §§23–24'],
   ['Match signs','Carry the test to S⁴','Read Proposition 25.4',paper,0,5700,'From the cone to the signed count · §§24–26'],
   ['Carry the test','Read the project notes','Read Theorems B and C',paper,0,5200,'What exactly travels? · Theorems B and C']
 ];
-let step=0,t=0,playing=false,raf,last,holdUntil=0;
+let step=0,t=0,playing=false,raf,last,holdUntil=0,playUntil=1;
 // The cut movies use the exact crossing times exported by build-spheres-guide.cjs.
 const {points,surfaces}=GUIDE_CUTS;
 const lengths=points.map(([x,y],i)=>{
@@ -66,7 +66,7 @@ function map(times){
 }
 // A circle of disks. An open sweep has a warm end cap. The wire arcs
 // complete the reference torus so the missing direction stays visible.
-function torus(cam,fraction,turns=0,core=false){
+function torus(cam,fraction,turns=0,core=false,interval=false){
  const swept=!turns;
  cam.tilt=swept ? -.92 : -.94;cam.yaw=0;
  const r=cam.begin(playing,swept?[3.68,2.56]:[3.27,2.95],[0,0,0]);
@@ -138,14 +138,30 @@ function torus(cam,fraction,turns=0,core=false){
   const seam=arc(a=>P(T*a,PI/2),180);
   r.ink(strips(seam),0,true);
   const Q=x=>P(-1.12-(turns===3?T*x:0),-PI/2+T*turns*x);
-  const path=arc(x=>Q(x*fraction),Math.ceil(290*fraction)+1);
+  // In the cone lesson follow one interval between seam crossings.
+  // Q wraps periodically, including the single-crossing path A back to A.
+  const trace=x=>Q(interval?(.5+x)/turns:x);
+  if(interval)paint(arc(Q,360),'#ffe094a6',2.2);
+  const path=arc(x=>trace(x*fraction),Math.ceil(290*fraction)+1);
   const parts=strips(path);
   r.ink(parts,4,true);
-  for(let j=0;j<turns;j++){
+  if(interval){
+   // Keep a dotted trace when this particular stretch goes behind the wall.
+   ctx.save();ctx.lineWidth=1.7*d;ctx.strokeStyle='#ffcf74';ctx.setLineDash([3*d,4*d]);
+   ctx.beginPath();
+   let down=false;
+   for(const p of path){
+    if(r.visible(p)){down=false;continue}
+    if(down)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);
+    down=true;
+   }
+   ctx.stroke();ctx.restore();
+  }
+  if(!interval)for(let j=0;j<turns;j++){
    const x=(j+.5)/turns;
    if(x<=fraction)dot(ctx,Q(x),4*d,'#fff1bd','#73341d',1.2*d);
   }
-  dot(ctx,Q(fraction),5.5*d,'#ffc351','#0b2230',1.8*d);
+  dot(ctx,trace(fraction),5.5*d,interval?'#fffaf2':'#ffc351','#0b2230',1.8*d);
   return Array.from({length:turns},(_,j)=>{
    const [x,y]=Q((j+.5)/turns);
    return [x/cv.width,y/cv.height];
@@ -200,7 +216,7 @@ function render(){
  if($('live').textContent!==caption)$('live').textContent=caption;
 }
 function stop(){
- playing=false;holdUntil=0;cancelAnimationFrame(raf);
+ playing=false;holdUntil=0;playUntil=1;cancelAnimationFrame(raf);
  $('play').textContent=t===1?'↻':'▶';
  $('play').setAttribute('aria-label',t===1?'Replay animation':'Play animation');
 }
@@ -208,15 +224,19 @@ function animate(now){
  if(!playing)return;
  if(now<holdUntil){last=now;raf=requestAnimationFrame(animate);return}
  const before=t;
- t=Math.min(1,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
+ t=Math.min(playUntil,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
  // Give the double root a visible instant, even when a frame skips 50%.
  if(names[step]==='pairs'&&before<.5&&t>=.5){t=.5;holdUntil=now+1150}
- if(t===1)stop();
+ if(t>=playUntil)stop();
  render();if(playing)raf=requestAnimationFrame(animate);
 }
 function toggle(){
  if(playing){stop();render();return}
  if(t===1||((step===0||names[step]==='collapse')&&t===steps[step][4]))t=0;
+ start();
+}
+function start(end=1){
+ playUntil=end;
  playing=true;$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause animation');
  last=performance.now();raf=requestAnimationFrame(animate);
 }
@@ -271,9 +291,19 @@ function move(i){
 }
 $('proofNav').onchange=e=>move(names.indexOf(e.target.value));
 Count.init(render);
-Collapse.init(torus,render,value=>{t=value;stop();render()});
-$('next').onclick=()=>move(step+1);
-$('prev').onclick=()=>move(step-1);
+Collapse.init(torus,render,value=>{t=value;stop();render()},(from,to)=>{
+ stop();t=from;render();
+ // On a phone the guide arrows can be a screen below the diagram.
+ const panel=$('tube').closest('figure'),bounds=panel.getBoundingClientRect();
+ if(bounds.top<0||bounds.bottom>innerHeight)panel.scrollIntoView({block:'start'});
+ start(to);
+});
+function advance(direction){
+ if(names[step]==='collapse'&&Collapse.movePart(direction))return;
+ move(step+direction);
+}
+$('next').onclick=()=>advance(1);
+$('prev').onclick=()=>advance(-1);
 $('scrub').oninput=()=>{t=+$('scrub').value/1000;stop();render()};
 $('play').onclick=toggle;
 window.addEventListener('hashchange',()=>route(true));

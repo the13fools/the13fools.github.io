@@ -8,13 +8,13 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=3">
+<link rel="stylesheet" href="guide.css?v=4">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
 <script defer src="count.js?v=1"></script>
-<script defer src="collapse.js?v=1"></script>
-<script defer src="guide.js?v=3"></script>
+<script defer src="collapse.js?v=2"></script>
+<script defer src="guide.js?v=4"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -54,10 +54,11 @@
 <canvas id="tubeTorus" aria-hidden="true"></canvas>
 <canvas id="wrappedSector" aria-hidden="true"></canvas>
 <div class="stops" role="group" aria-label="Jump to a moment in the collapse">
-<button type="button" data-time="250">1. Rim</button>
-<button type="button" data-time="540">2. Turn</button>
-<button type="button" data-time="680">3. Shrink</button>
-<button type="button" data-time="1000">4. Join</button>
+<button type="button" data-time="160">1. Rim</button>
+<button type="button" data-time="380">2. Turn</button>
+<button type="button" data-time="485">3. Shrink</button>
+<button type="button" data-time="750">4. Match</button>
+<button type="button" data-time="1000">5. Join</button>
 </div>
 </div>
 <div id="examples" role="group" aria-label="Try another odd signed sum" hidden>
@@ -129,19 +130,73 @@
 <p><b>The whole field counts once.</b> Press play to change the spinor in one patch. Even one failed check disqualifies the whole field.</p>
 </article>
 <article data-name="collapse" hidden>
+<div class="partHead">
+<small id="partNumber">Why 120°? &nbsp;·&nbsp; 1 of 5</small>
+<button type="button" id="playPart">▶ Play this part</button>
+</div>
 <div id="threeTurns">
-<h2>Why 120°?</h2>
-<p>Watch the same gold rim on the wall and on its disk. It makes <b>three short turns</b> on the wall for every <b>one turn</b> around the disk. So from A to B the old angle advances 360° and the disk angle advances 120°.</p>
-<p>The torus in <a href="#rim">Step 2</a> was a map of the wall. The <em>core torus</em> is made of the disk centers. The gluing ties one trip around its gold loop to that turn from A to B.</p>
-<p>Shrink both loops. The dashed path from a copy of A down to B shrinks to zero. The same happens from B to C. In the limit, the three sectors represent the same points.</p>
-<p>Join the edges of one sector. There are <b>360° ÷ 3 = 120°</b> around the tip. The cone appears in this two-dimensional limit. The four-manifold itself stays smooth.</p>
+<div>
+<h2>Follow A to B.</h2>
+<p>These are two views of the same gold rim. The letters mark where it crosses the red seam on the wall from <a href="#rim">Step 2</a>.</p>
+<p>Start at A. By the next crossing, B, you’ve gone <b>once around the short way</b> on the wall. Look at the disk. You’ve covered only <b>one third of its rim</b>.</p>
+<p class="takeaway">One short turn on the wall gives 360° ÷ 3 = 120° on the disk.</p>
+</div>
+<div hidden>
+<h2>Why are there two A’s?</h2>
+<p>This time, hold the long direction on the wall fixed. One short turn brings you back to A. How does that trip look inside the filling?</p>
+<p>The disk centers form the <b>core torus</b>. The same trip goes once around its gold loop and turns the disk 120°. Unroll that loop upward. The two gold A’s are <b>the same point</b>.</p>
+<p class="takeaway">The upper A sits directly above B. That gives us a shortcut.</p>
+</div>
+<div hidden>
+<h2>Take the shortcut.</h2>
+<p>A and B look far apart on the lower disk. But you can also start at the upper A and go straight down to B along the green line.</p>
+<p>Shrink both loops on the core. The green path has the same length as the gold loop. The size of the disk stays fixed.</p>
+<p class="takeaway">As the path length goes to zero, A and B become one point in the limit.</p>
+</div>
+<div hidden>
+<h2>Which points coincide?</h2>
+<p>That shortcut works anywhere on the disk. It connects each point to the one a third of a turn away. Repeat once more and you get a group of three.</p>
+<p>Watch the two blue sectors rotate onto the gold one. The green marks line up. We only need <b>one sector</b> to represent all three.</p>
+<p class="takeaway">Only the center stays in place under the turn. It will be the tip.</p>
+</div>
+<div hidden>
+<h2>One arc goes all the way around.</h2>
+<p>A and B now agree. So do all matching points on their red edges. Join the edges and the gold arc becomes a complete circle.</p>
+<p>Follow the white dot from A to B. It goes all the way around the cone in <b>120° of the flat disk</b>. That’s how we measure the angle around the tip.</p>
+<p class="takeaway">The cone is the two-dimensional limit. The four-manifold stays smooth.</p>
+</div>
 </div>
 <div id="oneTurn" hidden>
-<h2>What if we shrink without a twist?</h2>
-<p>Try the other rim from <a href="#rim">Step 2</a>. One trip around the disk makes just one short turn on the wall. There’s a single crossing at A.</p>
-<p>In this comparison the two loops on the core torus return the disk unchanged. Every marked point sits directly above its own copy.</p>
-<p>Shrink the loops. No two different points of the disk have to come together. All <b>360°</b> remain.</p>
-<p>Switch back to three crossings at the same moment to see what the twist changes.</p>
+<div>
+<h2>Just one crossing.</h2>
+<p>Switch to the other rim from <a href="#rim">Step 2</a>. Start at A and follow the rim until you meet the seam again.</p>
+<p>By then you’ve gone once around the short way on the wall and once around the <b>entire disk</b>.</p>
+<p class="takeaway">One turn on the wall gives a full 360° on the disk.</p>
+</div>
+<div hidden>
+<h2>Come back untwisted.</h2>
+<p>The disk centers form the core torus. Unroll its gold loop from bottom to top. You’ve drawn the disk twice.</p>
+<p>This time the upper A sits directly above the lower A. Each point lines up with its own copy.</p>
+<p class="takeaway">A full turn brings the disk back to its starting orientation.</p>
+</div>
+<div hidden>
+<h2>What gets shorter?</h2>
+<p>As the core shrinks, the green path between the two copies of A gets shorter.</p>
+<p>Both ends of this path already refer to A. It gives us no shortcut to any other point on the disk.</p>
+<p class="takeaway">Shrinking the core alone leaves the disk intact.</p>
+</div>
+<div hidden>
+<h2>One mark stays one.</h2>
+<p>The return takes every point to itself. There are no other sectors to rotate on top of this one.</p>
+<p>Try a point away from the center. Then switch to <b>Three crossings</b> at the same moment.</p>
+<p class="takeaway">The twist determines which points coincide in the limit.</p>
+</div>
+<div hidden>
+<h2>A full disk survives.</h2>
+<p>Here the rim was already a complete circle. The white dot needs all 360° to get back to A.</p>
+<p>Compare this with the three-crossing rim. There a third of the original circle is enough.</p>
+<p class="takeaway">The one-crossing comparison gives 360°. The next scene uses a separate deformation to 180° for the proof.</p>
+</div>
 </div>
 </article>
 <article data-name="cone" hidden>
@@ -192,10 +247,11 @@
 </div>
 <div data-for="collapse" hidden>
 <p><b>Which torus shrinks?</b> The boundary of the filling is a three-torus. Step 2 fixes one direction and shows a two-dimensional map of that wall. The core is a different torus, formed by the centers of all the disks. Near it we have two directions along the core, <i>p</i> and <i>q</i>, and two across it, drawn as a disk with complex coordinate <i>u</i>.</p>
-<p><b>Why a third of a turn?</b> Write <i>z</i> for the short loop on the old wall and δ for the long one. The new disk rim winds along 3<i>z</i> − δ, running once backwards along the long direction as it completes three short turns. So if its angle is α, its old short angle is 3α, up to a choice of starting point. One full turn of that old angle advances α by 360°/3. The core angle is the old long angle plus α. It stays fixed along the new rim. On the old loop <i>z</i> the long angle stays fixed, so the core angle and α both advance by a third of a turn. In the paper’s coordinates the transverse relation is ζ² = <i>u</i>³. The three red rays are where ζ is real.</p>
+<p><b>Why a third of a turn?</b> Write <i>z</i> for the short loop on the old wall and δ for the long one. The new disk rim winds along 3<i>z</i> − δ, running once backwards along the long direction as it completes three short turns. So if its angle is α, its old short angle is 3α, up to a choice of starting point. One full turn of that old angle advances α by 360°/3.</p>
+<p><b>How does the turn reach the core?</b> The core angle is the old long angle plus α. It stays fixed along the new rim. On the old loop <i>z</i> the long angle stays fixed, so the core angle and α both advance by a third of a turn. In the paper’s coordinates the transverse relation is ζ² = <i>u</i>³. The three red rays are where ζ is real. The faint curves trace other constant values of its imaginary part.</p>
 <p><b>What disappears?</b> Before identifying points, the tube is a disk times a plane. In one direction we identify by a translation. In the other we translate and rotate together, a screw motion.</p>
-<p class="formula">(<i>u</i>, p, q) ∼ (e<sup>2πi/3</sup><i>u</i>, p + ℓ₁, q) ∼ (e<sup>2πi/3</sup><i>u</i>, p + ℓ₁, q + ℓ₂)</p>
-<p>Near the core, A at the bottom of the stack is the same point as B on the next disk. The straight segment down to B on the first disk has length |ℓ₁|. That bounds the distance from A to B in the tube. The same argument works at every radius in the flat part of the model. The bound tends to zero even though the disk radius stays fixed. The green loop, of length |ℓ₂| at the core, also shrinks. With one crossing the disk returns without a twist and the same collapse leaves a full disk.</p>
+<p class="formula">(<i>u</i>, p, q) ∼ (e<sup>2πi/3</sup><i>u</i>, p + ℓ₁, q)<br>(<i>u</i>, p, q) ∼ (<i>u</i>, p, q + ℓ₂)</p>
+<p>In the unrolled view, A on the lower disk and the upper A represent the same point. The upper A has the same disk coordinate as B on the lower disk. The straight segment down to B on the first disk has length |ℓ₁|. That bounds the distance from A to B in the tube. The same argument works at every radius in the flat part of the model. The bound tends to zero even though the disk radius stays fixed. The other loop, of length |ℓ₂| at the core, also shrinks. With one crossing the disk returns without a twist and the same collapse leaves a full disk.</p>
 <p><b>Where is the singularity?</b> The authors smooth the metric at the core before collapsing. The four-manifold stays smooth for positive periods. The sharp point belongs to the two-dimensional limit. A small circle of radius <i>r</i> there has circumference 2π<i>r</i>/3. That ratio gives the angle around the tip, distinct from the opening seen in a side view.</p>
 <p>Opening the 120° cone to 180° is a separate deformation for the proof. That 180° case differs from the full 360° disk in the one-crossing comparison. The limiting fields can still change frame under the turn. That is why twists around the tip matter in <a href="#odd">the four cases</a>. See Figure 4, Definition 14.8, §16.1, Figure 19 and Theorem 24.6.</p>
 </div>

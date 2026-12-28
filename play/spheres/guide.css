@@ -160,3 +160,20 @@ figcaption{font-size:14px;color:#c4dddf;padding:0 21px 16px;min-height:3.85em}
 }
 @media(max-width:390px){#tube button{font-size:12px}}
 #tubeBoard.inspect{cursor:crosshair;touch-action:pan-y;outline-offset:-4px}
+
+/* The explanation follows the selected part of the movie. */
+.partHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin:16px 0 9px}
+#playPart{border-color:#aac8c3;color:var(--teal);font-size:13px;min-height:34px;padding:5px 11px}
+#tube .stops{margin-inline:2%;gap:3px}
+#tube .stops button{white-space:nowrap;font-size:clamp(11px,1.17vw,15px);padding:4px 1px}
+#tube .stops button[aria-current]{background:#ffcc691a;box-shadow:inset 0 -2px #ffcc69;border-radius:6px 6px 0 0}
+.takeaway{border-left:3px solid #ecad44;padding:1px 0 1px 14px;color:var(--ink);font-weight:550}
+@media(min-width:751px){
+ article[data-name="collapse"]{min-height:20em}
+ .spread:has(#tube:not([hidden])){align-items:center}
+ .spread:has(#tube:not([hidden])) figure{width:100%}
+}
+@media(max-width:750px){
+ #tube .stops button{font-size:clamp(10.5px,3.18vw,14px)}
+ .partHead{margin:10px 0}
+}

@@ -11,7 +11,7 @@ function sweep(t,a,b){
  return u*u*(3-2*u);
 }
 let canvas,c,torus,cam,foldCam,w,h,s,R,mode=3;
-let buttons,stops,coreCache,probe;
+let buttons,stops,coreCache,probe,currentPart=0,seekPart,playPart;
 const angleInSector=(angle,n)=>angle-Math.round(angle*n/T)*T/n;
 function inspect(event,render){
  if(canvas.tabIndex!==0)return;
@@ -20,11 +20,14 @@ function inspect(event,render){
  probe={a:Math.atan2(-x,-y),r:hypot(x,y)<.046?0:clamp(hypot(x,y))};
  render();
 }
-function init(drawTorus,render,seek){
+function init(drawTorus,render,seek,playClip){
  canvas=$('tubeBoard');c=canvas.getContext('2d');
  cam=Draw.camera($('tubeTorus'),'model');
  foldCam=Draw.camera($('wrappedSector'),'model');
  torus=drawTorus;
+ playPart=i=>playClip(...clips[i]);
+ seekPart=i=>seek(+stops[i].dataset.time/1000);
+ $('playPart').onclick=()=>playPart(currentPart);
  buttons=Array.from(document.querySelectorAll('#tube [data-turns]'));
  stops=Array.from(document.querySelectorAll('#tube [data-time]'));
  canvas.onpointerdown=e=>inspect(e,render);
@@ -39,14 +42,22 @@ function init(drawTorus,render,seek){
  for(const button of buttons)button.onclick=()=>{mode=+button.dataset.turns;render()};
  for(const button of stops)button.onclick=()=>seek(+button.dataset.time/1000);
 }
+// Inside the lesson, the guide arrows follow its five parts in order.
+function movePart(direction){
+ const index=currentPart+direction;
+ if(index<0||index>=clips.length)return false;
+ if(direction>0)playPart(index);else seekPart(index);
+ return true;
+}
 function reset(){mode=3;coreCache=null;probe={a:.81,r:.54}}
+const clips=[[0,.16],[.18,.38],[.40,.57],[.59,.75],[.77,1]];
 function state(t,n){
- const rim=clamp(t/.24),turn=sweep(t,.344,.525),shrink=sweep(t,.56,.775);
- const lift=sweep(t,.281,.354),reveal=sweep(t,.779,.846);
- return {n,rim,turn,shrink,lift,reveal,wrap:sweep(t,.845,.995),
-  phase:t<.281?0:t<.56?1:t<.779?2:3,
-  angle:T/n,rotation:n===3?turn*T/n:0,period:1-shrink,
-  hits:Math.floor(n*rim+.5),gap:lift*(1-shrink)};
+ const phase=clips.filter(([start])=>t>=start).length-1;
+ const rim=sweep(t,0,.145),lift=sweep(t,.18,.227),turn=sweep(t,.227,.365);
+ const shrink=sweep(t,.407,.563),reveal=sweep(t,.59,.636),match=sweep(t,.645,.743);
+ const wrap=sweep(t,.78,.88),lap=sweep(t,.889,.993);
+ return {phase,n,rim,turn,lift,reveal,match,wrap,lap,angle:T/n,rotation:n===3?turn*T/n:0,
+  period:1-shrink,gap:lift*(1-shrink),hits:n};
 }
 function label(str,x,y,size=16,color=white,mono=false){
  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
@@ -73,9 +84,9 @@ function spot(p,hidden=false){
  dot(p,7*s,hidden?'#0a344a':mint,hidden?mint:white,1.6);
  c.restore();
 }
-function badge(p,i,highlight=true){
- dot(p,10.6*s,highlight?white:ink,highlight?ink:mist,1.5);
- label('ABC'[i],...p,13,highlight?ink:mist,true);
+function badge(p,i){
+ dot(p,11.35*s,i===0?gold:white,ink,1.7);
+ label('ABC'[i],...p,13.5,ink,true);
 }
 const sample=(n,fn)=>Array.from({length:n+1},(_,j)=>fn(j/n));
 const prong=(n,j)=>(2*j-1)*PI/n;
@@ -86,39 +97,52 @@ function leaf(n,j,height,f){
  const re=(1-2*f)*Math.sqrt(1-height*height);
  return [prong(n,j)+2*Math.atan2(height,re)/n,hypot(height,re)**(2/n)];
 }
-function disk(x,y,r,n,{flat=1,hits=n,show=1,sector=0,rim=null,badges=true}={}){
- const P=polar(x,y,r,flat),o=[x,y],circle=sample(120,f=>P(T*f));
- const a=PI/n;
- const g=c.createLinearGradient(x-r,y-r,x+r,y+r);
- g.addColorStop(0,'#398789');g.addColorStop(1,'#143844');
- path(circle,'#99ddd9',1.3,g);
- for(let j=0;j<n;j++){
-  const focus=sector*(j===0?1:0);
-  if(focus)opacity(focus,()=>path([o,...sample(96,f=>P(prong(n,j)+T*f/n)),o],null,0,'#cd9945b8'));
-  for(let i=1;i<=9;i++){
-   const height=(i/10)**1.45;
-   path(sample(62,f=>P(...leaf(n,j,height,f))),'#e2ffff48',.95);
-  }
+function wedge(P,n,offset,fill,alpha,pattern=1){
+ const a=PI/n,o=P(0,0);
+ const arc=sample(100,f=>P(offset+a*(2*f-1)));
+ opacity(alpha,()=>{
+  path([o,...arc,o],null,0,fill);
+  opacity(pattern,()=>{
+   for(let i=1;i<=8;i++){
+    const height=(i/9)**1.45;
+    path(sample(58,f=>{
+     const [b,r]=leaf(n,0,height,f);
+     return P(offset+b,r);
+    }),'#e2ffff55',1);
+   }
+  });
+  path(arc,'#c7ede8',1.3);
+  path([P(offset-a),o,P(offset+a)],red,2.3*s);
+ });
+}
+function disk(x,y,r,n,{flat=1,sector=0,rim=null,badges=true,pattern=.72}={}){
+ const P=polar(x,y,r,flat),o=[x,y],a=PI/n;
+ for(let j=n-1;j>=0;j--){
+  const fill=j===0&&sector?'#987235':j===1?'#135664':'#237579';
+  wedge(P,n,j*T/n,fill,1,pattern);
  }
- if(rim!==null)path(sample(144,f=>P(-2*a+T*rim*f)),gold,3.6*s);
- for(let i=0;i<n;i++){
-  const p=P(prong(n,i));
-  path([o,p],i<hits?red:'#ff987e77',2.65*s);
+ if(rim!==null){
+  const arc=sample(90,f=>P(a*(2*f*rim-1)));
+  path([o,...arc,o],null,0,'#ffc96036');
+  path(arc,gold,4*s);
+  if(rim>0&&rim<1)path([o,arc.at(-1)],'#fff9e1aa',1.55*s);
+  if(n===3){
+   path(sample(56,f=>P(a*(2*f*rim-1),.31)),gold,2*s);
+   if(rim>.84)opacity(sweep(rim,.84,1),()=>label('120°',x,y-.57*r,17,white,true));
+  }
+  dot(arc.at(-1),5.6*s,white);
  }
  dot(o,3.4*s,white);
- if(rim!==null)dot(P(-2*a+T*rim),5*s,gold);
- if(badges)opacity(show,()=>{
-  for(let i=0;i<n;i++)badge(P(prong(n,i)),i,i<hits);
- });
+ if(badges)for(let i=0;i<n;i++)badge(P(prong(n,i)),i);
  return P;
 }
 function torusPicture(x,y,data,core){
- const {n,rim,turn,period,hits}=data;
+ const {n,rim,turn,period}=data;
  // Once the loop closes, only its scale changes. Reuse the depth-tested view.
  let marks;
  const size=w+','+h;
  if(!core||turn!==1||coreCache!==size){
-  marks=torus(cam,core?turn:rim,n,core);
+  marks=torus(cam,core?turn:rim,n,core,!core);
   coreCache=core&&turn===1?size:null;
  }
  c.imageSmoothingQuality='high';
@@ -130,42 +154,62 @@ function torusPicture(x,y,data,core){
   if(period<.12)opacity(1-period/.12,()=>dot([x,y],4.7*s,gold));
  }else{
   paint(1);
-  marks.forEach(([u,v],i)=>badge([x+W*(u-.5),y+H*(v-.5)],i,i<hits));
+  marks.forEach(([u,v],i)=>badge([x+W*(u-.5),y+H*(v-.5)],i));
  }
 }
 function stack(x,y,d){
- const {n,gap,turn,rotation,angle}=d;
+ const {n,gap,turn,rotation,angle,phase,period}=d;
  const flat=1-.61*Math.min(1,gap*1.8),sep=h*.32*gap;
  const bottom=y+sep/2,top=bottom-turn*sep;
- const P=disk(x,bottom,R,n,{flat,sector:.72,badges:false});
- const Q=polar(x,top,R,flat);
- const start=-angle/2;
- const A=P(start),B=P(n===3?-start:start);
- const Aup=Q(start+rotation);
- opacity(Math.min(1,gap*5)*sweep(turn,0,.12),()=>{
-  // Copies in the unrolled cover, separated by a period along p.
+ const P=disk(x,bottom,R,n,{flat,sector:1,badges:false,pattern:.33});
+ const Q=polar(x,top,R,flat),start=-angle/2;
+ const A=P(start),B=P(n===3?-start:start),copy=Q(start+rotation);
+ const both=sweep(turn,.06,.43)*sweep(sep/s,16,27);
+ opacity(Math.min(1,gap*6)*sweep(turn,0,.12),()=>{
+  // Height in this picture measures displacement along the unrolled gold loop.
   for(const a of [PI/2,-PI/2]){
    c.setLineDash([3,4]);path([P(a),Q(a)],'#a7d9d8a1');c.setLineDash([]);
   }
-  path(sample(100,t=>Q(T*t)),'#a4dddd',1.5,'#225364bc');
-  for(let i=0;i<n;i++){
-   path([[x,top],Q(prong(n,i)+rotation)],red,2*s);
-  }
+  path(sample(100,t=>Q(T*t)),'#a4dddd',1.45,'#225364bc');
+  for(let i=0;i<n;i++)path([[x,top],Q(prong(n,i)+rotation)],red,2*s);
   dot([x,top],3*s,white);
-  // The screw takes A on the lower disk to the highlighted copy above B.
-  const helix=sample(100,u=>{
-   return polar(x,bottom-u*turn*sep,R,flat)(start+u*rotation);
-  });
-  path(helix,gold,2.9*s);
-  opacity(sweep(turn,.76,1),()=>{
-   c.setLineDash([5,4]);path([Q(n===3?-start:start),B],ink,5*s);
-   path([Q(n===3?-start:start),B],white,2.5*s);c.setLineDash([]);
-  });
-  dot(Aup,6.2*s,gold);
+  // The screw identifies the two gold A's. Its trajectory is not the shortcut.
+  const helix=sample(100,u=>polar(x,bottom-u*turn*sep,R,flat)(start+u*rotation));
+  opacity(phase===1?1:.26,()=>path(helix,gold,2.2*s));
+  if(turn===1){
+   path([copy,B],ink,8*s);
+   path([copy,B],mint,4.4*s);
+   const Y=(copy[1]+B[1])/2;
+   if(sep>57*s)path([[B[0]-6*s,Y-4*s],[B[0],Y+2*s],[B[0]+6*s,Y-4*s]],mint,3*s);
+  }
+  if(sep>17*s)dot(copy,5.5*s,gold);
  });
  for(let i=n-1;i>=0;i--)badge(P(prong(n,i)),i);
- if(gap>.2&&n===3)opacity(sweep(turn,.28,.6),()=>label('A′',Aup[0],Aup[1]-15*s,15,gold,true));
- if(n===3)dot(A,12*s,'transparent',gold,1.5);
+ opacity(both,()=>badge(copy,0));
+ if(phase===2&&period<.16){
+  opacity(1-sweep(period,0,.16),()=>orbit(P,n));
+ }
+}
+function orbit(P,n){
+ for(let i=0;i<n;i++)spot(P(probe.a+i*T/n,probe.r));
+}
+// Matching is a diagram of the quotient after the periods vanish.
+// Turn the two neighboring thirds through opposite angles of 120 degrees.
+function matchAngle(i,n,fraction){
+ return (i===2?-1:i)*T/n*(1-fraction);
+}
+function overlay(x,y,d){
+ const {n,match}=d,P=polar(x,y,R),a=angleInSector(probe.a,n);
+ c.save();c.setLineDash([3,5]);path(sample(128,f=>P(T*f)),'#aadee36b',1.3);c.restore();
+ wedge(P,n,0,'#ac7c33',1,1);
+ for(let j=1;j<n;j++){
+  const r=matchAngle(j,n,match);
+  wedge(P,n,r,j===1?'#135664':'#237579',.97*(1-sweep(match,.76,1)),.7);
+ }
+ dot([x,y],3.3*s,white);
+ for(let j=0;j<n;j++)spot(P(a+matchAngle(j,n,match),probe.r));
+ badge(P(-PI/n),0);
+ if(n===3)badge(P(PI/n),1);
 }
 // An isometric bending of the sector, from a plane to a cone. The horizontal
 // radius contracts by k while the azimuth grows by 1/k, preserving arc lengths.
@@ -173,7 +217,7 @@ function bend(n,wrap){
  const tilt=acos(1/n)*wrap,k=cos(tilt),rise=sin(tilt),pitch=1.13*wrap;
  return {k,rise,pitch,xyz:(a,r=1)=>[-r*k*sin(a/k),r*k*cos(a/k),r*rise]};
 }
-function folded(x,y,wrap){
+function folded(x,y,wrap,lap){
  const {k,rise,pitch,xyz}=bend(3,wrap),a=PI/3;
  const length=R*(1+wrap*.5);
  foldCam.tilt=-pitch;foldCam.yaw=0;
@@ -217,7 +261,9 @@ function folded(x,y,wrap){
   path([[p[0],p[1]-8*s],[p[0],markY+10*s]],'#fff8dbbb',1.3);
   label('A = B',p[0],markY,16,white,true);
  }
- if(wrap===1){
+ if(wrap<1){
+  spot(display(point(angleInSector(probe.a,3),probe.r)));
+ }else{
   const a=angleInSector(probe.a,3),p=point(a,probe.r);
   // The visible wall faces the camera. A marker beyond the silhouette
   // falls on the interior if above the front lip, otherwise it's hidden.
@@ -225,16 +271,25 @@ function folded(x,y,wrap){
   const lip=display(point(acos(-Math.sqrt(Math.max(0,1-(probe.r*sin(a/k))**2)))*k,1));
   const hidden=near>0&&display(p)[1]>lip[1];
   spot(display(p),hidden);
+  walk(angle=>display(point(angle,1)),3,lap);
  }
+}
+// The image of the flat arc is the whole rim. Use the same time parameter on both.
+function walk(P,n,lap){
+ if(!lap)return;
+ const arc=sample(128,u=>P((2*u*lap-1)*PI/n));
+ path(arc,white,3*s);
+ dot(arc.at(-1),5.5*s,white);
 }
 function geometry(d){
  const x=w*.249,X=w*.752,y=h*.493;
- const {phase,n,rim,hits,lift,turn,reveal,wrap}=d;
+ const {phase,n,rim,lift,turn,reveal,wrap,match,lap,period}=d;
  const titles=[
-  ['Step 2 · Wall','New disk'],
-  ['Core torus','Disk copies'],
-  ['Core torus','Disk copies'],
-  [n===3?'One sector':'Original disk',n===3?(wrap<.96?'Join edges':'Edges joined'):'Full disk']
+  ['Wall in Step 2','Disk rim'],
+  ['Torus of centers','Unrolled loop'],
+  ['Core torus',n===3?'Shortcut':'Return to A'],
+  ['Original disk',n===3?'Matching thirds':'Same disk'],
+  [n===3?'Flat sector':'Original disk',n===3?(wrap<.96?'Join edges':'Cone'):'Full disk']
  ][phase];
  label(titles[0],x,.071*h,17,white);
  label(titles[1],X,.071*h,17,white);
@@ -242,59 +297,85 @@ function geometry(d){
  opacity(1-lift,()=>torusPicture(x,y,d,false));
  opacity(lift*(1-reveal),()=>torusPicture(x,y,d,true));
  opacity(reveal,()=>{
-  const P=disk(x,y,R,n,{sector:1});
-  if(n===3&&wrap!==1)label('120°',x,y-.45*R,16,white,true);
-  if(wrap===1)for(let i=0;i<n;i++)spot(P(probe.a+i*T/n,probe.r));
+  const P=disk(x,y,R,n,{sector:1,pattern:.63});
+  orbit(P,n);
+  if(phase===4&&lap>0){
+   walk(P,n,lap);
+   badge(P(prong(n,0)),0);
+   if(n===3)badge(P(prong(n,1)),1);
+  }
  });
- if(!lift)disk(X,y,R,n,{hits,rim,sector:sweep(rim,.84,1)*.72});
- else if(!reveal)stack(X,y,d);
- else if(n===1){
-  const P=disk(X,y,R,1,{sector:1});
-  if(wrap===1)spot(P(probe.a,probe.r));
- }
- else{
-  opacity(1-reveal,()=>disk(X,y,R,3,{sector:.72}));
-  opacity(reveal,()=>folded(X,y,wrap));
- }
+ if(phase===0)disk(X,y,R,n,{rim,sector:1,pattern:.33});
+ else if(reveal===0)stack(X,y,d);
+ else if(phase===3||n===1){
+  overlay(X,y,d);
+  if(phase===4&&lap>0){
+   const P=polar(X,y,R);
+   walk(P,n,lap);
+   badge(P(-PI),0);
+  }
+ }else folded(X,y,wrap,lap);
+
+ const length=period.toFixed(2);
  let left,right;
  if(phase===0){
-  left='Wall '+Math.round(n*360*rim)+'°';
-  right='Disk '+Math.round(360*rim)+'°';
+  left=Math.round(360*rim)+'° on wall';
+  right=Math.round(360*rim/n)+'° on disk';
  }else if(phase===1){
-  left=Math.round(turn*100)+'% of loop';
+  left=turn===1?'One loop':Math.round(turn*100)+'% of loop';
   right=Math.round(d.rotation*180/PI)+'° turn';
  }else if(phase===2){
-  left='Size '+Math.round(100*d.period)+'%';
-  right=n===3?'Still 120°':'Still 0°';
+  left='Loop '+length;
+  right='Path '+length;
+ }else if(phase===3){
+  left=n===3&&probe.r>0?'3 marks':'1 mark';
+  right=match<1&&n===3?'Turn by '+Math.round(120*match)+'°':'1 point';
  }else{
-  left='360° ÷ '+n;
+  left=n===3?'360° ÷ 3':'360° ÷ 1';
   right=n===3?'120° cone':'360° disk';
  }
- label(left,x,h*.925,17,mint,true);label(right,X,h*.925,17,gold,true);
+ label(left,x,h*.925,17,phase===2?gold:mist,true);
+ label(right,X,h*.925,17,phase===2?mint:gold,true);
 }
 function caption(d){
- if(d.wrap===1&&probe.r<.001)return 'The center stays fixed under every rotation. It becomes the tip for three crossings. Move away from the center to see the other points.';
- if(d.wrap===1)return d.n===1?
-  'Tap the left disk or use arrow keys. Each point keeps its own place on the flat disk. Switch to three crossings to compare.':
-  'Tap the left disk or use arrow keys. Three green marks become one point on the cone. A dashed ring marks a point hidden on the far side.';
+ if(d.reveal===1&&probe.r===0)return 'The center stays fixed under every rotation. It becomes the tip for three crossings. Move away from the center to see the other points.';
  if(d.n===1)return [
-  'A single crossing marks one ray. The rim runs once around the short direction of the old wall.',
-  'For comparison, take a disk that returns unchanged after one gold loop. The second disk lies directly above the first.',
-  'The gold and green loops both shrink. Each point lines up with its own copy, with no extra turn.',
-  'The disk keeps all 360°. Shrinking the core leaves a flat disk when there is no twist.'
+  'Follow A back to itself. It takes the whole disk rim to go once around the short direction on the wall.',
+  'A on the upper disk stays directly above A on the lower disk. There’s no twist.',
+  'The vertical path runs from A back to A. No other point gets closer to A this way.',
+  'Pick any point on the left. Now switch to Three crossings and watch how many marks have the same destination.',
+  'The white dot traces a full circle on both sides. Switch to Three crossings to compare the length of the trip.'
  ][d.phase];
+ if(d.phase===0&&d.rim<1)return 'Follow the white dot. The faint stretches of gold pass behind the wall. Stop at B and compare the two angles.';
+ if(d.phase===2&&d.period<.04)return 'The green path has shrunk away. The three marks on the disk now have zero distance between them in the limit.';
+ if(d.phase===4&&d.lap>0&&d.lap<1)return 'Watch the white dot. The short arc from A to B on the left is a complete trip around the cone on the right.';
  return [
-  'Match A, B and C on the wall to the same crossings on the disk. From one mark to the next, the wall angle turns three times as far.',
-  'As the gold dot goes around the core, a copy of A rises and turns. After one loop it sits directly above B. The green loop has no twist.',
-  'A and A′ represent the same point. The dashed path from A′ down to B gets shorter as both loops shrink. Its length tends to zero.',
-  'A, B and C now represent one point. Keep the gold third. Bring its two red edges together without stretching the rim.'
+  'Press “Play this part” to follow the white dot from A to B on both views. Compare how far it turns.',
+  'Imagine unrolling the gold loop upward. The top and bottom are two views of the same disk. The upper A ends up above B.',
+  'The green path is a shortcut from A to B. The numbers use the original loop as one unit. Shrink it and watch the gap close.',
+  'Tap the disk, then replay this part. Two green marks rotate by a third of a turn in opposite directions to meet the third.',
+  d.wrap===1?'Tap the left disk or use arrow keys. Three green marks give one point on the cone. A dashed ring means it’s on the far side.':'Watch the two red edges meet. The sector bends without stretching. The gold arc becomes the whole rim.'
  ][d.phase];
 }
-function draw(t){
- if($('threeTurns').hidden!==(mode!==3)){
-  $('threeTurns').hidden=mode!==3;
-  $('oneTurn').hidden=mode!==1;
+function explain(d){
+ currentPart=d.phase;
+ const panels=[$('threeTurns'),$('oneTurn')];
+ for(const panel of panels){
+  const hidden=panel.id==='threeTurns'?d.n!==3:d.n!==1;
+  if(panel.hidden!==hidden)panel.hidden=hidden;
+  for(let i=0;i<panel.children.length;i++){
+   if(panel.children[i].hidden!==(i!==d.phase))panel.children[i].hidden=i!==d.phase;
+  }
  }
+ const actions=['Unroll the loop','Shrink the torus',d.n===3?'Match the thirds':'Compare the disks',d.n===3?'Join the edges':'Trace the full rim'];
+ const next=actions[currentPart]||'See the field on the cone';
+ if($('next').textContent!==next+' →')$('next').textContent=next+' →';
+ const title=(d.n===3?'Why 120°?':'One crossing')+' · '+(d.phase+1)+' of 5';
+ if($('partNumber').textContent!==title)$('partNumber').textContent=title;
+}
+function draw(t){
+ const d=state(t,mode);
+ explain(d);
  w=canvas.clientWidth;h=canvas.clientHeight;
  s=Math.min(1.16,Math.max(.76,Math.min(w/510,h/308)));
  R=Math.min(w*.187,h*.292);
@@ -303,20 +384,20 @@ function draw(t){
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
  c.lineJoin='round';c.lineCap='round';
- const d=state(t,mode);
  geometry(d);
- canvas.tabIndex=d.wrap===1?0:-1;
- canvas.classList.toggle('inspect',d.wrap===1);
+ canvas.tabIndex=d.reveal===1?0:-1;
+ canvas.classList.toggle('inspect',d.reveal===1);
  for(const b of buttons)b.setAttribute('aria-pressed',+b.dataset.turns===mode);
  stops.forEach((b,i)=>{
   if(i===d.phase)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
  });
  const message=caption(d);
- const radius=d.wrap===1?' Radius '+probe.r.toFixed(2)+', angle '+Math.round(angleInSector(probe.a,mode)*180/PI)+' degrees.':'';
- const description=[d.hits+' seam crossings',Math.round(d.rotation*180/PI)+' degree twist',
-  'Core periods at '+Math.round(100*d.period)+' percent',(360/mode)+' degrees around the tip'][d.phase]+'. '+message+radius;
+ const radius=d.reveal===1?' Radius '+probe.r.toFixed(2)+', angle '+Math.round(angleInSector(probe.a,mode)*180/PI)+' degrees.':'';
+ const description=[d.hits+' seam crossings. '+Math.round(360*d.rim)+' degrees along the old short direction, '+Math.round(d.rim*360/mode)+' degrees on the disk',
+  Math.round(d.rotation*180/PI)+' degree twist','Loop and shortcut length '+d.period.toFixed(2),
+  'Sectors aligned '+Math.round(100*d.match)+' percent',(360/mode)+' degrees around the tip'][d.phase]+'. '+message+radius;
  canvas.setAttribute('aria-label',description);
  return {caption:message,counter:Math.round(t*100)+'%',description};
 }
-return {init,reset,draw,state,leaf,bend,prong};
+return {init,reset,draw,movePart,state,leaf,bend,prong,matchAngle,angleInSector,clips};
 })();
