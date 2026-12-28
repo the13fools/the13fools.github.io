@@ -17,7 +17,10 @@ const steps=[
   ['Move the right dot','See one solution','Try two projections of one sphere','between/whole.html?case=control',0,5800],
   ['Disturb & restore','Where does the cone come from?','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
   ['Whole movie','See the field on the cone','Compare the disk patterns','aspen/two-fillings.html#prongs',.16,26400,'From the rim to the screw motion · §§14, 16, 22'],
-  ['Cone angle','Count solutions','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
+  ['Cone angle','Go around the tip','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
+  ['Laps','Find the minus sign','See the cone equations · §23.1',paper,1/3,13500,'What do the arrows measure? · §§22–23'],
+  ['Laps','Choose both twists','See Definition 23.1',paper,1,11500,'Why half the angle? · §23.1'],
+  ['Laps','How do we count fields?','Plot all four paths','between/whole.html#proof',1/3,13500,'Why these four pairs? · Definition 23.1 and Lemma 23.6'],
   ['Move the curve','Find the odd count','Read Theorem 22.4',paper,0,7600,'Try the algebra · Theorem 22.4'],
   ['Follow the paths','Pair the two halves','Trace the four paths on a map','between/whole.html#proof',0,6400,'Why these four types? · §§23–24'],
   ['Match signs','Carry the test to S⁴','Read Proposition 25.4',paper,0,5700,'From the cone to the signed count · §§24–26'],
@@ -183,7 +186,7 @@ function cut(cam,side,x){
  return g?'Torus':'Sphere';
 }
 function render(){
- $('scrub').value=Math.round(t*1000);
+ $('scrub').value=Math.round(t*Number($('scrub').max));
  $('counter').textContent=Math.round(t*100)+'%';
  let caption;
  if(step===0){
@@ -202,7 +205,8 @@ function render(){
   map(times);
   caption=step===2?'One dot selects both cuts. Red marks show where a handle opens or closes.':'White stays at the starting cut. Gold travels back to that very same cut.';
  }else if(step<steps.length-1){
-  const result=names[step]==='collapse'?Collapse.draw(t):Count.draw(names[step],t);
+  const name=names[step];
+  const result=name==='collapse'?Collapse.draw(t):Spin.has(name)?Spin.draw(name,t):Count.draw(name,t);
   caption=result.caption;
   $('counter').textContent=result.counter;
   $('scrub').setAttribute('aria-valuetext',result.description);
@@ -227,12 +231,16 @@ function animate(now){
  t=Math.min(playUntil,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
  // Give the double root a visible instant, even when a frame skips 50%.
  if(names[step]==='pairs'&&before<.5&&t>=.5){t=.5;holdUntil=now+1150}
+ if(Spin.has(names[step])){
+  for(const lap of [1/3,2/3])if(before<lap&&t>=lap){t=lap;holdUntil=now+1050}
+ }
  if(t>=playUntil)stop();
  render();if(playing)raf=requestAnimationFrame(animate);
 }
 function toggle(){
  if(playing){stop();render();return}
- if(t===1||((step===0||names[step]==='collapse')&&t===steps[step][4]))t=0;
+ if(t===1||((step===0||names[step]==='collapse'||Spin.has(names[step]))&&t===steps[step][4]))t=0;
+ if(Spin.has(names[step])){Spin.unmatch();render()}
  start();
 }
 function start(end=1){
@@ -241,7 +249,7 @@ function start(end=1){
  last=performance.now();raf=requestAnimationFrame(animate);
 }
 function select(index,scroll=false){
- step=index;t=steps[step][4];stop();
+ step=index;t=steps[step][4];stop();Spin.unmatch();
  try{sessionStorage.setItem('spheres-guide-step',names[step])}catch{}
  const proof=step>=4,diagram=proof&&step<steps.length-1;
  chapters.forEach((a,i)=>a.hidden=i!==step);
@@ -255,7 +263,11 @@ function select(index,scroll=false){
  $('math').querySelector('summary').textContent=steps[step][6]||'';
  for(const note of $('math').querySelectorAll('[data-for]'))note.hidden=note.dataset.for!==names[step];
  $('tube').hidden=names[step]!=='collapse';
- $('countBoard').hidden=!diagram||!$('tube').hidden;
+ const spinning=Spin.has(names[step]);
+ $('spinView').hidden=!spinning;
+ $('scrub').max=spinning?3000:1000;
+ if(spinning)Spin.select(names[step]);
+ $('countBoard').hidden=!diagram||!$('tube').hidden||spinning;
  if(!$('tube').hidden)Collapse.reset();
  $('countBoard').tabIndex=step===4?0:-1;
  $('countBoard').classList.toggle('probe',step===4);
@@ -291,6 +303,7 @@ function move(i){
 }
 $('proofNav').onchange=e=>move(names.indexOf(e.target.value));
 Count.init(render);
+Spin.init(render,value=>{stop();t=value;render()});
 Collapse.init(torus,render,value=>{t=value;stop();render()},(from,to)=>{
  stop();t=from;render();
  // On a phone the guide arrows can be a screen below the diagram.
@@ -304,7 +317,7 @@ function advance(direction){
 }
 $('next').onclick=()=>advance(1);
 $('prev').onclick=()=>advance(-1);
-$('scrub').oninput=()=>{t=+$('scrub').value/1000;stop();render()};
+$('scrub').oninput=()=>{t=+$('scrub').value/Number($('scrub').max);Spin.unmatch();stop();render()};
 $('play').onclick=toggle;
 window.addEventListener('hashchange',()=>route(true));
 window.addEventListener('resize',render);

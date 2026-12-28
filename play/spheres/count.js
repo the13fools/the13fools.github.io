@@ -215,6 +215,11 @@ function odd(t){
  const order=['00','01','10','11'];
  for(const [i,values] of twists(t).entries()){
   const y=h*(.365+i*.133),color=i?jade:gold;
+  const chosen=typeof Spin!=='undefined'&&Spin.selected()===order[i];
+  if(chosen){
+   c.fillStyle='#ffffff10';c.fillRect(.045*w,y-.059*h,.91*w,.118*h);
+   line(.046*w,y-.052*h,.046*w,y+.052*h,color,2.5);
+  }
   mono(order[i],w*.105,y,light,'center',17);
   mono(i?'0':'1',w*.26,y,color,'center',22);
   dial(.431*w,y,r,values[0]);dial(.569*w,y,r,values[1]);

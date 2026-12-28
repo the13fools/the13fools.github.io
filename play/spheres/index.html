@@ -8,13 +8,15 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=4">
+<link rel="stylesheet" href="guide.css?v=5">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
-<script defer src="count.js?v=1"></script>
+<script defer src="count.js?v=2"></script>
 <script defer src="collapse.js?v=2"></script>
-<script defer src="guide.js?v=4"></script>
+<script defer src="spinor-rings.js?v=1"></script>
+<script defer src="spinor.js?v=1"></script>
+<script defer src="guide.js?v=5"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -61,6 +63,34 @@
 <button type="button" data-time="1000">5. Join</button>
 </div>
 </div>
+<div id="spinView" hidden>
+<div id="typeGrid" class="spinButtons" role="group" aria-label="Twist pair, first angle then second" hidden>
+<button data-pair="00" type="button">00<span>60° · 60°</span></button>
+<button data-pair="01" type="button">01<span>60° · 180°</span></button>
+<button data-pair="10" type="button">10<span>180° · 60°</span></button>
+<button data-pair="11" type="button">11<span>180° · 180°</span></button>
+</div>
+<canvas id="spinBoard" role="img" aria-describedby="live"></canvas>
+<div id="rings">
+<label for="ringRadius">Near tip</label>
+<input id="ringRadius" type="range" min="0" max="4" value="4" aria-label="Distance from the cone tip">
+<label for="ringRadius">Farther out</label>
+</div>
+<div id="trial" hidden>
+<div><label for="trialAngle">Twist per lap</label><input type="range" id="trialAngle" min="0" max="180" value="60"><output for="trialAngle" id="trialReading">60°</output></div>
+<div class="spinButtons" role="group" aria-label="Try an angle">
+<button data-trial="60" type="button">60°</button>
+<button data-trial="120" type="button">120°</button>
+<button data-trial="180" type="button">180°</button>
+</div>
+</div>
+<div id="lapStops" class="spinButtons" role="group" aria-label="Jump to the end of a lap">
+<button type="button" data-lap="1">1 lap</button>
+<button type="button" data-lap="2">2 laps</button>
+<button type="button" data-lap="3">3 laps</button>
+<button type="button" id="matchSeam" aria-pressed="false">Match frames</button>
+</div>
+</div>
 <div id="examples" role="group" aria-label="Try another odd signed sum" hidden>
 <button type="button" aria-pressed="true" data-sum="1">+1</button>
 <button type="button" aria-pressed="false" data-sum="3">+3</button>
@@ -86,13 +116,16 @@
 </figure>
 <div class="text">
 <select id="proofNav" aria-label="Jump within the proof" hidden>
-<option value="proof">Proof 1/7 · One solution</option>
-<option value="collapse">Proof 2/7 · Why 120°?</option>
-<option value="cone">Proof 3/7 · The field on the cone</option>
-<option value="pairs">Proof 4/7 · Pairs</option>
-<option value="odd">Proof 5/7 · The odd count</option>
-<option value="twice">Proof 6/7 · The factor of two</option>
-<option value="match">Proof 7/7 · The contradiction</option>
+<option value="proof">Proof 1/10 · One solution</option>
+<option value="collapse">Proof 2/10 · Why 120°?</option>
+<option value="cone">Proof 3/10 · The field on the cone</option>
+<option value="spinor">Proof 4/10 · Spinor on a loop</option>
+<option value="spin">Proof 5/10 · The minus sign</option>
+<option value="twists">Proof 6/10 · Four twist types</option>
+<option value="pairs">Proof 7/10 · Pairs</option>
+<option value="odd">Proof 8/10 · The odd count</option>
+<option value="twice">Proof 9/10 · The factor of two</option>
+<option value="match">Proof 10/10 · The contradiction</option>
 </select>
 <div id="stepText" aria-live="polite">
 <article data-name="disk">
@@ -203,18 +236,38 @@
 <h2>Follow the field to a sharper cone</h2>
 <p>The collapse gave us a 120° cone. To count solutions the authors open that cone to <b>180°</b>, where they know an exact solution. The flat field we saw earlier shows that easier cone twice, with opposite points identified.</p>
 <p>Play the deformation backwards, from 180° to 120°. In these numerical approximations the spinor shrinks near the tip and stays almost unchanged far away.</p>
-<p>We’ve followed one field. How could we know whether we’ve missed others?</p>
+<p>The colors hide something. If we follow a circle around the tip, does the spinor come back pointing the same way?</p>
+</article>
+<article data-name="spinor" hidden>
+<h2>What turns as we go around?</h2>
+<p>Color showed us the spinor’s length. Now we’ll look inside it. P, Q and R are three components of the same spinor. Each arrow’s length shows its size. Its direction is called the <b>phase</b>.</p>
+<p>Follow the white dot. One lap of the cone takes us from A to B on the disk. In these coordinates, P and Q end where they started. <b>R turns 120° clockwise.</b></p>
+<p>Tap <b>Match frames</b> to read B using A’s coordinates. The change of frame undoes that turn. Move the loop toward the tip and watch R shrink.</p>
+<p class="takeaway">A and B represent one point on the cone. The seam rule tells us how to compare the spinor on its two sides.</p>
+</article>
+<article data-name="spin" hidden>
+<h2>Why a minus sign?</h2>
+<p>Three laps of the cone make one turn of the disk. For a spinor, the frame comparison uses <b>half the angle</b>. This is the <em>spin lift</em>. Each lap contributes 60° clockwise, giving 180° in total. That flips the sign.</p>
+<p>For the field to come back to itself, its internal twist must supply a second minus sign. Then (−1) × (−1) = +1. Which steps land on −1 after <b>three laps</b>?</p>
+<p class="takeaway">3 × 60° = 180°. And 3 × 180° = 540°. Both land at −1, one full turn apart.</p>
+</article>
+<article data-name="twists" hidden>
+<h2>Why four types?</h2>
+<p>The equations have <b>two internal frames</b>. In the class we’re counting, reflection pairs off most boundary types. For a type to be its own mirror image in this class, each of the two twists must pass the three-lap test.</p>
+<p>Each dial can pass with <b>60° (digit 0)</b> or <b>180° (digit 1)</b>. Choose the first and second independently. Two choices each give 2 × 2 = 4 ordered pairs.</p>
+<p>Switch between <b>01</b> and <b>10</b> at one lap. Which arrow stays put? The two frames play different roles.</p>
+<p class="takeaway">These are four ways to match the boundary. We still have to count the fields that fit each one.</p>
 </article>
 <article data-name="pairs" hidden>
 <h2>How can one become three?</h2>
-<p>Try a simpler equation. Each place the curve crosses the horizontal line is one solution. Play until the dip just touches the line. Push a little farther and <b>two new solutions</b> appear together.</p>
+<p>How can we count fields for a given twist? Start with a simpler equation. Each place the curve crosses the horizontal line is one solution. Play until the dip just touches the line. Push a little farther and <b>two new solutions</b> appear together.</p>
 <p>One became three. Both are odd. Run it backwards and the pair disappears.</p>
 <p>Now picture each dot standing for an entire field. For the paths used in the paper, a theorem guarantees that the two ends agree on <em>odd or even</em>. That’s called parity.</p>
 </article>
 <article data-name="odd" hidden>
 <h2>Where does the odd one come from?</h2>
 <p>Group fields by how they twist on a trip around the cone tip. Reflection pairs most types. The two counts in each pair have the same parity, so their sum is even.</p>
-<p>Four types are their own mirror images. Each has two twists, with two choices apiece. At 180°, any red half-turn is forbidden by the equations. The only remaining case has <b>just the solution we drew</b>, up to changes of frame.</p>
+<p>Here are the <a href="#twists">four types</a> that are their own mirror images. Read the two dials from left to right. At 180°, any red half-turn is forbidden by the equations. The only remaining case has <b>just the solution we drew</b>, up to changes of frame.</p>
 <p>Follow the four paths to 120°. One odd contribution plus any number of even ones is still odd.</p>
 </article>
 <article data-name="twice" hidden>
@@ -259,6 +312,28 @@
 <p>The surgery region has two directions along the torus and two transverse to it. The paper collapses the torus directions in a long tube around the core. In the local model we keep track of the torus directions through the connection components and draw the remaining two on a cone. The angle here is the length around the tip divided by distance from it. The paper’s path of type 00 varies both this angle and the twisting around the tip.</p>
 <p>These are six saved approximations from Larch’s D12f run on a 139 × 18 grid. Color shows |Φ| on the inner cone (coordinate radius <i>r</i> ≤ ½). The graph averages all 18 directions on each ring. The logarithmic axis spreads out the region closest to the tip. The dashed line marks the exact starting length √3. The grid runs from exp(−12) to 3.5, so even the first sample is a short distance from the tip.</p>
 <p id="gridReading"></p>
+</div>
+<div data-for="spinor" hidden>
+<p><b>What are we following?</b> We sample the spinor field at successive points. This measures how a particular field varies in a chosen frame. Parallel transport of a single vector using the connection is a different experiment. The full spinor has 32 real components. We show three complex projections of Larch’s numerical type 00 field at 120°.</p>
+<p>The disk is the threefold cover in the coordinate <i>u</i>. One positive lap advances its angle φ by 2π/3. In §23.1 the spinor in the smooth disk frame obeys the following rule, where <i>h</i> is the internal twist.</p>
+<p class="formula">Φ<sup>u</sup>(φ) = h exp(−I₂π/3) Φ<sup>u</sup>(φ + 2π/3)</p>
+<p><b>Match frames</b> applies this rule once for each completed lap. It changes which coordinates we use for the endpoint. A complete disk turn takes three laps, and the combined rule then acts as the identity. A nonzero component that changes under the rule cannot survive at the fixed point <i>u</i> = 0. That explains the fading R.</p>
+<p>We project onto the three weight directions occupied by the canonical spinor. Each unit direction is the normalized projection of Φ₀ into one of those spaces, paired with its I₂ multiple. We interpolate the real and imaginary parts between 18 angular samples in the solver’s cylinder frame, then change to the disk frame. The five radii come from the flat inner region of the D12f run. The cone is transparent so you can follow the far side.</p>
+<p id="spinSample"></p>
+</div>
+<div data-for="spin" hidden>
+<p><b>Where does the half-angle come from?</b> A rotation of the disk by angle φ lifts to the spin group with half-angle φ/2. The paper compares the endpoint back to the start, so the spin factor for one sector is exp(−I₂π/3). Cubing it gives exp(−I₂π) = −1. The display tests the endpoint rule. The moving hands interpolate the rotations between crossings.</p>
+<p><b>Why stop at 180°?</b> An SU(2) element is a unit quaternion. Changing its axis by conjugation leaves a representative exp(−<i>j</i>α) with 0° ≤ α ≤ 180°. For its cube to equal −1, 3α must be an odd multiple of 180°. Only 180° and 540° lie in range. For instance, 300° is equivalent to 60° with the opposite axis.</p>
+<p>The minus sign applies to the action of the <em>whole</em> internal transformation on a spinor. In the reflection-fixed types of class +1 the two SU(2) cubes are both −1. The first center acts by negation. The second acts by conjugation, so its center acts trivially. See the next scene for the two separate conditions.</p>
+</div>
+<div data-for="twists" hidden>
+<p><b>Which types remain?</b> The gauge group has two SU(2) factors and two circle factors. A type records (<i>y</i>₁, <i>y</i>₂; <i>y</i>₀, <i>y</i>′). Reflection reverses the last two numbers, called fluxes. A type can equal its reflection only when both are zero. In the class +1 calculation, the first SU(2) cube must then be −1 for the spinor to close, and the choice of class fixes the second cube to −1. The other class is related by conjugation.</p>
+<p>Why two frames in the first place? The equations use two independent SU(2) bundles, E₁ and E₂. The first acts on the spinor by right quaternion multiplication (with the inverse). The second rotates a triple of components by conjugation. This is why swapping the dials changes the answer.</p>
+<p>The paper writes each SU(2) entry as exp(π(<i>y</i>ᵢ − ½)<i>j</i>). Choosing 60° gives <i>y</i>ᵢ = ⅙, and 180° gives <i>y</i>ᵢ = −½. Definition 23.1 and Lemma 23.6 give exactly the four reflection-fixed types in this class.</p>
+<p><b>What drives the arrows?</b> Here we use the rotating canonical spinor that prescribes the behavior far from the tip. This is an exact boundary model for all four choices. The earlier radius slider samples a numerical solution for 00 only. Existence on the whole cone is a separate question.</p>
+<p>With the complex structure I₂, the three projections P, Q and R have weights (1, 0), (−1, 2) and (−1, −2) in the two SU(2) directions. For weight (<i>a</i>, <i>b</i>) the phase change on one lap in the disk frame is</p>
+<p class="formula">−30° + 180° (<i>a y</i>₁ + <i>b y</i>₂).</p>
+<p>This comes from the frame change exp(−I₂φ/4) and gauge change exp(−θ<i>y</i>) in §23.1, with θ = 3φ/2. These describe the field along the arc. The 60° spin factor in the previous scene compares the frames across the seam. After a lap the two descriptions agree via the seam rule. The readouts keep full turns, so +240° and −120° can describe the same final direction.</p>
 </div>
 <div data-for="pairs" hidden>
 <p class="formula">F(x, s) = (x + 1)((x − 1)² − s) = 0</p>

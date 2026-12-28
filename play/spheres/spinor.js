@@ -1,0 +1,284 @@
+// §§22.1–23.2. Three complex projections of a spinor, in a fixed disk frame.
+const Spin=(()=>{
+'use strict';
+const {PI,sin,cos,hypot,atan2,abs}=Math,D=PI/180,T=2*PI;
+const {rings,weights,seed}=SPINOR_RINGS;
+const $=id=>document.getElementById(id);
+const has=name=>['spinor','spin','twists'].includes(name);
+const ink='#092531',white='#fff9e8',mist='#c0dcdc',gold='#ffcc6c',jade='#75efd0',coral='#ff9680',rule='#9ccbd34c';
+const colors=[jade,gold,coral];
+let canvas,c,w,h,size,pair='00',trial=60,ring=4,matched=false,laps=1;
+let animation=0,blend=0;
+function unmatch(){cancelAnimationFrame(animation);blend=0;matched=false}
+function seamMotion(refresh){
+ cancelAnimationFrame(animation);
+ const start=performance.now();
+ // Animate only the change of coordinates, holding the endpoint fixed.
+ const ms=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:860;
+ function frame(now){
+  const p=ms?Math.min(1,Math.max(0,(now-start)/ms)):1;
+  blend=p*p*(3-2*p);
+  refresh();
+  if(p<1)animation=requestAnimationFrame(frame);
+ }
+ frame(start);
+}
+const digits=x=>Math.round(x).toString().replace('-','−')+'°';
+const polar=(x,y,r,a)=>[x+r*cos(a*D),y-r*sin(a*D)];
+const mix=(a,b,t)=>a+(b-a)*t;
+const same=(a,b)=>abs(a-b)<1e-7;
+// Input: positive angular distance on the chosen SU(2) conjugacy interval.
+// Each entry is exp(-j alpha). The cube must be -1, i.e. an odd half-turn.
+const accepted=angle=>(angle*3)%360===180;
+const angles=type=>Array.from(type,digit=>digit==='0'?60:180);
+function phaseSteps(type){
+ const [first,second]=angles(type);
+ // With phi=arg(u), theta=3phi/2, change frame and remove the pole:
+ // exp(-I_2 phi/4) exp(-theta y). See Lemma 22.3 and §23.1.
+ return weights.map(([a,b])=>-30+a*(90-first)+b*(90-second));
+}
+function projection(i,l){
+ const samples=rings[i].values;
+ // These three projections are even under the lifted half-turn. Interpolate
+ // in cylinder coordinates *before* rotating to the u-frame.
+ const q=(l%1)*samples.length,j=Math.floor(q),a=samples[j],b=samples[(j+1)%samples.length];
+ return a.map(([x,y],k)=>{
+  const X=mix(x,b[k][0],q-j),Y=mix(y,b[k][1],q-j);
+  return {length:hypot(X,Y),phase:atan2(Y,X)/D};
+ });
+}
+function arrows(type,l,i=null,compare=false){
+ const start=i===null?seed.map(length=>({length,phase:0})):projection(i,l);
+ const steps=phaseSteps(type);
+ // The end-to-start action on weight (a,b) is -60 + a*alpha1 + b*alpha2.
+ // It cancels the phase step modulo a full turn, not necessarily as a real angle.
+ const [first,second]=angles(type);
+ return start.map(({length,phase},j)=>{
+  const [a,b]=weights[j];
+  const correction=-60+a*first+b*second;
+  const raw=phase+steps[j]*l;
+  const final=raw+correction*l;
+  return {length,raw,phase:compare?final-360*Math.round(final/360):raw};
+ });
+}
+function text(str,x,y,fontSize=16,color=white,mono=false,align='center'){
+ c.font=(mono?'600 ':'550 ')+Math.max(10.6,fontSize*size)+'px '+(mono?'ui-monospace, Menlo, monospace':'system-ui');
+ c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function path(pts,col,width=1,fill=null){
+ c.beginPath();c.moveTo(...pts[0]);
+ for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(col){c.lineWidth=width;c.strokeStyle=col;c.stroke()}
+}
+function dot([x,y],r,fill,stroke=null,lw=1.5){
+ c.beginPath();c.arc(x,y,r,0,T);c.fillStyle=fill;c.fill();
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
+}
+function arc(fn,u=0,v=1,n=92){
+ return Array.from({length:n+1},(_,i)=>fn(mix(u,v,i/n)));
+}
+function hand(x,y,r,phase,color){
+ const q=polar(x,y,r,phase);
+ if(r>7*size){
+  const head=Math.min(8*size,r*.33);
+  path([[x,y],q],color,3*size);
+  path([polar(...q,head,phase+146),q,polar(...q,head,phase-146)],color,3*size);
+ }else{
+  path([[x,y],q],color,2*size);dot(q,2.2*size,color);
+ }
+}
+function dial(x,y,r,angle,fill,amplitude=1,ghost=null){
+ dot([x,y],r,ink,rule,1.4);
+ for(let i=0;i<12;i++)path([polar(x,y,r*.9,i*30),polar(x,y,r,i*30)],rule,1.4);
+ path([[x-r*.88,y],[x+r*.88,y]],rule);
+ path([[x,y-r*.88],[x,y+r*.88]],rule);
+ if(ghost!==null)hand(x,y,.83*r*amplitude,ghost,'#d7e6e768');
+ if(abs(angle)>.1){
+  path(arc(a=>polar(x,y,r*.96,a),0,Math.sign(angle)*Math.min(abs(angle),360)),fill,2*size);
+  if(abs(angle)>360)path(arc(a=>polar(x,y,r*.87,a),0,angle-Math.sign(angle)*360),fill,2*size);
+ }
+ hand(x,y,.83*r*amplitude,angle,fill);
+ dot([x,y],2.5*size,fill);
+}
+function components(samples,measured){
+ const r=Math.min(.13*h,.106*w);
+ const y=h*.756;
+ for(const [i,{phase,length,raw}] of samples.entries()){
+  const x=w*(i+.5)/3;
+  text('PQR'[i],x,y-r-16*size,16,colors[i],true);
+  const start=raw-360*Math.round(raw/360);
+  const shown=matched?mix(start,phase,blend):phase;
+  dial(x,y,r,shown,colors[i],length/1.225,matched?start:null);
+  text(digits(shown),x,y+r+16*size,17,colors[i],true);
+  if(measured)text(length.toFixed(3),x,y+r+34*size,14,mist,true);
+ }
+}
+function mapDisk(x,y,r,rho,l){
+ const P=(a,d=1)=>polar(x,y,d*r,30+120*a);
+ dot([x,y],r,'#16434d',rule);
+ for(let j=0;j<3;j++){
+  path([[x,y],...arc(a=>P(a),j,j+1),[x,y]],null,0,j===0?'#916c35':j===1?'#1d6063':'#226f72');
+  path([[x,y],P(j)],coral,2*size);
+ }
+ for(const part of [.25,.5,.75,1])path(arc(a=>P(a,part),0,3),rule,1.1);
+ path(arc(a=>P(a,rho),0,3),ink,4*size);
+ path(arc(a=>P(a,rho),0,l),white,2.4*size);
+ for(let j=0;j<3;j++){
+  const p=P(j,1+11*size/r);
+  text('ABC'[j],p[0],p[1],14,j===0?gold:mist,true);
+ }
+ dot([x,y],2.9*size,ink);
+ dot(P(l,rho),5.9*size,white,ink);
+}
+function cone(x,y,L,rho,l){
+ const R=L/3,H=L*Math.sqrt(8/9)*cos(.48),E=R*sin(.48);
+ const point=(a,u=1)=>[x+R*u*sin(T*a),y+H*.54+u*(-H+E*cos(T*a))];
+ const tip=point(0,0),spread=Math.acos(E/H)/T;
+ const g=c.createLinearGradient(x-R,y,x+R,y);
+ g.addColorStop(0,'#235962');g.addColorStop(.32,'#52998d');g.addColorStop(1,'#154250');
+ path([tip,...arc(a=>point(a),-spread,spread),tip],rule,1.5,g);
+ path(arc(a=>point(a)),mist,1.2,'#102f3c');
+ for(const part of [.25,.50,.75])path(arc(a=>point(a,part),-spread,spread),rule,1.1);
+ for(let i=-2;i<=2;i++)path([tip,point(i/13)],rule);
+ path([tip,point(0)],coral,2*size);
+ dot(tip,3.2*size,gold,ink);
+ const fraction=l===0?0:(l%1||1);
+ const track=(a,b,hidden)=>{
+  c.save();
+  if(hidden)c.setLineDash([3*size,3.2*size]);
+  path(arc(f=>point(f,rho),a,b),ink,4*size);
+  if(a<fraction)path(arc(f=>point(f,rho),a,Math.min(b,fraction)),white,2*size);
+  c.restore();
+ };
+ track(spread,1-spread,true);track(0,spread,false);track(1-spread,1,false);
+ dot(point(l,rho),5.9*size,white,ink);
+}
+function measured(){
+ const r=Math.min(w*.17,h*.168),sample=rings[ring],rho=(sample.r/rings.at(-1).r)**(2/3);
+ text('Flat disk',w*.26,h*.049,16);
+ text('120° cone',w*.74,h*.049,16);
+ mapDisk(w*.26,h*.286,r,rho,laps);
+ cone(w*.74,h*.297,2.13*r,rho,laps);
+ path([[w*.5,h*.11],[w*.5,h*.478]],rule);
+ path([[w*.055,h*.51],[w*.945,h*.51]],rule);
+ const values=arrows('00',laps,ring,matched);
+ components(values,true);
+ const ringInfo='The selected ring has coordinate radius |ζ| = '+sample.r.toFixed(4)+' and lies at '+Math.round(rho*100)+'% of the outer ring’s distance from the tip. The displayed lengths are projections. Their squared lengths need not sum to the squared length of the full field.';
+ if($('spinSample').textContent!==ringInfo)$('spinSample').textContent=ringInfo;
+ return values;
+}
+function trialScene(){
+ const xs=[.158,.488,.818],r=Math.min(w*.118,h*.19,(w*.33-39*size-7)/2);
+ const labels=['Disk','Spin lift','Trial twist'];
+ const angles=[120*laps,-60*laps,-trial*laps];
+ for(let i=0;i<3;i++){
+  const x=w*xs[i],y=h*.344;
+  text(labels[i],x,h*.065,16,white);
+  dial(x,y,r,angles[i],colors[i]);
+  text(digits(angles[i]),x,h*.624,19,colors[i],true);
+  if(i>0){
+   text('−1',x-r-3*size,y,12,mist,true,'right');
+   text('+1',x+r+3*size,y,12,mist,true,'left');
+  }
+ }
+ path([[.055*w,.71*h],[.945*w,.71*h]],rule);
+ const ok=accepted(trial);
+ text('3 × '+trial+'° = '+(trial*3)+'°',.5*w,.802*h,20,white,true);
+ text(ok?'Ends at −1 after three laps':'Misses −1 after three laps',.5*w,.931*h,17,ok?jade:coral);
+ return 'A '+trial+' degree step '+(ok?'passes':'fails')+' the three-lap test.';
+}
+function model(){
+ const [a,b]=angles(pair);
+ const r=Math.min(w*.07,h*.112);
+ for(const [i,angle] of [a,b].entries()){
+  const x=w*(i===0?.25:.75),col=angle===60?gold:coral;
+  text((i?'Second':'First')+' twist',x,h*.064,15,mist);
+  dial(x,h*.24,r,-angle*laps,col);
+  text(angle+'° per lap',x,h*.418,15,col,true);
+ }
+ path([[w*.5,h*.085],[w*.5,h*.418]],rule);
+ path([[w*.055,h*.50],[w*.945,h*.50]],rule);
+ const values=arrows(pair,laps,null,matched);
+ components(values,false);
+ return values;
+}
+function select(name){
+ unmatch();
+ $('rings').hidden=name!=='spinor';
+ $('trial').hidden=name!=='spin';
+ $('typeGrid').hidden=name!=='twists';
+ $('lapStops').hidden=name==='spin';
+}
+const buttons=query=>document.querySelectorAll('#spinView '+query);
+function init(refresh,seek){
+ canvas=$('spinBoard');c=canvas.getContext('2d');
+ $('ringRadius').oninput=e=>{ring=+e.target.value;refresh()};
+ $('trialAngle').oninput=e=>{trial=+e.target.value;refresh()};
+ for(const b of buttons('[data-trial]'))b.onclick=()=>{
+  trial=+b.dataset.trial;$('trialAngle').value=trial;seek(1);
+ };
+ for(const b of buttons('[data-pair]'))b.onclick=()=>{
+  pair=b.dataset.pair;unmatch();seek(laps/3);
+ };
+ for(const b of buttons('[data-lap]'))b.onclick=()=>{
+  unmatch();seek(+b.dataset.lap/3);
+ };
+ $('matchSeam').onclick=()=>{
+  if(matched){unmatch();refresh();return}
+  matched=true;blend=0;
+  seek(Math.max(1,Math.round(laps))/3);
+  seamMotion(refresh);
+ };
+}
+function draw(name,t){
+ laps=3*t;
+ w=canvas.clientWidth;h=canvas.clientHeight;
+ size=Math.min(1.14,Math.max(.75,Math.min(w/485,h/356)));
+ const ratio=Math.min(2,window.devicePixelRatio||1);
+ const W=Math.round(w*ratio),H=Math.round(h*ratio);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
+ c.lineJoin='round';c.lineCap='round';
+ const lapText=+laps.toFixed(2),counter=lapText+' / 3';
+ let caption,description;
+ if(name==='spin'){
+  description=trialScene();
+  $('trialReading').textContent=trial+'°';
+  $('trialAngle').setAttribute('aria-valuetext',trial+' degrees');
+  for(const b of buttons('[data-trial]'))b.setAttribute('aria-pressed',+b.dataset.trial===trial);
+  caption='Start at +1 on the right. Drag the twist slider. After three laps the spin lift and the trial twist must both point left.';
+ }else{
+  const real=name==='spinor',type=real?'00':pair;
+  const v=real?measured():model();
+  for(const b of buttons('[data-lap]'))b.setAttribute('aria-pressed',same(+b.dataset.lap,laps));
+  for(const b of buttons('[data-pair]'))b.setAttribute('aria-pressed',b.dataset.pair===pair);
+  $('ringRadius').setAttribute('aria-valuetext',Math.round(100*(rings[ring].r/rings.at(-1).r)**(2/3))+' percent of outer radius');
+  $('matchSeam').setAttribute('aria-pressed',matched);
+  $('matchSeam').textContent=matched?'Disk frame':'Match frames';
+  description='Type '+type+'. '+(matched?'Matched to the starting frame. ':'Disk frame. ')+v.map(({phase,length},i)=>'PQR'[i]+' '+digits(phase)+', length '+length.toFixed(3)).join('. ')+'.';
+  if(matched){
+   const k=[2,1,0].find(j=>!same(v[j].raw%360,0));
+   if(k===undefined)caption='After three laps, the endpoint is already in the starting frame. The seam rule makes no further change.';
+   else{
+    const raw=v[k].raw,delta=360*Math.round(raw/360)-raw;
+    caption='The pale hand is the old reading. For '+'PQR'[k]+', '+digits(raw)+(delta>0?' + ':' − ')+digits(abs(delta))+' = '+digits(raw+delta)+'. All arrows now point as they did at the start.';
+   }
+  }
+  else if(same(laps,3))caption='Three trips around the cone make one full trip around the disk. Every arrow is back at its starting direction.';
+  else if(real)caption='Type 00 · Numerical field. Each arrow shows a phase and the number below it gives its length. The dotted track goes behind the cone.';
+  else{
+   const notes={
+    '00':'P and Q hold still. R turns clockwise, as in the numerical field.',
+    '01':'Only P holds still. Q and R end together after a lap, having turned in opposite directions.',
+    '10':'Only R holds still. P and Q now turn in opposite directions.',
+    '11':'All three arrows turn. R takes the longer way around to meet P and Q.'
+   };
+   caption='Type '+pair+' · Boundary model. '+notes[pair];
+  }
+ }
+ canvas.setAttribute('aria-label',lapText+(lapText===1?' lap. ':' laps. ')+description);
+ return {counter,caption,description:canvas.getAttribute('aria-label')};
+}
+return {init,has,select,draw,unmatch,accepted,angles,phaseSteps,projection,arrows,selected:()=>pair};
+})();
