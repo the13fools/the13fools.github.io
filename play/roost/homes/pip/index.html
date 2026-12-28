@@ -46,12 +46,40 @@ nav a:hover,nav a:focus-visible{color:#ffdf9d}
 @media(max-height:650px){.console{bottom:max(15px,env(safe-area-inset-bottom));gap:7px}#message{font-size:18px}#key{height:43px;font-size:15px}header{top:5%}#status{font-size:12px}}
 @media(max-height:520px) and (orientation:landscape){main{min-height:310px}header{top:4%}h1{font-size:30px}small{font-size:9px}.console{gap:5px;bottom:9px}#message{font-size:16px}#key{height:36px}#pulses{height:6px}#status{font-size:11px}}
 @media(max-width:355px){small:before,small:after{width:20px}}
+#book{position:absolute;left:clamp(14px,3vw,40px);top:max(18px,env(safe-area-inset-top));height:42px;display:flex;align-items:center;gap:9px;padding:0 15px 0 11px;border:1px solid #ffefca50;border-radius:24px;background:#0e143658;color:#ffedc9;text-decoration:none;font:15px/1.2 Georgia,serif}
+#book:hover,#book:focus-visible{border-color:currentColor;background:#1b264c}
+#book svg{width:30px;height:24px;stroke:none;shape-rendering:crispEdges}
+#book:hover svg,#book:focus-visible svg{transform:rotate(-7deg)}
+@media(max-width:900px){
+  #book{height:38px;font-size:14px;gap:7px;padding-inline:9px 12px;top:max(14px,env(safe-area-inset-top))}
+  #sound{height:38px;width:38px;top:max(14px,env(safe-area-inset-top))}
+  header{top:max(7%,calc(48px + max(14px,env(safe-area-inset-top))))}
+}
+@media(max-width:620px) and (min-height:720px){header{top:10%}}
+@media(max-width:900px) and (max-height:680px){h1{font-size:clamp(32px,min(6.5vh,10vw),44px)}}
+@media(max-width:900px) and (max-height:570px) and (orientation:landscape){
+  header{top:4%}
+  h1{font-size:30px}
+}
+@media(max-width:760px) and (max-height:570px) and (orientation:landscape){
+  #book{padding:0;width:38px;justify-content:center}
+  #book span{position:absolute;clip-path:inset(50%);white-space:nowrap}
+}
 </style>
 </head>
 <body>
 <main>
   <canvas aria-hidden="true"></canvas>
   <header><small>Pip’s night post</small><h1>Across <i>the</i> Inlet</h1></header>
+  <a id="book" href="pebble.html" title="Read Pip’s picture book">
+    <svg viewBox="0 0 15 12" aria-hidden="true">
+      <path fill="#484362" d="M4 3h6v1h2v1h1v5h-2v1H9v1H4v-1H2v-1H1V9H0V6h1V5h1V4h2z"/>
+      <path fill="#749db0" d="M4 3h6v1h2v1h1v3h-2v1H9v1H3V9H1V8H0V6h1V5h1V4h2z"/>
+      <path fill="#afd3ce" d="M4 3h5v1H6v1H4v1H1V5h1V4h2z"/>
+      <path fill="#fff5cd" d="M0 7h2v1h3V7h3V6h2V5h2v1h-2v1H9v1H6v1H2V8H0zM3 4h2v1H3zM13 0h1v1h1v1h-1v1h-1V2h-1V1h1z"/>
+    </svg>
+    <span>A particularly nice pebble</span>
+  </a>
   <button id="sound" aria-pressed="false" aria-label="Sound" title="Turn sound on">
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h4L12 4v16l-5-4.5H3Z"/><path class="off" d="m16 10 5 5m-5 0 5-5"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
   </button>

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d2037">
+<meta name="description" content="Pip finds a pebble with a little white wave all the way around it. A four-page picture book from the shore of Beacon Isle.">
+<title>A particularly nice pebble · Pip</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; padding:16px; min-height:100vh; min-height:100svh; display:grid; place-items:center; align-content:center; gap:18px; grid-template-columns:minmax(0,1fr);
+  background:radial-gradient(ellipse at 50% 38%,#3e405e,#1d2037 73%); color:#342a41; font-family:Georgia,serif }
+main { width:min(100%, 650px, max(420px, 100svh - 115px)); background:#fff4db; border-radius:7px 18px 18px 7px;
+  padding:clamp(12px,3vw,25px); box-shadow:0 2px #d6b98e,0 4px #ffe7b9,0 8px #9b5054,0 23px 65px #0c102bab;
+  background-image:linear-gradient(90deg,#ffd99f55,#fff6e100 6%,#fff6e100 98%,#ffdda044) }
+header { text-align:center; padding:4px 0 clamp(14px,2vw,22px) }
+h1 { letter-spacing:-.036em; font-size:clamp(22px,5.3vw,36px); margin:5px 0 0; font-weight:normal }
+small { color:#994535; text-transform:uppercase; font:bold 11px/1.4 'Courier New',monospace; letter-spacing:.21em }
+button { color:inherit; cursor:pointer; background:none; padding:0; border:0; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+button:focus-visible { outline:3px solid #ab483d; outline-offset:3px }
+#picture,canvas { width:100%; display:block; border-radius:3px }
+canvas { image-rendering:pixelated; aspect-ratio:5/3; background:#8e7997 }
+#words { text-align:center; align-content:center; font-size:clamp(18px,3.55vw,24px); line-height:1.4; text-wrap:balance;
+  min-height:4.4em; padding:.5em .25em }
+nav { display:grid; grid-template-columns:1fr auto 1fr; align-items:center }
+nav button { height:44px; min-width:48px; border-radius:28px; padding:0 10px; font:bold 24px Georgia; justify-self:start }
+nav button:enabled:hover { background:#f4dfbc }
+nav button:disabled { opacity:.23; cursor:auto }
+#next { justify-self:end }
+#dots { display:flex; align-items:center; gap:10px }
+i { width:8px; height:6px; margin:1px; border-radius:60% 45% 45% 50%; background:#d4b495; transform:rotate(-11deg) }
+i.here { background:#ba4637; transform:scale(1.45) rotate(-11deg) }
+.return { display:flex; align-items:center; min-height:44px; color:#ffefcb; font:16px/1.4 Georgia,serif;
+  text-underline-offset:4px; text-decoration-color:#ffefcb70 }
+.return:hover,.return:focus-visible { text-decoration-color:currentColor }
+@media(max-height:710px) {
+  body { padding:10px 14px; gap:12px }
+  main { padding:12px; width:min(100%,max(340px,100svh - 140px)) }
+  header { padding:0 0 12px }
+  h1 { font-size:clamp(20px,5vw,26px); margin-top:2px }
+  #words { font-size:18px }
+}
+@media(min-width:520px) and (max-height:500px) {
+  main { width:min(100%, 200svh, 870px); display:grid; grid-template-columns:54% 1fr;
+    grid-template-rows:auto 1fr auto; column-gap:16px }
+  #picture { grid-row:1/4; align-self:center }
+  header { padding:0 }
+  h1 { font-size:clamp(20px,3.2vw,26px); text-wrap:balance }
+  #words { font-size:clamp(16px,2.7vw,21px); min-height:0; padding:.4em 0 }
+}
+</style>
+</head>
+<body>
+<main aria-label="A picture book in four pages">
+  <header><small>✦ &nbsp; By Pip &nbsp; ✦</small><h1>A particularly nice pebble</h1></header>
+  <button id="picture"><canvas width="240" height="144" aria-hidden="true"></canvas></button>
+  <div id="words" aria-live="polite" aria-atomic="true"></div>
+  <nav aria-label="Turn the page">
+    <button id="prev" aria-label="Previous page">←</button>
+    <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="next">→</button>
+  </nav>
+</main>
+<a class="return" href="index.html">← &nbsp; Back to Across the Inlet</a>
+<script>
+const $ = id => document.getElementById(id);
+const ctx = document.querySelector('canvas').getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const pages = [
+  ['I found a pebble with a little white wave all the way around it.', 'Pip spots a striped blue pebble on the beach at sunset.'],
+  ['It fit just so under my wing.\nI was going to keep it forever.', 'Pip nestles the pebble under one wing.'],
+  ['Forever lasted six steps.', 'Six tiny tracks in the sand. Pip has turned around.'],
+  ['Here.\nFeel how smooth.', 'Pip holds the pebble out to you with both wings. A little heart floats up.']
+];
+let page=0, start, last=-100, frame;
+const {sin,cos,round,sqrt}=Math;
+const ink='#392c49', gold='#ffcc4a', light='#ffed88', shade='#eb8e38', milk='#fff5cd';
+function box(x,y,w,h,c) {
+  ctx.fillStyle=c;
+  ctx.fillRect(round(x),round(y),w,h);
+}
+function oval(x,y,rx,ry,c) {
+  for(let j=-ry;j<=ry;j++){
+    const r=round(rx*sqrt(1-(j/(ry+.28))**2));
+    box(x-r,y+j,2*r+1,1,c);
+  }
+}
+function spark(x,y,r,c=milk) {
+  box(x-r,y,2*r+1,1,c); box(x,y-r,1,2*r+1,c);
+}
+function sprite(rows,x,y,colors) {
+  rows.forEach((row,j)=>[...row].forEach((v,i)=>{
+    if(colors[v]) box(x+i,y+j,1,1,colors[v]);
+  }));
+}
+const pebble=[
+  '....######...',
+  '..##sssaaa#..',
+  '.#swwssaaaa#.',
+  '#ssaaaabbwwa#',
+  '#wwaabwwwbbb#',
+  '#bbwwwbbbddd#',
+  '.#bbbbbdddd#.',
+  '..##ddddd##..',
+  '....#####....'
+];
+function stone(x,y) {
+  sprite(pebble,x-6,y-4,{'#':ink,s:'#afd3ce',a:'#749db0',w:milk,b:'#536987',d:'#484362'});
+}
+function heart(x,y) {
+  sprite(['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],x-3,y,
+    {r:'#de4347',w:'#ffb995'});
+}
+function foot(x,y,lift) {
+  oval(x,y-lift,3,1,ink);
+  box(x-2,y-lift-1,5,2,'#f28736');
+}
+function pip(x,y,zoom,t,stride=0) {
+  ctx.save(); ctx.translate(round(x),round(y)); ctx.scale(zoom,zoom);
+  const cuddle=page===1, offer=page===3;
+  const look=page===0 ? 3 : page===2 && stride ? 2 : 0;
+  const nod=page===0 || cuddle;
+  const bounce=round(Math.abs(stride)*2);
+  foot(-6,0,Math.max(0,round(stride*3))); foot(6,0,Math.max(0,-round(stride*3)));
+  ctx.translate(0,-39-bounce+round(.55*sin(t*2.4)));
+  oval(0,24,16,14,ink); oval(0,24,15,13,shade);
+  oval(0,22,15,13,gold); oval(-1,28,10,8,light);
+  oval(0,17,16,12,ink); oval(0,17,15,11,gold);
+  oval(-2,17,13,10,light); oval(1,19,13,9,gold);
+  const eyeY=nod ? 20 : 19;
+  for(const side of [-1,1]){
+    const ex=look+side*7;
+    oval(ex+side,eyeY+3,2,1,'#ff9160');
+    if((t+page*.7)%3.7>3.51) box(ex-1,eyeY,3,1,ink);
+    else {
+      box(ex-1,eyeY-2,3,5,ink);
+      box(ex-1,eyeY-2,1,1,milk);
+    }
+  }
+  oval(look,eyeY+2,3,1,'#ad4c32'); box(look-2,eyeY+1,5,2,'#ff9638');
+  box(look-1,eyeY+1,2,1,'#ffd579');
+  // Postal cap, with a tiny brass envelope.
+  const blue='#345b84';
+  oval(0,7,17,7,ink); oval(0,7,16,6,blue); oval(-3,6,11,4,'#477da0');
+  box(-10,3,6,1,'#7eafbf'); box(-14,8,29,5,ink);
+  box(-13,8,27,2,'#de5344');
+  oval(look,12,12,2,ink); box(look-10,11,21,1,blue);
+  sprite(['#######','#ygggy#','#gygyg#','#ggygg#','#ggggg#','#######'],look-3,5,
+      {'#':ink,g:'#ffcf52',y:'#9c5c36'});
+  function wing(wx,wy){
+    oval(wx,wy,5,4,ink); oval(wx,wy,4,3,shade); oval(wx,wy-1,4,2,gold);
+    box(wx-2,wy-3,4,1,light);
+  }
+  if(offer) {
+    oval(0,30,9,5,'#d68137');
+    stone(0,28);
+    wing(-9,29); wing(9,29);
+  } else {
+    wing(-14,29+round(stride*2));
+    if(page!==0) stone(12,29);
+    wing(cuddle?9:14,31-round(stride*2));
+  }
+  ctx.restore();
+}
+function shore(t) {
+  let seed=21;
+  const rand=n=>(seed=seed*16807%2147483647)%n;
+  // Evening on the inlet.
+  const sky=ctx.createLinearGradient(0,0,0,74);
+  sky.addColorStop(0,'#464675'); sky.addColorStop(.44,'#a8799c');
+  sky.addColorStop(.77,'#ef9990'); sky.addColorStop(1,'#ffcb8d');
+  box(0,0,240,74,sky);
+  for(let i=0;i<52;i++){
+    const x=rand(240),y=rand(48);
+    spark(x,y,sin(t*1.6+i*11)>.96?1:0,i%3?'#ffd6b699':milk);
+  }
+  for(let i=0;i<17;i++){
+    const x=(rand(290)+t*(i%3+1)*.45)%290-38, y=38+rand(29);
+    box(x,y,8+rand(38),1+rand(2),'#ffbc9b7a');
+  }
+  oval(51,39,16,16,'#ffbf8b31'); oval(51,39,12,12,'#ffd69f');
+  oval(51,38,11,11,'#fff3c1'); box(26,44,22,1,'#ffcca6'); box(42,46,27,1,'#ffcca6');
+  for(let x=0;x<240;x++){
+    const h=round(2+4*cos(x*.065)+2*sin(x*.14));
+    if(h>0) box(x,74-h,1,h,'#aa7390');
+  }
+  // Beacon Isle
+  const cliff='#4a4567';
+  for(let x=149;x<240;x++){
+    const h=round(10+3*sin(x*.14)+5*cos((x-195)*.06)+rand(2));
+    if(h>0) box(x,76-h,1,h,cliff);
+  }
+  for(const x of [168,174,178,209,211,215,222,230,234,239]){
+    const y=65-rand(10);
+    for(let j=0;j<12;j++) box(x-(j>>2),y+j,(j>>2)*2+1,1,cliff);
+    box(x,y+10,1,8,cliff);
+  }
+  const beam=.14+.16*(1+sin(.92*t));
+  ctx.globalAlpha=beam;
+  for(let i=0;i<78;i++)box(194-i,36-(i>>4),1,3+2*(i>>4),milk);
+  ctx.globalAlpha=1;
+  box(189,48,11,15,cliff); box(190,40,9,18,cliff);
+  box(191,41,7,18,'#bf7e78'); box(191,41,4,18,'#ffe1b1');
+  box(191,47,7,4,'#cf5141'); box(193,54,2,3,cliff);
+  box(188,39,13,2,cliff); box(190,34,9,6,cliff);
+  box(191,35,7,4,'#ffb54a'); box(192,35,4,4,milk);
+  box(194,27,1,6,cliff);
+  for(let j=0;j<5;j++)box(194-j,30+j,2*j+1,1,cliff);
+  box(188,34,13,1,cliff);
+  spark(193,37,round(2+beam*6));
+  box(199,55,9,7,cliff); box(201,56,2,2,'#ffbc78'); box(205,56,2,2,milk);
+  // The water and a narrow wet edge.
+  box(0,74,240,70,'#605d8b'); box(0,77,240,6,'#84779b');
+  box(0,91,240,17,'#477599');
+  for(let i=0;i<144;i++){
+    const y=74+rand(34);
+    box(rand(240)+2*sin(t+i),y,rand(14)+2,1,i%2?'#a69db8':'#ffbdae88');
+  }
+  for(let i=0;i<29;i++) {
+    const w=3+rand(14), x=51-w/2+rand(5+i)-(5+i)/2;
+    box(x+3*sin(1.6*t+i),74+i,w,1,i%3?'#ffbc91':'#ffebae');
+  }
+  for(let x=0;x<240;x++){
+    const y=round(101+5*sin(.024*x)+sin(t+x*.07)*1.6+.9*sin(.19*x));
+    box(x,y,1,47,'#db8c81'); box(x,y,1,2,'#ffe2c2');
+    box(x,y+6,1,43,'#f7bd86');
+    box(x,round(120+3*sin(.044*x)),1,30,'#ffcf94');
+  }
+  for(let i=0;i<105;i++){
+    const x=rand(240),y=113+rand(31);
+    box(x,y,rand(3)+1,1,i%3?'#dd9380':'#fff1ac');
+  }
+  for(const x of [3,10,15,24,38,197,215,226,232,237]){
+    const y=116+rand(28),r=2+rand(5);
+    oval(x,y,r+1,2,'#ca7972'); oval(x,y-2,r,round(r*.56),'#99627a');
+    box(x-r+1,y-3,r,1,'#ed9985');
+  }
+  for(const side of [1,-1]){
+    for(let i=0;i<32;i++){
+      const x=rand(42),h=rand(22)*(1-x/46),dir=rand(9)-4;
+      for(let j=0;j<h;j++) box((side>0?0:238)+side*(x+j*dir*.1),143-j,2,1,i%2?cliff:'#755373');
+    }
+  }
+}
+function draw(now) {
+  if(!still.matches && now-last<50) {frame=requestAnimationFrame(draw);return}
+  last=now;
+  const t=still.matches?0:now/1000;
+  const age=still.matches?5:(now-start)/1000;
+  shore(t);
+  if(page===0){
+    oval(101,121,25,3,'#d78270'); pip(101,119,1,t);
+    oval(141,123,10,2,'#d78270'); stone(141,119);
+    spark(147,112,round(2+sin(t*3)),milk);
+    spark(134,115,1,milk);
+  }else if(page===1){
+    oval(119,131,40,5,'#d78270'); pip(119,128,2,t);
+  }else if(page===2){
+    const progress=Math.min(6,age*4);
+    for(let i=0;i<Math.floor(progress);i++){
+      const x=42+i*18, y=121+(i%2?5:-5);
+      sprite(['...xx.','..xx..','xxxxxx','..xx..','...xx.'],x,y-2,{x:'#cd776b'});
+    }
+    const x=42+progress*18;
+    oval(x,121,24,3,'#d78270'); pip(x,119,1,t,progress===6?0:sin(progress*Math.PI));
+    if(progress===6) heart(x-3,60+round(sin(t*3)));
+  }else{
+    pip(120,166,4,t);
+    heart(211,round(51-Math.min(age*16,18)+2*sin(t*3)));
+    spark(93,113,round(2+sin(t*3)));
+    spark(148,108,round(2+cos(t*3)));
+  }
+  if(!still.matches) frame=requestAnimationFrame(draw);
+}
+function show(n){
+  page=(n+pages.length)%pages.length;
+  const restart=page===pages.length-1;
+  $('prev').disabled=page===0;
+  $('next').textContent=restart?'↻':'→';
+  $('next').ariaLabel=restart?'Read again':'Next page';
+  $('picture').ariaLabel=pages[page][1]+' '+$('next').ariaLabel;
+  $('words').innerText=pages[page][0];
+  $('words').setAttribute('aria-label','Page '+(page+1)+' of 4. '+pages[page][0]);
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('here',i===page));
+  cancelAnimationFrame(frame);
+  last=-100; start=performance.now(); draw(start);
+}
+$('picture').onclick=$('next').onclick=()=>show(page+1);
+$('prev').onclick=()=>show(page-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') show(page+1);
+  if(e.key==='ArrowLeft'&&page>0) show(page-1);
+});
+still.addEventListener('change',()=>show(page));
+show(0);
+</script>
+</body>
+</html>
