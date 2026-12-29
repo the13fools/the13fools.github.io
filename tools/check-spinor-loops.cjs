@@ -8,11 +8,34 @@ for(const file of ['guide-fields.js','spinor-rings.js','spinor.js','count.js']){
  const p=path.join(__dirname,'../play/spheres',file);
  vm.runInContext(fs.readFileSync(p,'utf8'),ctx,{filename:file});
 }
-const {angles,accepted,arrows,phaseSteps,projection,harmonic,opening}=vm.runInContext('Spin',ctx);
+const {angles,accepted,arrows,phaseSteps,projection,harmonic,gapMode,targetPhases,opening}=vm.runInContext('Spin',ctx);
 const {twists}=vm.runInContext('Count',ctx);
 const near=(a,b,e=1e-7)=>assert(Math.abs(a-b)<e,a+' ≠ '+b);
 const {rings,seed}=ctx.SPINOR_RINGS;
 assert.deepEqual(Array.from({length:181},(_,i)=>i).filter(accepted),[60,180]);
+// On the trial interval, +/-d are the approaching roots of B (Lemma 22.3).
+// The -1/10 weight and the stronger 1/2 margin play different roles.
+for(let alpha=90;alpha<=180;alpha++){
+ const trial=gapMode(alpha),y=.5-alpha/180;
+ near(trial.d,1+2*y);
+ assert.equal(trial.passes,alpha<=135||alpha===180);
+ near(trial.amplitude(0),1);
+ for(const s of [1,3,6]){
+  const limit=Math.exp(.1*s),actual=trial.amplitude(s);
+  if(alpha===171)near(actual,limit);
+  else assert.equal(actual>limit,alpha<171);
+ }
+}
+// The allowed half-circle representatives have only one simultaneous fit.
+const fits=[];
+for(let A=0;A<=180;A++)for(let B=0;B<=180;B++){
+ const v=targetPhases(A,B);
+ assert.equal(v[0].aligned,A===90);
+ if(A===90)assert.equal(v[1].aligned,B===90);
+ if(v.every(p=>p.aligned))fits.push([A,B]);
+}
+assert.deepEqual(fits,[[90,90]]);
+assert.deepEqual(Array.from(targetPhases(90,90),p=>p.turn),[0,0,-360]);
 const expected={'00':[0,0,-120],'01':[0,-240,120],'10':[-120,120,0],'11':[-120,-120,240]};
 const fixed={'00':'PQ','01':'P','10':'R','11':''};
 const end={'00':[90,90],'01':[90,180],'10':[180,45],'11':[180,180]};
@@ -81,4 +104,4 @@ for(const [i,ring] of rings.entries()){
   }
  }
 }
-console.log('Sample projections, 4 twist pairs, 3-lap closure, tip limits, spectral bounds and 180° counts agree.');
+console.log('Spinor samples, 4 types, tip limits, growth cutoff, spectral gap, 32,761 seam comparisons and endpoint counts agree.');

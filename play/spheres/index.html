@@ -8,15 +8,15 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=6">
+<link rel="stylesheet" href="guide.css?v=7">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
 <script defer src="count.js?v=3"></script>
 <script defer src="collapse.js?v=2"></script>
 <script defer src="spinor-rings.js?v=1"></script>
-<script defer src="spinor.js?v=2"></script>
-<script defer src="guide.js?v=6"></script>
+<script defer src="spinor.js?v=3"></script>
+<script defer src="guide.js?v=7"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -71,6 +71,17 @@
 <button data-pair="11" type="button">11<span>180° · 180°</span></button>
 </div>
 <canvas id="spinBoard" role="img" aria-describedby="live"></canvas>
+<div id="gapStops" class="spinButtons" role="group" aria-label="Try a twist angle" hidden>
+<button type="button" data-gap="180">180°</button>
+<button type="button" data-gap="171">171°</button>
+<button type="button" data-gap="135">135°</button>
+<button type="button" data-gap="90">90°</button>
+</div>
+<div id="tuning" hidden>
+<div id="fitEquation"></div>
+<label>First <input id="tuneA" type="range" min="0" max="180" value="180"><output for="tuneA">180°</output></label>
+<label>Second <input id="tuneB" type="range" min="0" max="180" value="180"><output for="tuneB">180°</output></label>
+</div>
 <div id="tipControls" class="spinButtons" role="group" aria-label="Inspect a component at the tip" hidden>
 <button type="button" data-probe="0">P</button>
 <button type="button" data-probe="1">Q</button>
@@ -122,18 +133,28 @@
 </figure>
 <div class="text">
 <select id="proofNav" aria-label="Jump within the proof" hidden>
-<option value="proof">Proof 1/12 · One solution</option>
-<option value="collapse">Proof 2/12 · Why 120°?</option>
-<option value="cone">Proof 3/12 · The field on the cone</option>
-<option value="spinor">Proof 4/12 · Spinor on a loop</option>
-<option value="spin">Proof 5/12 · The minus sign</option>
-<option value="twists">Proof 6/12 · Four twist types</option>
-<option value="tip">Proof 7/12 · Meet at the tip</option>
-<option value="open">Proof 8/12 · Why only 00?</option>
-<option value="pairs">Proof 9/12 · Pairs</option>
-<option value="odd">Proof 10/12 · The odd count</option>
-<option value="twice">Proof 11/12 · The factor of two</option>
-<option value="match">Proof 12/12 · The contradiction</option>
+<optgroup label="The cone">
+<option value="proof">1 · One solution</option>
+<option value="collapse">2 · Why 120°?</option>
+<option value="cone">3 · The field on the cone</option>
+</optgroup>
+<optgroup label="Reading the spinor">
+<option value="spinor">4 · Spinor on a loop</option>
+<option value="spin">5 · The minus sign</option>
+<option value="twists">6 · Four twist types</option>
+<option value="tip">7 · Meet at the tip</option>
+</optgroup>
+<optgroup label="The two constraints">
+<option value="gap">8 · Why red stays put</option>
+<option value="target">9 · Why both point down</option>
+<option value="open">10 · Why only 00?</option>
+</optgroup>
+<optgroup label="Carrying the count back">
+<option value="pairs">11 · Pairs</option>
+<option value="odd">12 · The odd count</option>
+<option value="twice">13 · The factor of two</option>
+<option value="match">14 · The contradiction</option>
+</optgroup>
 </select>
 <div id="stepText" aria-live="polite">
 <article data-name="disk">
@@ -273,11 +294,25 @@
 <p>Release the length. All three agree at <b>zero</b>. Switch to P or Q. Those arrows already agree, so they can keep their length.</p>
 <p class="takeaway">Vanishing is allowed. To decide which twists admit a solution, we need the equations on the whole cone.</p>
 </article>
+<article data-name="gap" hidden>
+<h2>Try moving the red hand</h2>
+<p>The red hand starts at 180°. You can move it here. The question is whether the paper’s counting argument still works along the way.</p>
+<p>Watch one possible pattern in a field near the tip. At 180° it stays level. As you turn the hand, it grows faster. At <b>171°</b> it meets the dashed line. Beyond that, the pattern grows too fast for the boundary condition.</p>
+<p>Now a pattern that used to be allowed has dropped out. To keep the counting argument valid, the authors leave a margin around this change, shown by the striped gap.</p>
+<p class="takeaway">135° passes this test again. But to get there from 180° you’d have to cross the gap. That’s why red stays put.</p>
+</article>
+<article data-name="target" hidden>
+<h2>Why straight down?</h2>
+<p>Hold the <b>cone</b> at 180°. Here the energy identity leaves zero room for the spinor to deviate from parallel transport. In a suitable frame we get <a href="#proof">our first field</a>. Its three arrows must match across the seam.</p>
+<p>One lap covers half a disk. The <a href="#spin">spin lift</a> turns each arrow back 90°. Can you undo that turn with the two hands?</p>
+<p><b>First, match P.</b> Only the first hand acts on P. Set it to 90°. <b>Then match Q.</b> The first hand turns Q the opposite way, so Q now needs 180°. The second hand acts twice. Set it to 90° too.</p>
+<p class="takeaway">R makes a full turn and also matches. Both hands must point down to make all three arrows agree.</p>
+</article>
 <article data-name="open" hidden>
-<h2>Why does 00 stand out?</h2>
-<p>Now change the cone itself. Open the 120° sector into a half disk. The two hands below it show the <b>internal twists</b> as the cone opens.</p>
-<p>At 180° an energy identity forces the spinor to be parallel. Every solution must match <a href="#proof">our first field</a> in some frame. Its two hands point <b>straight down</b>. Changing frame preserves each hand’s horizontal coordinate, so both dots must reach the middle.</p>
-<p>Try <b>01</b>. The red hand is isolated at the far left. The paths allowed in the proof can’t cross that gap. Try <b>00</b>. Both hands arrive together.</p>
+<h2>Which pair reaches the target?</h2>
+<p>Now open the cone from 120° to 180°. The buttons let you try the same journey with four different pairs of twists.</p>
+<p>Try <b>01</b>. The second hand <a href="#gap">can’t cross the gap</a>. It stays at the far left, so the pair misses <a href="#target">the two downward targets</a>. The same problem rules out 10 and 11.</p>
+<p>Switch to <b>00</b>. The two hands arrive together. This is the pair that fits the reference field.</p>
 <p class="takeaway">At 180° the counts are 1, 0, 0, 0. What survives when we close the cone back to 120°?</p>
 </article>
 <article data-name="pairs" hidden>
@@ -364,10 +399,24 @@
 <p class="formula">z(ρ, φ) = ρ<sup>|m|</sup> exp(i m φ).</p>
 <p>This is a power of the disk coordinate or its conjugate, or the constant 1. Holding the length replaces the radial factor with 1, so the rotating examples have no continuous limit. The seam rule forces the zero but leaves the radial profile undetermined. See <a href="#spinor">the numerical field</a> for actual samples at five radii. See also Definition 23.1.</p>
 </div>
+<div data-for="gap" hidden>
+<p><b>Whose growth?</b> The equations include two fields that record the connection along the collapsed torus. The graph shows one possible pattern, or mode, in their linear equation near the tip. Here we test which modes the analysis permits. A solution need never contain this particular mode.</p>
+<p><b>Where does the curve come from?</b> Let α be the twist angle in degrees. In the paper’s coordinates <i>y</i> = ½ − α/180°. A trip around the cone reverses certain field directions. A wave in one of those directions must therefore make an odd number of half-turns. The internal rotation shifts its frequency by twice <i>y</i>. Lemma 22.3 gives the exponents of the two modes closest to zero along this trial.</p>
+<p class="formula">±<i>d</i> = ±(1 + 2<i>y</i>), &nbsp; <i>d</i> = (180° − α)/90°.</p>
+<p>Write <i>s</i> = −log <i>r</i>, where <i>r</i> is distance in the disk coordinate. Moving right means zooming in. For the growing mode the leading equation is <i>db/ds = d b</i>. Starting at 1, its size is exp(<i>ds</i>) = <i>r</i><sup>−d</sup>. Definition 22.1 permits growth up to order <i>r</i><sup>−1/10</sup>. The two rates agree when <i>d</i> = 0.1, at 171°.</p>
+<p><b>Why 135°?</b> The authors impose a stronger condition to keep the estimates uniform. For this angle range they allow <i>d</i> = 0 or <i>d</i> ≥ ½. The zero mode can stay exactly zero. Every moving mode must stay away from zero. This accounts for the gap, including the part before 171°. The bright interval shows just this one test. The other constraints on the spinor are in Definition 22.2.</p>
+</div>
+<div data-for="target" hidden>
+<p><b>Why can we insist on the reference field?</b> At the 180° endpoint, with no perturbation, the geometry is the same product of two hyperbolic planes all the way in. In the energy identity of Lemma 22.8, the curvature contribution and the contribution fixed by the field far away cancel exactly. Both are 3 times the same volume density, since the scalar curvature is −4 and (3/16)(−4)² = 3.</p>
+<div class="energyMatch"><span>Curvature</span><i></i><b>3W</b><span>Boundary</span><i></i><b>−3W</b><span>Excess</span><i></i><b>0</b></div>
+<p>Here <i>W</i> is the volume density. Proposition 22.10 bounds the integral of the defect by that zero excess. All its terms are nonnegative. One is <span class="nowrap">2|∇Φ|²</span>, so the spinor must be parallel. Its prescribed behavior far away now fixes the spinor up to a change of frame. The connection is fixed too, since no infinitesimal gauge rotation other than zero fixes this spinor. Proposition 23.10 proves the result and regularity.</p>
+<p><b>How do the dials test this?</b> At 180° we work on the double cover. The half-turn in §22.1 has spin and internal factors <i>I</i>₂ and (<i>j</i>, <i>j</i>). The guide uses the equivalent signs −<i>I</i>₂ and (−<i>j</i>, −<i>j</i>). The sign changes cancel on the spinor. Let A and B be the two positive clockwise angles of the trial twists. In the reference frame the three <a href="#twists">weights</a> give the following seam comparisons.</p>
+<div class="formula phaseList"><span>P</span><span>−90° + A</span><span>Q</span><span>−90° − A + 2B</span><span>R</span><span>−90° − A − 2B</span></div>
+<p>All three components are nonzero. Each turn must be a multiple of 360°. In the range 0° to 180°, P gives <span class="nowrap">A = 90°</span>, then Q gives <span class="nowrap">B = 90°</span>. R gives −360°. The sliders test this algebra freely, including settings the paths cannot reach.</p>
+<p><b>Could a new frame help?</b> It can rotate a quaternion’s axis but preserves its real part. For each dial this is the horizontal coordinate cos α = sin(π<i>y</i>). The reference has no base connection, so <i>y</i> = 0 in both slots. Lemma 23.8 guarantees that both horizontal coordinates stay zero in any frame. On the lower half of a circle that leaves only the downward direction.</p>
+</div>
 <div data-for="open" hidden>
-<p><b>Why straight down?</b> At the 180° end with no perturbation, a sum of nonnegative terms vanishes. One term is twice the squared length of the covariant derivative of the spinor. So the spinor is parallel. The condition far away fixes it up to a change of frame, and the equations then fix the connection. Proposition 23.10 proves that the resulting field is a regular solution.</p>
-<p>The two twists of this field have <i>y</i>₁ = <i>y</i>₂ = 0. Each hand points at angle −α, where α = 180° (½ − <i>y</i>ᵢ). Its horizontal coordinate is cos α = sin(π<i>y</i>ᵢ). Changing the frame preserves this number by Lemma 23.8. Both coordinates must therefore be zero, which puts both hands at 90° clockwise.</p>
-<p><b>Why is a half-turn stuck?</b> Along the paths used for counting, 2<i>y</i>ᵢ must be an odd integer or stay at least ½ away from every odd integer. So a hand at −1 (a 180° twist) has a gap to cross before it can move. Moving through that gap would lose the spectral bounds used to control solutions near the tip. See Definition 22.2 and Lemma 22.3.</p>
+<p><a href="#gap">The gap experiment</a> tests which angles the proof can pass through. <a href="#target">The seam experiment</a> tests the two targets for the reference solution at the unperturbed 180° end. The green line marks zero horizontal coordinate on each dial. A change of frame preserves that coordinate.</p>
 <p>The motion follows Lemma 23.6. As the cone angle goes from 120° to 180°, let τ run from 0 to 1 and put <i>a</i> = (1 − τ)/6. The pairs (<i>y</i>₁, <i>y</i>₂) are (a, a), (a, −½), (−½, (2 + τ)/12) and (−½, −½). In particular the second hand of 10 ends at 45°. The paths also satisfy the spinor bounds in (22.3).</p>
 </div>
 <div data-for="pairs" hidden>

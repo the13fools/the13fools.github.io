@@ -126,8 +126,7 @@ figcaption{font-size:14px;color:#c4dddf;padding:0 21px 16px;min-height:3.85em}
 #math{font-size:16px;border-top:1px solid var(--line);margin:-15px 0 24px;padding:16px 0 0}
 #math summary{cursor:pointer;color:var(--teal);font-weight:620}
 #math p{max-width:80ch}
-#math a{font-size:14px}
-#math .formula{font:21px/1.55 Georgia,serif;color:var(--ink);padding:5px 0 5px 16px;border-left:3px solid var(--gold)}
+#math .formula{font:clamp(17px,3.95vw,21px)/1.55 Georgia,serif;color:var(--ink);padding:5px 0 5px 14px;border-left:3px solid var(--gold);text-wrap:balance}
 @media(max-width:750px){
  #art.counting{min-height:clamp(280px,80vw,392px)}
  #proofNav{font-size:13px;margin-bottom:4px}
@@ -210,4 +209,41 @@ figcaption{font-size:14px;color:#c4dddf;padding:0 21px 16px;min-height:3.85em}
  #spinView button{font-size:12px;padding:5px 2px}
  #typeGrid span{font-size:11px}
  #spinView .spinButtons,#rings,#trial>div{gap:4px;font-size:12px}
+}
+
+/* Keep the two trials separate from the four actual paths. */
+#tuning{display:grid;gap:7px;margin:0 5%}
+#fitEquation{text-align:center;color:#c6f2e2;font:600 clamp(13px,1.2vw,16px)/1.35 var(--mono)}
+.nowrap{white-space:nowrap}
+#tuning label{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4ch;align-items:center;gap:12px;font-size:14px;font-weight:550}
+#tuning input{margin:0;width:100%;min-width:0;height:30px;accent-color:var(--gold)}
+#tuning output{color:var(--gold);font:600 14px var(--mono);text-align:right}
+.playbar #scrub[hidden]+#counter{margin-left:auto}
+#spinView #gapStops button{font-family:var(--mono)}
+.phaseList,.energyMatch{display:grid;align-items:center;column-gap:16px}
+.phaseList{grid-template-columns:auto 1fr}
+.energyMatch{font-size:15px;max-width:30em;grid-template-columns:auto 1fr auto;row-gap:6px}
+.energyMatch b{font-family:var(--mono);text-align:right}
+.energyMatch i{background:#238479;border-radius:2px;height:9px}
+.energyMatch i:nth-of-type(2){background:var(--rust)}
+.energyMatch i:nth-of-type(3){background:var(--line);height:1px}
+.text h2,.opening h1{text-wrap:balance}
+.text p,#math p{text-wrap:pretty}
+.text,#guide figure{min-width:0}
+.playbar label,#counter{white-space:nowrap}
+#scrub{margin:0}
+#proofNav{padding-right:24px}
+#spinView[data-scene=target]{gap:4px}
+#art:has(#spinView[data-scene=target]:not([hidden])){min-height:clamp(420px,42vw,526px)}
+@media(min-width:751px){
+ .spread:has(#spinView:not([hidden])){align-items:center}
+ .spread:has(#spinView:not([hidden])) figure{width:100%}
+}
+@media(max-width:390px){
+ #art:has(#spinView[data-scene=target]:not([hidden])){min-height:389px}
+ #tuning label,#tuning output{font-size:13px}
+ #tuning{gap:3px}
+ .playbar{gap:6px;padding-inline:10px}
+ #play{width:35px;flex-shrink:0}
+ #math .formula{padding-left:9px}
 }

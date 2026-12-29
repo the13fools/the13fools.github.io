@@ -5,11 +5,13 @@ const {PI,sin,cos,hypot,atan2,abs}=Math,D=PI/180,T=2*PI;
 const {rings,weights,seed}=SPINOR_RINGS;
 const $=id=>document.getElementById(id);
 const hasLaps=name=>['spinor','spin','twists'].includes(name);
-const has=name=>hasLaps(name)||name==='tip'||name==='open';
+const has=name=>hasLaps(name)||['tip','gap','target','open'].includes(name);
 const ink='#092531',white='#fff9e8',mist='#c0dcdc',gold='#ffcc6c',jade='#75efd0',coral='#ff9680',rule='#9ccbd34c';
 const colors=[jade,gold,coral];
 let canvas,c,w,h,size,pair='00',trial=60,ring=4,matched=false,laps=1;
 let probe=2,hold=false,progress=0;
+let manual=null;
+function resetTuning(){const was=manual!==null;manual=null;return was}
 let animation=0,blend=0;
 function unmatch(){cancelAnimationFrame(animation);blend=0;matched=false}
 function seamMotion(refresh){
@@ -182,8 +184,9 @@ function trialScene(){
   dial(x,y,r,angles[i],colors[i]);
   text(digits(angles[i]),x,h*.624,19,colors[i],true);
   if(i>0){
-   text('−1',x-r-3*size,y,12,mist,true,'right');
-   text('+1',x+r+3*size,y,12,mist,true,'left');
+   const inset=w<425;
+   text('−1',x-r-(inset?3:4)*size,y-(inset?23*size:0),12,mist,true,inset?'center':'right');
+   text('+1',x+r+(inset?3:4)*size,y-(inset?23*size:0),12,mist,true,inset?'center':'left');
   }
  }
  path([[.055*w,.71*h],[.945*w,.71*h]],rule);
@@ -276,6 +279,123 @@ function tipScene(t){
  return {caption,counter:rho===0?'Tip':Math.floor(t*100)+'%',
   description:'Type '+pair+'. '+letter+'. Radius '+rho.toFixed(3)+'. Length '+(magnitude>0&&magnitude<.0005?'below 0.001':magnitude.toFixed(3))+'. '+state+'. '+(moving?'Must vanish at the tip.':'Can stay nonzero.')};
 }
+// §§22.1–22.2. Trace one root mode on the cylinder s = -log r.
+// Only one part of Definition 22.2 is being tested, for 90 <= alpha <= 180.
+function gapMode(alpha){
+ const d=(180-alpha)/90;
+ return {d,passes:d===0||d>=.5,amplitude:s=>Math.exp(d*s)};
+}
+function gapScene(t){
+ const alpha=180-Math.round(t*90),mode=gapMode(alpha),{d,passes}=mode;
+ const color=d===0?coral:passes?jade:gold;
+ const x=.232*w,y=.243*h,r=Math.min(.16*w,.198*h);
+ const pt=(a,f=1)=>polar(x,y,r*f,-a);
+ text('Trial hand',x,.076*h,17,white);
+ text(digits(alpha),x,.17*h,21,color,true);
+ path(arc(a=>pt(a),0,180),rule,1.5,ink);
+ path([pt(0),pt(180)],rule,1.4);
+ path(arc(a=>pt(a),45,135),jade,3.5*size);
+ path(arc(a=>pt(a),135,180),'#ff968061',3*size);
+ for(const a of [90,135,171])path([pt(a,.9),pt(a,1.08)],white,1.2);
+ dot(pt(180),5*size,coral,ink);
+ hand(x,y,.94*r,-alpha,color);dot([x,y],3*size,white);
+ path([[.447*w,.047*h],[.447*w,.515*h]],rule);
+ // Growth factors on a linear vertical scale with a fixed log-radius axis.
+ const left=.505*w,right=.93*w,top=.172*h,base=.425*h;
+ const xy=(s,v)=>[mix(left,right,s/6),mix(base,top,(v-1)/1.2)];
+ text('Growth near the tip',.72*w,.076*h,16,white);
+ path([[left,top],[left,base],[right,base]],rule,1.5);
+ const bound=s=>xy(s,Math.exp(.1*s));
+ path([[left,base],...arc(bound,0,6),[right,base]],null,0,'#75efd018');
+ c.save();c.setLineDash([4*size,4*size]);
+ path(arc(bound,0,6),white,2*size);
+ c.restore();
+ const end=d===0?6:Math.min(6,Math.log(2.2)/d);
+ path(arc(s=>xy(s,mode.amplitude(s)),0,end),color,d===.1?4*size:2.8*size);
+ if(d===.1){
+  c.save();c.setLineDash([4*size,4*size]);path(arc(bound,0,6),ink,1.7*size);c.restore();
+ }
+ if(end===6)dot(xy(end,mode.amplitude(end)),4*size,color,ink);
+ else{
+  const [X,Y]=xy(end,2.2);
+  path([[X-4*size,Y+5*size],[X,Y-2*size],[X+4*size,Y+5*size]],color,2.5*size);
+ }
+ text('1×',left-5*size,base,13,mist,true,'right');
+ text('2×',left-5*size,xy(0,2)[1],13,mist,true,'right');
+ text('Closer to tip →',(left+right)/2,.502*h,14,mist);
+ path([[.055*w,.56*h],[.945*w,.56*h]],rule);
+ const bar=.779*h,X=a=>w*(.09+.82*(180-a)/90),b=9*size;
+ text('Gap',X(157.5),.674*h,16,coral);
+ text('Passes this test',X(112.5),.674*h,16,jade);
+ c.save();
+ c.beginPath();c.rect(X(180),bar-b,X(135)-X(180),2*b);c.clip();
+ c.fillStyle='#ff96802a';c.fillRect(0,bar-b,w,2*b);
+ for(let i=X(180);i<=X(135)+2*b;i+=7*size)path([[i,bar-b],[i-1.4*b,bar+b]],'#ff96809e',1.6*size);
+ c.restore();
+ c.fillStyle='#75efd069';c.fillRect(X(135),bar-b,X(90)-X(135),2*b);
+ path([[X(171),bar-b-4],[X(171),bar+b+4]],white,1.5);
+ dot([X(180),bar],b,coral,ink);
+ for(const a of [180,171,135,90]){
+  const shift=Math.max(0,34-(X(171)-X(180)))/2;
+  text(digits(a),X(a)+(a===180?-shift:a===171?shift:0),.909*h,w<390?12:14,a===alpha?white:mist,true);
+ }
+ dot([X(alpha),bar],b+1,ink,white,2*size);
+ dot([X(alpha),bar],b*.56,color);
+ let caption;
+ if(d===0)caption='The red dot sits alone. The red curve stays at 1×. Turn the hand toward 171° and watch it approach the dashed growth limit.';
+ else if(d<.1)caption='The pattern still fits below the limit. This angle is already inside the safety margin that the proof leaves around the change.';
+ else if(d===.1)caption='At 171° the two curves coincide. One more degree and this growing pattern falls outside the permitted space of fields.';
+ else if(!passes)caption='The pattern now grows faster than the limit. The striped region keeps the count away from the change at 171°.';
+ else caption='This angle passes the test with the fast-growing pattern excluded. Getting here from 180° still required crossing the gap.';
+ const status=passes?'Passes this growth test.':'In the gap.';
+ return {caption,counter:digits(alpha),description:digits(alpha)+' trial twist. '+status+' Growth exponent '+d.toFixed(3)+'. Limit 0.1. '+caption};
+}
+// At the 180 degree endpoint use the double cover. These are seam phases
+// in the fixed seed frame, not samples of a new solution for the trial twists.
+function targetPhases(A,B){
+ return weights.map(([a,b])=>{
+  const turn=-90+a*A+b*B;
+  return {turn,aligned:turn%360===0};
+ });
+}
+function targetScene(t){
+ const [A,B]=manual||[180-Math.round(90*Math.min(1,2*t)),180-Math.round(90*Math.max(0,2*t-1))];
+ for(const [el,v] of [[$('tuneA'),A],[$('tuneB'),B]]){
+  el.value=v;
+  el.setAttribute('aria-valuetext',v+' degrees');
+  el.nextElementSibling.value=digits(v);
+ }
+ const phases=targetPhases(A,B);
+ const matches=phases.filter(v=>v.aligned).length;
+ const equation=matches===3?'R = −90° − 90° − 2 × 90° = −360°':
+  A===90?'Q = −90° − 90° + 2 × '+digits(B)+' = '+digits(phases[1].turn):
+  'P = −90° + '+digits(A)+' = '+digits(phases[0].turn);
+ if($('fitEquation').textContent!==equation)$('fitEquation').textContent=equation;
+ const r=Math.min(.107*w,.12*h),top=.231*h,bottom=.736*h;
+ const titles=['Spin lift','First hand','Second hand'];
+ for(const [i,a] of [90,A,B].entries()){
+  const x=w*(i+.5)/3,shade=i===0?mist:gold;
+  text(titles[i],x,.044*h,15,white);
+  dial(x,top,r,-a,shade);
+  text((i?'':'−')+digits(a),x,.417*h,16,shade,true);
+  const {aligned,turn}=phases[i],col=aligned?jade:coral;
+  text('PQR'[i],x,.55*h,16,colors[i],true);
+  dot([x,bottom],r,ink,aligned?jade:rule,aligned?2.3*size:1.4);
+  path([[x-r,bottom],[x+r,bottom]],rule);
+  path([[x,bottom-r],[x,bottom+r]],rule);
+  const dest=[x+.81*r,bottom];
+  dot(dest,5.8*size,ink,white,1.7*size);
+  hand(x,bottom,.81*r,turn,col);
+  dot([x,bottom],2.8*size,col);
+  text(aligned?'Match':digits(turn%360),x,.929*h,16,col,true);
+ }
+ path([[.045*w,.482*h],[.955*w,.482*h]],rule);
+ const caption=matches===3?'P and Q have zero net turn. R makes one full clockwise turn. All three reach their white circles.':
+ A!==90?'P needs to point right, into the white circle. The spin lift contributes −90°. Only the first hand can undo that turn for P.':
+ 'P matches. Q has −90° from spin and −90° from the first hand. The second hand contributes twice its angle. Can it supply +180°?';
+ const description='First hand '+digits(A)+'. Second hand '+digits(B)+'. '+phases.map(({turn,aligned},i)=>'PQR'[i]+' '+digits(turn)+(aligned?' matches':' misses')).join('. ')+'.';
+ return {counter:matches+' / 3 match',caption,description};
+}
 // Count.twists travels in the opposite direction, from known counts to parity.
 function opening(type,t){
  const values=Count.twists(1-t)[parseInt(type,2)];
@@ -334,15 +454,18 @@ function openingScene(t){
 }
 function select(name){
  unmatch();
+ resetTuning();
  $('spinView').dataset.scene=name;
  $('tipControls').hidden=name!=='tip';
+ $('gapStops').hidden=name!=='gap';
+ $('tuning').hidden=name!=='target';
  if(name==='tip'){
   hold=false;
   probe=phaseSteps(pair)[2]===0?0:2;
  }
  $('rings').hidden=name!=='spinor';
  $('trial').hidden=name!=='spin';
- $('typeGrid').hidden=name==='spin'||name==='spinor';
+ $('typeGrid').hidden=!['tip','open','twists'].includes(name);
  $('lapStops').hidden=name!=='spinor'&&name!=='twists';
 }
 const buttons=query=>document.querySelectorAll('#spinView '+query);
@@ -357,6 +480,11 @@ function init(refresh,seek){
   pair=b.dataset.pair;unmatch();seek(progress);
  };
  for(const b of buttons('[data-probe]'))b.onclick=()=>{probe=+b.dataset.probe;refresh()};
+ for(const b of buttons('[data-gap]'))b.onclick=()=>seek((180-Number(b.dataset.gap))/90);
+ for(const el of [$('tuneA'),$('tuneB')])el.oninput=()=>{
+  manual=[+$('tuneA').value,+$('tuneB').value];
+  seek(0);
+ };
  $('holdLength').onclick=()=>{hold=!hold;refresh()};
  for(const b of buttons('[data-lap]'))b.onclick=()=>{
   unmatch();seek(+b.dataset.lap/3);
@@ -384,7 +512,8 @@ function draw(name,t){
    for(const b of buttons('[data-probe]'))b.setAttribute('aria-pressed',+b.dataset.probe===probe);
    $('holdLength').setAttribute('aria-pressed',hold);
   }
-  const result=name==='tip'?tipScene(t):openingScene(t);
+  if(name==='gap')for(const b of buttons('[data-gap]'))b.setAttribute('aria-pressed',+b.dataset.gap===180-Math.round(90*t));
+  const result={tip:tipScene,gap:gapScene,target:targetScene,open:openingScene}[name](t);
   canvas.setAttribute('aria-label',result.description);
   return result;
  }
@@ -427,5 +556,5 @@ function draw(name,t){
  canvas.setAttribute('aria-label',lapText+(lapText===1?' lap. ':' laps. ')+description);
  return {counter,caption,description:canvas.getAttribute('aria-label')};
 }
-return {init,has,hasLaps,select,draw,unmatch,accepted,angles,phaseSteps,projection,arrows,harmonic,opening,selected:()=>pair};
+return {init,has,hasLaps,select,draw,unmatch,resetTuning,accepted,angles,phaseSteps,projection,arrows,harmonic,gapMode,targetPhases,opening,selected:()=>pair};
 })();
