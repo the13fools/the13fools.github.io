@@ -8,12 +8,14 @@ for(const file of ['guide-fields.js','spinor-rings.js','spinor.js','count.js']){
  const p=path.join(__dirname,'../play/spheres',file);
  vm.runInContext(fs.readFileSync(p,'utf8'),ctx,{filename:file});
 }
-const {angles,accepted,arrows,phaseSteps,projection}=vm.runInContext('Spin',ctx);
+const {angles,accepted,arrows,phaseSteps,projection,harmonic,opening}=vm.runInContext('Spin',ctx);
 const {twists}=vm.runInContext('Count',ctx);
 const near=(a,b,e=1e-7)=>assert(Math.abs(a-b)<e,a+' ≠ '+b);
 const {rings,seed}=ctx.SPINOR_RINGS;
 assert.deepEqual(Array.from({length:181},(_,i)=>i).filter(accepted),[60,180]);
 const expected={'00':[0,0,-120],'01':[0,-240,120],'10':[-120,120,0],'11':[-120,-120,240]};
+const fixed={'00':'PQ','01':'P','10':'R','11':''};
+const end={'00':[90,90],'01':[90,180],'10':[180,45],'11':[180,180]};
 for(const [i,type] of ['00','01','10','11'].entries()){
  const [a,b]=angles(type);
  near(a,180*(.5-twists(1)[i][0]));near(b,180*(.5-twists(1)[i][1]));
@@ -25,6 +27,37 @@ for(const [i,type] of ['00','01','10','11'].entries()){
  }
  // At 3 laps the field closes in a single disk frame.
  for(const v of arrows(type,3))near(v.phase%360,0);
+ for(const [j,step] of phaseSteps(type).entries()){
+  const m=step/120;
+  assert(Number.isInteger(m));
+  const stays=fixed[type].includes('PQR'[j]);
+  near(harmonic(m,0,0).length,Number(stays));
+  for(const phi of [0,21,120,201,240]){
+   const v=harmonic(m,1,phi);
+   near(v.phase,arrows(type,phi/120)[j].raw);
+   const [p,q]=ctx.SPINOR_RINGS.weights[j];
+   near((harmonic(m,.6,phi+120).phase-60+p*a+q*b-v.phase)%360,0);
+  }
+  // Holding the length gives the same limit along all three rays only
+  // for a stationary component. Otherwise the rays remain sqrt(3) apart.
+  const u=harmonic(m,0,0,true),v=harmonic(m,0,120,true);
+  near(Math.hypot(u.length-v.length*Math.cos(v.phase*Math.PI/180),v.length*Math.sin(v.phase*Math.PI/180)),stays?0:Math.sqrt(3));
+ }
+ assert.deepEqual([...opening(type,1).turns],end[type]);
+ for(let k=0;k<=100;k++){
+  const t=k/100,{angle,turns,count}=opening(type,t);
+  near(angle,120+60*t);
+  assert.equal(count,k===100?Number(type==='00'):null);
+  for(const [j,start] of [a,b].entries()){
+   near(turns[j],start+(end[type][j]-start)*t);
+   assert(start===180?turns[j]===180:turns[j]>=45&&turns[j]<=135);
+  }
+  // With both fluxes zero the first two terms of (22.3) coincide: both
+  // involve y1. The other two involve y1 and twice y2 (Lemma 23.6).
+  const [x,y]=turns.map(alpha=>.5-alpha/180);
+  for(const v of [.5-x,.5+x-2*y,.5+x+2*y])
+   assert(Math.abs(v-2*Math.round(v/2))+1e-9>=angle/360);
+ }
 }
 let previous=0;
 for(const [i,ring] of rings.entries()){
@@ -48,4 +81,4 @@ for(const [i,ring] of rings.entries()){
   }
  }
 }
-console.log('Sample projections, 4 twist pairs, 3-lap closure, seam continuity and the 120° parity endpoints agree.');
+console.log('Sample projections, 4 twist pairs, 3-lap closure, tip limits, spectral bounds and 180° counts agree.');

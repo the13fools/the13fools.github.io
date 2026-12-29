@@ -20,7 +20,9 @@ const steps=[
   ['Cone angle','Go around the tip','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
   ['Laps','Find the minus sign','See the cone equations · §23.1',paper,1/3,13500,'What do the arrows measure? · §§22–23'],
   ['Laps','Choose both twists','See Definition 23.1',paper,1,11500,'Why half the angle? · §23.1'],
-  ['Laps','How do we count fields?','Plot all four paths','between/whole.html#proof',1/3,13500,'Why these four pairs? · Definition 23.1 and Lemma 23.6'],
+  ['Laps','Meet at the tip','Plot all four paths','between/whole.html#proof',1/3,13500,'Why these four pairs? · Definition 23.1 and Lemma 23.6'],
+  ['To the tip','Open the cone','See the numerical field','#spinor',0,5100,'Why must an arrow vanish? · Definition 23.1'],
+  ['Cone angle','Can the count change?','See the four paths · Figure 20',paper,0,5200,'Why these targets? Why is red stuck? · §§22–23'],
   ['Move the curve','Find the odd count','Read Theorem 22.4',paper,0,7600,'Try the algebra · Theorem 22.4'],
   ['Follow the paths','Pair the two halves','Trace the four paths on a map','between/whole.html#proof',0,6400,'Why these four types? · §§23–24'],
   ['Match signs','Carry the test to S⁴','Read Proposition 25.4',paper,0,5700,'From the cone to the signed count · §§24–26'],
@@ -231,7 +233,7 @@ function animate(now){
  t=Math.min(playUntil,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
  // Give the double root a visible instant, even when a frame skips 50%.
  if(names[step]==='pairs'&&before<.5&&t>=.5){t=.5;holdUntil=now+1150}
- if(Spin.has(names[step])){
+ if(Spin.hasLaps(names[step])){
   for(const lap of [1/3,2/3])if(before<lap&&t>=lap){t=lap;holdUntil=now+1050}
  }
  if(t>=playUntil)stop();
@@ -265,7 +267,7 @@ function select(index,scroll=false){
  $('tube').hidden=names[step]!=='collapse';
  const spinning=Spin.has(names[step]);
  $('spinView').hidden=!spinning;
- $('scrub').max=spinning?3000:1000;
+ $('scrub').max=Spin.hasLaps(names[step])?3000:1000;
  if(spinning)Spin.select(names[step]);
  $('countBoard').hidden=!diagram||!$('tube').hidden||spinning;
  if(!$('tube').hidden)Collapse.reset();
@@ -284,7 +286,7 @@ function select(index,scroll=false){
  panes[1].querySelector('.tag').innerHTML=step===3 ? 'Standard S⁴':'New sphere X<sub>L</sub>';
  const [label,next,title,url]=steps[step];
  $('scrubLabel').textContent=label;$('next').textContent=next+' →';$('prev').hidden=!step;
- $('deeper').textContent=title+' ↗';$('deeper').href=url===paper?url:'four-sphere/'+url;
+ $('deeper').textContent=title+' ↗';$('deeper').href=url===paper||url.startsWith('#')?url:'four-sphere/'+url;
  render();
  if(scroll)$('guide').scrollIntoView({block:'start'});
 }

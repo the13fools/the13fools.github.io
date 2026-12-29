@@ -230,7 +230,7 @@ function odd(t){
  }
  line(.06*w,.848*h,.94*w,.848*h);
  text('odd + even + even + even = odd',.5*w,.926*h,21,gold,'Georgia');
- return {counter:angle+'°',caption:'Each dial shows a twist around the tip. At 180°, a red half-turn rules out a solution. Only row 00 has two gold dials.',description:angle+' degrees. At the start the four counts are 1, 0, 0, 0. The first type stays odd and the other three stay even.'};
+ return {counter:angle+'°',caption:'The dots trace the paths back from 180°. The left column counts solutions. The right column records only whether the count is odd or even.',description:angle+' degrees. At the start the four counts are 1, 0, 0, 0. The first type stays odd and the other three stay even.'};
 }
 function signs(sum){
  return sum===1?[1,-1,1]:Array(3).fill(Math.sign(sum));

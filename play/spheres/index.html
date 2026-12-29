@@ -8,15 +8,15 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=5">
+<link rel="stylesheet" href="guide.css?v=6">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
-<script defer src="count.js?v=2"></script>
+<script defer src="count.js?v=3"></script>
 <script defer src="collapse.js?v=2"></script>
 <script defer src="spinor-rings.js?v=1"></script>
-<script defer src="spinor.js?v=1"></script>
-<script defer src="guide.js?v=5"></script>
+<script defer src="spinor.js?v=2"></script>
+<script defer src="guide.js?v=6"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -71,6 +71,12 @@
 <button data-pair="11" type="button">11<span>180° · 180°</span></button>
 </div>
 <canvas id="spinBoard" role="img" aria-describedby="live"></canvas>
+<div id="tipControls" class="spinButtons" role="group" aria-label="Inspect a component at the tip" hidden>
+<button type="button" data-probe="0">P</button>
+<button type="button" data-probe="1">Q</button>
+<button type="button" data-probe="2">R</button>
+<button type="button" id="holdLength" aria-pressed="false">Hold length</button>
+</div>
 <div id="rings">
 <label for="ringRadius">Near tip</label>
 <input id="ringRadius" type="range" min="0" max="4" value="4" aria-label="Distance from the cone tip">
@@ -116,16 +122,18 @@
 </figure>
 <div class="text">
 <select id="proofNav" aria-label="Jump within the proof" hidden>
-<option value="proof">Proof 1/10 · One solution</option>
-<option value="collapse">Proof 2/10 · Why 120°?</option>
-<option value="cone">Proof 3/10 · The field on the cone</option>
-<option value="spinor">Proof 4/10 · Spinor on a loop</option>
-<option value="spin">Proof 5/10 · The minus sign</option>
-<option value="twists">Proof 6/10 · Four twist types</option>
-<option value="pairs">Proof 7/10 · Pairs</option>
-<option value="odd">Proof 8/10 · The odd count</option>
-<option value="twice">Proof 9/10 · The factor of two</option>
-<option value="match">Proof 10/10 · The contradiction</option>
+<option value="proof">Proof 1/12 · One solution</option>
+<option value="collapse">Proof 2/12 · Why 120°?</option>
+<option value="cone">Proof 3/12 · The field on the cone</option>
+<option value="spinor">Proof 4/12 · Spinor on a loop</option>
+<option value="spin">Proof 5/12 · The minus sign</option>
+<option value="twists">Proof 6/12 · Four twist types</option>
+<option value="tip">Proof 7/12 · Meet at the tip</option>
+<option value="open">Proof 8/12 · Why only 00?</option>
+<option value="pairs">Proof 9/12 · Pairs</option>
+<option value="odd">Proof 10/12 · The odd count</option>
+<option value="twice">Proof 11/12 · The factor of two</option>
+<option value="match">Proof 12/12 · The contradiction</option>
 </select>
 <div id="stepText" aria-live="polite">
 <article data-name="disk">
@@ -256,19 +264,33 @@
 <p>The equations have <b>two internal frames</b>. In the class we’re counting, reflection pairs off most boundary types. For a type to be its own mirror image in this class, each of the two twists must pass the three-lap test.</p>
 <p>Each dial can pass with <b>60° (digit 0)</b> or <b>180° (digit 1)</b>. Choose the first and second independently. Two choices each give 2 × 2 = 4 ordered pairs.</p>
 <p>Switch between <b>01</b> and <b>10</b> at one lap. Which arrow stays put? The two frames play different roles.</p>
-<p class="takeaway">These are four ways to match the boundary. We still have to count the fields that fit each one.</p>
+<p class="takeaway">Now follow these arrows all the way to the center. Can a turning arrow keep its length?</p>
+</article>
+<article data-name="tip" hidden>
+<h2>Which arrows can survive at the tip?</h2>
+<p>A, B and C are three copies of one point on the cone. We’re looking at them in a single frame on the disk. Press play. As the dots meet at the center, their arrows must agree.</p>
+<p>Try <b>00</b> and <b>R</b>. The three arrows point different ways. Turn on <b>Hold length</b> at the tip. Which direction could you assign to the center?</p>
+<p>Release the length. All three agree at <b>zero</b>. Switch to P or Q. Those arrows already agree, so they can keep their length.</p>
+<p class="takeaway">Vanishing is allowed. To decide which twists admit a solution, we need the equations on the whole cone.</p>
+</article>
+<article data-name="open" hidden>
+<h2>Why does 00 stand out?</h2>
+<p>Now change the cone itself. Open the 120° sector into a half disk. The two hands below it show the <b>internal twists</b> as the cone opens.</p>
+<p>At 180° an energy identity forces the spinor to be parallel. Every solution must match <a href="#proof">our first field</a> in some frame. Its two hands point <b>straight down</b>. Changing frame preserves each hand’s horizontal coordinate, so both dots must reach the middle.</p>
+<p>Try <b>01</b>. The red hand is isolated at the far left. The paths allowed in the proof can’t cross that gap. Try <b>00</b>. Both hands arrive together.</p>
+<p class="takeaway">At 180° the counts are 1, 0, 0, 0. What survives when we close the cone back to 120°?</p>
 </article>
 <article data-name="pairs" hidden>
 <h2>How can one become three?</h2>
-<p>How can we count fields for a given twist? Start with a simpler equation. Each place the curve crosses the horizontal line is one solution. Play until the dip just touches the line. Push a little farther and <b>two new solutions</b> appear together.</p>
+<p>We have a count at 180°. As we change the angle the number can change. Try a simpler equation. Each place the curve crosses the horizontal line is one solution. Play until the dip just touches the line. Push a little farther and <b>two new solutions</b> appear together.</p>
 <p>One became three. Both are odd. Run it backwards and the pair disappears.</p>
 <p>Now picture each dot standing for an entire field. For the paths used in the paper, a theorem guarantees that the two ends agree on <em>odd or even</em>. That’s called parity.</p>
 </article>
 <article data-name="odd" hidden>
 <h2>Where does the odd one come from?</h2>
 <p>Group fields by how they twist on a trip around the cone tip. Reflection pairs most types. The two counts in each pair have the same parity, so their sum is even.</p>
-<p>Here are the <a href="#twists">four types</a> that are their own mirror images. Read the two dials from left to right. At 180°, any red half-turn is forbidden by the equations. The only remaining case has <b>just the solution we drew</b>, up to changes of frame.</p>
-<p>Follow the four paths to 120°. One odd contribution plus any number of even ones is still odd.</p>
+<p>That leaves <a href="#twists">four types</a> that are their own mirror images. The left column gives the counts we found <a href="#open">at 180°</a>. Your last choice is highlighted.</p>
+<p>Play back to 120°. Type 00 could now have one solution, three, or another odd number. A zero could become two. <b>One odd contribution plus any number of even ones is still odd.</b></p>
 </article>
 <article data-name="twice" hidden>
 <h2>Why double it?</h2>
@@ -334,6 +356,19 @@
 <p>With the complex structure I₂, the three projections P, Q and R have weights (1, 0), (−1, 2) and (−1, −2) in the two SU(2) directions. For weight (<i>a</i>, <i>b</i>) the phase change on one lap in the disk frame is</p>
 <p class="formula">−30° + 180° (<i>a y</i>₁ + <i>b y</i>₂).</p>
 <p>This comes from the frame change exp(−I₂φ/4) and gauge change exp(−θ<i>y</i>) in §23.1, with θ = 3φ/2. These describe the field along the arc. The 60° spin factor in the previous scene compares the frames across the seam. After a lap the two descriptions agree via the seam rule. The readouts keep full turns, so +240° and −120° can describe the same final direction.</p>
+</div>
+<div data-for="tip" hidden>
+<p><b>Why can’t a change of frame fix this?</b> Away from the center, the seam rule compares two different points of the disk. At the center, rotation takes 0 to 0. The same rule now compares a vector to itself in the very same frame. If the rule rotates that vector by 120° in either direction, the only possible value is zero.</p>
+<p>For 00 this forces R to vanish. For 01 it forces Q and R to vanish. For 10 it forces P and Q to vanish. For 11 it forces all three to vanish. These are constraints on the three projections we display.</p>
+<p><b>What is drawn?</b> A smooth example satisfying the seam rule, with each arrow scaled to unit length on the starting circle. Let <i>m</i> be the phase step from <a href="#twists">the previous scene</a> divided by 120°. At relative radius ρ and angle φ measured from A, we draw</p>
+<p class="formula">z(ρ, φ) = ρ<sup>|m|</sup> exp(i m φ).</p>
+<p>This is a power of the disk coordinate or its conjugate, or the constant 1. Holding the length replaces the radial factor with 1, so the rotating examples have no continuous limit. The seam rule forces the zero but leaves the radial profile undetermined. See <a href="#spinor">the numerical field</a> for actual samples at five radii. See also Definition 23.1.</p>
+</div>
+<div data-for="open" hidden>
+<p><b>Why straight down?</b> At the 180° end with no perturbation, a sum of nonnegative terms vanishes. One term is twice the squared length of the covariant derivative of the spinor. So the spinor is parallel. The condition far away fixes it up to a change of frame, and the equations then fix the connection. Proposition 23.10 proves that the resulting field is a regular solution.</p>
+<p>The two twists of this field have <i>y</i>₁ = <i>y</i>₂ = 0. Each hand points at angle −α, where α = 180° (½ − <i>y</i>ᵢ). Its horizontal coordinate is cos α = sin(π<i>y</i>ᵢ). Changing the frame preserves this number by Lemma 23.8. Both coordinates must therefore be zero, which puts both hands at 90° clockwise.</p>
+<p><b>Why is a half-turn stuck?</b> Along the paths used for counting, 2<i>y</i>ᵢ must be an odd integer or stay at least ½ away from every odd integer. So a hand at −1 (a 180° twist) has a gap to cross before it can move. Moving through that gap would lose the spectral bounds used to control solutions near the tip. See Definition 22.2 and Lemma 22.3.</p>
+<p>The motion follows Lemma 23.6. As the cone angle goes from 120° to 180°, let τ run from 0 to 1 and put <i>a</i> = (1 − τ)/6. The pairs (<i>y</i>₁, <i>y</i>₂) are (a, a), (a, −½), (−½, (2 + τ)/12) and (−½, −½). In particular the second hand of 10 ends at 45°. The paths also satisfy the spinor bounds in (22.3).</p>
 </div>
 <div data-for="pairs" hidden>
 <p class="formula">F(x, s) = (x + 1)((x − 1)² − s) = 0</p>

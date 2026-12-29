@@ -4,10 +4,12 @@ const Spin=(()=>{
 const {PI,sin,cos,hypot,atan2,abs}=Math,D=PI/180,T=2*PI;
 const {rings,weights,seed}=SPINOR_RINGS;
 const $=id=>document.getElementById(id);
-const has=name=>['spinor','spin','twists'].includes(name);
+const hasLaps=name=>['spinor','spin','twists'].includes(name);
+const has=name=>hasLaps(name)||name==='tip'||name==='open';
 const ink='#092531',white='#fff9e8',mist='#c0dcdc',gold='#ffcc6c',jade='#75efd0',coral='#ff9680',rule='#9ccbd34c';
 const colors=[jade,gold,coral];
 let canvas,c,w,h,size,pair='00',trial=60,ring=4,matched=false,laps=1;
+let probe=2,hold=false,progress=0;
 let animation=0,blend=0;
 function unmatch(){cancelAnimationFrame(animation);blend=0;matched=false}
 function seamMotion(refresh){
@@ -131,8 +133,9 @@ function mapDisk(x,y,r,rho,l){
  dot([x,y],2.9*size,ink);
  dot(P(l,rho),5.9*size,white,ink);
 }
-function cone(x,y,L,rho,l){
- const R=L/3,H=L*Math.sqrt(8/9)*cos(.48),E=R*sin(.48);
+function cone(x,y,L,rho,l,angle=120){
+ // The rim length of the sector is also the circumference of the cone.
+ const R=L*angle/360,H=Math.sqrt(L*L-R*R)*cos(.48),E=R*sin(.48);
  const point=(a,u=1)=>[x+R*u*sin(T*a),y+H*.54+u*(-H+E*cos(T*a))];
  const tip=point(0,0),spread=Math.acos(E/H)/T;
  const g=c.createLinearGradient(x-R,y,x+R,y);
@@ -143,6 +146,7 @@ function cone(x,y,L,rho,l){
  for(let i=-2;i<=2;i++)path([tip,point(i/13)],rule);
  path([tip,point(0)],coral,2*size);
  dot(tip,3.2*size,gold,ink);
+ if(rho===null)return;
  const fraction=l===0?0:(l%1||1);
  const track=(a,b,hidden)=>{
   c.save();
@@ -203,12 +207,143 @@ function model(){
  components(values,false);
  return values;
 }
+// In one disk frame the three representatives are separated by 120°.
+// For each boundary harmonic, use a smooth polynomial extension, normalized
+// at the starting circle. A negative degree uses the complex conjugate coordinate.
+function harmonic(m,rho,phi,fixed=false){
+ return {phase:m*phi,length:fixed?1:rho**abs(m)};
+}
+function tipScene(t){
+ const rho=1-t,m=phaseSteps(pair)[probe]/120,letter='PQR'[probe],col=colors[probe];
+ const moving=m!==0,conflict=hold&&moving;
+ const rays=[0,120,240].map(phi=>harmonic(m,rho,phi,hold));
+ const x=.297*w,y=.504*h,r=Math.min(.221*w,.309*h),X=.784*w,R=Math.min(.139*w,r*.72);
+ const pos=(a,d)=>polar(x,y,r*d,30+a);
+ text('Disk · '+letter,x,.065*h,17,col);
+ text('Arrows overlaid',X,.065*h,16,white);
+ path([[.584*w,.09*h],[.584*w,.91*h]],rule);
+ // Show the neighborhood even when all three probes reach the center.
+ for(let i=0;i<3;i++){
+  const a=i*120;
+  path([[x,y],...arc(f=>pos(f,1),a,a+120),[x,y]],rule,1.1,['#584e36','#154c53','#1f5a5c'][i]);
+  const label=pos(a,1+12*size/r);
+  text('ABC'[i],...label,15,white,true);
+ }
+ for(const d of [.25,.5,.75,1])path(arc(a=>pos(a,d),0,360),rule,1);
+ c.save();
+ c.globalAlpha=.44;
+ for(let j=0;j<3;j++){
+  const d=.31+.27*j,n=6*(j+1);
+  for(let k=0;k<n;k++){
+   const a=(k+.5)*360/n,{phase,length}=harmonic(m,d/.72,a,hold);
+   const p=pos(a,d),len=r*.19*length;
+   const end=polar(...p,len/2,phase);
+   path([polar(...p,-len/2,phase),end],col,1.35*size);
+   if(len>4)path([polar(...end,len*.33,phase+140),end,polar(...end,len*.33,phase-140)],col,1.4*size);
+  }
+ }
+ c.restore();
+ const points=rays.map((_,j)=>pos(120*j,rho*.72));
+ if(rho>0)path(arc(a=>pos(a,rho*.72),0,360),white,1.3*size);
+ dot([x,y],3*size,conflict?coral:mist,ink);
+ for(const [i,v] of rays.entries()){
+  const p=points[i];
+  if(v.length>0){
+   path([p,polar(...p,.32*r*v.length,v.phase)],ink,5.5*size);
+   hand(...p,.32*r*v.length,v.phase,col);
+  }
+ }
+ for(const p of points)dot(p,4.5*size,white,ink);
+ dot([X,y],R,ink,rule);
+ for(const v of rays){
+  if(moving)hand(X,y,.81*R,v.phase,'#ffffff28');
+  if(v.length>0)hand(X,y,.81*R*v.length,v.phase,col);
+ }
+ dot([X,y],3.8*size,rho===0&&moving&&!hold?col:white,ink);
+ if(moving)for(const [i,v] of rays.entries()){
+  text('ABC'[i],...polar(X,y,R+11*size,v.phase),13,mist,true);
+ }
+ const state=conflict?(rho===0?'No unique limit':'Length held'):moving?(rho===0?'All zero':'3 directions'):'All agree';
+ text(state,X,y+R+30*size,16,conflict?coral:white);
+ const magnitude=rays[0].length;
+ const shown=magnitude>0&&magnitude<.005?'< 0.01':magnitude.toFixed(2);
+ text('Length '+shown,x,.937*h,15,col,true);
+ let caption;
+ if(!moving)caption=letter+' points the same way at A, B and C. A nonzero value is allowed at the center. Try another component or another type.';
+ else if(conflict)caption=letter+' would reach the same point with three different directions. Turn off Hold length to let all three arrows shrink to zero.';
+ else if(rho===0)caption=letter+' has length zero. The faint arrows show the three old directions. Turn on Hold length to see why they cannot survive here.';
+ else caption='Type '+pair+' · Smooth example. Follow the three white dots inward. The right dial puts the tails of their '+letter+' arrows together.';
+ return {caption,counter:rho===0?'Tip':Math.floor(t*100)+'%',
+  description:'Type '+pair+'. '+letter+'. Radius '+rho.toFixed(3)+'. Length '+(magnitude>0&&magnitude<.0005?'below 0.001':magnitude.toFixed(3))+'. '+state+'. '+(moving?'Must vanish at the tip.':'Can stay nonzero.')};
+}
+// Count.twists travels in the opposite direction, from known counts to parity.
+function opening(type,t){
+ const values=Count.twists(1-t)[parseInt(type,2)];
+ const turns=values.map(y=>180*(.5-y));
+ const reaches=turns.map(a=>same(a,90));
+ return {angle:120+60*t,turns,reaches,count:t===1?Number(reaches.every(Boolean)):null};
+}
+function openingScene(t){
+ const {angle,turns,reaches,count}=opening(pair,t);
+ const L=Math.min(.195*w,.283*h),x=.268*w,y=.234*h+.5*L;
+ const rim=(a,d=1)=>polar(x,y,d*L,90+a*angle/2);
+ path([[x,y],...arc(a=>rim(a),-1,1),[x,y]],rule,1.4,'#24626a');
+ for(const d of [.33,.66])path(arc(a=>rim(a,d),-1,1),rule);
+ for(const a of [-1,1])path([[x,y],rim(a)],coral,2.5*size);
+ path(arc(a=>rim(a,.37),-1,1),gold,2*size);
+ dot([x,y],3.5*size,gold,ink);
+ text(digits(angle),x,y-.64*L,19,white,true);
+ cone(.736*w,.232*h,1.2*L,null,0,angle);
+ path([[w*.055,h*.445],[w*.945,h*.445]],rule);
+ const r=Math.min(.151*w,.205*h),Y=h*.64;
+ for(const [i,a] of turns.entries()){
+  const X=w*(i?.744:.256),stuck=same(a,180);
+  const color=stuck?coral:reaches[i]?jade:gold;
+  text((i?'Second':'First')+' twist',X,h*.508,15,mist);
+  text(digits(a)+(stuck?' fixed':''),X,h*.574,16,color,true);
+  const pt=(b,d=1)=>polar(X,Y,r*d,-b);
+  path(arc(b=>pt(b),0,180),rule,1.5,ink);
+  path([pt(180),pt(0)],rule,1.5);
+  text('−1',X-r-5*size,Y,13,mist,true,'right');
+  text('+1',X+r+5*size,Y,13,mist,true,'left');
+  // A gap separates the isolated central element from the allowed interval.
+  path(arc(b=>pt(b),45,135),'#89cfc4a1',3.5*size);
+  for(const b of [0,45,90,135,180])path([pt(b,.93),pt(b,1.06)],mist,1.4);
+  path([[X,Y],pt(90)],jade,1.5*size);
+  dot(pt(90),6.3*size,ink,jade,2*size);
+  // The real part of the normalized twist survives a change of gauge.
+  const shadow=[pt(a)[0],Y];
+  if(!stuck){
+   path(arc(b=>pt(b,.83),60,a),gold,2*size);
+   dot(pt(60,.83),2.8*size,gold);
+   c.save();c.setLineDash([2*size,4*size]);
+   path([shadow,pt(a)],mist,1.5*size);c.restore();
+  }
+  hand(X,Y,r*.96,-a,color);
+  dot([X,Y],3*size,white,ink);
+  dot(shadow,4.8*size,color,ink);
+  if(reaches[i])dot(pt(a),4*size,color);
+ }
+ const result=count===null?'Target at the end · both at 90°':count?'Both match · 1 solution':'Target missed · 0 solutions';
+ text(result,.5*w,.933*h,18,count===null?mist:count?jade:coral);
+ let caption;
+ if(count!==null)caption=count?'Only type 00 reaches both targets. The field from the first scene gives one solution up to a change of frame.':'One fixed red hand is enough to rule out the reference field. There are no solutions here at 180°. Switch to 00 to compare.';
+ else if(pair==='00')caption='Each gold dot tracks its hand’s horizontal position. To match the reference field at the end, both dots must reach the middle.';
+ else caption='The red dot is isolated at −1. The pale arc shows the interval where a hand can move. A red hand cannot cross the gap.';
+ return {caption,counter:digits(angle),description:'Type '+pair+'. Cone '+digits(angle)+'. Twists '+turns.map(digits).join(' and ')+'. '+result+'.'};
+}
 function select(name){
  unmatch();
+ $('spinView').dataset.scene=name;
+ $('tipControls').hidden=name!=='tip';
+ if(name==='tip'){
+  hold=false;
+  probe=phaseSteps(pair)[2]===0?0:2;
+ }
  $('rings').hidden=name!=='spinor';
  $('trial').hidden=name!=='spin';
- $('typeGrid').hidden=name!=='twists';
- $('lapStops').hidden=name==='spin';
+ $('typeGrid').hidden=name==='spin'||name==='spinor';
+ $('lapStops').hidden=name!=='spinor'&&name!=='twists';
 }
 const buttons=query=>document.querySelectorAll('#spinView '+query);
 function init(refresh,seek){
@@ -219,8 +354,10 @@ function init(refresh,seek){
   trial=+b.dataset.trial;$('trialAngle').value=trial;seek(1);
  };
  for(const b of buttons('[data-pair]'))b.onclick=()=>{
-  pair=b.dataset.pair;unmatch();seek(laps/3);
+  pair=b.dataset.pair;unmatch();seek(progress);
  };
+ for(const b of buttons('[data-probe]'))b.onclick=()=>{probe=+b.dataset.probe;refresh()};
+ $('holdLength').onclick=()=>{hold=!hold;refresh()};
  for(const b of buttons('[data-lap]'))b.onclick=()=>{
   unmatch();seek(+b.dataset.lap/3);
  };
@@ -232,6 +369,7 @@ function init(refresh,seek){
  };
 }
 function draw(name,t){
+ progress=t;
  laps=3*t;
  w=canvas.clientWidth;h=canvas.clientHeight;
  size=Math.min(1.14,Math.max(.75,Math.min(w/485,h/356)));
@@ -240,6 +378,16 @@ function draw(name,t){
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
  c.lineJoin='round';c.lineCap='round';
+ for(const b of buttons('[data-pair]'))b.setAttribute('aria-pressed',b.dataset.pair===pair);
+ if(!hasLaps(name)){
+  if(name==='tip'){
+   for(const b of buttons('[data-probe]'))b.setAttribute('aria-pressed',+b.dataset.probe===probe);
+   $('holdLength').setAttribute('aria-pressed',hold);
+  }
+  const result=name==='tip'?tipScene(t):openingScene(t);
+  canvas.setAttribute('aria-label',result.description);
+  return result;
+ }
  const lapText=+laps.toFixed(2),counter=lapText+' / 3';
  let caption,description;
  if(name==='spin'){
@@ -252,7 +400,6 @@ function draw(name,t){
   const real=name==='spinor',type=real?'00':pair;
   const v=real?measured():model();
   for(const b of buttons('[data-lap]'))b.setAttribute('aria-pressed',same(+b.dataset.lap,laps));
-  for(const b of buttons('[data-pair]'))b.setAttribute('aria-pressed',b.dataset.pair===pair);
   $('ringRadius').setAttribute('aria-valuetext',Math.round(100*(rings[ring].r/rings.at(-1).r)**(2/3))+' percent of outer radius');
   $('matchSeam').setAttribute('aria-pressed',matched);
   $('matchSeam').textContent=matched?'Disk frame':'Match frames';
@@ -280,5 +427,5 @@ function draw(name,t){
  canvas.setAttribute('aria-label',lapText+(lapText===1?' lap. ':' laps. ')+description);
  return {counter,caption,description:canvas.getAttribute('aria-label')};
 }
-return {init,has,select,draw,unmatch,accepted,angles,phaseSteps,projection,arrows,selected:()=>pair};
+return {init,has,hasLaps,select,draw,unmatch,accepted,angles,phaseSteps,projection,arrows,harmonic,opening,selected:()=>pair};
 })();
