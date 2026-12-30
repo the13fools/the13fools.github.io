@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which way is home? · Holonomy on the sphere</title>
+<meta name="description" content="Drag a spherical triangle and carry a tangent arrow around it. Measure its return angle, follow the spin connection and trace the edge of a Möbius strip.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<link rel="stylesheet" href="holonomy.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="holonomy-core.js?v=1"></script>
+<script defer src="holonomy-view.js?v=1"></script>
+<script defer src="holonomy.js?v=1"></script>
+</head>
+<body>
+<header><a href="strip.html">← Will the strip close?</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div>
+ <small>Triangle experiments &nbsp; / &nbsp; 03</small>
+ <h1>Which way is home?</h1>
+ <p>Carry an arrow around a triangle on the globe. You come back to the same point. How far has the arrow turned?</p>
+</div></div>
+<nav class="chapters" aria-label="Steps in this experiment">
+ <a href="#triangle" aria-current="step"><span>1</span> Carry an arrow</a>
+ <a href="#spin"><span>2</span> Lift to spin</a>
+ <a href="#mobius"><span>3</span> Möbius strip</a>
+</nav>
+<section class="lab" aria-label="Parallel transport experiment">
+ <div class="scene">
+  <div class="bar">
+    <div id="key"><span id="reference">Start</span><span class="brass" id="traveller">Carried</span></div>
+    <button id="faceOn">Center view</button><button id="reset">↺ Reset</button>
+  </div>
+  <div id="view">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="overlay" tabindex="0" aria-label="Drag the marked corners to change the triangle. Drag elsewhere to orbit. Press A, B or C and use the arrow keys to move that corner. Use Shift and arrows to orbit."></canvas>
+    <div id="notice" role="status" hidden></div>
+  </div>
+  <div class="viewtools"><span id="help">Drag A, B or C. Drag elsewhere to orbit.</span><span id="where"></span><strong id="return"></strong></div>
+  <div class="spread">
+    <button id="walk">▶ Walk</button>
+    <input type="range" min="0" max="1000" step="1" value="0" id="progress" aria-label="Distance around loop">
+    <output for="progress" id="lap">0%</output>
+    <button id="step">Next corner</button>
+  </div>
+ </div>
+ <aside>
+  <section class="control lesson" id="part0">
+   <h2>Keep the arrow steady</h2>
+   <p>Keep the gold arrow at a fixed angle to each side as you walk along it. At a corner, turn your feet and leave the arrow alone.</p>
+   <p>Press <b>Walk</b>. At A, compare the gold arrow with the white one you left there.</p>
+   <div class="row buttons"><button id="octant">North Pole triangle</button><button id="reverse">Reverse walk</button></div>
+  </section>
+  <section class="control lesson" id="part1" hidden>
+   <h2>Two ways to read a turn</h2>
+   <p>The <b>spin connection</b> keeps track of a second angle. The spin hand turns half as far as the arrow.</p>
+   <p>Expand your triangle to a great circle. Watch the two hands below as the loop grows.</p>
+   <label class="scrub" for="expand"><span>Your loop</span><input type="range" id="expand" min="0" max="1000" value="0" step="1"><span>Great circle</span></label>
+   <div class="row buttons"><button id="grow">Expand to a great circle</button></div>
+  </section>
+  <section class="control lesson" id="part2" hidden>
+   <h2>A strip with one edge</h2>
+   <p>Use the full great circle from step 2. It runs down the middle of the ribbon. The gold tip of the short bar marks the spin state we started with.</p>
+   <p>Follow the gold tip for one lap. Which end of the starting bar does it reach?</p>
+   <div class="row buttons"><button id="first">One lap</button><button id="twice">Two laps</button><button id="ghost" aria-pressed="true">Hide globe</button></div>
+  </section>
+  <section class="control evidence">
+   <small id="caption">After one lap · at A</small>
+   <svg id="dial" role="img" viewBox="0 0 320 127" aria-label="Result of parallel transport"></svg>
+   <div class="row data"><span id="measure1">Return angle</span><strong id="reading1"></strong></div>
+   <div class="row data"><span id="measure2">Area on the unit sphere</span><strong id="reading2"></strong></div>
+   <p id="observation"></p>
+  </section>
+  <nav class="pager" aria-label="Move between steps">
+   <button id="prev" aria-label="Previous step" hidden>←</button>
+   <button id="next">Lift to spin →</button>
+  </nav>
+ </aside>
+</section>
+<div class="reading" id="lesson">
+ <section>
+  <small>01 &nbsp; / &nbsp; The triangle</small>
+  <h2>How can an arrow turn by itself?</h2>
+  <p><button class="inline" id="example">Try the North Pole triangle</button>. Take the gold arrow south to the equator. Then walk east. The arrow still points south, now across your path. At C, turn north. For the last leg the arrow points straight back along the path you just chose.</p>
+  <p>At the pole the arrow is a quarter turn away from its original direction. The rule for carrying it without steering is <b>parallel transport</b>. The net turn after going around a loop is its <b>holonomy</b>.</p>
+ </section>
+ <section>
+  <small>02 &nbsp; / &nbsp; The area</small>
+  <h2>Why a quarter turn?</h2>
+  <p>The example encloses one eighth of the sphere. A unit sphere has area 4π. One eighth gives π/2, which in radians is 90°.</p>
+  <p>On a unit sphere the return angle in radians equals the signed area inside the loop, up to whole turns. Drag a corner to make a tiny triangle. Reverse the walk to change the sign. The amount of area stays the same.</p>
+ </section>
+</div>
+<details>
+ <summary>Where do the spin sign and the half-twist come from?</summary>
+ <div class="reading">
+  <section>
+   <h2>Lift the motion</h2>
+   <p>Along a great-circle arc, rotate the point and the arrow together about the axis perpendicular to that arc’s plane. This keeps the arrow tangent and parallel. Composing the three rotations brings the point back to A.</p>
+   <p>For the spin lift we encode a turn through angle θ about a unit axis <i>n</i> with the quaternion</p>
+   <p class="formula">q = cos(θ/2) + n sin(θ/2).</p>
+   <p>Start at +1 and follow these quaternions continuously. Both <i>q</i> and −<i>q</i> rotate an arrow the same way. The sign matters for spin. On returning to A the product is a rotation about A, so we can read the spin phase in that plane.</p>
+   <p>The first dial gives the shortest signed angle between the arrows. The second view counts the full angle using the oriented area of the smaller region. On a hemisphere either orientation gives the same spin sign, −1.</p>
+  </section>
+  <section>
+   <h2>Join the ends</h2>
+   <p>Along the great circle, the rotation axis <i>n</i> stays fixed. One lap takes the lifted rotation from +1 to −1. Two laps take it back to +1.</p>
+   <p>The ribbon shows the real line spanned by that continuously transported spin state at each point. At the seam its two ends have exchanged places. Gluing the interval back by <i>s</i> ↦ −<i>s</i> makes a Möbius strip.</p>
+   <p>We draw that line in the plane perpendicular to the path, using the radial direction and the circle’s axis as coordinates. The band illustrates one real line along this special loop. The tangent planes of the sphere stay oriented, and a general triangle can have a spin phase other than ±1.</p>
+   <p>See <a href="https://people.uncw.edu/lugo/courses/diffgeom/dg1.pdf#page=192">Lugo on holonomy and Gauss–Bonnet</a> and <a href="https://web.ma.utexas.edu/users/perutz/GaugeTheory/FullCourse.pdf#page=80">Perutz on Spin(2) and angle doubling</a>.</p>
+  </section>
+ </div>
+</details>
+<section id="ahead">
+ <small>On the way to S⁴</small>
+ <h2>What would change in three dimensions?</h2>
+ <p>On this sphere a tangent plane has just two directions to keep track of. Once you know where one unit arrow went, the other follows by a quarter turn. On S³, even if the first arrow comes home unchanged, the other two can still rotate about it.</p>
+</section>
+</main>
+<footer><a href="strip.html">← 02 &nbsp; Will the strip close?</a><a href="../studies.html#dimensions">All studies ↗</a></footer>
+</body>
+</html>
