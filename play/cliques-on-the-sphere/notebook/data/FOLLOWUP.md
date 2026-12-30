@@ -1,0 +1,9 @@
+# First-output repair and held-out comparison
+
+Linden · 30 December 2026 · Follow-up recorded locally before seeds 23000–23063
+
+Some early main runs returned a valid small clique made mostly of planted vertices. We wrote repair.py, inspected repair on the first 23 paired bases of the 1,024-vertex evaluation and saw that larger replacements could resolve many errors. Keep the unmodified results. The following new comparison uses a disjoint set of 64 paired bases, n = 1024 and k = 22.
+
+Starting from a verified output, consider each outsider missing one to three connections to the output. Replace all those missed members by the outsider. Greedily extend each revised clique, trying common neighbors by descending induced degree, breaking ties by index. Accept only the largest strict improvement, breaking ties by first proposal, for up to three passes. No labels or size input. Apply the same repair to every size-free arm. Never go back for a second seed after a wrong output.
+
+Predict at least 56 exact recoveries in each law at 1,024 attempts for the repaired normalized exponential. Predict more recoveries after repair than before in each law. At 256 attempts compare with signed two-step scores and raw common neighbors without predicting a winner. Also compare with the graph-only degree and random controls, the top 32 eigenspace, and the ablation with no count updates. Test a direct ranking using the same exponential edge list but choosing the 15 remaining core vertices by the sum of the two endpoint similarities in their common neighborhood, without local power iteration or count updates. A verified core receives the same maximal extension and repair. The planned success measure is the first returned set, never latent overlap. This test does not change the earlier predictions.

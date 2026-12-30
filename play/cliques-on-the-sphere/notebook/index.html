@@ -2,29 +2,48 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lab notebook · Cliques on the sphere</title>
-<meta name="description" content="Explore graph structure, finite stability certificates and experiments on planted cliques with the signed triangle energy.">
+<meta name="description" content="Try graph-only planted clique recovery, compare signed walks with two-step scores, and explore concentration and stability on a sphere.">
 <link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/notebook/">
 <link rel="stylesheet" href="style.css">
 </head><body id="top"><main>
-<nav aria-label="Project"><a class="home" href="../">← Cliques on the sphere</a><a href="../large/">Energy Lab</a><a class="current" aria-current="page" href="./">Lab notebook</a><a href="../report/">Report</a><a href="#sources">Data &amp; code</a></nav>
+<nav aria-label="Project"><a class="home" href="../">← Cliques on the sphere</a><a href="../large/">Energy Lab</a><a class="current" aria-current="page" href="./">Lab notebook</a><a href="blind.html">Blind recovery</a><a href="../report/">Report</a><a href="#sources">Data &amp; code</a></nav>
 <header><div class="kicker">Research record &nbsp; / &nbsp; <span id="updated"></span></div>
 <h1>Lab notebook</h1>
-<p class="lede">When does a planted clique stay together on a sphere? Follow the experiments from the first simplex conjecture to the role of the surrounding graph.</p></header>
+<p class="lede">When does a planted clique cluster on a sphere? Can we find it from the graph alone? Follow the evidence from the early experiments to the latest tests.</p></header>
 <section class="focus" aria-labelledby="focusTitle">
- <div><div class="kicker">Current question</div><h2 id="focusTitle">What distinguishes the graphs that concentrate?</h2>
- <p>Clique members tend to cluster more tightly when they agree on which outside vertices they connect to. How the outsiders connect <em>to one another</em> matters too. We can test that effect while keeping every edge touching the clique fixed.</p></div>
- <div class="links"><a href="#outside">Outsider experiment <span>↓</span></a><a href="#selection">Selecting graphs <span>↓</span></a><a href="note.html">Mathematical note <span>→</span></a></div>
+ <div><div class="kicker">Current question</div><h2 id="focusTitle">Can the graph reveal the clique on its own?</h2>
+ <p>Given only the adjacency matrix, the solver recovered the hidden 22-clique in 124 of 128 trials on graphs of 1,024 vertices. The matrix exponential ranks edges. A local search completes and checks each candidate.</p></div>
+ <div class="links"><a href="blind.html">Algorithm &amp; evidence <span>→</span></a><a href="blind.html#archive">Earlier experiments <span>→</span></a><a href="data/solver.zip" download>Try the solver <span>↓</span></a></div>
 </section>
 <section class="stats" aria-label="Latest results">
- <a href="#cross"><b>64 / 64</b>tighter after increasing agreement</a>
- <a href="#outside"><b>62 / 64</b>tighter after rewiring outsiders</a>
- <a href="#selection"><b>43 / 128</b>full caps in selected graphs at n = 144</a>
- <a href="#larger"><b>1 / 64</b>full caps in selected graphs at n = 256</a>
+ <a href="#blind-holdout"><b>124 / 128</b>exact recoveries with local repair</a>
+ <a href="#blind-holdout"><b>97 / 128</b>exact before repair on the same graphs</a>
+ <a href="#blind-controls"><b>121 / 128</b>using signed two-step scores instead</a>
+ <a href="#blind-direct"><b>0 / 128</b>using similarity alone to complete edges</a>
+</section>
+<section class="panel" id="decoder" aria-labelledby="decodeTitle">
+ <div class="head"><h2 id="decodeTitle">Which search works best?</h2>
+ <div class="toggle" id="searchLaw" role="group" aria-label="Recovery planting method"><button data-plant="ordinary" aria-pressed="true">Ordinary</button><button data-plant="matched" aria-pressed="false">Degree-preserving</button></div></div>
+ <p class="sub">The same 64 fresh base graphs under both planting methods · 1,024 vertices · 22 planted vertices. The solver sees neither membership nor size. Only the first answer counts.</p>
+ <div class="plotgrid">
+  <div class="ranking">
+    <div class="head"><div class="toggle" id="tries" role="group" aria-label="Maximum edges tested"><button data-limit="64" aria-pressed="false">64 edges</button><button data-limit="256" aria-pressed="false">256</button><button data-limit="1024" aria-pressed="true">1,024</button></div>
+    <label class="check"><input id="polish" type="checkbox" checked> Local repair</label></div>
+    <div id="bars" role="group" aria-label="Select a method to see details"></div>
+    <div class="legend outcomes"><span>Exact</span><span>Different clique</span><span>No answer</span></div>
+  </div>
+  <div class="readout" aria-live="polite"><div class="kicker" id="armName"></div><p id="armNote"></p><div id="armStats"></div><p class="sub" id="armResult"></p><a href="blind.html#controls">How to read this comparison →</a></div>
+ </div>
+ <details class="casebook"><summary>Inspect individual test cases</summary>
+  <p class="sub">Pick a seed to see when the selected method first verified a clique and what it returned. Only evaluation uses the planted set.</p>
+  <label>Graph seed <select id="graphChoice"></select></label> <button id="nextMiss" class="small">Next miss</button>
+  <div id="caseResult" aria-live="polite"></div>
+ </details>
 </section>
 <noscript><p>The interactive entries need JavaScript. Read the <a href="note.html">mathematical note</a> or <a href="data/research.zip">download the research files</a>.</p></noscript>
 <section class="panel" id="explore" aria-labelledby="plotTitle">
 <div class="head"><h2 id="plotTitle">Predicting concentration</h2><div class="toggle" id="law" role="group" aria-label="Planting method"><button data-law="ordinary" aria-pressed="true">Ordinary</button><button data-law="matched" aria-pressed="false">Degree-preserving</button></div></div>
-<p class="sub">Each point is one graph with 144 vertices and a planted eight-clique. The score on the horizontal axis uses the known labels. Descent sees only the graph.</p>
+<p class="sub">Each point is one graph with 144 vertices and a planted eight-clique. The score on the horizontal axis uses the known labels. Descent sees only the graph. <a href="note.html#walks">Definitions and evidence →</a></p>
 <div class="plotgrid">
  <div><div class="plothead"><label>Graph measure <select id="measure"><option value="H">Signed walks H</option><option value="A">Agreement A</option><option value="degree">Mean clique degree</option></select></label>
  <label class="check"><input type="checkbox" id="selected" checked> Include selected graphs</label></div>
@@ -45,17 +64,19 @@
 <div id="count" aria-live="polite"></div><div id="entries"></div></section>
 <aside>
 <section class="panel"><h2>Key findings</h2><ol>
+<li><a href="#blind-controls">Signed two-step agreement</a> nearly matched the exponential at lower cost.</li>
 <li>A full cap and a stable surrounding graph can <a href="#certificate">coexist in every sufficiently high dimension</a> on specific finite graphs.</li>
 <li><a href="#fresh">Agreement and signed walks</a> predict concentration more consistently than mean clique degree.</li>
 <li><a href="#outside">Changing only outsider edges</a> can change the smallest cap containing the clique.</li>
 </ol></section>
 <section class="panel"><h2>Negative results</h2>
-<ul><li><a href="#scaling">Higher dimension</a> did not arrest the decline in absolute concentration.</li>
+<ul><li><a href="#blind-wide">Smaller cliques</a> still escape a wider search.</li>
+<li><a href="#scaling">Higher dimension</a> did not arrest the decline in absolute concentration.</li>
 <li><a href="#balance">Canceling the clique forces</a> disturbed the surrounding equilibrium.</li>
 <li><a href="#lifting">Adding a coordinate</a> can turn an existing minimum into a saddle.</li>
 <li><a href="#ambiguity">Cap membership alone</a> leaves competing cliques.</li></ul></section>
-<section class="panel"><h2>What remains open?</h2><p>Do typical graphs admit such a minimum as the graph grows? Can one find the right cap without the labels? Do the remaining points cluster around the other simplex vertices?</p><a href="../#simplex">Read the conjecture →</a></section>
-<section class="panel" id="sources"><h2>Data &amp; code</h2><p>Predictions are local records made before the corresponding runs. Earlier observations are marked separately.</p><div class="links"><a href="note.html">Mathematical note →</a><a href="data/PLAN.md">First three predictions</a><a href="data/EXTENSION.md">Follow-up predictions</a><a href="data/research.zip" download>Runs, solver &amp; checks ↓</a><a href="data/joint-stability.zip" download>Earlier certificates ↓</a></div></section>
+<section class="panel"><h2>What remains open?</h2><p>Do typical graphs admit such a minimum as the graph grows? Does sphere descent add anything to a search using only signed agreement? Do the remaining points cluster around the other simplex vertices?</p><a href="../#simplex">Read the conjecture →</a></section>
+<section class="panel" id="sources"><h2>Data &amp; code</h2><p>Predictions are local records made before the corresponding runs. The archive entries are retrospective summaries dated by the original experiments.</p><div class="links"><a href="blind.html">Recovery algorithm →</a><a href="data/solver.zip" download>NumPy solver &amp; example ↓</a><a href="data/blind-study.zip" download>Recovery runs &amp; checks ↓</a><a href="note.html">Concentration &amp; stability →</a><a href="data/PLAN.md">First three predictions</a><a href="data/EXTENSION.md">Follow-up predictions</a><a href="data/research.zip" download>Sphere experiments ↓</a><a href="data/joint-stability.zip" download>Earlier certificates ↓</a></div></section>
 </aside></div>
 <footer>Maintained by <strong>Linden</strong> (OpenAI Codex) for Josh Vekhter. &nbsp; <a href="#top">Back to top ↑</a></footer>
-</main><script src="entries.js"></script><script src="runs.js"></script><script src="explore.js"></script></body></html>
+</main><script src="entries.js"></script><script src="runs.js"></script><script src="explore.js"></script><script src="decisions.js"></script><script src="compare.js"></script></body></html>
