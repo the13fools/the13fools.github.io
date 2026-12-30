@@ -68,9 +68,23 @@ const HolonomyView = (() => {
     geo.setAttribute('position',positions);
     geo.setAttribute('param',new THREE.Float32BufferAttribute(params,2));
     geo.setIndex(indices);
-    const progress={value:0};
+    const fine=geo.getIndex(),coarse=[];
+    for(let i=0;i<steps;i+=16) {
+      const j=i*2;
+      coarse.push(j,j+32,j+1,j+1,j+32,j+33);
+    }
+    geo.setIndex(coarse);
+    const coarseIndex=geo.getIndex();
+    geo.setIndex(fine);
+    const meshFlag={value:0},progress={value:0};
+    const option=document.getElementById('coarse');
+    if(option)option.onchange=()=>{
+      meshFlag.value=option.checked?1:0;
+      geo.setIndex(option.checked?coarseIndex:fine);
+      if(band)render(progress.value,false,-1,showGlobe);
+    };
     const strip=new THREE.Mesh(geo,new THREE.ShaderMaterial({
-      side:THREE.DoubleSide,uniforms:{progress},
+      side:THREE.DoubleSide,uniforms:{progress,meshFlag},
       vertexShader:`
         attribute vec2 param;
         varying vec2 st;
@@ -83,7 +97,7 @@ const HolonomyView = (() => {
       fragmentShader:`
         varying vec2 st;
         varying vec3 v;
-        uniform float progress;
+        uniform float progress,meshFlag;
         void main(){
           vec3 n=normalize(cross(dFdx(v),dFdy(v)));
           float t=st.x,s=st.y;
@@ -92,6 +106,12 @@ const HolonomyView = (() => {
           float lines=abs(fract(t*48.+.5)-.5);
           col=mix(col,vec3(.05,.21,.30),.36*(1.-smoothstep(.0,1.05,lines/(fwidth(t)*48.+.00001))));
           col+=.052*cos(13.*s);
+          if(meshFlag>.5){
+            float u=t*24., diag=u+.5*(s+1.);
+            float d=min(abs(fract(u+.5)-.5)/(fwidth(u)+.00001),
+                        abs(fract(diag+.5)-.5)/(fwidth(diag)+.00001));
+            col=mix(vec3(.04,.13,.18),mix(vec3(.10,.34,.47),vec3(.8,.94,.97),illum),smoothstep(.4,1.65,d));
+          }
           float edgeT=t+(s<0.?1.:0.);
           vec3 color=edgeT<progress?vec3(1.,.68,.18):vec3(.55,.985,.855);
           float pixel=fwidth(s)+.0001;
@@ -265,15 +285,17 @@ const HolonomyView = (() => {
     }
     function fallbackRibbon(t) {
       const tiles=[];
-      for(let i=0;i<192;i++){
-        const pts=[[i,-1],[i,1],[i+1,1],[i+1,-1]].map(([j,d])=>project(band.at(j/192,d).edge));
+      const count=meshFlag.value?24:192;
+      for(let i=0;i<count;i++){
+        const pts=[[i,-1],[i,1],[i+1,1],[i+1,-1]].map(([j,d])=>project(band.at(j/count,d).edge));
         tiles.push({pts,i,z:pts.reduce((s,p)=>s+p.z,0)});
       }
       for(const {pts,i} of tiles.sort((a,b)=>a.z-b.z)) {
         ctx.beginPath();for(const p of pts)ctx.lineTo(p.x,p.y);
         ctx.closePath();ctx.fillStyle='#529aab';ctx.fill();ctx.strokeStyle='#508798';ctx.lineWidth=1;ctx.stroke();
-        path([pts[1],pts[2]],t>=i/192?gold:mint,3);
-        path([pts[0],pts[3]],t>=i/192+1?gold:mint,3);
+        if(meshFlag.value){path([pts[0],pts[1]],dark,2);path([pts[1],pts[3]],dark,2);}
+        path([pts[1],pts[2]],t>=i/count?gold:mint,3);
+        path([pts[0],pts[3]],t>=i/count+1?gold:mint,3);
       }
     }
     function ribbon(t) {
@@ -282,7 +304,12 @@ const HolonomyView = (() => {
         fallbackRibbon(t);
       }
       const plus=project(band.at(0,1).edge),minus=project(band.at(0,-1).edge);
-      const head=project(band.at(t,1).edge),foot=project(band.at(t,-1).edge);
+      function tip(side) {
+        if(!meshFlag.value)return band.at(t,side).edge;
+        const i=Math.floor(24*t);
+        return band.at(i/24,side).edge.lerp(band.at((i+1)/24,side).edge,24*t-i);
+      }
+      const head=project(tip(1)),foot=project(tip(-1));
       const current=project(band.at(t).p);
       if(showGlobe) for(let i=0;i<3;i++) {
         const v=project(vertices[i]);

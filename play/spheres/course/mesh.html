@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From triangles to tetrahedra · Spheres &amp; Knots</title>
+<meta name="description" content="Take a Möbius strip apart, build a triangulated three-sphere, carry a frame across tetrahedra and measure curvature around an edge.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<link rel="stylesheet" href="mesh.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="metric-core.js?v=2"></script>
+<script defer src="mesh-connection.js?v=1"></script>
+<script defer src="mesh-view.js?v=1"></script>
+<script defer src="mesh.js?v=1"></script>
+</head>
+<body>
+<header><a href="holonomy-s3.html#seam">← Three arrows on S³</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div><small>Triangle experiments &nbsp; / &nbsp; 05</small>
+<h1>From triangles to tetrahedra</h1>
+<p>Two triangles meet along an edge. Two tetrahedra meet across a face. How do you carry an arrow from one to the next?</p></div></div>
+<nav class="chapters" aria-label="Steps">
+ <a href="#band" aria-current="step"><span>1</span> Möbius strip</a>
+ <a href="#cells"><span>2</span> Build S³</a>
+ <a href="#edge"><span>3</span> Around an edge</a>
+ <a href="#gauge"><span>4</span> Gauge field</a>
+</nav>
+<section class="lab" aria-label="Mesh and connection explorer">
+ <div class="scene">
+  <div class="bar">
+   <span id="legendText"></span>
+   <button id="map" hidden>Both halves</button>
+   <button id="mode">Find seam</button>
+   <button id="reset">↺ Reset</button>
+  </div>
+  <div id="view">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="overlay" tabindex="0" aria-label="Click a triangle or tetrahedron to select it. Drag to orbit. Use the left and right arrow keys to advance or go back."></canvas>
+  </div>
+  <div class="viewtools"><span id="hint"></span><span id="place"></span></div>
+  <div class="spread">
+   <label for="gap">Pull apart</label><input type="range" id="gap" min="0" max="100" value="36"><output for="gap" id="gapValue"></output>
+  </div>
+ </div>
+ <aside>
+  <section class="control" id="part0">
+   <h2>One shared edge</h2>
+   <p>Click a triangle. Gold and green arrows show two copies of its shared edge. Turn the gold triangle, then relax it until the arrows agree.</p>
+   <div class="row buttons"><button id="twist">Turn face 45°</button><button id="align">Relax edges</button></div>
+   <div class="row data"><span>Edge cost</span><strong id="energy"></strong></div>
+   <p>Now follow the white normal around the band. Which way does it point when you get back?</p>
+   <div class="row buttons"><button id="follow" class="primary">▶ One lap</button><button id="across">Next triangle</button></div>
+   <label class="scrub" for="triangle">Face<input id="triangle" type="range" min="1" max="48" value="1"><output id="faceValue" for="triangle"></output></label>
+  </section>
+  <section class="control" id="part1" hidden>
+   <h2>Glue two solid balls</h2>
+   <p>Each octahedron is a ball cut into eight tetrahedra. Its center is a pole, W+ or W−. The two outer skins are the same eight triangles.</p>
+   <p>Choose a face of the gold cell. Cross the <b>wall</b> to visit its green neighbor in the other half.</p>
+   <div id="faceChoices" class="chooser" role="group" aria-label="Cross the face opposite this vertex"></div>
+   <div class="row buttons"><button id="cross" class="primary">Cross face</button><button id="cycle">Next cell</button></div>
+  </section>
+  <section class="control" id="part2" hidden>
+   <h2>Four cells, one edge</h2>
+   <p>Cut along one face and swing the four cells into a room. Each is a regular tetrahedron. Looking down their common edge reveals a gap.</p>
+   <p>Carry the arrow through all four. It stays parallel until you rejoin the cut.</p>
+   <label class="choice">Shared edge <select id="edgeSelect" aria-label="Select an edge of the starting cell"></select></label>
+   <div class="row buttons"><button class="primary" id="carry">▶ Walk around</button><button id="one">Cross once</button></div>
+  </section>
+  <section class="control" id="part3" hidden>
+   <h2>Turn the local axes</h2>
+   <p>Put a compass with three arrows in each cell. Carry the first compass into cells 2, 3 and 4, copying its axes as you go.</p>
+   <div class="row buttons"><button class="primary" id="match">Match three faces</button><button id="shuffle">Shuffle</button></div>
+   <p>How far off is the last compass when you cross back to cell 1? Try turning a single frame, then relaxing all 16.</p>
+   <label class="choice">Edit frame <select id="edit" aria-label="Tetrahedron to edit"></select></label>
+   <div class="row buttons"><button id="turn">Turn 30°</button><button id="tilt">Tilt 30°</button></div>
+   <div class="row buttons"><button id="relax">▶ Relax all frames</button><button id="step">Step</button></div>
+  </section>
+  <section class="control evidence" aria-label="Active measurement">
+   <small id="caption"></small>
+   <svg id="diagram" viewBox="0 0 320 110" role="img" aria-label="Local comparisons"></svg>
+   <div class="row data"><span id="label1"></span><strong id="result1"></strong></div>
+   <div class="row data"><span id="label2"></span><strong id="result2"></strong></div>
+   <p id="observation"></p>
+  </section>
+  <nav class="pager" aria-label="Move between steps">
+   <button id="prev" aria-label="Previous step" hidden>←</button>
+   <button id="next">Build S³ →</button>
+  </nav>
+ </aside>
+</section>
+<div class="reading" id="lesson">
+ <section>
+  <small>From one triangle to the next</small>
+  <h2>Which way is up?</h2>
+  <p>Imagine two paper triangles sharing a hinge. Flatten them together, carry a tangent arrow straight across, then fold them back up. This rule is a <b>connection</b>. On the band you can also follow the perpendicular arrow that tells you which side is up.</p>
+  <p>After a lap of the Möbius strip, that normal points through the paper to the other side. In the <a href="holonomy-s3.html#seam">spin experiment</a> we used a half-twist to picture a sign. Here the flip comes from the gluing of the paper itself. The three-sphere we build next is orientable.</p>
+ </section>
+ <section>
+  <small>From one tetrahedron to the next</small>
+  <h2>Where does the gap live?</h2>
+  <p>The two octahedra show <em>which cells touch</em>. Their shapes distort lengths. To measure angles we give every tetrahedron six equal edges. Match its shared face corner for corner with its neighbor, putting their fourth corners on opposite sides. Carry all three arrows straight across.</p>
+  <p>Four cells meet around every edge. Their angles total about 282.12°. To identify the two faces of the cut, turn through the remaining <b>77.88°</b>. That return rotation is the holonomy. The gap appears only when we lay the cells out in space.</p>
+ </section>
+</div>
+<details>
+ <summary>How do the triangles fit back together?</summary>
+ <div class="reading">
+  <section>
+   <h2>Two arrows per edge</h2>
+   <p>We use the triangle solver from <a href="metric.html">Shape from metric</a>, inspired by <a href="https://cseweb.ucsd.edu/~alchern/projects/ShapeFromMetric/">Albert Chern and collaborators</a>. For each shared edge, draw a unit arrow between the same two vertices on both copies. Its cost is 1 minus the dot product of the two arrows. The readout adds all 48 costs.</p>
+  </section>
+  <section>
+   <h2>What moves?</h2>
+   <p>The centers stay fixed while the faces you turn are free to rotate. Their unedited neighbors act as anchors. Pulling the triangles apart only changes the display. The white normal follows the original gluing even when you separate the triangles. The last pair of vertices is glued in reverse order, so the sign flips once per lap.</p>
+  </section>
+ </div>
+</details>
+<details>
+ <summary>How is this a mesh of the entire three-sphere?</summary>
+ <div class="reading">
+  <section>
+   <h2>Eight vertices, sixteen cells</h2>
+   <p>In ℝ⁴ take the eight points ±X, ±Y, ±Z and ±W on the coordinate axes at unit distance from the origin. Their convex hull is the 16-cell. A tetrahedral facet chooses one sign from each pair. Changing one sign moves through the face opposite that vertex.</p>
+   <p>The 16 tetrahedra have 32 shared faces and 24 edges. Each ray from the origin meets the boundary once. Projecting out along the rays gives a homeomorphism from this entire boundary to S³.</p>
+  </section>
+  <section>
+   <h2>Which metric?</h2>
+   <p>The previous chapter used the smooth round metric. This chapter keeps the flat metric of each tetrahedral facet, rescaled to unit edge length. Curvature is concentrated along edges. A regular tetrahedron has internal dihedral angle arccos(1/3).</p>
+   <p>The topology agrees with the round three-sphere. The measured return angles belong to this particular piecewise-flat metric. For the link between face transport and angular deficit see <a href="https://arxiv.org/pdf/1211.2166#page=4">Haggard, Rovelli, Vidotto and Wieland, §IV</a>.</p>
+  </section>
+ </div>
+</details>
+<details>
+ <summary>What is the gauge, and what does relaxation minimize?</summary>
+ <div class="reading">
+  <section>
+   <h2>A basis in each cell</h2>
+   <p>Fix a local chart inside each tetrahedron. Write R<sub>ji</sub> for the rotation that carries vectors from cell i to cell j across their shared face. We compute it by matching two independent edge directions and their cross product.</p>
+   <p>Each colored frame G<sub>i</sub> gives a choice of axes in its cell. This collection of choices is a gauge. With those axes the same crossing has matrix</p>
+   <p class="formula">U<sub>ji</sub> = G<sub>j</sub>⁻¹ R<sub>ji</sub> G<sub>i</sub>.</p>
+   <p>Multiply the four crossings in travel order. Each intermediate frame cancels with its inverse. Changing the starting frame conjugates the product, preserving its rotation angle. The four individual angles generally cannot be added.</p>
+  </section>
+  <section>
+   <h2>How well can the arrows agree?</h2>
+   <p>For each of the 32 faces let θ be the rotation angle of its crossing matrix U. Minimize the sum of 1 − cos θ by turning the 16 frames in SO(3). A step uses the angular gradient from every incident face.</p>
+   <p>This cost depends on the frames. The underlying geometric connection stays fixed. Zero cost would make every crossing the identity, contradicting the nonzero return angle around an edge. The solver can settle at different local minima.</p>
+   <p>This experiment borrows the idea of comparing local frames from <a href="metric.html">Shape from metric</a>. Here we keep the mesh rigid and solve only for frame alignment. The result illustrates a discrete SO(3) connection. The four-dimensional gauge equations require additional fields.</p>
+  </section>
+ </div>
+</details>
+</main>
+<footer><a href="holonomy-s3.html">← Three arrows on S³</a><a href="../studies.html#dimensions">All studies ↗</a></footer>
+</body>
+</html>

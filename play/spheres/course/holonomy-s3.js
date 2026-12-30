@@ -223,6 +223,7 @@
 
   function toggleBand(show) {
     showBand=show;
+    $('bandOptions').hidden=!show;
     $('roomCanvas').hidden=show;
     $('gl').hidden=$('overlay').hidden=!show;
     $('switch').textContent=show?'Show path':'Show band';

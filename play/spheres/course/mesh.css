@@ -1,0 +1,59 @@
+#legendText,#place{font:500 13px var(--mono);color:#bce3e2}
+#legendText{margin-right:auto}
+#view{min-height:415px}
+.viewtools{flex-direction:row;justify-content:space-between;gap:8px}
+#place{color:var(--mint)}
+.scene{min-width:0}
+#gapValue{min-width:44px}
+.control p{margin-top:9px}
+.control .buttons{gap:7px;margin-top:11px}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:14px;margin-top:13px}
+.choice select{padding:7px 9px;font:600 13px var(--mono);max-width:68%}
+.chooser{display:flex;gap:6px;margin-top:14px}
+.chooser button{flex:1;padding:9px 6px}
+.chooser button[aria-pressed=true]{background:#d0ece1;border-color:#307a6c;color:#124d43}
+#diagram{display:block;width:100%;height:107px;margin:7px 0}
+#result1,#result2{font-size:15px}
+#result1{color:#9a5108}
+#result2{color:var(--green)}
+#observation{min-height:3em}
+details+details{border-top:none}
+.control h2{letter-spacing:-.03em}
+@media(max-width:1060px){
+ .bar{gap:6px;flex-wrap:wrap}
+ .bar button,#reset{padding:8px;font-size:12px}
+ #legendText,#place,.viewtools{font-size:11px}
+ .viewtools{flex-wrap:wrap}
+}
+@media(max-width:810px){
+ #view{min-height:0;height:clamp(278px,81vw,414px)}
+ .evidence{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:4px 12px}
+ #caption{grid-column:1/3}
+ #diagram{grid-column:1;grid-row:2/4;height:auto;min-height:90px;margin:0}
+ .data{grid-column:2;display:flex}
+ #observation{grid-column:1/3;min-height:0}
+ .bar{gap:7px}
+ .intro h1{font-size:clamp(32px,6.7vw,42px)}
+ .chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ .chapters a{gap:5px}
+}
+@media(max-width:540px){
+ .chapters{align-items:start}
+ .chapters a{align-items:start;flex-direction:column;font-size:12px}
+ .bar button,#reset{padding:7px 6px;font-size:11px}
+ #legendText{font-size:11px}
+ #hint,#place{font-size:11px}
+ .data{display:block}
+ .evidence{grid-template-columns:53% 1fr;column-gap:8px}
+ #result1,#result2{font-size:14px}
+ .control .buttons button{font-size:13px}
+ #part3 .buttons button{font-size:12px}
+ #view{height:clamp(265px,75vw,390px)}
+ .viewtools{gap:4px}
+}
+@media(max-width:365px){
+ .bar{gap:4px}
+ .bar button,#reset{padding-inline:4px}
+ #legendText:has(+ #map:not([hidden])){display:none}
+ .bar #reset{margin-left:auto}
+}

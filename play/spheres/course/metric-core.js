@@ -91,7 +91,7 @@ const Metric = (() => {
   }
 
   function create(kind) {
-    const {points, cells} = kind === 'sphere' ? sphere() : patch(kind);
+    const {points, cells} = typeof kind === 'object' ? kind : kind === 'sphere' ? sphere() : patch(kind);
     const edgeMap = new Map();
     const faces = cells.map((ids, id) => {
       const [a,b,c] = ids.map(i => points[i]);
