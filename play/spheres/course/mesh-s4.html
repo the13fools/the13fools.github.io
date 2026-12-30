@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A loop around a triangle · Spheres &amp; Knots</title>
+<meta name="description" content="Walk a triangulated four-sphere, carry a frame around a triangle and split the return rotation into two unit quaternions.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<link rel="stylesheet" href="mesh-s4.css?v=1">
+<script defer src="mesh-s4-core.js?v=1"></script>
+<script defer src="mesh-s4-view.js?v=1"></script>
+<script defer src="mesh-s4.js?v=1"></script>
+</head>
+<body>
+<header><a href="mesh.html#gauge">← Frames on S³</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div><small>Triangle experiments &nbsp; / &nbsp; 06 &nbsp; · &nbsp; S⁴</small>
+<h1>A loop around a triangle</h1>
+<p>On S³ we crossed triangles to circle an edge. On S⁴ we cross tetrahedra to circle a triangle. What turns when we get back?</p></div></div>
+<nav class="chapters" aria-label="Steps">
+<a href="#cells"><span>1</span>Two cells</a>
+<a href="#triangle"><span>2</span>One loop</a>
+<a href="#spin"><span>3</span>Split the turn</a>
+<a href="#loops"><span>4</span>Two loops</a>
+<a href="#gauge"><span>5</span>Gauge field</a>
+</nav>
+<section class="lab" aria-label="Four-dimensional frame laboratory">
+<div class="scene">
+ <div class="bar"><span id="legendText"></span><button id="mode"></button><button id="reset">↺ Reset</button></div>
+ <div id="view"><canvas id="overlay" tabindex="0" aria-label="Interactive diagram. Left and right arrow keys adjust the slider. Drag cell diagrams to orbit."></canvas></div>
+ <div class="viewtools"><span id="hint"></span><span id="place"></span></div>
+ <div class="spread"><label for="progress" id="progressLabel"></label><input id="progress" type="range" min="0" max="1000" value="0"><output id="amount" for="progress"></output></div>
+</div>
+<aside>
+ <section class="control" id="part0">
+  <h2>What’s inside a 4-simplex?</h2>
+  <p>Start with a solid tetrahedron ABCD. Add a fifth point E off in the fourth direction. Join E to every point of the solid.</p>
+  <p>Now add a second tip on the opposite side. The two cells share <b>all of ABCD</b>. The picture projects each tip into the middle.</p>
+  <div class="row buttons"><button class="primary" id="sweep">▶ Slice tip to tip</button><button id="middle">At the join</button></div>
+  <label class="choice">Starting cell<select id="base"></select></label>
+ </section>
+ <section class="control" id="part1" hidden>
+  <h2>Keep ABC in every cell</h2>
+  <p>Cut through the midpoint of AB, perpendicular to that edge. A 4-simplex becomes a tetrahedron. The gold triangle becomes the white segment from that midpoint to C.</p>
+  <p>Look along that segment. Walk through four wedges, crossing a tetrahedron each time.</p>
+  <div class="row buttons"><button class="primary" id="walk">▶ Walk around</button><button id="one">Cross once</button></div>
+  <div class="row buttons"><button id="end">Look along the segment</button></div>
+ </section>
+ <section class="control" id="part2" hidden>
+  <h2>Two hands, four arrows</h2>
+  <p>Lay two arrows along ABC and two perpendicular to it. A single loop leaves the first pair fixed. How do the two hands manage that?</p>
+  <p>Try the left hand alone, then add the right. Watch the turns cancel in one plane and add in the other.</p>
+  <div class="row buttons presets" id="hands"><button data-hand="left">Left only</button><button data-hand="right">Right only</button><button data-hand="both">Both</button></div>
+  <div class="row buttons"><button class="primary" id="split">▶ Build the turn</button><button id="lift">Flip both signs</button></div>
+ </section>
+ <section class="control" id="part3" hidden>
+  <h2>Will any arrow stay fixed?</h2>
+  <p>Start in the same 4-simplex. Circle ABC, come home, then circle a second triangle. Both loops use the same starting frame.</p>
+  <label class="choice">Second triangle<select id="second"></select></label>
+  <div class="row buttons presets"><button id="edge">Share AB</button><button id="vertex">Share only A</button></div>
+  <div class="row buttons"><button class="primary" id="compose">▶ Combine turns</button><button id="backward" aria-pressed="false">Reverse second</button></div>
+ </section>
+ <section class="control" id="part4" hidden>
+  <h2>Change the local frames</h2>
+  <p>Back at ABC, each cell has its own four axes. Each column compares two frames across a tetrahedron. Turn one hand of the selected frame.</p>
+  <label class="choice">Edit cell<select id="edit"></select></label>
+  <div class="row buttons"><button id="left">Turn L</button><button id="right">Turn R</button><button id="mix">Shuffle</button></div>
+  <div class="row buttons"><button id="match">Match three</button><button class="primary" id="relax">▶ Relax all 32</button></div>
+ </section>
+ <section class="control evidence" aria-label="Measurement">
+  <small id="caption"></small>
+  <div id="figure"></div>
+  <div class="row data"><span id="label1"></span><strong id="result1"></strong></div>
+  <div class="row data"><span id="label2"></span><strong id="result2"></strong></div>
+  <p id="observation" aria-live="polite"></p>
+ </section>
+ <nav class="pager" aria-label="Move between steps"><button id="prev" aria-label="Previous step" hidden>←</button><button id="next"></button></nav>
+</aside>
+</section>
+<div class="reading" id="lesson">
+<section>
+ <small>What we built</small>
+ <h2>Where is the rest of S⁴?</h2>
+ <p>Put ten points on the unit coordinate axes in ℝ⁵, one positive and one negative on each axis A through E. Take their convex hull. A boundary cell chooses one sign per axis, giving 2⁵ = 32 regular 4-simplices. Each ray from the origin hits this boundary exactly once, so radial projection identifies it with S⁴.</p>
+ <p>Change one sign and you cross the opposite tetrahedron. Fix A, B and C. The two remaining signs give exactly four cells. Walking around their square changes E, D, E, D. Each crossing keeps the same triangle ABC.</p>
+</section>
+<section>
+ <small>What we measured</small>
+ <h2>Why does a gap appear?</h2>
+ <p>We use the flat geometry inside each cell. Two directions lie along the triangle and two point across it. In the plane across it, a regular 4-simplex occupies arccos(¼) ≈ 75.52°. Four copies leave a gap of <b>57.91°</b>. Rejoining the cut rotates a carried arrow by that angle.</p>
+ <p>The gap measures curvature in this particular piecewise-flat metric on S⁴. On the smooth round sphere curvature is distributed throughout space. Compare <a href="https://arxiv.org/pdf/hep-lat/9402002#page=5">the triangle deficit in Regge calculus, eq. 3</a>.</p>
+</section>
+</div>
+<details>
+<summary>Why does a four-dimensional turn have two SU(2) hands?</summary>
+<div class="reading">
+<section>
+ <h2>One quaternion per hand</h2>
+ <p>Write a tangent vector as x = a + bi + cj + dk. It has four real components. A unit quaternion is an element of SU(2). Two unit quaternions L and R can rotate x by acting from different sides.</p>
+ <p class="formula">x ↦ L x R⁻¹</p>
+ <p>Every orientation-preserving rotation in four dimensions arises this way. The pair (−L, −R) acts exactly like (L, R). Keeping both choices gives the double cover Spin(4) ≅ SU(2) × SU(2) of SO(4). The frames here live in the four-dimensional tangent space of a cell. The whole round sphere has the larger rotation group SO(5).</p>
+ <p>See <a href="https://www.math.columbia.edu/~woit/QMbook/qmbook.pdf#page=84">Peter Woit, §6.2.2</a> and <a href="https://adebray.github.io/lecture_notes/m392c_Spin_notes.pdf#page=6">Arun Debray’s notes on spin groups</a>.</p>
+</section>
+<section>
+ <h2>Why add and subtract?</h2>
+ <p>Choose 1 and i along ABC, with j and k perpendicular to it. For our first loop both hands are e<sup>iδ/2</sup>, with δ the gap. In the first plane, x commutes with i, so the inverse on the right subtracts its turn. In the second, ji = −ij and ki = −ik reverse that sign. The turns add.</p>
+ <p>For general hands write L = e<sup>uℓ</sup> and R = e<sup>vr</sup> with unit imaginary u,v. The plane defined by ux = xv turns by ℓ − r. Its orthogonal partner, ux = −xv, turns by ℓ + r. The planes can move as the hands change. The dials show the two angles in their current planes.</p>
+ <p>In the two-loop experiment each hand multiplies in travel order, L₂L₁ and R₂R₁. The slider interpolates each completed return rotation. Intermediate values illustrate composition in the starting cell.</p>
+</section>
+</div>
+</details>
+<details>
+<summary>How are the crossings, spin signs and frame costs computed?</summary>
+<div class="reading">
+<section>
+ <h2>Match four corners</h2>
+ <p>In identical charts for two neighboring cells, reflect vectors in the plane parallel to the shared tetrahedron. This fixes its three tangent directions and reverses the fourth. Reverse the real coordinate of every odd-parity chart so each crossing preserves orientation.</p>
+ <p>For unit face normal n, reflection sends x to −n x̄ n. A crossing from an even cell therefore lifts to (n̄, n), and the reverse crossing uses the inverse pair. Multiply both entries by −1 when an odd number of earlier letters have minus signs. This contributes one extra minus around each square, choosing the lift reached by turning continuously from zero through the small deficit.</p>
+</section>
+<section>
+ <h2>Which choice can change?</h2>
+ <p>Let T be a crossing and G the frame in a cell. The comparison from cell a to b is G<sub>b</sub>⁻¹ T G<sub>a</sub>. On a closed loop the intermediate frames cancel. The first frame conjugates the two products separately, preserving both quaternion angles.</p>
+ <p>For each of the 80 shared tetrahedra we use the cost 1 − Re(L) Re(R), equal to 1 − tr(U)/4 for its four-dimensional comparison U. We minimize their sum by turning the frames. The simultaneous sign flip leaves this cost unchanged. Relaxation only changes the local choices of axes. The geometry stays fixed.</p>
+</section>
+</div>
+</details>
+</main>
+<footer><a href="mesh.html">← From triangles to tetrahedra</a><a href="weave.html">The Weave of Space ↗</a></footer>
+</body>
+</html>
