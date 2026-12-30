@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will the strip close? · Spheres &amp; Knots</title>
+<meta name="description" content="Follow a strip of 24 triangles around a cylinder. Compare its arrows, walk its rim and let eleven hinges close the seam.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="strip-core.js?v=1"></script>
+<script defer src="strip.js?v=1"></script>
+</head>
+<body>
+<header><a href="metric.html">← Shape from metric</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro">
+ <div><small>Triangle experiments &nbsp; / &nbsp; 02</small>
+ <h1>Will the strip close?</h1>
+ <p>Take twelve paper squares. Hinge them together. Can the two colored edges become one seam?</p></div>
+</div>
+<nav class="chapters" aria-label="Steps in this experiment">
+ <a href="#arrows" aria-current="step"><span>1</span> Compare arrows</a>
+ <a href="#walk"><span>2</span> Walk the rim</a>
+ <a href="#close"><span>3</span> Close the loop</a>
+</nav>
+<section class="lab" aria-label="Experiment with a hinged strip">
+ <div class="scene">
+  <div class="bar">
+   <div id="ends"><span class="brass">Start</span><span class="aqua">Finish</span></div>
+   <div class="modes" role="group" aria-label="Camera">
+    <button id="three" aria-pressed="true">3D</button>
+    <button id="topView" aria-pressed="false">From above</button>
+   </div>
+   <button id="reset" aria-label="Reset this experiment">↺ Reset</button>
+  </div>
+  <div id="view">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="overlay" tabindex="0" aria-label="Hinged strip. Drag or use the arrow keys to turn the view."></canvas>
+  </div>
+  <div class="viewtools"><span>Drag to orbit</span><span>12 squares &nbsp;·&nbsp; 24 triangles</span></div>
+  <div class="spread" id="curl">
+    <label for="bend">Bend each hinge</label>
+    <input type="range" id="bend" min="0" max="30" step="0.1" value="22">
+    <output for="bend" id="degrees">22°</output>
+  </div>
+  <div class="spread" id="movie" hidden>
+    <label for="frame">Solver step</label>
+    <input type="range" id="frame" min="0" max="100" step="1" value="0">
+    <output for="frame" id="frameCount"></output>
+  </div>
+  <div class="spread" id="even" hidden><span>Equal bends</span><output>30° each</output></div>
+ </div>
+ <aside>
+  <div>
+   <section class="control" id="part0">
+    <h2>Same direction?</h2>
+    <p>We’d like to glue the gold edge to the green one. Each has an arrow pointing from its bottom corner to its top corner.</p>
+    <p>Slide a copy of the gold arrow over to the green one. Does it need to turn?</p>
+    <div class="row buttons"><button class="primary" id="slide">Slide a copy →</button></div>
+   </section>
+   <section class="control" id="part1" hidden>
+    <h2>Where do you finish?</h2>
+    <p>Start at the gold corner. Walk along the top rim, one square at a time. Each step is one panel wide.</p>
+    <p>On a tube, step twelve should bring you back to the very same corner.</p>
+    <div class="row buttons"><button class="primary" id="playWalk">▶ Walk the rim</button><button id="stepWalk">One step</button></div>
+    <label class="scrub" for="pace"><span>Steps</span><input type="range" min="0" max="12" value="0" id="pace"><output id="position" for="pace">0 / 12</output></label>
+   </section>
+   <section class="control" id="part2" hidden>
+    <h2>Let the ends meet</h2>
+    <p>So far we’ve bent all the hinges equally. Now let each of the eleven hinges bend by its own amount.</p>
+    <p>The solver has one goal. Bring the end of the walk back to its start.</p>
+    <div class="row buttons"><button class="primary" id="solve">▶ Minimize gap</button><button id="oneStep">One step</button></div>
+    <div class="row again"><button class="inline" id="openAgain">← Change starting bend</button><button class="inline" id="regular">Compare with 30°</button></div>
+   </section>
+  </div>
+  <section class="control evidence" aria-label="Live measurements">
+   <div id="minihead"><small id="caption">Compare the two edges</small></div>
+   <svg id="mini" role="img" viewBox="0 0 300 106" aria-label="Two parallel arrows on the free edges"></svg>
+   <div class="row data"><span id="measure">Arrow angle</span><strong id="value">0°</strong></div>
+   <div class="row data"><span>End gap</span><strong id="distance"></strong></div>
+   <p id="observation"></p>
+  </section>
+  <nav class="pager" aria-label="Move between steps">
+   <button id="prev" aria-label="Previous step">←</button>
+   <button id="next">Walk the rim →</button>
+  </nav>
+ </aside>
+</section>
+<div class="reading" id="lesson">
+ <section>
+  <small>From two triangles to a tube</small>
+  <h2>What did we keep?</h2>
+  <p>Each square is two rigid triangles joined along a diagonal. Every upright hinge works like the <a href="metric.html#pair">free hinge from the first experiment</a>. The panels turn, but the arrows along the hinge keep pointing straight up.</p>
+  <p><button class="inline" id="flat">Set the bend to zero</button>. Even with the ends twelve widths apart, the two end arrows still point the same way. The earlier arrow test gives a perfect score.</p>
+ </section>
+ <section>
+  <small>From one edge to a loop</small>
+  <h2>What did we add?</h2>
+  <p>Each step along the rim has a length and a direction. Put those steps head to tail. The one arrow from the start to the finish records the total displacement.</p>
+  <p>To close the tube, that arrow must shrink to zero. This is a <b>global condition</b>. It takes the whole walk to check it.</p>
+ </section>
+</div>
+<details>
+ <summary>How does the solver close the strip?</summary>
+ <div class="reading">
+  <section>
+   <h2>Keep the panels rigid</h2>
+   <p>Call the twelve unit steps around the rim <i>v</i>₁ through <i>v</i>₁₂. Their sum is the displacement <i>d</i>. We minimize</p>
+   <p class="formula">E = ½ ‖d‖².</p>
+   <p>Changing one hinge swings everything after it around that hinge. We compute how much this would change <i>E</i> at each of the eleven hinges, then take a small step downhill using all eleven derivatives. Scrub the solver steps to see the actual iterates.</p>
+   <p>A completely straight strip is a special case. Tiny bends change its gap only to second order, so the initial gradient vanishes. We give it a 0.25° bend to start.</p>
+  </section>
+  <section>
+   <h2>What counts as closed?</h2>
+   <p>Here all the vertical edges have identical length and direction. If the top corners meet, the bottom ones must meet as well. We stop when the end gap falls below one ten-millionth of a panel width.</p>
+   <p>Equal 30° bends give a regular twelve-sided tube. Many other angles can close the seam. We put no cost on bending and do not test for collisions.</p>
+   <p>This strip isolates a problem in recovering vertex positions from edge vectors. On a mesh with a hole, agreement across neighboring faces can leave a displacement around the hole. See Chern, Knöppel, Pinkall and Schröder, <a href="https://cseweb.ucsd.edu/~alchern/projects/ShapeFromMetric/ShapeFromMetric.pdf#page=17"><i>Shape from Metric</i>, Appendix D.2</a>. Their method treats general triangle meshes.</p>
+  </section>
+ </div>
+</details>
+<section id="ahead">
+ <small>On the way to S⁴</small>
+ <h2>What else can go around a loop?</h2>
+ <p>Our walk closed when we came back to the same <em>place</em>. What if we also want to come back pointing in the same <em>direction</em>?</p>
+ <p>Picture the ordinary sphere, S². Walk from the North Pole down to the equator, go a quarter of the way around it, then head back up to the pole. If you carry an arrow flat against the globe without steering it as you turn the corners, which way will it point when you get home?</p>
+</section>
+</main>
+<footer><a href="metric.html">← 01 &nbsp; Shape from metric</a><a href="../studies.html#dimensions">All studies ↗</a></footer>
+</body>
+</html>
