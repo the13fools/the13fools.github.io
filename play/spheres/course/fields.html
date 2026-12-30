@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint a vector field · Spheres &amp; Knots</title>
+<meta name="description" content="Draw on a sphere, take a flow around a torus and separate its Hodge components. Then follow the same experiment into three and four dimensions.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="fields.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="field-core.js?v=1"></script>
+<script defer src="field-chart.js?v=1"></script>
+<script defer src="field-view.js?v=1"></script>
+<script defer src="fields.js?v=1"></script>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><nav><a href="mesh.html">The mesh</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div><small>Fields on a mesh &nbsp; / &nbsp; Hodge decomposition</small>
+<h1>Paint a vector field</h1>
+<p id="lead">A flow can climb a hill and circle it at the same time. Can you see both motions?</p></div></div>
+<nav class="steps" aria-label="Choose a space">
+<a href="#s2"><span>01</span>Sphere <b>S²</b></a><a href="#torus"><span>02</span>Torus <b>T²</b></a><a href="#s3"><span>03</span>3-sphere <b>S³</b></a><a href="#s4"><span>04</span>4-sphere <b>S⁴</b></a>
+</nav>
+<section class="lab" aria-label="Field painter">
+<div class="scene">
+ <div class="bar">
+  <div class="modes" id="tools" role="group" aria-label="Drag action"><button data-tool="paint">Paint</button><button data-tool="turn">Turn</button><button data-tool="erase">Erase</button></div>
+  <button id="undo">Undo</button><button id="clear">Clear</button>
+ </div>
+ <div id="view">
+  <canvas id="field" tabindex="0" aria-label="Field on a mesh. Drag to paint. Shift-drag or use arrow keys to rotate."></canvas>
+  <div id="empty" hidden></div>
+  <button id="center" aria-label="Reset view" title="Reset view">↺</button>
+  <span id="layer"></span>
+  <div id="mark" hidden aria-hidden="true"></div>
+ </div>
+ <div class="viewtools">
+  <div class="modes" role="group" aria-label="Display"><button data-style="lines">Trails</button><button data-style="arrows">Arrows</button></div>
+  <button id="run">Pause</button><button id="loop" aria-pressed="false">Test a loop</button><button id="inspect" aria-pressed="false">Compare arrows</button><label class="check"><input type="checkbox" id="wire" checked> Mesh</label>
+ </div>
+ <div id="test" hidden>
+  <div class="row"><span class="brass" id="which"></span><button id="other">Switch loop</button></div>
+  <div class="row"><span>Largest |triangle sum| <b id="little"></b></span><span>Gold loop <b id="big" class="brass"></b></span></div>
+ </div>
+ <div id="slices" hidden>
+  <div class="slider" id="latRow"><label for="slice">S³ slice</label><input aria-label="S³ slice in S⁴" id="slice" type="range" min="1" max="7" value="4"><output id="lat" for="slice"></output><button id="movie" type="button">Sweep</button></div>
+  <label class="slider">Outer shell<input id="shell" type="range" min="3" max="9" value="8"><output for="shell" id="shellVal"></output></label>
+ </div>
+ <div id="compare" hidden>
+  <svg id="addition" viewBox="0 0 138 110" role="img" aria-label="Tangent arrows at a point, added tip to tail"></svg>
+  <div><span>At the white dot</span><div id="key"></div></div>
+ </div>
+ <div id="hint"></div>
+</div>
+<aside>
+ <div class="control">
+  <div class="row"><label for="preset">Starting field</label><button id="restore">Reload</button></div>
+  <select id="preset"></select>
+  <div class="row split"><h2>Separate the flow</h2><span>Energy</span></div>
+  <div id="parts" role="group" aria-label="Show one component">
+    <button data-part="all"><span>Whole field</span><output></output><i></i></button>
+    <button data-part="ex"><span>Gradient</span><output></output><i></i></button>
+    <button data-part="co"><span>Circulation</span><output></output><i></i></button>
+    <button data-part="ha"><span>Harmonic</span><output></output><i></i></button>
+  </div>
+  <p id="description" aria-live="polite"></p>
+ </div>
+ <div class="control lesson">
+  <small id="prompt"></small>
+  <p id="try"></p>
+  <a id="next"></a>
+ </div>
+</aside>
+</section>
+<section id="probe" hidden>
+ <div><small>One 4-simplex &nbsp; / &nbsp; dω</small><h2>A second split, inside one cell</h2>
+ <p>Keep the field fixed. Add its three edge readings around a triangle. This measures a tiny circulation. Six independent readings determine a two-form in this cell.</p>
+ <p>Pair each coordinate plane with its perpendicular plane. The sums give the self-dual part. The differences give the anti-self-dual part.</p>
+ <p>Switch to <button class="inline" id="checkGradient">Gradient</button>. Every triangle sum vanishes. <button class="inline" id="backToAll">Restore whole field</button></p></div>
+ <div id="pairProbe">
+ <div class="row"><label for="cell">4-simplex <output id="cellId"></output></label><span id="probePart"></span></div>
+ <input type="range" min="1" id="cell" value="1">
+ <table><thead><tr><th>Planes</th><th>First</th><th>Second</th><th>Self-dual</th><th>Anti</th></tr></thead><tbody id="form"></tbody></table>
+ <p class="fine">Local orthonormal axes 1–4. Both combinations include the factor 1/√2. This sample follows the selected S³ along its side of increasing latitude.</p>
+ </div>
+</section>
+<div class="reading">
+ <section><small>Reading the picture</small><h2 id="readTitle"></h2><p id="read"></p><p id="read2"></p></section>
+ <section><small>Measuring a field</small><h2>What goes on an edge?</h2>
+ <p>Imagine walking along an edge in a current. A push along your walk counts positively. A headwind counts negatively. Reversing the walk flips the sign. A sideways push contributes zero.</p>
+ <p>Paint one patch. Select <b>Gradient</b>, then <b>Circulation</b>. Both can reach far beyond the patch. Where your original field was zero, all the pieces add back to zero.</p>
+ <p>On the two surfaces, <b>Compare arrows</b> turns the tangent plane at the white dot to face you. The colored arrows add tip to tail. Their lengths usually do not add. The percentages measure the whole mesh, so they stay fixed when you move the dot.</p>
+ </section>
+</div>
+<details id="math"><summary>How the decomposition and pictures are computed</summary>
+<div class="reading"><section><h2>A discrete Hodge split</h2>
+<p id="counts"></p>
+<p>The brush projects its direction onto nearby oriented edges with a smooth falloff. We give all edge readings equal weight. Energy is the sum of their squares. The percentages refer to the whole closed mesh, even when you see a single section.</p>
+<p>Fit a height at each vertex so that the differences along edges best approximate the field ω. A conjugate gradient solve of d₀ᵀd₀φ = d₀ᵀω gives the exact part d₀φ. The sum of those differences around any triangle is zero.</p>
+<p>The harmonic part has zero triangle sums and zero signed balance at each vertex. Its dimension is zero on these spheres and two on this periodic torus. We project onto the torus’s two unwrapped coordinate increments. With alternating diagonals these are orthogonal and balanced. The orthogonal remainder is coexact, labeled <b>Circulation</b> above.</p>
+</section><section><h2>From numbers to motion</h2>
+ <p>At each vertex, fit a tangent arrow to the incident edge readings by least squares. Interpolate the arrows and trace short streamlines. The moving lights show direction. Their speeds and the lengths of arrows are scaled for visibility within each view. Small numerical residuals are hidden. The gold loop sums use the actual signed edge readings along the gold arrowheads. A loop sum is a measurement of the field along a chosen route. The plotted streamlines need not follow it.</p>
+<p>For S³, connect successive triangulated spheres with tetrahedra, then cap both ends. Repeat with 4-simplices for S⁴. Each ball shows a polar chart of S³ with a cap cut off. Its radial coordinate is angular distance from the south pole. The S⁴ sweep samples seven S³ layers at equal angular intervals, magnified to the same size. It omits the two point poles. The fourth component colors the projected paths.</p>
+<p>The local two-form uses the exterior derivative of the selected field on a flat 4-simplex. We orient its orthonormal frame by the outward normal. This is a model of the curvature calculation in the <a href="tetra.html#equations">spinor lesson</a>. Solving the full Seiberg–Witten equations would also require a spinor and its coupled Dirac equation.</p>
+</section></div>
+</details>
+<details><summary>Three ways to read a field · papers and figures</summary>
+<p><a href="https://arxiv.org/abs/1911.12173">Razafindrazaka and collaborators, figures 2–3</a> draw one arrow per tetrahedron and build functions on faces and edges.</p>
+<p><a href="https://doi.org/10.1145/3355089.3356546">Zhao and collaborators, §3.1 and figure 6</a> explain how signed measurements live on mesh elements. This lab uses the edge version with a simple unit inner product.</p>
+<p><a href="https://doi.org/10.1021/acs.jcim.4c00132">Su, Tong and Wei, figure 1</a> separate a velocity field on a map of cell states. The domains in the papers can have boundaries, so their decompositions can include additional harmonic pieces.</p>
+</details>
+</main>
+<footer><a href="mesh.html">← From triangles to tetrahedra</a><a href="tetra.html#hodge">Next · Clocks on the dual mesh →</a></footer>
+</body>
+</html>
