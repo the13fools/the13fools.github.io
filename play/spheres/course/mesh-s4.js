@@ -180,7 +180,7 @@
       if(i===page)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current');
     });
     $('prev').hidden=page===0;
-    $('next').textContent=['Walk around ABC →','Split the turn →','Try a second loop →','Change the frames →','How does it work? ↓'][page];
+    $('next').textContent=['Glue the two cells →','Split the turn →','Try a second loop →','Change the frames →','How does it work? ↓'][page];
     sync();
   }
   function move(n){
@@ -192,7 +192,7 @@
   }
   function route(){choose(max(0,pages.indexOf(location.hash)));}
   window.addEventListener('hashchange',route);
-  $('next').onclick=()=>move(st.page+1);
+  $('next').onclick=()=>{if(st.page===0)location.href='tetra.html#join';else move(st.page+1);};
   $('prev').onclick=()=>move(st.page-1);
   $('reset').onclick=()=>{
     if(st.page===0)st.base=0;

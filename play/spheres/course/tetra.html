@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One shared tetrahedron · Spheres &amp; Knots</title>
+<meta name="description" content="Glue two 4-simplices, compare simultaneous sections and follow a spinor around a triangle in a triangulated four-sphere.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<link rel="stylesheet" href="mesh-s4.css?v=1">
+<link rel="stylesheet" href="tetra.css?v=1">
+<script defer src="mesh-s4-core.js?v=1"></script>
+<script defer src="tetra-core.js?v=1"></script>
+<script defer src="tetra-draw.js?v=1"></script>
+<script defer src="tetra.js?v=1"></script>
+</head>
+<body>
+<header><a href="mesh-s4.html#cells">← The 4-simplex</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div><small>Triangle experiments &nbsp; / &nbsp; S⁴ up close</small>
+<h1>One shared tetrahedron</h1>
+<p>Bring A to A, B to B, C to C and D to D. Keep the two tips apart. Then follow what crosses the join.</p></div></div>
+<nav class="chapters" aria-label="Steps">
+<a href="#join"><span>1</span>Glue two</a>
+<a href="#walk"><span>2</span>Four cells</a>
+<a href="#hodge"><span>3</span>Hodge split</a>
+<a href="#spinor"><span>4</span>One spinor</a>
+<a href="#equations"><span>5</span>Two equations</a>
+</nav>
+<section class="lab" aria-label="The gluing and field experiment">
+<div class="scene">
+ <div class="bar"><span id="legendText"></span><button id="mode"></button><button id="reset">↺ Reset</button></div>
+ <div id="view"><canvas id="overlay" tabindex="0" aria-label="Drag the models to orbit. Tap a slice or cell to select it. The arrow keys adjust the lower slider."></canvas></div>
+ <div class="viewtools"><span id="hint"></span><span id="place"></span></div>
+ <div class="spread"><label for="progress" id="progressLabel"></label><input id="progress" type="range" min="0" max="1000" value="0"><output id="amount" for="progress"></output></div>
+</div>
+<aside>
+ <section class="control" id="part0">
+  <h2>Same four corners</h2>
+  <p>Each cell has a solid gold tetrahedron and a tip. Glue the two gold solids point for point. The coral and green tips sit on opposite sides in four dimensions.</p>
+  <div class="row buttons"><button class="primary" id="glue">Glue together</button><button id="sweep">Sweep slices</button></div>
+  <label class="scrub" id="twistRow">Twist green<input id="twist" type="range" min="-90" max="90" value="0"><output id="twistVal"></output></label>
+  <p>Tap a preview of the glued pair. Compare five heights or five tilts. Can you find a cut that contains pieces of both cells?</p>
+  <label class="scrub">4D tilt<input id="tilt" type="range" min="-90" max="90" value="54"><output id="degree"></output></label>
+  <div class="row buttons presets"><button id="flat">Level</button><button id="slant">Tilted</button><button id="rotate">▶ Rotate</button></div>
+ </section>
+ <section class="control" id="part1" hidden>
+  <h2>What stays put?</h2>
+  <p>Keep A, B and C. To specify a cell, choose one D and one E. That leaves four possibilities.</p>
+  <p>Each crossing changes just one sign. The gold solid above is everything the two neighbors share. Watch which letter stays with ABC.</p>
+  <div class="row buttons"><button class="primary" id="advance">Cross once</button><button id="lap">▶ One lap</button></div>
+  <p><a href="mesh-s4.html#triangle">See the angles around ABC ↗</a></p>
+ </section>
+ <section class="control" id="part2" hidden>
+  <h2>A number at each crossing</h2>
+  <p>Put a phase change on the crossing from 2 to 3. Read the four numbers clockwise. A backward crossing changes the sign.</p>
+  <p>Change the zero of the clock in cell 2. One number goes up and the next goes down. Which part of the field remembers a full lap?</p>
+  <label class="scrub">Cell 2 zero<input id="gauge" type="range" min="-60" max="60" value="0"><output id="gaugeVal"></output></label>
+  <div class="row buttons"><button id="pure">Pure gauge</button><button id="pulse" class="primary">Set pulse to 30°</button></div>
+ </section>
+ <section class="control" id="part3" hidden>
+  <h2>Carry two complex numbers</h2>
+  <p>One positive spinor is a pair of complex numbers. Each little hand shows one number. Length is magnitude and direction is phase.</p>
+  <p>Try zero phase. In our starting axes the spin connection turns the hands in opposite directions after a lap. The extra U(1) phase turns both together.</p>
+  <div class="row buttons"><button id="carry" class="primary">▶ Carry it</button><button id="step">One step</button><button id="allSpins">All 32</button></div>
+  <div class="row buttons"><button id="zero">Zero phase</button><button id="cancel">Close upper hand</button></div>
+  <label class="scrub">Mix<input type="range" id="mix" min="0" max="90" value="45"><output id="mixVal"></output></label>
+ </section>
+ <section class="control" id="part4" hidden>
+  <h2>Can one field pass both tests?</h2>
+  <p>Every cell has a spinor. Its five neighbors contribute to the Dirac equation. Ten nearby triangle loops supply curvature for the other equation.</p>
+  <p>Pick a cell. Fit its spinor to its curvature, then check the neighboring cells. Smaller dots mean smaller errors.</p>
+  <div class="row buttons"><button id="fit" class="primary">Fit this cell</button><button id="undo">Restore field</button></div>
+  <div class="row buttons"><button id="trivial">Zero both fields</button><button id="restart">Try a pulse</button></div>
+  <p><a href="#method" id="methodLink">What the two tests measure ↓</a></p>
+ </section>
+ <section class="control evidence" aria-label="Active measurement">
+  <small id="caption"></small>
+  <div id="figure"></div>
+  <div class="row data"><span id="label1"></span><strong id="result1"></strong></div>
+  <div class="row data"><span id="label2"></span><strong id="result2"></strong></div>
+  <p id="observation" aria-live="polite"></p>
+ </section>
+ <nav class="pager" aria-label="Move between steps"><button id="prev" aria-label="Previous step" hidden>←</button><button id="next"></button></nav>
+</aside>
+</section>
+<div class="reading" id="lesson">
+<section>
+ <small>From a tetrahedron to a square</small>
+ <h2>Why do we come back?</h2>
+ <p>In this mesh of S⁴, a cell chooses one sign for each of A, B, C, D and E. All 32 choices occur. We start with five plus signs. Fix A+, B+ and C+. The four remaining cells contain the same triangle. They form a square of <em>neighbors</em>. Each side represents crossing a whole tetrahedron.</p>
+ <p>The square records who touches whom. The <a href="mesh-s4.html#triangle">unfolded view</a> measures the angle turned on the trip. In this flat-cell metric that angle is 57.91°. On the <a href="mesh-s4.html#spin">spin double cover</a>, each hand turns through half the angle.</p>
+</section>
+<section>
+ <small>Three different operations</small>
+ <h2>What has to match?</h2>
+ <p>When two affine cells agree on the four shared vertices, they agree on the entire tetrahedron. A field of differential forms can be glued by matching its restriction to tangent directions there. In our model a single real number belongs to each oriented crossing. Its reverse uses the negative.</p>
+ <p>A <b>Hodge decomposition</b> uses all 80 crossing values at once. Later, the <b>self-dual projection</b> selects three of six components of a 2-form inside one oriented 4-cell. These answer different questions.</p>
+</section>
+</div>
+<div class="reading" id="method">
+<section>
+ <small>The first Seiberg–Witten equation</small>
+ <h2>Do the five contributions cancel?</h2>
+ <p class="formula">D<sub>A</sub> ψ = 0</p>
+ <p>Bring each neighbor’s spinor into this cell using the spin connection and a phase. Subtract the local value. Clifford multiplication by the face normal turns each difference into a contribution to a negative spinor. The equation asks for the <em>sum</em> to vanish. Individual crossings can disagree.</p>
+ <p>A tangent vector uses both hands, x ↦ LxR⁻¹. A positive spinor uses the left SU(2) hand in our convention, ψ ↦ Lψ exp(ia). The auxiliary U(1) phase a acts on both complex components together. Twice this phase gives the transport phase of the determinant line with connection A.</p>
+</section>
+<section>
+ <small>The second Seiberg–Witten equation</small>
+ <h2>Does the curvature match?</h2>
+ <p class="formula">½ ρ(F<sub>A</sub>⁺) = (ψ ψ†)₀</p>
+ <p>Sum the signed auxiliary phases around triangles to measure flux. The self-dual part of the resulting curvature supplies three real numbers. So does the spinor, through its outer product with the trace removed. Multiplying both components by the same unit complex number leaves that product unchanged.</p>
+ <p>The same A and ψ must pass both equations everywhere. This page tests a discrete model on the standard sphere. It does not solve the smooth equations, establish convergence or distinguish smooth structures.</p>
+</section>
+</div>
+<details>
+<summary>How are the discrete projections calculated?</summary>
+<div class="reading">
+<section>
+ <h2>One oriented value per tetrahedron</h2>
+ <p>The dual graph has 32 vertices for the cells, 80 edges for shared tetrahedra and 80 squares for triangles. Give these cochains unit weights. The first difference d₀ takes cell values to differences across joins. The next map d₁ sums oriented edge values around each square. Every difference field has zero sum around every square.</p>
+ <p>We orthogonally project the unwrapped real phases onto the columns of d₀ and the rows of d₁. Their dimensions are 31 and 49. The orthogonal remainder is harmonic and has dimension zero on this S⁴. A change of local phase adds an exact field and leaves all loop sums unchanged.</p>
+</section>
+<section>
+ <h2>Where the clocks live</h2>
+ <p>Write a spinor as z₁ + j z₂. The geometric crossing multiplies on the left by L, and a phase a multiplies on the right by exp(ia). We assign an initial spinor to one cell, then transport along a spanning tree reaching all 32 cells. The tree includes the first three sides of the square. A fourth crossing gives an independent prediction for the starting cell.</p>
+ <p>The aligned display undoes the geometric changes of chart on those first three steps. The last column uses the starting chart again. Switch to cell coordinates to see the individual changes. These choices affect the intermediate clocks.</p>
+</section>
+</div>
+</details>
+<details>
+<summary>What discretization is used for the two tests?</summary>
+<div class="reading">
+<section>
+ <h2>A local estimate of the Dirac operator</h2>
+ <p>Use flat unit-edge simplices. Let n point outward across a face, d = 1/√10 be the distance between centers, and P bring a neighbor’s spinor home. Our estimate is 4/(5d) times the sum of n̄(Pψ<sub>neighbor</sub> − ψ). Its coefficient follows from the five unit normals satisfying Σ n nᵀ = 5I/4.</p>
+ <p>The first error is the Euclidean norm of this sum with its coefficient. Fitting the second equation at one site leaves the first error there unchanged because the normals sum to zero. It can change the first errors at its five neighbors.</p>
+</section>
+<section>
+ <h2>From ten fluxes to three components</h2>
+ <p>In a cell we fit a constant 2-form f = F<sub>A</sub>/(2i) to ten oriented normal planes by least squares. Each measurement is minus the unwrapped spinor phase sum divided by the dual area, √(5/3)/10. This uses the convention that parallel transport for d + A integrates −A.</p>
+ <p>In coordinates (1,i,j,k), take (f₀₁ + f₂₃, f₀₂ + f₃₁, f₀₃ + f₁₂). Compare it with the imaginary quaternion −ψ i ψ̄ / 2. The second error is the length of their difference. The fit button picks one spinor realizing the target triple. This is an illustrative local stencil on a coarse mesh.</p>
+</section>
+</div>
+</details>
+<section id="ahead">
+ <small>Further reading</small>
+ <p>The synchronized sections and the comparison of contact values grew out of <a href="../../roost/#lie">Élie’s</a> experiments with heat and circulation. For the discrete split see <a href="https://www.geometry.caltech.edu/pubs/GSD06.pdf#page=55">Discrete Differential Geometry, §7.2</a>. For the continuum equations and conventions see <a href="https://web.ma.utexas.edu/users/perutz/GaugeTheory/FullCourse.pdf#page=97">Tim Perutz’s gauge theory notes</a> and <a href="https://math.berkeley.edu/~hutching/pub/tn.pdf#page=17">Hutchings and Taubes, §2.8</a>.</p>
+</section>
+</main>
+<footer><a href="mesh-s4.html#spin">The two spin factors ↗</a><a href="../studies.html#dimensions">All studies ↗</a></footer>
+</body>
+</html>
