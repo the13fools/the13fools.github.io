@@ -862,6 +862,8 @@ footer p { max-width: none }
     <h3 id="joint-stability">Joint stability on a sampled graph</h3>
     <p><strong>Finite example.</strong> For the spring-free energy with \((\mu_+,\mu_-)=(20,40)\), a <a href="../notebook/note.html#proof">computer-assisted proof</a> gives a graph on 256 vertices with a strict local minimum modulo rotations in every ambient dimension \(d\ge27\). One \(45^\circ\) cap contains all eleven planted vertices and excludes every outsider. The graph was selected using the planted set. The proof leaves the distribution of the remaining vertices unrestricted.</p>
     <p>The <a href="../notebook/">lab notebook</a> compares selected and unselected graphs. In a <a href="../notebook/#outside">paired experiment</a>, changing only edges among outsiders affected how tightly the clique clustered, even with every vertex degree fixed.</p>
+    <h3 id="blind-recovery">Can we find the clique without its labels?</h3>
+    <p>A <a href="../notebook/blind.html">separate graph search</a> ranks edges by the normalized exponential of signed adjacency, then searches their common neighborhoods. On 64 fresh bases with two planting methods each at \(n=1024, k=22\), it recovered the planted set 124 times in 128 trials without being given \(k\). Replacing the exponential by \(B^2\) gave 121 recoveries. <a href="../notebook/#decoder">Compare the controls</a>. These runs use no sphere descent and leave the minimum conjecture open.</p>
 
     <h3 id="still-open">Still open</h3>
     <ul>
