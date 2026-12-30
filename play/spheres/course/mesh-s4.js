@@ -4,6 +4,7 @@
   const F=FourMesh,{atext:angle,sign}=FourView;
   const canvas=$('overlay'),v=FourView.create(canvas),model=F.create();
   const pages=['#cells','#triangle','#spin','#loops','#gauge'];
+  const shared=AdjacentView.mount({lab:document.querySelector('.lab'),first:'cells',after:'#triangle'});
   const {PI,min,max,round}=Math;
   const st={page:0,base:0,ring:F.loop(),model,second:'ADE',rev:false};
   const num=i=>String(i+1).padStart(2,'0');
@@ -190,7 +191,11 @@
     const nav=document.querySelector('.chapters');
     if(nav.getBoundingClientRect().top<0)nav.scrollIntoView();
   }
-  function route(){choose(max(0,pages.indexOf(location.hash)));}
+  function route(){
+    const i=max(0,pages.indexOf(location.hash));
+    shared.display(i===0&&location.hash!=='#slices');
+    v.resize();choose(i);
+  }
   window.addEventListener('hashchange',route);
   $('next').onclick=()=>{if(st.page===0)location.href='tetra.html#join';else move(st.page+1);};
   $('prev').onclick=()=>move(st.page-1);

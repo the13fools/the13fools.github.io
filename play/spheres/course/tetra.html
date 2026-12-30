@@ -10,19 +10,22 @@
 <link rel="stylesheet" href="strip.css?v=1">
 <link rel="stylesheet" href="mesh-s4.css?v=1">
 <link rel="stylesheet" href="tetra.css?v=1">
+<link rel="stylesheet" href="adjacent.css?v=1">
+<script defer src="adjacent.js?v=1"></script>
+<script defer src="adjacent-view.js?v=1"></script>
 <script defer src="mesh-s4-core.js?v=1"></script>
 <script defer src="tetra-core.js?v=1"></script>
 <script defer src="tetra-draw.js?v=1"></script>
-<script defer src="tetra.js?v=1"></script>
+<script defer src="tetra.js?v=2"></script>
 </head>
 <body>
 <header><a href="mesh-s4.html#cells">← The 4-simplex</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
 <main>
 <div class="intro"><div><small>Triangle experiments &nbsp; / &nbsp; S⁴ up close</small>
 <h1>One shared tetrahedron</h1>
-<p>Bring A to A, B to B, C to C and D to D. Keep the two tips apart. Then follow what crosses the join.</p></div></div>
+<p>Two 4-simplices meet along a solid tetrahedron. Watch the tips turn, then follow a spinor across the join.</p></div></div>
 <nav class="chapters" aria-label="Steps">
-<a href="#join"><span>1</span>Glue two</a>
+<a href="#join"><span>1</span>Shared face</a>
 <a href="#walk"><span>2</span>Four cells</a>
 <a href="#hodge"><span>3</span>Hodge split</a>
 <a href="#spinor"><span>4</span>One spinor</a>
@@ -38,6 +41,7 @@
 <aside>
  <section class="control" id="part0">
   <h2>Same four corners</h2>
+  <a class="pairBack" href="#join">← Show the joined pair</a>
   <p>Each cell has a solid gold tetrahedron and a tip. Glue the two gold solids point for point. The coral and green tips sit on opposite sides in four dimensions.</p>
   <div class="row buttons"><button class="primary" id="glue">Glue together</button><button id="sweep">Sweep slices</button></div>
   <label class="scrub" id="twistRow">Twist green<input id="twist" type="range" min="-90" max="90" value="0"><output id="twistVal"></output></label>

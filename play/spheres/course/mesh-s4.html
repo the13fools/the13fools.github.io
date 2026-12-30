@@ -9,9 +9,12 @@
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="strip.css?v=1">
 <link rel="stylesheet" href="mesh-s4.css?v=1">
+<link rel="stylesheet" href="adjacent.css?v=1">
+<script defer src="adjacent.js?v=1"></script>
+<script defer src="adjacent-view.js?v=1"></script>
 <script defer src="mesh-s4-core.js?v=1"></script>
 <script defer src="mesh-s4-view.js?v=1"></script>
-<script defer src="mesh-s4.js?v=2"></script>
+<script defer src="mesh-s4.js?v=3"></script>
 </head>
 <body>
 <header><a href="mesh.html#gauge">← Frames on S³</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
@@ -36,6 +39,7 @@
 <aside>
  <section class="control" id="part0">
   <h2>What’s inside a 4-simplex?</h2>
+  <a class="pairBack" href="#cells">← Show the joined pair</a>
   <p>Start with a solid tetrahedron ABCD. Add a fifth point E off in the fourth direction. Join E to every point of the solid.</p>
   <p>Now add a second tip on the opposite side. The two cells share <b>all of ABCD</b>. The picture projects each tip into the middle.</p>
   <div class="row buttons"><button class="primary" id="sweep">▶ Slice tip to tip</button><button id="middle">At the join</button></div>
@@ -43,8 +47,8 @@
  </section>
  <section class="control" id="part1" hidden>
   <h2>Keep ABC in every cell</h2>
-   <p><a href="tetra.html#walk">See the four neighbors first ↗</a></p>
-   <p>Cut through the midpoint of AB, perpendicular to that edge. A 4-simplex becomes a tetrahedron. The gold triangle becomes the white segment from that midpoint to C.</p>
+  <p><a href="tetra.html#walk">See the four neighbors first ↗</a></p>
+  <p>Cut through the midpoint of AB, perpendicular to that edge. A 4-simplex becomes a tetrahedron. The gold triangle becomes the white segment from that midpoint to C.</p>
   <p>Look along that segment. Walk through four wedges, crossing a tetrahedron each time.</p>
   <div class="row buttons"><button class="primary" id="walk">▶ Walk around</button><button id="one">Cross once</button></div>
   <div class="row buttons"><button id="end">Look along the segment</button></div>
@@ -69,7 +73,7 @@
   <label class="choice">Edit cell<select id="edit"></select></label>
   <div class="row buttons"><button id="left">Turn L</button><button id="right">Turn R</button><button id="mix">Shuffle</button></div>
   <div class="row buttons"><button id="match">Match three</button><button class="primary" id="relax">▶ Relax all 32</button></div>
-   <p><a href="tetra.html#spinor">Carry a spinor around ABC →</a></p>
+  <p><a href="tetra.html#spinor">Carry a spinor around ABC →</a></p>
  </section>
  <section class="control evidence" aria-label="Measurement">
   <small id="caption"></small>

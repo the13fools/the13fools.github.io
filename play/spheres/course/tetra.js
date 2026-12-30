@@ -3,6 +3,7 @@
   const $=id=>document.getElementById(id);
   const L=TetraLab,F=FourMesh,canvas=$('overlay'),view=TetraDraw.create(canvas);
   const hashes=['#join','#walk','#hodge','#spinor','#equations'];
+  const shared=AdjacentView.mount({lab:document.querySelector('.lab'),first:'join',after:'#walk'});
   const {PI,abs,round,min,max}=Math,rad=PI/180,half=F.angle(F.loop().pair[0]);
   const deg=a=>(abs(a)<.00001?0:a/rad).toFixed(2)+'°';
   const clamp=x=>min(1,max(0,x));
@@ -140,7 +141,13 @@
     $('next').textContent=['Keep ABC and cross →','Put a phase on each join →','Carry a spinor →','Test both equations →','How was this computed? ↓'][page];
     sync();
   }
-  const route=()=>{const i=hashes.indexOf(location.hash);if(i>=0||st.page<0)choose(max(0,i));};
+  const route=()=>{
+    const slices=location.hash==='#slices',i=slices?0:hashes.indexOf(location.hash);
+    if(i>=0||st.page<0||!location.hash){
+      shared.display(i<=0&&!slices);
+      view.resize();choose(max(0,i));
+    }
+  };
   window.addEventListener('hashchange',route);
   function move(n){
     stop();sync();
