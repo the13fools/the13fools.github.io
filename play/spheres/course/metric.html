@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape from metric · Spheres &amp; Knots</title>
+<meta name="description" content="Turn individual triangles and watch a surface emerge as adjacent faces try to agree on their shared edges. An interactive experiment after Albert Chern.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="metric-core.js?v=1"></script>
+<script defer src="metric.js?v=1"></script>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></header>
+<main>
+<div class="intro">
+ <div><h1>Shape from metric</h1>
+ <p>Each triangle knows its side lengths and who its neighbors are. Can they agree on a shape?</p></div>
+ <button class="inline" id="startPair">Start with two triangles ↓</button>
+</div>
+<section class="lab" aria-label="Interactive triangle mesh">
+ <div class="scene">
+  <div class="bar">
+   <select id="shape" aria-label="Surface">
+    <option value="dome">Dome</option><option value="pair">Two triangles</option>
+    <option value="sheet">Flat sheet</option><option value="saddle">Saddle</option><option value="sphere">Sphere</option>
+   </select>
+   <span id="counts"></span>
+   <button id="seams" aria-pressed="false" title="Show the mismatch at every shared edge">All seams</button>
+   <button id="reset" title="Restore the initial rotations and view">↺ Reset</button>
+  </div>
+  <div id="view">
+   <canvas id="gl" aria-hidden="true"></canvas>
+   <canvas id="overlay" tabindex="0" aria-label="Drag a triangle to turn it or drag empty space to orbit. Use left and right arrow keys to select faces, and up and down to twist the selection."></canvas>
+   <div id="legend"><span class="brass" id="face"></span><span class="aqua" id="neighbor"></span></div>
+   <button id="home" title="Reset camera" aria-label="Reset camera"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/><circle cx="10" cy="10" r="3"/></svg></button>
+  </div>
+  <div class="viewtools">
+   <div class="modes" role="group" aria-label="Drag mode">
+    <button data-mode="turn" aria-pressed="true">Turn face</button><button data-mode="spin" aria-pressed="false">Twist</button><button data-mode="pull" aria-pressed="false">Pull face</button><button data-mode="orbit" aria-pressed="false">Orbit</button>
+   </div>
+   <span id="help">Drag a face to turn it. Drag the background to orbit.</span>
+  </div>
+  <div class="spread">
+   <label for="gap">Pull apart</label>
+   <input type="range" id="gap" min="0" max="100" value="66" step="1">
+   <output id="gapValue" for="gap"></output>
+  </div>
+ </div>
+ <aside>
+  <section class="control">
+   <div class="row"><h2>One shared edge</h2><button id="nextEdge">Next edge ›</button></div>
+   <p id="edgeHelp">The gold and green arrows mark two copies of the same edge. Can you make them point the same way?</p>
+   <div class="edge">
+    <svg viewBox="0 0 122 96" role="img" aria-label="Angle between the arrows when their tails coincide">
+     <path d="M15 63a46 46 0 0 1 92 0" fill="none" stroke="#cfdbd6" stroke-dasharray="3 4"/>
+     <path id="sector" fill="#dbe8e3"/>
+     <g transform="translate(61 63)">
+      <path d="M0 0H48M40 -5L49 0L40 5" class="green"/>
+      <path d="M0 0H48M40 -5L49 0L40 5" id="pointer" class="gold"/>
+      <circle r="4" fill="#18353e"/>
+     </g>
+     <text y="87" x="61" text-anchor="middle">Tails aligned</text>
+    </svg>
+    <div class="numbers">
+     <div>Arrow gap <strong id="angle"></strong></div>
+     <div>Normal angle <strong id="bend"></strong></div>
+    </div>
+   </div>
+   <div class="row turns">
+    <button id="hinge" title="Rotate the gold face about the direction of its arrow">Bend 30°</button>
+    <button id="twist" title="Rotate the gold face in its plane">Twist 30°</button>
+    <button id="nextFace" aria-label="Select next triangle">Next face ›</button>
+   </div>
+   <label class="check"><input type="checkbox" id="pin"> Hold this face’s rotation fixed</label>
+  </section>
+  <section class="control energy">
+   <div class="row"><h2>Whole surface</h2><small id="status" role="status">Ready</small></div>
+   <div class="graph">
+    <div><span>Energy</span><strong id="energy"></strong></div>
+    <svg viewBox="0 0 160 50" aria-label="Energy history, logarithmic scale" role="img">
+     <path d="M1 4H159 M1 24H159 M1 45H159" stroke="#cadbd6" stroke-dasharray="3 3"/>
+     <path id="history" stroke="#14715e" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+     <circle id="current" r="3.5" fill="#14715e"/>
+    </svg>
+   </div>
+   <div class="row stats"><span id="iteration"></span><span>Length error <b id="strain"></b></span></div>
+   <div class="row buttons">
+    <button id="play">▶ Minimize</button><button id="step">Step</button><button id="mix">Shuffle</button>
+   </div>
+   <label class="check"><input type="checkbox" id="close" checked> Bring faces together as they relax</label>
+   <div class="weight"><label for="beta">Bend cost</label><input id="beta" type="range" min="0" max="100" value="20"><output id="betaValue" for="beta"></output></div>
+  </section>
+ </aside>
+</section>
+<div class="reading" id="experiment">
+ <section>
+  <small>01 &nbsp; / &nbsp; One hinge</small>
+  <h2>Which turns cost energy?</h2>
+  <p><button class="inline" id="tryPair">Set up two triangles</button> with aligned arrows and zero bend cost. Press <b>Bend 30°</b>. The gold face tilts like a door, but its arrow stays put. The dotted stems show which way each face is pointing. The hinge is free.</p>
+  <p>Now press <b>Twist 30°</b>. The arrows disagree. Press <b>Minimize</b> and watch both faces turn to repair that one edge. Try again with a higher bend cost.</p>
+ </section>
+ <section>
+  <small>02 &nbsp; / &nbsp; Many neighbors</small>
+  <h2>How does a shape emerge?</h2>
+  <p><button class="inline" id="trySphere">Try the sphere</button> and turn on <b>All seams</b>. Each triangle shares three edges. A turn that fixes one can spoil the other two. Look for the red links to fade as neighboring arrows line up.</p>
+  <p>Pulling faces apart only changes the view. At zero separation you see a single fitted mesh. Its <b>length error</b> shows how closely the result preserves the original side lengths.</p>
+ </section>
+</div>
+<details>
+ <summary>What exactly is the solver minimizing?</summary>
+ <div class="reading">
+  <section>
+   <h2>First, solve for rotations</h2>
+   <p>Give each triangle a flat coordinate system and a rotation in SO(3). On both copies of an edge, draw a unit arrow from the lower numbered vertex to the higher one. This common direction lets us compare frames even when the local coordinates differ.</p>
+   <p>Write <i>u</i> and <i>v</i> for the rotated arrows, <i>n</i> and <i>m</i> for the two unit face normals. Each shared edge contributes</p>
+   <p class="formula">½ ‖u − v‖² + ½ β ‖n − m‖²</p>
+   <p>β is the bend cost. At β = 0 any rotation about a matching arrow is free for that edge. With β positive the solver also favors parallel normals. A curved surface can keep some energy even when its edges line up.</p>
+   <p>The graph shows the sum on a logarithmic scale. Each step applies opposite torques <i>u × v + β n × m</i> to the two faces, accumulated over all their neighbors. Pins fix rotations only. A run takes a finite number of steps. You can continue from the result.</p>
+  </section>
+  <section>
+   <h2>Then, recover positions</h2>
+   <p>For each edge, average the directions predicted by its incident faces and multiply by its given length. Choose one position per vertex to best reproduce these vectors in least squares. We solve this linear system again as the faces turn.</p>
+   <p>Separated triangles are rigid. Closing the last part of the gap blends their corners into that shared fit. The arrows always report the rigid rotations. Length error is the root mean square of the fitted edges’ relative length errors.</p>
+   <p>We start with a sample mesh to get lengths, neighbors and initial orientations, then perturb the rotations. The energy never compares against the starting positions. Different starts can settle into different folds, even with self-intersections.</p>
+   <p>This is a simplified rotation experiment inspired by <a href="https://app.icerm.brown.edu/materials/Slides/sp-f19-w1/Shape_from_Metric_%5D_Albert_Chern,_TU_Berlin.pdf#page=26">Albert Chern’s slides 26–47</a>. The full <a href="https://cseweb.ucsd.edu/~alchern/projects/ShapeFromMetric/ShapeFromMetric.pdf#page=7">Shape from Metric algorithm, §5 and Appendix D</a> by Chern, Knöppel, Pinkall and Schröder uses a spin structure, signed quaternions and a different energy.</p>
+  </section>
+ </div>
+</details>
+</main>
+<footer><a href="../#proof">← What does one solution look like?</a><a href="weave.html">The Weave of Space →</a></footer>
+</body>
+</html>
