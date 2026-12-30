@@ -53,6 +53,25 @@
   let m,chart,part='all',style='lines',tool='paint',vec,data,solution,raf=0,drag=null;
   let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,movie=0,sign=1,live=true;
   const store=new Map(),canvas=$('field');
+  const startCut=new URLSearchParams(location.search).get('cut');
+  let activeCut=Object.hasOwn(FieldCut.axes,startCut),axis=activeCut?startCut:'z';
+  let basis=FieldCut.axes[axis],flip=false,plane=null,current=null,missing=false,scan=0;
+  const section=$('section');
+  function plot(){
+    if(!plane)return;
+    const extra=m.dim===4&&$('fourth').checked;
+    $('outName').textContent=extra?'Higher':'Out';
+    $('inName').textContent=extra?'Lower':'In';
+    FieldCut.plot(section,plane,missing,extra);
+  }
+  function positionCut(){
+    const offset=+$('offset').value;
+    $('cutValue').textContent=(offset>0?'+':'')+offset+'%';
+    plane=activeCut?FieldCut.section(m,current,basis,offset/100,flip):null;
+    view.cut(plane);plot();
+    if(tool==='inspect'){dot=null;compare()}
+  }
+  new ResizeObserver(plot).observe(section);
   let view;
   try{view=FieldView.mount(canvas)}catch(e){
     $('empty').hidden=false;$('empty').textContent='The 3D view needs WebGL 2. Enable hardware acceleration and reload.';throw e;
@@ -82,7 +101,8 @@
     const keys=['ex','co','ha','all'],inks=['#ffb973','#7eeacd','#d8b6ff','#fffef1'];
     if(!samples)samples=keys.map(k=>chart.chart(m.arrows(solution.fields[k]),8,4));
     const {position,arrows}=view.compare(dot,samples.map(h=>h.sample(dot)));
-    $('mark').style.left=100*position[0]+'%';$('mark').style.top=100*position[1]+'%';
+    $('mark').style.left=(canvas.offsetLeft+canvas.clientWidth*position[0])+'px';
+    $('mark').style.top=(canvas.offsetTop+canvas.clientHeight*position[1])+'px';
     let pts=[[0,0]];
     for(let i=0;i<3;i++)pts.push(pts[i].map((t,j)=>t+arrows[i][j]));
     const bounds=[0,1].map(j=>[min(...pts.map(p=>p[j])),max(...pts.map(p=>p[j]))]);
@@ -101,8 +121,15 @@
   new ResizeObserver(()=>compare()).observe(canvas);
   function mode(){
     press('tool',tool);canvas.className=tool;
+    $('panes').classList.toggle('cutting',activeCut);
+    $('cut').setAttribute('aria-pressed',String(activeCut));
+    $('cutTools').hidden=$('flat').hidden=!activeCut;
+    $('fourRow').hidden=m.dim!==4;
+    section.classList.toggle('edit',m.dim>2&&tool!=='turn');
+    press('axis',axis);
     $('hint').innerHTML=(tool==='turn'?'Drag to turn the mesh.':tool==='erase'?'Drag over the field to erase a patch.':m.dim>2?'Drag to paint along the front shell.':'Drag on the mesh to paint. Shift-drag to turn.')+(m.dim===4?' &nbsp; <b class="higher">↑ Higher</b> · <b class="lower">↓ Lower</b> latitude.':'');
     press('style',style);$('run').hidden=style!=='lines';
+    if(activeCut)$('hint').textContent=tool==='turn'?'Turn the model, then press Use view to align the cut. Turn again to see it from the side.':m.dim>2?'Drag on the disk to '+(tool==='erase'?'erase':'paint')+' inside the ball. Turn the model and press Use view for a tilted cut.':'The blue rim is drawn face-on in the second view. Turn the model and press Use view for a tilted cut.';
     $('inspect').hidden=m.dim!==2;$('inspect').setAttribute('aria-pressed',String(tool==='inspect'));
     $('compare').hidden=tool!=='inspect';
     if(tool==='inspect'){
@@ -129,9 +156,10 @@
     }
     const absent=h.still&&!h.crossing;
     view.show(h,style,empty||absent,test);
+    current=h;missing=empty||absent;positionCut();
     $('empty').hidden=!empty&&!absent;
     $('empty').textContent=!hp.all?'Drag on the mesh to draw your first stroke.':!empty?'No visible field here. Try another shell or slice.':part==='ha'&&!m.ring?'No harmonic flow on this sphere.':'No '+name[part].toLowerCase()+' in this field.';
-    $('layer').textContent=h.crossing&&!empty?'Only across · + higher / − lower':name[part]+(m.dim===4?' · S³ '+$('lat').textContent:'');
+    $('layer').textContent=activeCut?'Cutaway':h.crossing&&!empty?'Only across · + higher / − lower':name[part]+(m.dim===4?' · S³ '+$('lat').textContent:'');
     probe();
   }
   function update(){
@@ -165,37 +193,76 @@
   }
   function select(k){part=k;data.part=k;update()}
   function keep(){
-    data.undo.push({v:data.v.slice(),start:data.start,part});
+    data.undo.push({v:data.v.slice(),start:data.start,base:data.base,strokes:data.strokes,part});
     if(data.undo.length>18)data.undo.shift();
   }
-  function stop(){clearInterval(movie);movie=0;$('movie').textContent='Sweep'}
+  function stopScan(){
+    clearInterval(scan);scan=0;
+    $('scan').textContent='Scan';$('scan').setAttribute('aria-pressed','false');
+  }
+  function stop(){clearInterval(movie);movie=0;$('movie').textContent='Sweep';stopScan()}
   function load(key){
     stop();keep();
-    data.v=m.preset(key);data.start=key;$('preset').value=key;
+    data.v=m.preset(key);data.start=data.base=key;data.strokes=[];$('preset').value=key;
     if(key==='blank'){tool='paint';mode()}
     select(key==='blank'?'all':part);
   }
-  function route(){
+  function replay(entry){
+    const v=m.preset(entry.base);
+    for(const stroke of entry.strokes)for(const args of stroke)m.paint(v,...args);
+    return v;
+  }
+  function route(resize=false){
     stop();drag=null;
     const key=location.hash.slice(1),kind=Object.hasOwn(pages,key)?key:'s2',page=pages[kind];
     each('.steps a',a=>{if(a.hash==='#'+kind)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     for(const [id,v] of Object.entries({lead:page.lead,prompt:page.prompt,try:page.task,readTitle:page.title,read:page.read,read2:page.more,next:page.next}))$(id).textContent=v;
     $('next').href=page.url;
     if(!store.has(kind)){
-      const mesh=FieldMesh.create(kind),start=page.fields[0][0];
-      store.set(kind,{mesh,v:mesh.preset(start),undo:[],start,part:'all',test:mesh.ring,tube:false});
+      const start=page.fields[0][0];
+      store.set(kind,{undo:[],start,base:start,strokes:[],part:'all',test:kind==='torus',tube:false});
     }
-    data=store.get(kind);m=data.mesh;chart=FieldChart.create(m);
+    data=store.get(kind);
+    const fine=$('density').value==='fine';
+    if(!data.mesh||data.mesh.fine!==fine){
+      m=data.mesh=FieldMesh.create(kind,fine);
+      data.v=replay(data);
+    }
+    m=data.mesh;chart=FieldChart.create(m);
     $('preset').replaceChildren(...[...page.fields,['blank','Empty mesh'],['custom','My brushstrokes']].map(([k,v])=>{
       const o=new Option(v,k);if(k==='custom')o.disabled=true;return o;
     }));
     $('preset').value=data.start;$('restore').disabled=data.start==='custom';
     $('slices').hidden=m.dim===2;$('latRow').hidden=$('probe').hidden=m.dim!==4;
     $('counts').textContent=[m.N+' vertices',m.E.toLocaleString('en-US')+' edges',m.c.length.toLocaleString('en-US')+' '+['','','triangles','tetrahedra','4-simplices'][m.dim]].join(' · ');
+    $('meshSize').textContent=m.c.length.toLocaleString('en-US')+' '+['','','triangles','tetrahedra','4-simplices'][m.dim];
     if(m.dim===4)$('cell').max=m.space.c.length;
-    view.setup(m,chart);tool='paint';mode();select(data.part);
-    if(window.scrollY>document.querySelector('.steps').offsetTop)document.querySelector('.steps').scrollIntoView();
+    view.setup(m,chart,resize);
+    if(!resize)tool='paint';
+    mode();select(data.part);
+    if(!resize&&window.scrollY>document.querySelector('.steps').offsetTop)document.querySelector('.steps').scrollIntoView();
   }
+  $('density').onchange=()=>route(true);
+  $('cut').onclick=()=>{stopScan();activeCut=!activeCut;mode();draw()};
+  each('[data-axis]',el=>el.onclick=()=>{
+    axis=el.dataset.axis;basis=axis==='view'?view.axes():FieldCut.axes[axis];
+    press('axis',axis);positionCut();
+  });
+  $('fourth').onchange=plot;
+  $('offset').oninput=()=>{stopScan();positionCut()};
+  $('resetCut').onclick=()=>{stopScan();$('offset').value=0;positionCut()};
+  $('scan').onclick=()=>{
+    if(scan)return stopScan();
+    stop();$('scan').textContent='Stop';$('scan').setAttribute('aria-pressed','true');
+    let step=1;
+    scan=setInterval(()=>{
+      if(document.hidden||!live)return;
+      const t=+$('offset').value;
+      if(t>=98)step=-1;if(t<=-98)step=1;
+      $('offset').value=t+step;positionCut();
+    },44);
+  };
+  $('flip').onclick=()=>{flip=!flip;$('flip').setAttribute('aria-pressed',String(flip));positionCut()};
   each('[data-part]',el=>el.onclick=()=>select(el.dataset.part));
   each('[data-style]',el=>el.onclick=()=>{style=el.dataset.style;mode();draw()});
   each('[data-tool]',el=>el.onclick=()=>{tool=el.dataset.tool;mode()});
@@ -211,12 +278,14 @@
   $('undo').onclick=()=>{
     if(!data.undo.length)return;
     stop();const last=data.undo.pop();Object.assign(data,last);
+    if(data.v.length!==m.E)data.v=replay(data);
     $('preset').value=data.start;$('restore').disabled=data.start==='custom';select(last.part);
   };
   $('cell').oninput=probe;$('checkGradient').onclick=()=>select('ex');$('backToAll').onclick=()=>select('all');
   $('slice').oninput=()=>{stop();draw()};$('shell').oninput=draw;
   $('movie').onclick=()=>{
     if(movie)return stop();
+    stopScan();
     $('movie').textContent='Stop';
     movie=setInterval(()=>{
       if(document.hidden||!live)return;
@@ -230,33 +299,45 @@
     if(Object.hasOwn(dirs,e.key)){e.preventDefault();view.turn(...dirs[e.key]);dot=null;compare()}
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
   };
-  canvas.onpointerdown=e=>{
+  function pick(e){
+    if(e.currentTarget===canvas)return view.pick(e);
+    if(!plane||m.dim===2||tool==='turn')return null;
+    const b=section.getBoundingClientRect(),k=2*plane.span/min(b.width,b.height);
+    const x=(e.clientX-b.left-b.width/2)*k,y=(b.top+b.height/2-e.clientY)*k;
+    return hypot(x,y)>plane.radius?null:current.lift(plane.at(x,y),true);
+  }
+  section.onpointerdown=canvas.onpointerdown=e=>{
     if(drag)return;
+    const x=pick(e),action=e.shiftKey||e.button===2||!x?'turn':tool;
+    if(e.currentTarget===section&&action==='turn')return;
     e.preventDefault();
-    const x=view.pick(e),action=e.shiftKey||e.button===2||!x?'turn':tool;
     if(action==='inspect')compare(x);
     if(action!=='turn')stop();
     drag={action,id:e.pointerId,px:e.clientX,py:e.clientY,x,moved:false};
-    canvas.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
-  canvas.onpointermove=e=>{
+  section.onpointermove=canvas.onpointermove=e=>{
     if(!drag||e.pointerId!==drag.id)return;
     const {action,x,px,py}=drag,dx=e.clientX-px,dy=e.clientY-py;
     if(action==='inspect')compare(view.pick(e));
     else if(action==='turn'){view.turn(dx,dy);dot=null;compare()}
     else{
       if(hypot(dx,dy)<2)return;
-      const y=view.pick(e);
+      const y=pick(e);
       if(y&&x){
         const length=hypot(...minus(y,x));
         if(length<.85&&length>1e-6){
           if(!drag.moved){
             keep();drag.moved=true;part=data.part='all';
+            drag.stroke=[];data.strokes=data.strokes.concat([drag.stroke]);
             $('preset').value=data.start='custom';$('restore').disabled=true;
           }
           const dir=unit(minus(y,x)),brush=m.dim>2?.49:m.ring?.22:.34;
           const n=Math.ceil(length/.066);
-          for(let i=1;i<=n;i++)m.paint(data.v,x.map((a,j)=>a+(y[j]-a)*i/n),dir,brush,action==='erase');
+          for(let i=1;i<=n;i++){
+            const args=[x.map((a,j)=>a+(y[j]-a)*i/n),dir,brush,action==='erase'];
+            drag.stroke.push(args);m.paint(data.v,...args);
+          }
           if(!raf)raf=requestAnimationFrame(update);
         }
       }
@@ -264,10 +345,11 @@
     }
     drag.px=e.clientX;drag.py=e.clientY;
   };
+  section.onlostpointercapture=section.onpointercancel=section.onpointerup=
   canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
     if(!drag||e.pointerId!==drag.id)return;
     drag=null;if(raf)update();
   };
   new IntersectionObserver(([entry])=>{live=entry.isIntersecting;view.animate(running&&live)}).observe(canvas);
-  window.addEventListener('hashchange',route);route();
+  window.addEventListener('hashchange',()=>route());route();
 })();

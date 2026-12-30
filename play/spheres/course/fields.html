@@ -7,12 +7,13 @@
 <meta name="description" content="Draw on a sphere, take a flow around a torus and separate its Hodge components. Then follow the same experiment into three and four dimensions.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
-<link rel="stylesheet" href="fields.css?v=1">
+<link rel="stylesheet" href="fields.css?v=2">
 <script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
-<script defer src="field-core.js?v=1"></script>
-<script defer src="field-chart.js?v=1"></script>
-<script defer src="field-view.js?v=1"></script>
-<script defer src="fields.js?v=1"></script>
+<script defer src="field-core.js?v=2"></script>
+<script defer src="field-chart.js?v=2"></script>
+<script defer src="field-cut.js?v=2"></script>
+<script defer src="field-view.js?v=2"></script>
+<script defer src="fields.js?v=2"></script>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><nav><a href="mesh.html">The mesh</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
@@ -27,14 +28,29 @@
 <div class="scene">
  <div class="bar">
   <div class="modes" id="tools" role="group" aria-label="Drag action"><button data-tool="paint">Paint</button><button data-tool="turn">Turn</button><button data-tool="erase">Erase</button></div>
+  <button id="cut" aria-pressed="false" aria-controls="cutTools">Slice</button>
   <button id="undo">Undo</button><button id="clear">Clear</button>
  </div>
+ <div id="panes">
  <div id="view">
   <canvas id="field" tabindex="0" aria-label="Field on a mesh. Drag to paint. Shift-drag or use arrow keys to rotate."></canvas>
   <div id="empty" hidden></div>
   <button id="center" aria-label="Reset view" title="Reset view">↺</button>
   <span id="layer"></span>
   <div id="mark" hidden aria-hidden="true"></div>
+ </div>
+ <div id="flat" hidden>
+  <div class="cutTitle">On the plane</div>
+  <canvas id="section" aria-label="Face-on section. Mint arrows lie in the plane. Dots point out and crosses point in."></canvas>
+ </div>
+ </div>
+ <div id="cutTools" hidden>
+  <div class="row">
+    <div class="modes" role="group" aria-label="Cut perpendicular to"><button data-axis="x">X</button><button data-axis="y">Y</button><button data-axis="z">Z</button><button data-axis="view" title="Set the normal to your current viewing direction">Use view</button></div>
+    <button id="flip" aria-pressed="false">Flip side</button>
+  </div>
+  <div class="slider"><label for="offset">Offset</label><input type="range" min="-98" max="98" value="0" id="offset"><output id="cutValue" for="offset">0%</output><button id="resetCut">Center</button><button id="scan" aria-pressed="false">Scan</button></div>
+  <div id="cutKey"><span>→ Along plane</span><span>● <b id="outName">Out</b></span><span>× <b id="inName">In</b></span><label id="fourRow"><input type="checkbox" id="fourth" checked> Show 4th direction</label></div>
  </div>
  <div class="viewtools">
   <div class="modes" role="group" aria-label="Display"><button data-style="lines">Trails</button><button data-style="arrows">Arrows</button></div>
@@ -56,6 +72,9 @@
 </div>
 <aside>
  <div class="control">
+  <div class="row meshChoice"><div><label for="density">Mesh density</label><output id="meshSize" for="density"></output></div>
+    <select id="density"><option value="standard">Standard</option><option value="fine" selected>Fine</option></select>
+  </div>
   <div class="row"><label for="preset">Starting field</label><button id="restore">Reload</button></div>
   <select id="preset"></select>
   <div class="row split"><h2>Separate the flow</h2><span>Energy</span></div>
@@ -94,9 +113,15 @@
  <p>On the two surfaces, <b>Compare arrows</b> turns the tangent plane at the white dot to face you. The colored arrows add tip to tail. Their lengths usually do not add. The percentages measure the whole mesh, so they stay fixed when you move the dot.</p>
  </section>
 </div>
+<details><summary>How to read a slice</summary>
+ <p><b>Slice</b> takes away part of the model. The blue outline on the left is the same cut seen straight on in the second view. X, Y and Z choose the direction perpendicular to the plane. For a tilted cut, turn the model, press <b>Use view</b>, then turn it again. The plane stays fixed to the model. Offset moves it as a percentage of the distance from the center to the furthest point along that direction. Flip side changes which half is hidden.</p>
+ <p>On S² and the torus the field lives only on the surface. The plane meets it along curves. In a ball the plane meets a whole disk. Drag on the disk to paint inside the volume. On S⁴ this plane cuts the displayed three-dimensional chart at your chosen latitude.</p>
+ <p>The mint arrows show the part of the displayed field parallel to the plane. Dots point toward you in the face-on view and crosses point away. On S⁴, <b>Show 4th direction</b> uses those marks for motion toward higher or lower latitude instead. The marks and arrows scale to the displayed section. The energy bars and gold loop test always use the whole mesh.</p>
+</details>
 <details id="math"><summary>How the decomposition and pictures are computed</summary>
 <div class="reading"><section><h2>A discrete Hodge split</h2>
 <p id="counts"></p>
+<p>Changing mesh density rebuilds the triangulation and replays your strokes in the original coordinates. The edge directions and counts change, so the energy fractions can change too. We interpolate fitted arrows for the section and the trails. The slicing plane does not introduce a new boundary in the computation.</p>
 <p>The brush projects its direction onto nearby oriented edges with a smooth falloff. We give all edge readings equal weight. Energy is the sum of their squares. The percentages refer to the whole closed mesh, even when you see a single section.</p>
 <p>Fit a height at each vertex so that the differences along edges best approximate the field ω. A conjugate gradient solve of d₀ᵀd₀φ = d₀ᵀω gives the exact part d₀φ. The sum of those differences around any triangle is zero.</p>
 <p>The harmonic part has zero triangle sums and zero signed balance at each vertex. Its dimension is zero on these spheres and two on this periodic torus. We project onto the torus’s two unwrapped coordinate increments. With alternating diagonals these are orthogonal and balanced. The orthogonal remainder is coexact, labeled <b>Circulation</b> above.</p>

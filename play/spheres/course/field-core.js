@@ -25,8 +25,26 @@ const FieldMesh=(()=>{
     }
     return {p,c};
   }
-  const nu=36,nv=16,major=.695,minor=.305;
-  function torus(){
+  // n steps along each octahedron edge, sharing the four equator seams
+  // and the quadrant boundaries by signed integer coordinates.
+  function refined(n){
+    const p=[],c=[],idx=new Map();
+    for(let octant=0;octant<8;octant++){
+      const id=(i,j)=>{
+        const a=[i,j,n-i-j].map((x,k)=>(octant>>k)&1?-x:x),key=a.join(',');
+        if(!idx.has(key))idx.set(key,p.push(unit(a))-1);
+        return idx.get(key);
+      };
+      for(let i=0;i<n;i++)for(let j=0;i+j<n;j++){
+        const x=id(i+1,j),y=id(i,j+1);
+        c.push([id(i,j),x,y]);
+        if(i+j+1<n)c.push([x,y,id(i+1,j+1)]);
+      }
+    }
+    return {p,c};
+  }
+  const major=.695,minor=.305;
+  function torus(nu,nv){
     const p=[],c=[],uv=[];
     const id=(i,j)=>(i%nu)*nv+j%nv;
     for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
@@ -35,7 +53,7 @@ const FieldMesh=(()=>{
       const a=id(i,j),b=id(i+1,j),d=id(i,j+1),q=id(i+1,j+1);
       if((i+j)%2)c.push([a,b,d],[b,q,d]);else c.push([a,b,q],[a,q,d]);
     }
-    return {p,c,uv};
+    return {p,c,uv,nu,nv};
   }
   // Order each prism by the global vertex numbers so neighbors cut its walls alike.
   function suspend(base,n){
@@ -76,9 +94,10 @@ const FieldMesh=(()=>{
     }
     return a.map(r=>r[n]);
   }
-  function create(kind){
+  function create(kind,fine=false){
     const dim=kind==='s4'?4:kind==='s3'?3:2,ring=kind==='torus';
-    const base=ring?torus():oct(dim===2?3:2);
+    const nu=fine?48:36,nv=fine?24:16;
+    const base=ring?torus(nu,nv):fine?refined(dim===2?12:dim===3?6:5):oct(dim===2?3:2);
     const space=dim>2?suspend(base,10):null;
     const mesh=dim===4?suspend(space,8):space||base;
     const {p,c}=mesh,N=p.length,mapping=new Map(),a=[],b=[];
@@ -181,21 +200,30 @@ const FieldMesh=(()=>{
       const r=hypot(x[0],x[1]);
       return unit([x[0]*(1-major/r),x[1]*(1-major/r),x[2]]);
     }
-    // Tangent least-squares reconstruction for drawing. It does not affect the split.
+    // Cache the inverse local least-squares matrices. The normal equations
+    // depend on the mesh only, even while the user is repainting the field.
+    const normals=p.map(normal);
+    let inverses;
+    function prepare(){
+      const l=dim+1,M=normals.map(n=>n.map(y=>mul(n,y)));
+      for(let i=0;i<E;i++)for(let k=0;k<2;k++){
+        const j=k?a[i]:b[i],n=normals[j],q=dot(n,delta[i]),e=delta[i].map((x,h)=>x-q*n[h]);
+        for(let h=0;h<l;h++)for(let t=0;t<l;t++)M[j][h][t]+=e[h]*e[t];
+      }
+      // Pseudoinverse restricted to the tangent space.
+      const I=list(l,j=>list(l,i=>+(i===j)));
+      return M.map((A,i)=>I.map((row,j)=>solve(A,minus(row,mul(normals[i],normals[i][j])))));
+    }
     function arrows(v){
-      const l=dim+1,R=list(N,()=>Array(l).fill(0)),M=list(N,i=>{
-        const n=normal(p[i]);return n.map(y=>mul(n,y));
-      });
+      if(!inverses)inverses=prepare();
+      const R=list(N,()=>Array(dim+1).fill(0));
       for(let i=0;i<E;i++){
-        for(let k=0;k<2;k++){
-          const j=k?a[i]:b[i],n=normal(p[j]),q=dot(n,delta[i]),e=delta[i].map((x,h)=>x-q*n[h]);
-          for(let h=0;h<l;h++){
-            R[j][h]+=v[i]*e[h];
-            for(let t=0;t<l;t++)M[j][h][t]+=e[h]*e[t];
-          }
+        const u=R[ds[i]],w=R[dt[i]],e=delta[i];
+        for(let h=0;h<=dim;h++){
+          const x=v[i]*e[h];u[h]+=x;w[h]+=x;
         }
       }
-      return R.map((r,i)=>solve(M[i],r));
+      return R.map((r,i)=>inverses[i].map(x=>dot(x,r)));
     }
     // dω integrates to the edge sum. Reconstruct the constant two-form in
     // an oriented orthonormal chart of a chosen Euclidean 4-simplex.
@@ -236,7 +264,7 @@ const FieldMesh=(()=>{
       const largest=max(...c.map(f=>abs(sum(f))));
       return {path:route.map(i=>p[i]),total:sum(route),largest};
     }
-    return {kind,dim,ring,base,space,mesh,p,c,ds,dt,N,E,split,preset,arrows,normal,paint,periods,curvature,testLoop,d,adj,edge,energy};
+    return {kind,fine,dim,ring,base,space,mesh,p,c,ds,dt,N,E,split,preset,arrows,normal,paint,periods,curvature,testLoop,d,adj,edge,energy};
   }
   return {create,unit,mul,dot,list,major,minor,minus};
 })();

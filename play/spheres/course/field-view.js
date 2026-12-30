@@ -20,16 +20,23 @@ const FieldView=(()=>{
       g.setAttribute('position',new T.Float32BufferAttribute(p,3));
       g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(indices);return g;
     }
-    const uniforms={time:{value:0},aspect:{value:1},pixel:{value:1}};
+    const uniforms={time:{value:0},aspect:{value:1},pixel:{value:1},plane:{value:[0,0,0,-5]}};
     const surface=new T.ShaderMaterial({
-      vertexShader:`varying vec3 n;
-        void main(){ n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader:`varying vec3 n;
+      uniforms,side:T.DoubleSide,
+      vertexShader:`varying vec3 n;uniform vec4 plane;varying float cut;
+        void main(){ n=normalMatrix*normal;cut=dot(plane,vec4(position,1.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader:`varying vec3 n;varying float cut;
         void main(){
+          if(cut>0.)discard;
+          // The ink sits just outside the surface, including on the far wall
+          // revealed by a cut. Bias only that wall back to keep its ink visible.
+          gl_FragDepth=gl_FragCoord.z+(gl_FrontFacing?0.:.006);
           vec3 u=normalize(n);
+          if(!gl_FrontFacing)u=-u;
           float l=dot(u,normalize(vec3(-.36,.67,.68)));
           float edge=pow(1.-abs(u.z),3.);
-          gl_FragColor=vec4(mix(vec3(.025,.095,.155),vec3(.145,.34,.426),.55+.45*l)+vec3(.16,.23,.28)*edge,1.);
+          vec3 tone=mix(vec3(.025,.095,.155),vec3(.145,.34,.426),.55+.45*l)+vec3(.16,.23,.28)*edge;
+          gl_FragColor=vec4(gl_FrontFacing?tone:tone*.79,1.);
         }`
     });
     // Extrude paths in screen space to keep the arrowheads legible on a phone.
@@ -38,7 +45,9 @@ const FieldView=(()=>{
         attribute float width;
         varying vec3 shade,info;
         uniform float pixel,aspect;
+        uniform vec4 plane;varying float cut;
         void main(){
+          cut=dot(plane,vec4(position,1.));
           vec4 a=projectionMatrix*modelViewMatrix*vec4(position,1.);
           vec4 b=projectionMatrix*modelViewMatrix*vec4(endpoint,1.);
           vec2 u=(b.xy-a.xy)*vec2(aspect,1.);
@@ -46,9 +55,10 @@ const FieldView=(()=>{
           a.xy+=normal*width*vec2(pixel/aspect,pixel);
           gl_Position=a;shade=inkColor;info=params;
         }`,
-      fragmentShader:`uniform float time;
+      fragmentShader:`uniform float time;varying float cut;
         varying vec3 shade,info;
         void main(){
+          if(cut>0.)discard;
           float a=info.x;
           float d=abs(fract(a+info.y-time*info.z)-.5);
           float shine=1.-smoothstep(.006,.054,d);
@@ -57,7 +67,43 @@ const FieldView=(()=>{
           gl_FragColor=vec4(col,(a<0.?1.:.64+shine*.36)*mask);
         }`
     });
-    let m,chart,h,solid,wire,flow,depth=0,style,grid=true,clock=0,last=0,running=false,ticket=0;
+    let m,chart,h,solid,wire,flow,depth=0,style,grid=true,clock=0,last=0,running=false,ticket=0,plane=null;
+    const blade=new T.Group();
+    stage.add(blade);
+    const border=new T.LineBasicMaterial({color:0x97ebff,transparent:true,opacity:.98,depthWrite:false});
+    const grating=new T.LineBasicMaterial({color:0x9de8ff,transparent:true,opacity:.26,depthWrite:false});
+    const tint=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+      vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'void main(){gl_FragColor=vec4(.26,.68,.86,.13);}'});
+    function cut(next){
+      plane=next;
+      for(const o of blade.children)o.geometry.dispose();
+      blade.clear();
+      uniforms.plane.value=plane?[...mul(plane.n,plane.sign),-plane.d*plane.sign]:[0,0,0,-5];
+      if(plane){
+        const {lines,at,volume,radius}=plane;
+        const add=(points,material,order)=>{
+          const geo=new T.BufferGeometry();
+          geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+          const obj=material===tint?new T.Mesh(geo,material):new T.LineSegments(geo,material);
+          obj.renderOrder=order;blade.add(obj);
+        };
+        const rim=[],fill=[],net=[],origin=at(0,0);
+        for(const [a,b] of lines){
+          const x=at(...a),y=at(...b);
+          rim.push(...x,...y);if(volume)fill.push(...origin,...x,...y);
+        }
+        const step=h.end/4;
+        for(let k=-3;k<=3;k++){
+          const c=step*k;if(Math.abs(c)>=radius)continue;
+          const l=Math.sqrt(radius*radius-c*c);
+          net.push(...at(-l,c),...at(l,c),...at(c,-l),...at(c,l));
+        }
+        if(volume)add(fill,tint,3);
+        add(net,grating,4);add(rim,border,5);
+      }
+      dirty();
+    }
     const dirty=()=>{if(!ticket)ticket=requestAnimationFrame(frame)};
     function frame(t){
       ticket=0;
@@ -80,12 +126,13 @@ const FieldView=(()=>{
     function center(){
       stage.quaternion.copy(angles(m.ring?-.88:-.53,.16,m.ring?.02:-.36));dirty();
     }
-    function setup(mesh,ct){
+    function setup(mesh,ct,keepPose=false){
       m=mesh;chart=ct;depth=-1;
       dispose(solid);dispose(wire);wire=null;
       const geo=m.ring?donut():new T.SphereGeometry(1,80,52);
       solid=new T.Mesh(geo,surface);solid.visible=!ct.volume;stage.add(solid);
-      center();resize();
+      if(!keepPose)center();
+      resize();
     }
     function lattice(){
       if(depth===h.depth)return;
@@ -104,7 +151,9 @@ const FieldView=(()=>{
       }
       const geom=new T.BufferGeometry();
       geom.setAttribute('position',new T.Float32BufferAttribute(lines,3));
-      wire=new T.LineSegments(geom,new T.LineBasicMaterial({color:0x90d9e6,transparent:true,opacity:chart.volume?.18:.21,depthWrite:false}));
+      wire=new T.LineSegments(geom,new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
+        vertexShader:'uniform vec4 plane;varying float cut;void main(){cut=dot(plane,vec4(position,1.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'varying float cut;void main(){if(cut>0.)discard;gl_FragColor=vec4(.56,.85,.9,'+(chart.volume?'.18':'.21')+');}'}));
       wire.visible=grid;stage.add(wire);
     }
     const lift=(x,t=.012)=>chart.volume?x:x.map((v,d)=>v+t*m.normal(x)[d]);
@@ -132,7 +181,7 @@ const FieldView=(()=>{
       function arrow(x,v,w,arrowOnly){
         const s=hypot(...v);
         if(s<h.scale*.032)return;
-        const u=unit(v),t=min(1,s/h.scale),len=arrowOnly?.115*t+.024:.06;
+        const u=unit(v),t=min(1,s/h.scale),len=arrowOnly?(.115*t+.024)*(m.fine?.76:1):.06;
         const at=l=>lift(chart.fit(x.map((q,i)=>q+u[i]*l)),.018);
         const col=m.dim===4&&h.ws>1e-7?color(w,s):[1,.79,.4];
         if(arrowOnly)seg(at(-len*.53),at(len*.16),1.1,1.1,color(w,s),-1,-1,0,0);
@@ -179,18 +228,12 @@ const FieldView=(()=>{
     function pick(e){
       const b=canvas.getBoundingClientRect();
       const x=(2*(e.clientX-b.left)/b.width-1)*cam.right,y=(1-2*(e.clientY-b.top)/b.height)*cam.top;
-      const z2=h.end*h.end-x*x-y*y;if(z2<0)return null;
-      const q=stage.quaternion.clone().invert(),at=z=>new V(x,y,z).applyQuaternion(q).toArray();
-      const z=Math.sqrt(z2);
-      if(!m.ring)return h.lift(at(z));
-      // Sphere trace the torus distance from the front of its bounding sphere.
-      let t=z;
-      for(let j=0;j<80&&t>=-z;j++){
-        const p=at(t),d=hypot(hypot(p[0],p[1])-FieldMesh.major,p[2])-FieldMesh.minor;
-        if(d<.0001)return h.lift(p);
-        t-=d;
-      }
-      return null;
+      const q=stage.quaternion.clone().invert();
+      return FieldCut.pick(m,h,plane,new V(x,y,0).applyQuaternion(q).toArray(),new V(0,0,1).applyQuaternion(q).toArray());
+    }
+    function axes(){
+      const q=stage.quaternion.clone().invert();
+      return FieldCut.axes.z.map(a=>new V(...a).applyQuaternion(q).toArray());
     }
     function turn(dx,dy){
       const q=angles(dy*.009,dx*.009,0);
@@ -205,7 +248,7 @@ const FieldView=(()=>{
       const position=[.5+.5*u.x/cam.right,.5-.5*u.y/cam.top];
       return {position,arrows:vectors.map(a=>{const b=new V(...a).applyQuaternion(q);return [b.x,-b.y]})};
     }
-    return {setup,show,turn,pick,compare,animate,center,mesh(on){wire.visible=grid=on;dirty()}};
+    return {setup,show,cut,axes,turn,pick,compare,animate,center,mesh(on){wire.visible=grid=on;dirty()}};
   }
   return {mount};
 })();

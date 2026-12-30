@@ -151,3 +151,58 @@ details+details{border-top:0}
  .viewtools:has(#inspect:not([hidden])) .check{margin:0}
  .viewtools #loop:not([hidden]){order:5}
 }
+
+/* Model and its orthographic cross-section. */
+.meshChoice{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#density{padding:7px 10px;font-size:14px}
+#meshSize{display:block;font:12px/1.45 var(--mono);color:var(--green);margin-top:2px}
+#panes{display:flex;flex:auto;min-width:0}
+#view{flex:1 1 0;min-width:0}
+#cut{background:#153d4a}
+#cut[aria-pressed=true],#flip[aria-pressed=true]{background:#b4e9f4;border-color:#b4e9f4;color:#133644}
+#panes.cutting{margin:9px 0 5px;gap:7px;min-height:302px}
+.cutting #view,#flat{flex:1 1 0;position:relative;overflow:hidden;min-height:0;min-width:0;border-radius:10px;margin:0;background:#03192347;border:1px solid #8cd0d42e}
+.cutting #layer,.cutTitle{position:absolute;left:10px;top:8px;font:600 12px/1.3 var(--mono);color:#a6e5ef}
+.cutting #center{top:4px;right:5px;font-size:15px;padding:4px 7px}
+.cutting #field,#section{display:block;position:absolute;inset:30px 0 2px;width:100%;height:calc(100% - 32px)}
+#section.edit{cursor:crosshair;touch-action:none}
+.cutting #empty{font-size:13px;padding:7px 8px;top:54%}
+#cutTools{padding:5px 0 9px;border-bottom:1px solid #ffffff2e;margin-bottom:4px}
+#cutTools button{font-size:12px;padding:7px 11px}
+#cutTools .slider{gap:10px;margin:4px 0}
+#cutValue{min-width:4ch;text-align:right}
+#cutKey{display:flex;flex-wrap:wrap;gap:5px 13px;align-items:center;font-size:13px;color:var(--mint)}
+#cutKey span:nth-child(2){color:#ffb164}
+#cutKey span:nth-child(3){color:#d3b3ff}
+#cutKey b{font-weight:500}
+#fourRow{display:flex;align-items:center;gap:6px;color:#e3f2f6;margin-left:auto}
+#panes.cutting ~ .viewtools{justify-content:flex-start;gap:7px}
+@media(max-width:1030px){
+ #panes.cutting{min-height:255px}
+ .cutting #layer,.cutTitle{font-size:11px}
+}
+@media(max-width:810px){
+ #panes.cutting{min-height:0;height:clamp(228px,47vw,345px)}
+ .cutting #view{height:auto}
+ #meshSize{font-size:11px}
+}
+@media(max-width:530px){
+ #cutTools button{padding:9px}
+ .bar{flex-wrap:wrap}
+ #cutKey{font-size:12px;gap:4px 9px}
+ #panes.cutting{height:clamp(168px,50vw,248px);gap:4px}
+ .cutting #layer,.cutTitle{font-size:10px;top:6px;left:5px}
+ .cutting #field,#section{top:23px;height:calc(100% - 25px)}
+ .cutting #center{top:auto;bottom:3px;right:3px}
+ .cutting #empty{font-size:11px}
+ #fourRow{margin-left:0}
+ .scene:has(.cutting) .viewtools{justify-content:center}
+}
+@media(max-width:400px){
+ .bar button,.bar .modes button{font-size:11px;padding-inline:4px}
+ .bar{gap:3px}
+ #cutTools .slider{gap:6px}
+ #cutTools button{padding-inline:7px}
+ .cutting #layer{max-width:98%;overflow:hidden;white-space:nowrap}
+ .cutting #center{font-size:12px}
+}

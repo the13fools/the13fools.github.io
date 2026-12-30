@@ -1,10 +1,10 @@
 // Run with node tools/check-fields.cjs. No network or dependencies.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const {F,V}=vm.runInNewContext(['field-core','field-chart'].map(n=>fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+';({F:FieldMesh,V:FieldChart})');
+const {F,V,C}=vm.runInNewContext(['field-core','field-chart','field-cut'].map(n=>fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+';({F:FieldMesh,V:FieldChart,C:FieldCut})');
 const close=(x,y,t=1e-7)=>assert(Math.abs(x-y)<t,x+' vs '+y);
 const sum=(xs)=>xs.reduce((s,v)=>s+v,0);
-for(const key of ['s2','torus','s3','s4']){
-  const m=F.create(key),ch=V.create(m);
+for(const fine of [false,true])for(const key of ['s2','torus','s3','s4']){
+  const m=F.create(key,fine),ch=V.create(m);
   const faces=new Map(),n=m.dim;
   // Closed mesh, including the polar caps.
   for(const c of m.c){
@@ -15,7 +15,9 @@ for(const key of ['s2','torus','s3','s4']){
     }
   }
   for(const v of faces.values())assert.equal(v,2);
-  const expected=[[258,768,512],[576,1728,1152],[596,3924,3328],[4174,55780,86528]][['s2','torus','s3','s4'].indexOf(key)];
+  const sizes=fine?[[578,1728,1152],[1152,3456,2304],[1316,8804,7488],[6442,86920,135200]]:
+    [[258,768,512],[576,1728,1152],[596,3924,3328],[4174,55780,86528]];
+  const expected=sizes[['s2','torus','s3','s4'].indexOf(key)];
   assert.deepEqual([m.N,m.E,m.c.length],expected);
   const random=Float64Array.from({length:m.E},(_,i)=>Math.sin(i*2.142)*Math.cos(i*.042));
   const grad=m.d(m.p.map(x=>x[0]-.7*x[1]));
@@ -73,5 +75,34 @@ for(const key of ['s2','torus','s3','s4']){
       close(m.energy(m.curvature(ex,i).f),0);
     }
   }
-  console.log(key,m.N,'vertices',m.E,'edges',m.c.length,'cells passed');
+  // Plane coordinates, surface incidence and reconstruction in the chart.
+  const h=ch.chart(arrows,8,4),t=Math.SQRT1_2,tilted=[[t,0,-t],[0,1,0],[t,0,t]];
+  for(const axis of [...Object.values(C.axes),tilted]){
+    for(const v of [-.98,-.45,0,.27,.98]){
+      const cut=C.section(m,h,axis,v,false);
+      assert(cut.samples.length>0&&cut.lines.length>0);
+      for(const q of cut.samples){
+        close(cut.dist(q.p),0);
+        if(n===2)close(Math.hypot(...F.minus(q.p,ch.fit(q.p))),0,.00001);
+        else assert(Math.hypot(...q.p)<=h.end+1e-7);
+        const a=h.sample(q.p);
+        close(q.fourth,a[3]);
+        for(let i=0;i<3;i++)close(a[i],q.dir[0]*axis[0][i]+q.dir[1]*axis[1][i]+q.normal*axis[2][i]);
+      }
+    }
+  }
+  const p0=[m.ring?F.major:0,0,0],ray=[0,0,1];
+  const front=C.pick(m,h,C.section(m,h,C.axes.z,0,true),p0,ray);
+  const back=C.pick(m,h,C.section(m,h,C.axes.z,0,false),p0,ray);
+  if(n===2){
+    close(front[2],m.ring?F.minor:1);close(back[2],-front[2]);
+  }else{
+    close(back[3],-1);
+    close(front[3],-Math.cos(.8*Math.PI));
+  }
+  if(m.ring){
+    const tube=C.section(m,ch.chart(m.arrows(m.preset('long')),8,4),C.axes.x,0,false);
+    assert(tube.samples.some(q=>q.normal>0)&&tube.samples.some(q=>q.normal<0));
+  }
+  console.log(fine?'fine':'standard',key,m.N,'vertices',m.E,'edges',m.c.length,'cells and 20 cuts passed');
 }

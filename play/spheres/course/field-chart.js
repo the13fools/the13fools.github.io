@@ -23,7 +23,7 @@ const FieldChart=(()=>{
     const quick=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
     function locate(x){
       if(ring){
-        const [a,b,c]=x,nu=36,nv=16;
+        const [a,b,c]=x,{nu,nv}=base;
         const u=wrap(atan2(b,a)/(2*PI))*nu,v=wrap(atan2(c,hypot(a,b)-major)/(2*PI))*nv;
         const i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j;
         const id=(k,h)=>(k%nu)*nv+h%nv;
@@ -77,9 +77,9 @@ const FieldChart=(()=>{
         }
         return y;
       }
-      function lift(x){
+      function lift(x,inside=false){
         if(!volume)return fit(x);
-        const t=depth*PI/10,y=[...mul(unit(x),sin(t)),-cos(t)];
+        const t=(inside?min(depth,hypot(...x)*9):depth)*PI/10,y=[...mul(unit(x),sin(t)),-cos(t)];
         return dim===4?[...mul(y,st),-ct]:y;
       }
       const speed=p=>hypot(...p.v);
@@ -93,7 +93,7 @@ const FieldChart=(()=>{
     // Follow the component tangent to the selected S³, never advect the
     // section itself. Fade the trails rather than joining unrelated endpoints.
     function trails(h){
-      const result=[],n=volume?88:ring?124:104;
+      const result=[],n=m.fine?(volume?110:ring?158:138):(volume?88:ring?124:104);
       const step=volume?.021:.024;
       function follow(start,sign){
         const out=[];let x=start;
