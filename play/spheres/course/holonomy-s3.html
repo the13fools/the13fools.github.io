@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three arrows on S³ · Spheres &amp; Knots</title>
+<meta name="description" content="Drag a geodesic triangle into the three-sphere. Walk two loops in different orders and compare their frames, spin lifts and Möbius seam.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="strip.css?v=1">
+<link rel="stylesheet" href="holonomy.css?v=1">
+<link rel="stylesheet" href="holonomy-s3.css?v=1">
+<script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
+<script defer src="holonomy-core.js?v=1"></script>
+<script defer src="holonomy-view.js?v=1"></script>
+<script defer src="s3-transport.js?v=1"></script>
+<script defer src="s3-room.js?v=1"></script>
+<script defer src="holonomy-s3.js?v=1"></script>
+</head>
+<body>
+<header><a href="holonomy.html">← Holonomy on S²</a><nav><a href="../">Spheres &amp; Knots</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
+<main>
+<div class="intro"><div>
+ <small>Triangle experiments &nbsp; / &nbsp; 04</small>
+ <h1>Three arrows on S³</h1>
+ <p>On S² we carried an arrow in a plane. On S³ we carry three arrows. Which one comes home unchanged?</p>
+</div></div>
+<nav class="chapters" aria-label="Steps">
+ <a href="#room" aria-current="step"><span>1</span> One loop</a>
+ <a href="#order"><span>2</span> Swap the order</a>
+ <a href="#spin"><span>3</span> The spin sign</a>
+ <a href="#seam"><span>4</span> Two laps</a>
+</nav>
+<section class="lab" aria-label="Parallel transport on the three-sphere">
+ <div class="scene">
+  <div class="bar">
+   <div id="colors"><span>X</span><span>Y</span><span>Z</span></div>
+   <button id="switch" hidden>Show band</button>
+   <button id="axis">Axis view</button>
+   <button id="side">Side view</button>
+   <button id="reset">↺ Reset</button>
+  </div>
+  <div id="view">
+    <canvas id="roomCanvas" tabindex="0" aria-label="Drag A, B or C to change the triangle. Drag elsewhere to orbit. Select a corner with its letter key and use arrows to move it. Shift and arrows orbit."></canvas>
+    <canvas id="gl" aria-hidden="true" hidden></canvas>
+    <canvas id="overlay" tabindex="0" aria-label="Orbit the seam model by dragging or using the arrow keys" hidden></canvas>
+    <div id="notice" role="status" hidden></div>
+  </div>
+  <div class="viewtools"><span id="help">Drag a corner or orbit the ball.</span><strong id="where"></strong></div>
+  <div class="spread">
+   <button id="walk">▶ Walk</button>
+   <input type="range" id="progress" aria-label="Distance along the route" min="0" max="1200" step="1" value="0">
+   <output id="lap" for="progress">0%</output>
+   <button id="step">Next corner</button>
+  </div>
+ </div>
+ <aside>
+  <section class="control lesson" id="part0">
+   <h2>Step inside the globe</h2>
+   <p>The globe from the last page is the skin of this ball. Its interior shows one half of S³. A point moves inward as its fourth coordinate <i>w</i> grows.</p>
+   <p>Walk the old triangle. Then bring C inside. Which axis stays fixed now?</p>
+   <div class="corners" role="group" aria-label="Choose the corner to move">
+    <button data-v="0" aria-pressed="false">A</button><button data-v="1" aria-pressed="false">B</button><button data-v="2" aria-pressed="true">C</button>
+    <button id="inside">Bring C inside</button>
+   </div>
+   <label class="scrub" for="depth"><span id="depthName">C · w</span><input type="range" id="depth" min="0" max="900" value="0" aria-label="Depth of selected vertex in the three-sphere"><output for="depth" id="w">0.00</output></label>
+  </section>
+  <section class="control lesson" id="part1" hidden>
+   <h2>Two quarter turns</h2>
+   <p>Now try two right triangles. The <b class="outer">outer loop ABC</b> turns the frame 90° about Z. The <b class="inner">inner loop ABD</b> turns it 90° about Y.</p>
+   <p>Follow the gold X arrow. Walk both loops, then swap the order. Where does X finish?</p>
+   <div class="routes row"><button data-order="0">Outer first</button><button data-order="1">Inner first</button></div>
+  </section>
+  <section class="control lesson" id="part2" hidden>
+   <h2>Can the frames agree?</h2>
+   <p>Slide between a quarter turn and a half turn. At 180° compare the painted arrows, then the signs below them.</p>
+   <label class="scrub" for="area"><span>Each turn</span><input type="range" id="area" min="0" max="500" step="1" value="500"><output id="angle" for="area">180°</output></label>
+   <div class="routes row"><button data-order="0">Outer first</button><button data-order="1">Inner first</button></div>
+  </section>
+  <section class="control lesson" id="part3" hidden>
+   <h2>Out one way, back the other</h2>
+   <p>Take the two half turns, outer first. Now retrace the <em>other</em> route backwards. That makes one circuit of four loops.</p>
+   <p>The frame returns exactly. Its spin sign flips. The ribbon draws this exchange around a circle of elapsed travel.</p>
+   <div class="routes row"><button id="once">One circuit</button><button id="twice">Two circuits</button></div>
+  </section>
+  <section class="control evidence">
+   <small id="caption">After the walk · at A</small>
+   <svg id="summary" role="img" viewBox="0 0 320 138" aria-label="Transported frame at the starting point"></svg>
+   <div id="readings">
+    <div class="row data"><span id="name1"></span><strong id="reading1"></strong></div>
+    <div class="row data"><span id="name2"></span><strong id="reading2"></strong></div>
+   </div>
+   <p id="observation"></p>
+  </section>
+  <nav class="pager" aria-label="Move between steps"><button id="prev" hidden aria-label="Previous step">←</button><button id="next">Swap the order →</button></nav>
+ </aside>
+</section>
+<div class="reading" id="lesson">
+ <section>
+  <small>The new direction</small>
+  <h2>Where is S³ in this picture?</h2>
+  <p>A point of S³ has four coordinates with <i>x² + y² + z² + w² = 1</i>. At <i>w = 0</i> we get the familiar sphere. As <i>w</i> increases, the spheres shrink to a single point. Together they fill a solid ball. The other half, with negative <i>w</i>, would fill a second ball with the same boundary.</p>
+  <p>At A, the gold and green arrows start tangent to the old globe. The violet one points radially outward, along the third tangent direction of S³. The three arrows together form a <b>frame</b>.</p>
+  <p>This view uses stereographic projection. It preserves angles locally. A curve that looks bent inside the ball can be a straight path in S³.</p>
+ </section>
+ <section>
+  <small>The new experiment</small>
+  <h2>Why do we need two loops?</h2>
+  <p>Three points in four-dimensional space span at most three dimensions through the origin. Intersect that span with S³. For a nondegenerate triangle, you get an ordinary great S² containing all three sides.</p>
+  <p>So one triangle repeats our old experiment in its own sphere. The direction perpendicular to that sphere stays fixed. Pulling a corner inward can change <em>which</em> direction stays fixed.</p>
+  <p>Two triangles can live in different spheres. A turn about Z followed by a turn about Y can send the same arrow to a different place than those turns in reverse order.</p>
+ </section>
+</div>
+<details>
+ <summary>How are the frame and spin connection computed?</summary>
+ <div class="reading">
+  <section>
+   <h2>Carry the three arrows</h2>
+   <p>Each side is a shortest great-circle arc on the unit three-sphere. Parallel transport rotates the plane of the arc in ℝ⁴ and keeps directions perpendicular to that plane fixed. Along the route we draw the transported frame in the conformal coordinates of the ball, with arrow lengths rescaled for visibility.</p>
+   <p>For an endpoint <i>p = (x, y, z, w)</i> its ball coordinate is <i>u = (x, y, z) / (1 + w)</i>. Call the two ends of an arc <i>u</i> and <i>v</i> in this chart. In the normalized coordinate frame the spin lift of transport along that arc is the unit quaternion proportional to</p>
+   <p class="formula">(1 + u · v, &nbsp; u × v).</p>
+   <p>Its scalar part is positive for our short arcs. We multiply the rotations in travel order, keeping the sign at every step. A tangent arrow <i>a</i> turns by <i>q a q⁻¹</i>. Both <i>q</i> and <i>−q</i> give the same painted arrows.</p>
+  </section>
+  <section>
+   <h2>Keep track of the sign</h2>
+   <p>A frame in the three-dimensional tangent space rotates by SO(3). Its double cover Spin(3) consists of the unit quaternions. Spin(4) describes rotations of the surrounding four-dimensional space. Here we compare frames at a fixed point after returning to it.</p>
+   <p>At 180°, the outer loop lifts to <i>k</i> and the inner loop to <i>j</i>. The later turn multiplies on the left. Outer first gives <i>j k = i</i>. Inner first gives <i>k j = −i</i>. Following one order and then undoing the other gives <i>(−i)⁻¹ i = −1</i>.</p>
+   <p>The final band represents the real line spanned by the transported spin state over the parameter circle. We draw the half-twist evenly to show how the ends join. The four bars show the actual quaternion along the path. The path itself visits A several times.</p>
+   <p>For more on the two rotation groups, see <a href="https://www.math.columbia.edu/~woit/QMbook/qmbook-latest.pdf#page=84">Peter Woit on rotations and spin groups, §§6.2.2–3</a>.</p>
+  </section>
+ </div>
+</details>
+<section id="ahead">
+ <small>On the way to S⁴</small>
+ <h2>What stays fixed in four dimensions?</h2>
+ <p>A single triangle in S⁴ still lies in a great S². Now there are two independent tangent directions perpendicular to it. Can we combine loops so that <em>no</em> tangent direction comes home unchanged?</p>
+</section>
+</main>
+<footer><a href="holonomy.html">← 03 &nbsp; Holonomy on S²</a><a href="frames.html">See both halves of S³ ↗</a></footer>
+</body>
+</html>
