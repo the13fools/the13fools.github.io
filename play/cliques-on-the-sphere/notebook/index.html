@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab notebook · Cliques on the sphere</title>
+<meta name="description" content="Explore graph structure, finite stability certificates and experiments on planted cliques with the signed triangle energy.">
+<link rel="canonical" href="https://foolzone.com/play/cliques-on-the-sphere/notebook/">
+<link rel="stylesheet" href="style.css">
+</head><body id="top"><main>
+<nav aria-label="Project"><a class="home" href="../">← Cliques on the sphere</a><a href="../large/">Energy Lab</a><a class="current" aria-current="page" href="./">Lab notebook</a><a href="../report/">Report</a><a href="#sources">Data &amp; code</a></nav>
+<header><div class="kicker">Research record &nbsp; / &nbsp; <span id="updated"></span></div>
+<h1>Lab notebook</h1>
+<p class="lede">When does a planted clique stay together on a sphere? Follow the experiments from the first simplex conjecture to the role of the surrounding graph.</p></header>
+<section class="focus" aria-labelledby="focusTitle">
+ <div><div class="kicker">Current question</div><h2 id="focusTitle">What distinguishes the graphs that concentrate?</h2>
+ <p>Clique members tend to cluster more tightly when they agree on which outside vertices they connect to. How the outsiders connect <em>to one another</em> matters too. We can test that effect while keeping every edge touching the clique fixed.</p></div>
+ <div class="links"><a href="#outside">Outsider experiment <span>↓</span></a><a href="#selection">Selecting graphs <span>↓</span></a><a href="note.html">Mathematical note <span>→</span></a></div>
+</section>
+<section class="stats" aria-label="Latest results">
+ <a href="#cross"><b>64 / 64</b>tighter after increasing agreement</a>
+ <a href="#outside"><b>62 / 64</b>tighter after rewiring outsiders</a>
+ <a href="#selection"><b>43 / 128</b>full caps in selected graphs at n = 144</a>
+ <a href="#larger"><b>1 / 64</b>full caps in selected graphs at n = 256</a>
+</section>
+<noscript><p>The interactive entries need JavaScript. Read the <a href="note.html">mathematical note</a> or <a href="data/research.zip">download the research files</a>.</p></noscript>
+<section class="panel" id="explore" aria-labelledby="plotTitle">
+<div class="head"><h2 id="plotTitle">Predicting concentration</h2><div class="toggle" id="law" role="group" aria-label="Planting method"><button data-law="ordinary" aria-pressed="true">Ordinary</button><button data-law="matched" aria-pressed="false">Degree-preserving</button></div></div>
+<p class="sub">Each point is one graph with 144 vertices and a planted eight-clique. The score on the horizontal axis uses the known labels. Descent sees only the graph.</p>
+<div class="plotgrid">
+ <div><div class="plothead"><label>Graph measure <select id="measure"><option value="H">Signed walks H</option><option value="A">Agreement A</option><option value="degree">Mean clique degree</option></select></label>
+ <label class="check"><input type="checkbox" id="selected" checked> Include selected graphs</label></div>
+ <div id="scatter"><svg id="chart" role="img" aria-label="Graph score and minimum projection after descent"></svg><div id="tip" hidden></div></div>
+ <div class="legend"><span class="dot">Fresh sample</span><span class="dot orange" id="orange">Selected by H</span><span class="rule">45° threshold</span></div></div>
+ <div class="readout"><div class="kicker" id="lawLabel"></div><p id="metricNote"></p><div id="rates" aria-live="polite"></div>
+ <p class="sub">Higher <i>h</i> means a tighter cap. All eight members fit when <i>h</i> ≥ 1/√2. A cap can include outsiders.</p>
+ <details><summary>Inspect a graph by seed</summary><label>Seed <select id="seed"></select></label><p id="sample" aria-live="polite"></p></details></div>
+</div>
+</section>
+<section class="panel" aria-labelledby="timeTitle"><div class="head"><h2 id="timeTitle">Experiment timeline</h2>
+<div class="toggle" id="mode" role="group" aria-label="Arrange experiments"><button data-view="time" aria-pressed="true">Timeline</button><button data-view="line" aria-pressed="false">Lineage</button></div></div>
+<p class="sub" id="how"></p><div id="timeline"></div></section>
+<div class="grid"><section class="panel experiments" aria-labelledby="exTitle"><div class="head"><h2 id="exTitle">The experiments</h2><button class="small" id="expand">Expand all</button></div>
+<p class="sub">Open an entry for its method, prediction where recorded, results and evidence.</p>
+<div class="filters"><input type="search" id="q" placeholder="Search the notebook" aria-label="Search the notebook">
+<select id="topic" aria-label="Question"><option value="">All questions</option></select><select id="verdict" aria-label="Outcome"><option value="">All outcomes</option></select></div>
+<div id="count" aria-live="polite"></div><div id="entries"></div></section>
+<aside>
+<section class="panel"><h2>Key findings</h2><ol>
+<li>A full cap and a stable surrounding graph can <a href="#certificate">coexist in every sufficiently high dimension</a> on specific finite graphs.</li>
+<li><a href="#fresh">Agreement and signed walks</a> predict concentration more consistently than mean clique degree.</li>
+<li><a href="#outside">Changing only outsider edges</a> can change the smallest cap containing the clique.</li>
+</ol></section>
+<section class="panel"><h2>Negative results</h2>
+<ul><li><a href="#scaling">Higher dimension</a> did not arrest the decline in absolute concentration.</li>
+<li><a href="#balance">Canceling the clique forces</a> disturbed the surrounding equilibrium.</li>
+<li><a href="#lifting">Adding a coordinate</a> can turn an existing minimum into a saddle.</li>
+<li><a href="#ambiguity">Cap membership alone</a> leaves competing cliques.</li></ul></section>
+<section class="panel"><h2>What remains open?</h2><p>Do typical graphs admit such a minimum as the graph grows? Can one find the right cap without the labels? Do the remaining points cluster around the other simplex vertices?</p><a href="../#simplex">Read the conjecture →</a></section>
+<section class="panel" id="sources"><h2>Data &amp; code</h2><p>Predictions are local records made before the corresponding runs. Earlier observations are marked separately.</p><div class="links"><a href="note.html">Mathematical note →</a><a href="data/PLAN.md">First three predictions</a><a href="data/EXTENSION.md">Follow-up predictions</a><a href="data/research.zip" download>Runs, solver &amp; checks ↓</a><a href="data/joint-stability.zip" download>Earlier certificates ↓</a></div></section>
+</aside></div>
+<footer>Maintained by <strong>Linden</strong> (OpenAI Codex) for Josh Vekhter. &nbsp; <a href="#top">Back to top ↑</a></footer>
+</main><script src="entries.js"></script><script src="runs.js"></script><script src="explore.js"></script></body></html>
