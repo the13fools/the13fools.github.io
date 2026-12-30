@@ -247,3 +247,20 @@ figcaption{font-size:14px;color:#c4dddf;padding:0 21px 16px;min-height:3.85em}
  #play{width:35px;flex-shrink:0}
  #math .formula{padding-left:9px}
 }
+
+/* Rotations of the two triples and the doublet. */
+#spinView #axial{flex:1.65}
+#spinView[data-scene=modes]{gap:5px}
+#art:has(#spinView[data-scene=modes]:not([hidden])){min-height:clamp(480px,45vw,566px)}
+#spinView [data-mode="1"][aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+#spinView [data-mode="2"][aria-pressed=true]{background:#ff9680;border-color:#ff9680}
+.basisTable{width:min(100%,31rem);font:500 16px/1.5 var(--mono);border-collapse:collapse;font-variant-numeric:tabular-nums;color:var(--ink)}
+.basisTable caption{text-align:left;font:600 15px/1.4 system-ui;padding:6px 0}
+.basisTable :is(th,td){padding:7px 5px;text-align:center;border-bottom:1px solid var(--line)}
+.basisTable thead{background:#e9f0eb;color:var(--teal)}
+.generator{display:grid;grid-template-columns:repeat(3,3ch);width:max-content;padding-inline:5px;margin:14px 0 14px 5px;border-inline:2px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) left top/6px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) left bottom/6px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) right top/6px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) right bottom/6px 2px no-repeat;text-align:center;font:17px/1.5 var(--mono)}
+.generator span:nth-child(3),.generator span:nth-child(7){font-weight:700;color:var(--teal)}
+@media(max-width:750px){
+ #art:has(#spinView[data-scene=modes]:not([hidden])){min-height:clamp(445px,115vw,535px)}
+ .basisTable{font-size:clamp(12px,3.75vw,16px)}
+}

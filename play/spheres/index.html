@@ -8,15 +8,16 @@
 <link rel="canonical" href="https://foolzone.com/play/spheres/">
 <link rel="icon" href="data:,">
 <meta property="og:image" content="https://foolzone.com/play/spheres/four-sphere/between/preview.webp">
-<link rel="stylesheet" href="guide.css?v=7">
+<link rel="stylesheet" href="guide.css?v=8">
 <script defer src="four-sphere/between/draw.js?v=guide1"></script>
 <script defer src="guide-cuts.js?v=1"></script>
 <script defer src="guide-fields.js?v=1"></script>
 <script defer src="count.js?v=3"></script>
 <script defer src="collapse.js?v=2"></script>
 <script defer src="spinor-rings.js?v=1"></script>
-<script defer src="spinor.js?v=3"></script>
-<script defer src="guide.js?v=7"></script>
+<script defer src="spin-basis.js?v=1"></script>
+<script defer src="spinor.js?v=4"></script>
+<script defer src="guide.js?v=8"></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -70,7 +71,20 @@
 <button data-pair="10" type="button">10<span>180° · 60°</span></button>
 <button data-pair="11" type="button">11<span>180° · 180°</span></button>
 </div>
+<div id="modeChoice" class="spinButtons" role="group" aria-label="Reconstruct the reference spinor from one mode or all three" hidden>
+<button type="button" data-mode="-1">All three</button>
+<button type="button" data-mode="0">P only</button>
+<button type="button" data-mode="1">Q only</button>
+<button type="button" data-mode="2">R only</button>
+</div>
 <canvas id="spinBoard" role="img" aria-describedby="live"></canvas>
+<div id="weightStops" class="spinButtons" role="group" aria-label="Set the second hand or change the viewing angle" hidden>
+<button type="button" data-weight="0">0°</button>
+<button type="button" data-weight="30">30°</button>
+<button type="button" data-weight="45">45°</button>
+<button type="button" data-weight="90">90°</button>
+<button type="button" id="axial" aria-pressed="false">Along Y</button>
+</div>
 <div id="gapStops" class="spinButtons" role="group" aria-label="Try a twist angle" hidden>
 <button type="button" data-gap="180">180°</button>
 <button type="button" data-gap="171">171°</button>
@@ -139,21 +153,23 @@
 <option value="cone">3 · The field on the cone</option>
 </optgroup>
 <optgroup label="Reading the spinor">
-<option value="spinor">4 · Spinor on a loop</option>
-<option value="spin">5 · The minus sign</option>
-<option value="twists">6 · Four twist types</option>
-<option value="tip">7 · Meet at the tip</option>
+<option value="weights">4 · One rotation, three modes</option>
+<option value="modes">5 · Inside the spinor</option>
+<option value="spinor">6 · Spinor on a loop</option>
+<option value="spin">7 · The minus sign</option>
+<option value="twists">8 · Four twist types</option>
+<option value="tip">9 · Meet at the tip</option>
 </optgroup>
 <optgroup label="The two constraints">
-<option value="gap">8 · Why red stays put</option>
-<option value="target">9 · Why both point down</option>
-<option value="open">10 · Why only 00?</option>
+<option value="gap">10 · Why red stays put</option>
+<option value="target">11 · Why both point down</option>
+<option value="open">12 · Why only 00?</option>
 </optgroup>
 <optgroup label="Carrying the count back">
-<option value="pairs">11 · Pairs</option>
-<option value="odd">12 · The odd count</option>
-<option value="twice">13 · The factor of two</option>
-<option value="match">14 · The contradiction</option>
+<option value="pairs">13 · Pairs</option>
+<option value="odd">14 · The odd count</option>
+<option value="twice">15 · The factor of two</option>
+<option value="match">16 · The contradiction</option>
 </optgroup>
 </select>
 <div id="stepText" aria-live="polite">
@@ -265,11 +281,25 @@
 <h2>Follow the field to a sharper cone</h2>
 <p>The collapse gave us a 120° cone. To count solutions the authors open that cone to <b>180°</b>, where they know an exact solution. The flat field we saw earlier shows that easier cone twice, with opposite points identified.</p>
 <p>Play the deformation backwards, from 180° to 120°. In these numerical approximations the spinor shrinks near the tip and stays almost unchanged far away.</p>
-<p>The colors hide something. If we follow a circle around the tip, does the spinor come back pointing the same way?</p>
+<p>Two arrows can have the same length but point different ways. To see what the colors hide, we need a way to take the spinor apart.</p>
+</article>
+<article data-name="weights" hidden>
+<h2>One rotation, three modes</h2>
+<p>Imagine a vector attached to a mesh vertex. Rotate it about the green Y axis. Its Y component stays put. The X and Z components mix.</p>
+<p>The spinor contains two triples that rotate this way. The second hand, <b>B</b>, sets the angle in a unit quaternion <i>q</i>. A vector rotates by <span class="nowrap"><i>q v q</i><sup>−1</sup></span>. In the XZ plane both multiplications turn it the same way. At 30° the two arcs add up to 60°.</p>
+<p>Choose <b>Along Y</b>. Read the turning vector as a complex number <b>X + iZ</b>. Now flip the sign of the vertical coordinate. The same motion, read as <b>X − iZ</b>, runs backwards.</p>
+<p class="takeaway">Call the fixed mode P and the two circular modes Q and R. For every degree of B they turn 0°, +2° and −2°. Those speeds are the weights.</p>
+</article>
+<article data-name="modes" hidden>
+<h2>Where are P, Q and R in the spinor?</h2>
+<p>The reference spinor is a small array of eight quaternions. Read each row as an XYZ triple and one extra entry. The dots mark zeros.</p>
+<p>Choose <b>P only</b> and move B. Nothing moves in the top array. B leaves Y on its axis and never touches the extra column. Choose <b>Q only</b> or <b>R only</b>. Each uses both X and Z. Add them back together with <b>All three</b>.</p>
+<p>Now turn the first hand, <b>A</b>. It acts inside each cell. For this spinor the green entries turn with A. The X and Z entries turn against it.</p>
+<p class="takeaway">Each mode has two speeds. P gets +A, Q gets −A + 2B and R gets −A − 2B. The next scene measures these same modes in a numerical field.</p>
 </article>
 <article data-name="spinor" hidden>
 <h2>What turns as we go around?</h2>
-<p>Color showed us the spinor’s length. Now we’ll look inside it. P, Q and R are three components of the same spinor. Each arrow’s length shows its size. Its direction is called the <b>phase</b>.</p>
+<p>We now sample the field on a loop and project onto <a href="#modes">the three modes</a> of the reference spinor. Each arrow’s length shows its size. Its direction is called the <b>phase</b>.</p>
 <p>Follow the white dot. One lap of the cone takes us from A to B on the disk. In these coordinates, P and Q end where they started. <b>R turns 120° clockwise.</b></p>
 <p>Tap <b>Match frames</b> to read B using A’s coordinates. The change of frame undoes that turn. Move the loop toward the tip and watch R shrink.</p>
 <p class="takeaway">A and B represent one point on the cone. The seam rule tells us how to compare the spinor on its two sides.</p>
@@ -305,7 +335,7 @@
 <h2>Why straight down?</h2>
 <p>Hold the <b>cone</b> at 180°. Here the energy identity leaves zero room for the spinor to deviate from parallel transport. In a suitable frame we get <a href="#proof">our first field</a>. Its three arrows must match across the seam.</p>
 <p>One lap covers half a disk. The <a href="#spin">spin lift</a> turns each arrow back 90°. Can you undo that turn with the two hands?</p>
-<p><b>First, match P.</b> Only the first hand acts on P. Set it to 90°. <b>Then match Q.</b> The first hand turns Q the opposite way, so Q now needs 180°. The second hand acts twice. Set it to 90° too.</p>
+<p><b>First, match P.</b> Only the first hand acts on P. Set it to 90°. <b>Then match Q.</b> The first hand turns Q the opposite way, so Q now needs 180°. The <a href="#weights">second hand acts twice</a>. Set it to 90° too.</p>
 <p class="takeaway">R makes a full turn and also matches. Both hands must point down to make all three arrows agree.</p>
 </article>
 <article data-name="open" hidden>
@@ -370,6 +400,33 @@
 <p>These are six saved approximations from Larch’s D12f run on a 139 × 18 grid. Color shows |Φ| on the inner cone (coordinate radius <i>r</i> ≤ ½). The graph averages all 18 directions on each ring. The logarithmic axis spreads out the region closest to the tip. The dashed line marks the exact starting length √3. The grid runs from exp(−12) to 3.5, so even the first sample is a short distance from the tip.</p>
 <p id="gridReading"></p>
 </div>
+<div data-for="weights" hidden>
+<p><b>Why does the angle double?</b> Represent the axis Y by the quaternion unit <i>j</i>, and X and Z by <i>i</i> and <i>k</i>. For hand B the paper uses <i>q</i> = cos B − <i>j</i> sin B. The second group acts on each triple by the rotation <i>v</i> ↦ <i>q v q</i><sup>−1</sup>. This is the usual quaternion formula for rotating a vector, applied to the three slot indices (Definition 4.1).</p>
+<p>On the axis, <i>q</i> commutes with <i>j</i>. The two factors cancel. On the transverse plane, <i>j</i> anticommutes with both <i>i</i> and <i>k</i>. Thus <i>v q</i><sup>−1</sup> = <i>q v</i> there. The two factors act in the same direction.</p>
+<div class="formula phaseList"><span>Y</span><span>q j q<sup>−1</sup> = j</span><span>X</span><span>q i q<sup>−1</sup> = q² i<br>= i cos(2B) + k sin(2B)</span></div>
+<p><b>Why two signs?</b> This is a change of basis for a 2 × 2 rotation. Write θ = 2B. In ordinary coordinates, X′ = cos θ X − sin θ Z and Z′ = sin θ X + cos θ Z. Add or subtract <i>i</i> times the second equation. Here <i>i</i> denotes the complex unit.</p>
+<div class="formula phaseList"><span>Q</span><span>X′ + iZ′ = e<sup>iθ</sup>(X + iZ)</span><span>R</span><span>X′ − iZ′ = e<sup>−iθ</sup>(X − iZ)</span></div>
+<p>These are the two circular Fourier modes of a planar rotation. With real X and Z the readings are complex conjugates. In the spinor each slot is itself a quaternion with a complex structure. The two modes can then carry independent data. The guide names the three occupied directions P, Q and R.</p>
+<p><b>As an eigenproblem.</b> Differentiate the rotation at B = 0, with angles in radians. The derivative sends <i>v</i> to <i>v j − j v</i>. In XYZ coordinates it is the skew-symmetric matrix below. Changing to the three readings diagonalizes it.</p>
+<div class="generator" role="img" aria-label="The derivative matrix has rows 0, 0, minus 2, then three zeros, then 2, 0, 0. Its eigenvalues are 0, plus 2i, minus 2i.">
+<span>0</span><span>0</span><span>−2</span><span>0</span><span>0</span><span>0</span><span>2</span><span>0</span><span>0</span>
+</div>
+<p>Act on the left with the row vectors (0, 1, 0), (1, 0, i) and (1, 0, −i). Their eigenvalues are 0, +2i and −2i. The imaginary parts are the three angular speeds shown in the player.</p>
+</div>
+<div data-for="modes" hidden>
+<p><b>What is actually being projected?</b> At zero angles the reference spinor Φ₀ is the seed of Definition 4.9. The last column is the separate doublet. The paper calls the two triples R₁ and R₂. We reserve the single letter R for a circular mode.</p>
+<table class="basisTable"><caption>Reference entries at A = B = 0°</caption>
+<thead><tr><th>Row</th><th>X</th><th>Y</th><th>Z</th><th>Extra</th></tr></thead>
+<tbody><tr><th>1</th><td>i</td><td>0</td><td>0</td><td>1</td></tr><tr><th>2</th><td>0</td><td>j / √2</td><td>k / √2</td><td>0</td></tr></tbody></table>
+<p><b>Where do the signs of A come from?</b> Use left multiplication by <i>j</i> as the complex structure J. Every quaternion is <i>z + w i</i> for <i>z, w</i> in the plane spanned by 1 and <i>j</i>. Hand A multiplies on the right by <span class="nowrap">exp(<i>j</i>A)</span>. Moving it past <i>i</i> reverses the angle, since <i>ij = −ji</i>.</p>
+<p class="formula">(z + w i) e<sup>jA</sup> = e<sup>jA</sup> z + e<sup>−jA</sup> w i</p>
+<p>In this seed, Y and the extra column contain only <i>z</i> entries, so they acquire +A. X and Z contain only <i>w i</i> entries, so they acquire −A. The little arrows draw <i>z</i> or <i>w</i> in its own complex plane. In particular <i>k</i> = −<i>j i</i> points down in the <i>w</i> chart.</p>
+<p><b>How are the modes recovered?</b> P retains Y and the extra entries. For each transverse pair (X, Z) form <span class="nowrap">U = (X + JZ)/2</span> and <span class="nowrap">V = (X − JZ)/2</span>. Q contributes (U, −JU) and R contributes (V, JV). Adding these two pairs recovers (X, Z) exactly.</p>
+<table class="basisTable"><caption>Rotation speeds and squared lengths in Φ₀</caption>
+<thead><tr><th>Mode</th><th>A</th><th>B</th><th>Length²</th></tr></thead>
+<tbody><tr><th>P</th><td>+1</td><td>0</td><td>3/2</td></tr><tr><th>Q</th><td>−1</td><td>+2</td><td>3/4</td></tr><tr><th>R</th><td>−1</td><td>−2</td><td>3/4</td></tr></tbody></table>
+<p><b>In linear algebra terms</b>, diagonalize the two commuting rotations together. Each projection of Φ₀ picks a particular complex line in a joint eigenspace. Normalize it to <i>v</i>. The later numerical scene plots the two dot products with <i>v</i> and J<i>v</i>. These three complex lines capture the reference spinor exactly, but a general spinor has 32 real coordinates. Lemma 22.3 lists the full set of weights.</p>
+</div>
 <div data-for="spinor" hidden>
 <p><b>What are we following?</b> We sample the spinor field at successive points. This measures how a particular field varies in a chosen frame. Parallel transport of a single vector using the connection is a different experiment. The full spinor has 32 real components. We show three complex projections of Larch’s numerical type 00 field at 120°.</p>
 <p>The disk is the threefold cover in the coordinate <i>u</i>. One positive lap advances its angle φ by 2π/3. In §23.1 the spinor in the smooth disk frame obeys the following rule, where <i>h</i> is the internal twist.</p>
@@ -410,7 +467,7 @@
 <p><b>Why can we insist on the reference field?</b> At the 180° endpoint, with no perturbation, the geometry is the same product of two hyperbolic planes all the way in. In the energy identity of Lemma 22.8, the curvature contribution and the contribution fixed by the field far away cancel exactly. Both are 3 times the same volume density, since the scalar curvature is −4 and (3/16)(−4)² = 3.</p>
 <div class="energyMatch"><span>Curvature</span><i></i><b>3W</b><span>Boundary</span><i></i><b>−3W</b><span>Excess</span><i></i><b>0</b></div>
 <p>Here <i>W</i> is the volume density. Proposition 22.10 bounds the integral of the defect by that zero excess. All its terms are nonnegative. One is <span class="nowrap">2|∇Φ|²</span>, so the spinor must be parallel. Its prescribed behavior far away now fixes the spinor up to a change of frame. The connection is fixed too, since no infinitesimal gauge rotation other than zero fixes this spinor. Proposition 23.10 proves the result and regularity.</p>
-<p><b>How do the dials test this?</b> At 180° we work on the double cover. The half-turn in §22.1 has spin and internal factors <i>I</i>₂ and (<i>j</i>, <i>j</i>). The guide uses the equivalent signs −<i>I</i>₂ and (−<i>j</i>, −<i>j</i>). The sign changes cancel on the spinor. Let A and B be the two positive clockwise angles of the trial twists. In the reference frame the three <a href="#twists">weights</a> give the following seam comparisons.</p>
+<p><b>How do the dials test this?</b> At 180° we work on the double cover. The half-turn in §22.1 has spin and internal factors <i>I</i>₂ and (<i>j</i>, <i>j</i>). The guide uses the equivalent signs −<i>I</i>₂ and (−<i>j</i>, −<i>j</i>). The sign changes cancel on the spinor. Let A and B be the two positive clockwise angles of the trial twists. In the reference frame the three <a href="#modes">weights</a> give the following seam comparisons.</p>
 <div class="formula phaseList"><span>P</span><span>−90° + A</span><span>Q</span><span>−90° − A + 2B</span><span>R</span><span>−90° − A − 2B</span></div>
 <p>All three components are nonzero. Each turn must be a multiple of 360°. In the range 0° to 180°, P gives <span class="nowrap">A = 90°</span>, then Q gives <span class="nowrap">B = 90°</span>. R gives −360°. The sliders test this algebra freely, including settings the paths cannot reach.</p>
 <p><b>Could a new frame help?</b> It can rotate a quaternion’s axis but preserves its real part. For each dial this is the horizontal coordinate cos α = sin(π<i>y</i>). The reference has no base connection, so <i>y</i> = 0 in both slots. Lemma 23.8 guarantees that both horizontal coordinates stay zero in any frame. On the lower half of a circle that leaves only the downward direction.</p>

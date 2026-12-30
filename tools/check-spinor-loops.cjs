@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const ctx=vm.createContext({});
 ctx.window=ctx;
-for(const file of ['guide-fields.js','spinor-rings.js','spinor.js','count.js']){
+for(const file of ['guide-fields.js','spinor-rings.js','spin-basis.js','spinor.js','count.js']){
  const p=path.join(__dirname,'../play/spheres',file);
  vm.runInContext(fs.readFileSync(p,'utf8'),ctx,{filename:file});
 }
@@ -12,6 +12,37 @@ const {angles,accepted,arrows,phaseSteps,projection,harmonic,gapMode,targetPhase
 const {twists}=vm.runInContext('Count',ctx);
 const near=(a,b,e=1e-7)=>assert(Math.abs(a-b)<e,a+' ≠ '+b);
 const {rings,seed}=ctx.SPINOR_RINGS;
+const basis=vm.runInContext('SpinBasis',ctx);
+const dot=(a,b)=>a.flat().reduce((s,v,n)=>s+v*b.flat()[n],0);
+const compare=(a,b)=>a.flat().forEach((v,i)=>near(v,b.flat()[i],1e-12));
+// Compare to the independent RHO projectors used to build the field data.
+compare(basis.weights,ctx.SPINOR_RINGS.weights);
+compare(basis.read(0,0).all,basis.seed);
+compare(basis.generator,[[0,0,2],[0,0,0],[-2,0,0]]); // columns
+for(const a of [0,12.34,45,90,180]){
+ for(const b of [0,17,30,45,90,126.43,180]){
+  const radians=Math.PI/180;
+  const c=Math.cos(2*b*radians),s=Math.sin(2*b*radians);
+  compare(basis.rotation(b),[[c,0,s],[0,1,0],[-s,0,c]]);
+  const {all,parts,modes}=basis.read(a,b);
+  near(dot(all,all),3);
+  const sum=parts[0].flat().map((x,n)=>x+parts[1].flat()[n]+parts[2].flat()[n]);
+  compare(sum,all);
+  for(const [l,part] of parts.entries()){
+   const angle=[a,-a+2*b,-a-2*b][l];
+   const mode=modes[l];
+   near(mode.phase,angle);
+   near(mode.x,seed[l]*Math.cos(angle*radians));
+   near(mode.y,seed[l]*Math.sin(angle*radians));
+   for(const [n,other] of parts.entries())near(dot(part,other),l===n?seed[l]**2:0);
+   compare(basis.split(part)[l],part);
+   for(const [n,q] of part.entries()){
+    const [u,v]=basis.chart(q,n);
+    near(u*u+v*v,dot(q,q));
+   }
+  }
+ }
+}
 assert.deepEqual(Array.from({length:181},(_,i)=>i).filter(accepted),[60,180]);
 // On the trial interval, +/-d are the approaching roots of B (Lemma 22.3).
 // The -1/10 weight and the stronger 1/2 margin play different roles.

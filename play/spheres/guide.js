@@ -17,7 +17,9 @@ const steps=[
   ['Move the right dot','See one solution','Try two projections of one sphere','between/whole.html?case=control',0,5800],
   ['Disturb & restore','Where does the cone come from?','See how the cone enters the proof','between/whole.html#proof',0,6800,'Check the equation · §22.1'],
   ['Whole movie','See the field on the cone','Compare the disk patterns','aspen/two-fillings.html#prongs',.16,26400,'From the rim to the screw motion · §§14, 16, 22'],
-  ['Cone angle','Go around the tip','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
+  ['Cone angle','Take the spinor apart','See the model equations · §22',paper,0,6500,'How were these fields computed?'],
+  ['Hand B','Split the spinor','See the group action · Definition 4.1',paper,1/6,12800,'Why two turns, and why opposite signs? · Definition 4.1'],
+  ['Turn B, then A','Go around the tip','Try the seam test','#target',0,11800,'From eight quaternions to three modes · Definitions 4.1, 4.9 and Lemma 22.3'],
   ['Laps','Find the minus sign','See the cone equations · §23.1',paper,1/3,13500,'What do the arrows measure? · §§22–23'],
   ['Laps','Choose both twists','See Definition 23.1',paper,1,11500,'Why half the angle? · §23.1'],
   ['Laps','Meet at the tip','Plot all four paths','between/whole.html#proof',1/3,13500,'Why these four pairs? · Definition 23.1 and Lemma 23.6'],
@@ -235,7 +237,7 @@ function animate(now){
  t=Math.min(playUntil,t+Math.max(0,Math.min(100,now-last))/steps[step][5]);last=now;
  // Pause exactly at each comparison, including when the frame straddles it.
  const name=names[step];
- const stops=Spin.hasLaps(name)?[1/3,2/3]:name==='gap'?[.1,.5]:['pairs','target'].includes(name)?[.5]:[];
+ const stops=Spin.hasLaps(name)?[1/3,2/3]:name==='gap'?[.1,.5]:name==='weights'?[1/6,.25,.5]:['pairs','target','modes'].includes(name)?[.5]:[];
  for(const at of stops)if(before<at&&t>=at){
   t=at;holdUntil=now+(name==='gap'||name==='target'?1900:1150);break;
  }
@@ -244,7 +246,7 @@ function animate(now){
 }
 function toggle(){
  if(playing){stop();render();return}
- if(names[step]==='target'&&Spin.resetTuning())t=0;
+ if(Spin.tunable(names[step])&&Spin.resetTuning())t=0;
  if(t===1||((step===0||names[step]==='collapse'||Spin.has(names[step]))&&t===steps[step][4]))t=0;
  if(Spin.has(names[step])){Spin.unmatch();render()}
  start();
@@ -271,8 +273,8 @@ function select(index,scroll=false){
  $('tube').hidden=names[step]!=='collapse';
  const spinning=Spin.has(names[step]);
  $('spinView').hidden=!spinning;
- $('scrub').max=Spin.hasLaps(names[step])?3000:names[step]==='gap'?90:1000;
- $('scrub').hidden=names[step]==='target';
+ $('scrub').max=Spin.hasLaps(names[step])?3000:names[step]==='gap'?90:names[step]==='weights'?180:1000;
+ $('scrub').hidden=Spin.tunable(names[step]);
  if(spinning)Spin.select(names[step]);
  $('countBoard').hidden=!diagram||!$('tube').hidden||spinning;
  if(!$('tube').hidden)Collapse.reset();
@@ -291,7 +293,7 @@ function select(index,scroll=false){
  panes[1].querySelector('.tag').innerHTML=step===3 ? 'Standard S⁴':'New sphere X<sub>L</sub>';
  const [label,next,title,url]=steps[step];
  $('scrubLabel').textContent=label;$('next').textContent=next+' →';$('prev').hidden=!step;
- $('scrubLabel').htmlFor=names[step]==='target'?'play':'scrub';
+ $('scrubLabel').htmlFor=Spin.tunable(names[step])?'play':'scrub';
  $('deeper').textContent=title+' ↗';$('deeper').href=url===paper||url.startsWith('#')?url:'four-sphere/'+url;
  render();
  if(scroll)$('guide').scrollIntoView({block:'start'});

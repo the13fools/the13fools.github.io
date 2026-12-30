@@ -2,15 +2,18 @@
 const Spin=(()=>{
 'use strict';
 const {PI,sin,cos,hypot,atan2,abs}=Math,D=PI/180,T=2*PI;
-const {rings,weights,seed}=SPINOR_RINGS;
+const {rings,seed}=SPINOR_RINGS;
+const {weights}=SpinBasis;
 const $=id=>document.getElementById(id);
 const hasLaps=name=>['spinor','spin','twists'].includes(name);
-const has=name=>hasLaps(name)||['tip','gap','target','open'].includes(name);
+const tunable=name=>name==='target'||name==='modes';
+const has=name=>hasLaps(name)||tunable(name)||['tip','gap','weights','open'].includes(name);
 const ink='#092531',white='#fff9e8',mist='#c0dcdc',gold='#ffcc6c',jade='#75efd0',coral='#ff9680',rule='#9ccbd34c';
 const colors=[jade,gold,coral];
 let canvas,c,w,h,size,pair='00',trial=60,ring=4,matched=false,laps=1;
 let probe=2,hold=false,progress=0;
 let manual=null;
+let axial=false,solo=-1;
 function resetTuning(){const was=manual!==null;manual=null;return was}
 let animation=0,blend=0;
 function unmatch(){cancelAnimationFrame(animation);blend=0;matched=false}
@@ -279,6 +282,123 @@ function tipScene(t){
  return {caption,counter:rho===0?'Tip':Math.floor(t*100)+'%',
   description:'Type '+pair+'. '+letter+'. Radius '+rho.toFixed(3)+'. Length '+(magnitude>0&&magnitude<.0005?'below 0.001':magnitude.toFixed(3))+'. '+state+'. '+(moving?'Must vanish at the tip.':'Can stay nonzero.')};
 }
+// Use the same complex coordinates on both sides of the change of basis.
+const signedAngle=a=>(Math.round(a)>0?'+':'')+digits(a);
+function modeRow(modes,y,r,labels,focus=null){
+ for(const [n,v] of modes.entries()){
+  const x=(n+.5)*w/3,color=colors[n];
+  c.save();
+  if(focus!==null&&focus>=0&&focus!==n)c.globalAlpha=.32;
+  text('PQR'[n]+' · '+labels[n],x,y-r-16*size,15,color,true);
+  dial(x,y,r,v.phase,color,focus===null?1:v.length/seed[0]);
+  text(signedAngle(v.phase),x,y+r+17*size,16,color,true);
+  c.restore();
+ }
+}
+// Orthographic drawing of the action on a single imaginary quaternion.
+// The halfway point is q*i. The endpoint is q*i*q^-1.
+function axle(x,y,r,B){
+ const tilt=axial?1:.56,roll=axial?0:-.49;
+ const plane=(a,u=1)=>[x+u*r*cos(a*D+roll),y-tilt*u*r*sin(a*D+roll)];
+ const disk=arc(a=>plane(a),0,360,120);
+ const g=c.createLinearGradient(x-r,y-r,x+r,y+r);
+ g.addColorStop(0,'#386971');g.addColorStop(1,'#143740');
+ if(!axial)path([[x,y],[x,y+.79*r]],'#6dafa5',2*size);
+ path(disk,rule,1.5,g);
+ for(const u of [.35,.66])path(arc(a=>plane(a,u),0,360),rule);
+ for(let a=0;a<360;a+=15)path([plane(a,a%90===0?0:.92),plane(a)],a%90===0?mist:rule,1);
+ const [X,,Z]=SpinBasis.rotation(B)[0],turn=atan2(Z,X)/D;
+ const direction=plane(turn);
+ if(B>0){
+  path([[x,y],...arc(a=>plane(a),0,B),[x,y]],null,0,'#fef2bf20');
+  path([[x,y],...arc(a=>plane(a),B,2*B),[x,y]],null,0,'#ffd16c29');
+  path(arc(a=>plane(a),0,B),white,3.6*size);
+  path(arc(a=>plane(a),B,2*B),gold,3.6*size);
+  c.save();c.setLineDash([3*size,4*size]);path([[x,y],plane(B)],white,1.5*size);c.restore();
+  dot(plane(B),4*size,white,ink);
+ }
+ if(!axial){
+  hand(x,y,r*.77,90,jade);
+  text('Y',x,y-r*.77-10*size,14,jade,true);
+ }else if(abs(Z)>.001){
+  const mirrored=plane(-turn);
+  c.save();c.setLineDash([3*size,3*size]);
+  path([direction,mirrored],white,1.5*size);c.restore();
+  path([[x,y],mirrored],ink,5*size);
+  hand(x,y,r,-turn,coral);
+ }
+ const label=(a,str)=>{
+  const [u,v]=plane(a),angle=atan2(y-v,u-x)/D;
+  text(str,...polar(u,v,12*size,angle),14,white,true);
+ };
+ label(0,'X');label(90,'Z');
+ const [dx,dy]=[direction[0]-x,y-direction[1]];
+ path([[x,y],direction],ink,6*size);
+ hand(x,y,hypot(dx,dy),atan2(dy,dx)/D,gold);
+ dot([x,y],5*size,jade,ink);
+}
+function weightScene(t){
+ const B=Math.round(t*180),r=Math.min(.124*w,.149*h);
+ for(const b of buttons('[data-weight]'))b.setAttribute('aria-pressed',+b.dataset.weight===B);
+ $('axial').setAttribute('aria-pressed',axial);
+ $('axial').textContent=axial?'Tilt view':'Along Y';
+ text('Hand B',.217*w,.058*h,17,white);
+ dial(.217*w,.276*h,r,-B,gold);
+ text(digits(B),.217*w,.5*h,17,gold,true);
+ path([[.423*w,.045*h],[.423*w,.50*h]],rule);
+ text(axial?'View along Y':'Vector in 3D',.711*w,.058*h,17,white);
+ axle(.711*w,.282*h,Math.min(w*.214,h*(axial?.142:.184)),B);
+ text(digits(B)+' + '+digits(B)+' = '+digits(2*B),.711*w,.5*h,w<405?14:16,gold,true);
+ path([[.05*w,.562*h],[.95*w,.562*h]],rule);
+ const modes=SpinBasis.read(0,B).modes;
+ modeRow(modes,h*.785,Math.min(.106*w,.124*h),['Y','X+iZ','X−iZ']);
+ const caption=axial?(B%90===0?'Gold and coral coincide on the horizontal axis. Nudge B to separate them.':'Read the same vector two ways. Gold uses Z, coral uses −Z. Their tips have the same X coordinate.'):
+  'The quaternion acts on both sides of the vector. On the axis the two turns cancel. In the plane they add, as the white and gold arcs show.';
+ return {counter:digits(B),caption,description:'Hand B '+digits(B)+'. Vector turns '+digits(2*B)+'. P fixed. Q '+signedAngle(2*B)+'. R '+signedAngle(-2*B)+'. '+(axial?'Along Y.':'Tilted view.')};
+}
+function modeScene(t){
+ const [A,B]=manual||[Math.round(90*Math.max(0,2*t-1)),Math.round(90*Math.min(1,2*t))];
+ tune(A,B);
+ for(const b of buttons('[data-mode]'))b.setAttribute('aria-pressed',+b.dataset.mode===solo);
+ const {all,parts,modes}=SpinBasis.read(A,B),v=solo<0?all:parts[solo];
+ const r=Math.min(.085*w,.092*h);
+ const cols=[.165,.375,.585,.835],rows=[.211,.427];
+ const norm=['3','3/2','3/4','3/4'][solo+1];
+ const formula=['P + Q + R','P','Q','R'][solo+1]+'   ·   squared length '+norm;
+ if($('fitEquation').textContent!==formula)$('fitEquation').textContent=formula;
+ path([[.71*w,.025*h],[.71*w,.523*h]],rule);
+ for(const [j,label] of ['X','Y','Z','Extra'].entries()){
+  const x=cols[j]*w;
+  const fixed=j===1||j===3;
+  text(label,x,.054*h,15,fixed?jade:mist,true);
+  for(const [row,k] of rows.entries()){
+   const y=k*h,n=j===3?6+row:3*row+j;
+   const [u,z]=SpinBasis.chart(v[n],n),len=hypot(u,z);
+   const active=solo<0||(solo===0)===fixed;
+   const color=fixed?jade:solo===2?coral:solo===1?gold:white;
+   c.save();
+   if(!active)c.globalAlpha=.23;
+   dot([x,y],r,ink,rule);
+   path([[x-r*.9,y],[x+r*.9,y]],rule);
+   path([[x,y-r*.9],[x,y+r*.9]],rule);
+   if(len>1e-8)hand(x,y,.87*r*len,atan2(z,u)/D,color);
+   dot([x,y],(len>1e-8?2.4:3.4)*size,len>1e-8?color:mist);
+   c.restore();
+  }
+ }
+ for(const [row,k] of rows.entries())text(String(row+1),.045*w,k*h,14,mist,true);
+ path([[.05*w,.562*h],[.95*w,.562*h]],rule);
+ modeRow(modes,.78*h,Math.min(.105*w,.114*h),['+A','−A+2B','−A−2B'],solo);
+ const caption=[
+  A===0&&B===0?'At zero angles, Q and R cancel in the Z slot of row 1. Switch between Q only and R only to see the two opposite arrows.':
+   'The white arrows add the X and Z contributions from Q and R. Try moving B with A fixed. Watch Q and R turn in opposite directions.',
+  'P keeps the two green columns. Move B as much as you like. Only A can turn these arrows.',
+  'Q contributes to X and Z in both rows. For every degree of B these arrows turn two degrees counterclockwise.',
+  'R also contributes to X and Z. It turns clockwise with B. At zero angles compare its first-row Z arrow with Q’s.'
+ ][solo+1];
+ const description=(solo<0?'All modes':'PQR'[solo]+' only')+'. Hand A '+digits(A)+'. Hand B '+digits(B)+'. '+modes.map((p,i)=>'PQR'[i]+' '+signedAngle(p.phase)).join('. ')+'. '+formula;
+ return {counter:solo<0?'All three':'PQR'[solo]+' only',caption,description};
+}
 // §§22.1–22.2. Trace one root mode on the cylinder s = -log r.
 // Only one part of Definition 22.2 is being tested, for 90 <= alpha <= 180.
 function gapMode(alpha){
@@ -358,13 +478,16 @@ function targetPhases(A,B){
   return {turn,aligned:turn%360===0};
  });
 }
-function targetScene(t){
- const [A,B]=manual||[180-Math.round(90*Math.min(1,2*t)),180-Math.round(90*Math.max(0,2*t-1))];
+function tune(A,B){
  for(const [el,v] of [[$('tuneA'),A],[$('tuneB'),B]]){
   el.value=v;
   el.setAttribute('aria-valuetext',v+' degrees');
   el.nextElementSibling.value=digits(v);
  }
+}
+function targetScene(t){
+ const [A,B]=manual||[180-Math.round(90*Math.min(1,2*t)),180-Math.round(90*Math.max(0,2*t-1))];
+ tune(A,B);
  const phases=targetPhases(A,B);
  const matches=phases.filter(v=>v.aligned).length;
  const equation=matches===3?'R = −90° − 90° − 2 × 90° = −360°':
@@ -456,9 +579,15 @@ function select(name){
  unmatch();
  resetTuning();
  $('spinView').dataset.scene=name;
+ $('weightStops').hidden=name!=='weights';
+ $('modeChoice').hidden=name!=='modes';
+ if(name==='modes')solo=-1;
+ if(name==='weights')axial=false;
  $('tipControls').hidden=name!=='tip';
  $('gapStops').hidden=name!=='gap';
- $('tuning').hidden=name!=='target';
+ $('tuning').hidden=!tunable(name);
+ $('tuneA').parentNode.firstChild.textContent=name==='modes'?'Hand A ':'First ';
+ $('tuneB').parentNode.firstChild.textContent=name==='modes'?'Hand B ':'Second ';
  if(name==='tip'){
   hold=false;
   probe=phaseSteps(pair)[2]===0?0:2;
@@ -481,6 +610,9 @@ function init(refresh,seek){
  };
  for(const b of buttons('[data-probe]'))b.onclick=()=>{probe=+b.dataset.probe;refresh()};
  for(const b of buttons('[data-gap]'))b.onclick=()=>seek((180-Number(b.dataset.gap))/90);
+ for(const b of buttons('[data-weight]'))b.onclick=()=>seek(+b.dataset.weight/180);
+ $('axial').onclick=()=>{axial=!axial;refresh()};
+ for(const b of buttons('[data-mode]'))b.onclick=()=>{solo=+b.dataset.mode;refresh()};
  for(const el of [$('tuneA'),$('tuneB')])el.oninput=()=>{
   manual=[+$('tuneA').value,+$('tuneB').value];
   seek(0);
@@ -513,7 +645,7 @@ function draw(name,t){
    $('holdLength').setAttribute('aria-pressed',hold);
   }
   if(name==='gap')for(const b of buttons('[data-gap]'))b.setAttribute('aria-pressed',+b.dataset.gap===180-Math.round(90*t));
-  const result={tip:tipScene,gap:gapScene,target:targetScene,open:openingScene}[name](t);
+  const result={weights:weightScene,modes:modeScene,tip:tipScene,gap:gapScene,target:targetScene,open:openingScene}[name](t);
   canvas.setAttribute('aria-label',result.description);
   return result;
  }
@@ -556,5 +688,5 @@ function draw(name,t){
  canvas.setAttribute('aria-label',lapText+(lapText===1?' lap. ':' laps. ')+description);
  return {counter,caption,description:canvas.getAttribute('aria-label')};
 }
-return {init,has,hasLaps,select,draw,unmatch,resetTuning,accepted,angles,phaseSteps,projection,arrows,harmonic,gapMode,targetPhases,opening,selected:()=>pair};
+return {init,has,hasLaps,tunable,select,draw,unmatch,resetTuning,accepted,angles,phaseSteps,projection,arrows,harmonic,gapMode,targetPhases,opening,selected:()=>pair};
 })();
