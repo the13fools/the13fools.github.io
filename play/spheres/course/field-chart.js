@@ -123,7 +123,7 @@ const FieldChart=(()=>{
       }
       return result;
     }
-    return {chart,fit,volume,trails};
+    return {chart,fit,volume,trails,locate};
   }
   return {create};
 })();

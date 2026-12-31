@@ -1,0 +1,78 @@
+#s4Modes{margin:5px 0 15px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--soft)}
+#s4Modes div,.lockMode{display:flex;gap:4px;padding:3px;border-radius:10px;background:#e5e8dc}
+#s4Modes button,.lockMode button{border:0;color:var(--ink)}
+#s4Modes button[aria-pressed=true],.lockMode button[aria-pressed=true]{background:#146353;color:var(--white)}
+.journeyLab{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,376px);border-radius:18px;overflow:hidden;background:var(--white);box-shadow:0 0 0 1px #18343e26,0 10px 26px #14282f09}
+.journeyLab .scene{min-width:0;padding:21px 23px 15px;gap:12px;background:radial-gradient(ellipse at 61% 36%,#173f4d,#0a2431 76%)}
+.flightPair{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:auto}
+.flightPair figure{margin:0;display:grid;grid-template-rows:auto 1fr auto;min-width:0;text-align:center}
+.flightPair figure+figure{border-left:1px solid #c9f4ed2c}
+.flightPair figcaption{font:normal clamp(20px,1.9vw,27px)/1.3 Georgia,serif;letter-spacing:-.02em}
+.flightPair canvas{width:100%;height:100%;min-height:clamp(285px,24vw,360px);display:block;touch-action:none;cursor:crosshair;outline-offset:-4px}
+#overview{cursor:ns-resize}
+#room:active{cursor:grabbing}
+.level{font:600 14px/1.4 var(--mono);color:var(--mint);font-variant-numeric:tabular-nums}
+.level.gold{color:#ffce75}
+.tripBar{display:flex;gap:13px;align-items:center;border-top:1px solid #ebf8ee38;padding-top:13px}
+.tripBar button,.waypoints button{font-size:13px;padding:8px 11px}
+#tripPlay{min-width:85px;background:#b4f1db;border-color:#b4f1db;color:#153636}
+#tripProgress{font:13px var(--mono);min-width:4ch}
+.waypoints{display:flex;gap:8px;flex-wrap:wrap}
+.waypoints button{flex:1;white-space:nowrap;color:#dbf5f2}
+.waypoints button[aria-pressed=true]{border-color:#ffca65;color:#ffdb92;background:#6d5a332b}
+.tripCaption{font:15px/1.45 system-ui,sans-serif;min-height:3em;color:#ebf6ef}
+.tripCaption b{color:#ffce75}
+#journey aside{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.trackTitle h2{font-size:23px}
+#journey .inline{font-size:13px}
+.lockMode{margin:17px 0 12px}
+.lockMode button{flex:1}
+#journey .coord,#journey .tripPick{font-weight:600;font-size:14px;min-width:0}
+#journey input[type=range]:not(#tripTime){width:100%;vertical-align:middle}
+.tripPick{margin-top:12px;gap:9px}
+.tripPick label{min-width:52px}
+.tripPick select{flex:1;min-width:0;width:0;padding:9px 6px;text-overflow:ellipsis}
+#dropSeed{padding:9px;font-size:13px}
+#depthText{font:12px var(--mono)}
+#journey .lesson .coord{margin-top:12px}
+#seedCenter{display:block;margin-top:4px}
+#journey .reading .inline{font-size:inherit}
+body.tracking .lab,body.tracking #probe,body.tracking main>.reading,body.tracking main>details{display:none}
+@media(max-width:1100px){
+ .journeyLab .scene{padding:18px 12px 13px}
+ .journeyLab{grid-template-columns:minmax(0,1fr) 321px}
+ .flightPair canvas{min-height:260px}
+ .waypoints{gap:4px}
+ .waypoints button{font-size:12px;padding:7px 4px}
+ .journeyLab .control{padding:16px}
+ .tripBar{gap:7px}
+ .tripCaption{min-height:4.4em}
+}
+@media(max-width:900px){
+ .journeyLab{grid-template-columns:minmax(0,1fr)}
+ .flightPair canvas{min-height:0;height:clamp(235px,43vw,335px)}
+ #journey aside{display:grid;grid-template-columns:1fr 1fr}
+ #journey .lesson{border-top:0}
+ .tripCaption{min-height:3em}
+ #modeNote{display:none}
+}
+@media(max-width:640px){
+ #journey aside{display:block}
+ #s4Modes div{width:100%}
+ #s4Modes button{flex:auto;padding:9px}
+ .journeyLab .scene{gap:9px;padding:14px 9px}
+ .flightPair canvas{height:clamp(148px,44vw,255px)}
+ .flightPair figcaption{font-size:clamp(16px,4.5vw,21px)}
+ .level{font-size:12px}
+ .waypoints{display:grid;grid-template-columns:repeat(2,1fr)}
+ .waypoints button{padding:8px 3px}
+ .tripCaption{font-size:14px;min-height:4.4em}
+ .tripBar{padding-top:10px;gap:6px}
+ .tripBar button{font-size:12px;padding:9px 7px}
+ #tripPlay{min-width:65px}
+ #tripProgress{font-size:11px}
+ #journey .control{padding:14px}
+ .lockMode{margin:9px 0}
+ .tripPick{margin-top:8px}
+}
+@media(max-width:355px){.level{font-size:11px}.tripCaption{min-height:5.75em}#journey .control{padding:10px}}

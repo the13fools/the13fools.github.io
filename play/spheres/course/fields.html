@@ -8,12 +8,15 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="fields.css?v=2">
+<link rel="stylesheet" href="particle.css?v=1">
 <script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
 <script defer src="field-core.js?v=2"></script>
-<script defer src="field-chart.js?v=2"></script>
+<script defer src="field-chart.js?v=3"></script>
 <script defer src="field-cut.js?v=2"></script>
 <script defer src="field-view.js?v=2"></script>
-<script defer src="fields.js?v=2"></script>
+<script defer src="particle-core.js?v=1"></script>
+<script defer src="particle-view.js?v=1"></script>
+<script defer src="fields.js?v=3"></script>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><nav><a href="mesh.html">The mesh</a><a href="../studies.html#dimensions">All studies ↗</a></nav></header>
@@ -24,6 +27,76 @@
 <nav class="steps" aria-label="Choose a space">
 <a href="#s2"><span>01</span>Sphere <b>S²</b></a><a href="#torus"><span>02</span>Torus <b>T²</b></a><a href="#s3"><span>03</span>3-sphere <b>S³</b></a><a href="#s4"><span>04</span>4-sphere <b>S⁴</b></a>
 </nav>
+<div id="s4Modes" hidden>
+ <div role="group" aria-label="S⁴ experiment"><button id="toPaint" aria-pressed="true">Paint &amp; slice</button><button id="toTrack" aria-pressed="false">Track particles</button></div>
+ <span id="modeNote">Send a particle through the field you painted.</span>
+</div>
+<section id="journey" hidden aria-label="Particle paths on the four-sphere">
+ <div class="journeyLab">
+  <div class="scene">
+   <div class="flightPair">
+    <figure>
+     <figcaption>Side view of S⁴</figcaption>
+     <canvas id="overview" aria-label="Horizontal position versus fourth height. The mint line marks the selected latitude. Drag to change it."></canvas>
+     <div class="level gold" id="pRead"></div>
+    </figure>
+    <figure>
+     <figcaption>Inside one S³</figcaption>
+     <canvas id="room" aria-label="The three-dimensional slice. Click to add a particle or drag to turn the ball." tabindex="0"></canvas>
+     <div class="level" id="sRead"></div>
+    </figure>
+   </div>
+   <div class="tripBar">
+    <button id="tripPlay">▶ Play</button>
+    <input type="range" id="tripTime" min="0" max="480" value="0" step="1" aria-label="Particle time">
+    <output id="tripProgress" for="tripTime">0%</output>
+    <button id="tripNext">Continue</button>
+   </div>
+   <div class="waypoints" id="landmarks" role="group" aria-label="Stops along the example path">
+    <button data-time="0">Start</button><button data-time="120">Highest point</button><button data-time="240">Cross again</button><button data-time="480">Full turn</button>
+   </div>
+   <div class="tripCaption" id="tripCaption"></div>
+  </div>
+  <aside>
+   <div class="control">
+    <div class="row trackTitle"><h2>Move the slice</h2><button class="inline" id="tripDemo">Reset example</button></div>
+    <div class="lockMode" role="group" aria-label="Slice motion">
+     <button id="hold">Hold here</button><button id="follow">Follow A</button>
+    </div>
+    <div class="row coord"><label for="latitude">Latitude</label><button id="equator" class="inline">Equator</button></div>
+    <input type="range" id="latitude" min="-90" max="90" step="0.1" value="0">
+    <div class="row tripPick">
+     <label for="trackWho">Particle</label><select id="trackWho" aria-label="Selected particle"></select><button id="dropSeed">Remove</button>
+    </div>
+    <div class="row tripPick"><label for="trackField">Field</label><select id="trackField"></select></div>
+    <label class="check"><input id="tripArrows" type="checkbox" checked> Show field directions</label>
+   </div>
+   <div class="control lesson">
+    <small>Try a second particle</small>
+    <p id="seedHint">Tap inside the ball to add a particle. Drag to turn the ball. Pick a letter to change which particle you follow.</p>
+    <div class="row coord"><label for="seedDepth">Depth of new seeds</label><output id="depthText" for="seedDepth">Middle</output></div>
+    <input type="range" min="-95" max="95" id="seedDepth" value="0" step="5">
+    <button id="seedCenter" class="inline">Add at center</button>
+   </div>
+  </aside>
+ </div>
+ <div class="reading">
+  <section><small>Read the two pictures</small><h2>One line stands for a whole room</h2>
+   <p>Picture a globe with a bird flying north from the equator. Seen edge-on, the equator looks like a line. A camera showing only the equator loses the bird as soon as it flies north. A camera that changes latitude can keep it in sight.</p>
+   <p>Here the mint line represents all points of S⁴ at one height. Together they form a three-sphere. The right picture opens up that single three-sphere so you can see inside it. <b>Hold here</b> fixes the height. <b>Follow</b> changes the height to keep the gold particle in the room.</p>
+  </section>
+  <section><small>Try this in slow motion</small><h2>Where does A come back?</h2>
+   <p>Choose <button class="inline" id="exampleAgain">Reset example</button>, then <b>Highest point</b>. The particle is above the equator. Pause there and press <b>Follow A</b>. Only the mint line and the view inside it change.</p>
+   <p>Choose <b>Equator</b>, then <b>Cross again</b>. A reappears on the other side. This is one continuous path. The little arrows in the room show the field along the slice. Plus and minus signs indicate motion toward higher and lower slices where there is no visible sideways motion.</p>
+  </section>
+ </div>
+ <details><summary>Coordinates, trails and the mesh calculation</summary>
+  <p>Write a point as (x, y, z, b, h) with squared length one. The side view keeps x and h. Different points can overlap in this projection. At latitude λ, h = sin λ and the three-sphere has radius cos λ. At either pole it shrinks to one point. The example starts at (√3/2, 1/2, 0, 0, 0) and rotates in the x–h plane. Its maximum latitude is 60°.</p>
+  <p>We magnify each three-sphere to the same size. The center of the ball is its south pole. Distance from that center represents angular distance, reaching 180° at the boundary. The entire boundary stands for one north pole. Here we include the cap cropped in the painter. A dashed trail in the ball shows the recent path with each position drawn in its own moving slice.</p>
+  <p>At each point we find the 4-simplex along its ray from the origin. We extend its fitted vertex arrows linearly over that cone and project onto the tangent space of S⁴. A fourth-order Runge–Kutta step with normalization follows the full field, including the component normal to the slice. This works between the seven painter layers and in both caps.</p>
+  <p>The slider covers 2π units of flow time. <b>Continue</b> starts another interval from the endpoints. Adding a seed specifies its position at the current time. Scrubbing earlier integrates its path backward. Changing fields restarts the clock at the current positions. Changes in the painter start a fresh experiment.</p>
+ </details>
+</section>
 <section class="lab" aria-label="Field painter">
 <div class="scene">
  <div class="bar">

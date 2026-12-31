@@ -57,6 +57,31 @@
   let activeCut=Object.hasOwn(FieldCut.axes,startCut),axis=activeCut?startCut:'z';
   let basis=FieldCut.axes[axis],flip=false,plane=null,current=null,missing=false,scan=0;
   const section=$('section');
+  const flight=ParticleView.mount();
+  const startTracking=new URLSearchParams(location.search).has('particles');
+  let tracking=false;
+  function showFlight(on){
+    on=on&&m.dim===4;
+    stop();tracking=on;
+    document.body.classList.toggle('tracking',on);
+    $('s4Modes').hidden=m.dim!==4;
+    $('toPaint').setAttribute('aria-pressed',String(!on));
+    $('toTrack').setAttribute('aria-pressed',String(on));
+    $('journey').hidden=!on;
+    document.querySelector('.intro h1').textContent=on?'Where did the particle go?':'Paint a vector field';
+    $('lead').textContent=on?'The gold dot moves on S⁴. The mint line marks the entire 3-sphere shown on the right.':pages[m.kind].lead;
+    $('modeNote').textContent=on?'Hold a latitude still or move it with a particle.':'Send a particle through the field you painted.';
+    if(on){
+      view.animate(false);
+      flight.open({m,chart,vectors:vec,part,data,slice:slice(),revision:data.revision,
+        label:$('preset').selectedOptions[0].text+(part==='all'?'':' · '+name[part])});
+    }else{
+      flight.close();view.animate(running&&live);
+      if(tool==='inspect')compare();
+    }
+  }
+  $('toTrack').onclick=()=>showFlight(true);
+  $('toPaint').onclick=()=>showFlight(false);
   function plot(){
     if(!plane)return;
     const extra=m.dim===4&&$('fourth').checked;
@@ -193,6 +218,7 @@
   }
   function select(k){part=k;data.part=k;update()}
   function keep(){
+    data.revision=(data.revision||0)+1;
     data.undo.push({v:data.v.slice(),start:data.start,base:data.base,strokes:data.strokes,part});
     if(data.undo.length>18)data.undo.shift();
   }
@@ -219,7 +245,7 @@
     for(const [id,v] of Object.entries({lead:page.lead,prompt:page.prompt,try:page.task,readTitle:page.title,read:page.read,read2:page.more,next:page.next}))$(id).textContent=v;
     $('next').href=page.url;
     if(!store.has(kind)){
-      const start=page.fields[0][0];
+      const start=kind==='s4'&&startTracking?'through':page.fields[0][0];
       store.set(kind,{undo:[],start,base:start,strokes:[],part:'all',test:kind==='torus',tube:false});
     }
     data=store.get(kind);
@@ -240,6 +266,7 @@
     view.setup(m,chart,resize);
     if(!resize)tool='paint';
     mode();select(data.part);
+    showFlight(startTracking&&kind==='s4'&&!resize);
     if(!resize&&window.scrollY>document.querySelector('.steps').offsetTop)document.querySelector('.steps').scrollIntoView();
   }
   $('density').onchange=()=>route(true);
@@ -277,6 +304,7 @@
   $('clear').onclick=()=>{load('blank');$('restore').disabled=false};
   $('undo').onclick=()=>{
     if(!data.undo.length)return;
+    data.revision=(data.revision||0)+1;
     stop();const last=data.undo.pop();Object.assign(data,last);
     if(data.v.length!==m.E)data.v=replay(data);
     $('preset').value=data.start;$('restore').disabled=data.start==='custom';select(last.part);
@@ -350,6 +378,6 @@
     if(!drag||e.pointerId!==drag.id)return;
     drag=null;if(raf)update();
   };
-  new IntersectionObserver(([entry])=>{live=entry.isIntersecting;view.animate(running&&live)}).observe(canvas);
+  new IntersectionObserver(([entry])=>{live=entry.isIntersecting;view.animate(running&&live&&!tracking)}).observe(canvas);
   window.addEventListener('hashchange',()=>route());route();
 })();
