@@ -7,7 +7,7 @@ const DotArt=(()=>{
   const ease=x=>(x=clamp(x),x*x*(3-2*x));
   const radius=h=>sqrt(max(0,1-h*h));
   const sides=[-1,1],ink='#162330',paper='#f6e9c8',white='#fff8e3',blue='#079b99',
-    red='#ed492d',gold='#ffcc20',pink='#e94878',pale='#9acdbe',rust='#ac271f';
+    red='#ed492d',gold='#ffcc20',pink='#e94878';
   const color=s=>s<0?blue:red;
   const heavy='Impact, "Arial Narrow", sans-serif',bold='"Arial Black", "Arial Bold", sans-serif';
   const type='"American Typewriter", "Courier New", monospace';
@@ -21,11 +21,34 @@ const DotArt=(()=>{
     const y=angle?len*2*sin(angle*v/2)**2/angle:0;
     return [Math.sign(u)*x,side*(r-y)];
   }
+  // At an open end, the last position still belongs to the road Dot
+  // approached it on. Switch roads only *after* passing a joined end.
+  function ride(join,lap){
+    const d=(join===1?4:join>=.5?3:1)*clamp(lap);
+    const side=d<=1||d>3?-1:1,u=d<=1?d:d<=3?2-d:d-4;
+    const L=max(0,2*join-1),R=min(1,2*join);
+    const tilt=(side>0?PI:0)-side*u*(u<0?L:R)*PI/2;
+    return {side,u,tilt,point:road(side,u,L,R)};
+  }
   // At a fixed vertical coordinate h, a unit disk gives an interval,
   // a ball gives a disk. An extra fixed coordinate w rescales both.
   function section(h,w=0){
     const outer=radius(w),y=h*outer;
     return {outer,y,r:outer*radius(h)};
+  }
+  // Share the lift, bend and tilt clock with the sliders. Otherwise a
+  // paused polar section is liable to reopen at the equator.
+  function cue(n,t){
+    const ramp=(a,b)=>ease((t-a)/(b-a));
+    if(n===2){
+      const h=.74*ramp(57.95,58.88)+.26*ramp(62.96,64)-2*ramp(65.04,66.03)+2*ramp(66.03,70)-ramp(70.05,72.75);
+      const bend=t<57.98?
+        .4*ramp(47.94,50.03)+.4*ramp(51,54.12)+.2*ramp(55.27,57.56):
+        .4*ramp(59,60.07)+.4*ramp(60.05,61.68)+.2*ramp(61.8,62.93);
+      return {h,bend,all:t>=66.03,skin:t>=75.64};
+    }
+    const h=.73*ramp(94.28,95.73)-1.73*ramp(98.15,99.84)+2*ramp(99.84,109.95);
+    return {h,bend:.5*ramp(87.97,90.35)+.5*ramp(90.82,93.92),all:t>=98.45,skin:false};
   }
   function studio(g,makeCanvas){
     let t=0;
@@ -89,9 +112,11 @@ const DotArt=(()=>{
     function hatch(x,y,r,a,c,step=10){
       if(r<4||a<4)return;
       g.save();oval(x,y,r,a,null);g.clip();
-      for(let j=-a;j<a;j+=step){
-        const dy=j/a,dx=r*radius(dy);
-        for(let i=-dx;i<dx;i+=step)if(i>r*.08||dy>.17-i/r*.88)
+      // Anchor dots to the centre instead of re-starting each scanline
+      // at a moving rim. Growing the shape reveals ink without shimmer.
+      for(let j=-floor(a/step)*step;j<=a;j+=step){
+        const dy=j/a,dx=floor(r*radius(dy)/step)*step;
+        for(let i=-dx;i<=dx;i+=step)if(i>r*.08||dy>.17-i/r*.88)
           circ(x+i,y+j,step*.21,c);
       }
       g.restore();
@@ -161,7 +186,7 @@ const DotArt=(()=>{
       }else label(a,800,805,52,ink,bold,'center',1510);
     }
     function slate(n,name){
-      tag(n+' / '+name,46+name.length*9+84,53,28,ink,white,-.024);
+      tag(n+' / '+name,119,41,26,ink,white,-.024);
     }
     function title(){
       const typeBlock=(word,x,y,w,rot,c,from)=>{
@@ -196,7 +221,8 @@ const DotArt=(()=>{
       const base=415+199*(1-delivery);
       const point=(s,u)=>{
         const [x,y]=road(s,u,left,right);
-        return [800+x,base+y+(s===1?(1-delivery)*440:0)];
+        // Unroll the new track in its own lane, above the caption.
+        return s===1?[800+x*delivery,415+y]:[800+x,base+y];
       };
       const join=override?0:at(16.23,16.54);
       const open=s=>s<0?1-left:1-right;
@@ -208,26 +234,21 @@ const DotArt=(()=>{
           if(override||join){
             if(s===-1||open(e)>0)endpoint(p,e>0,1+(override?0:beat(e<0?17:17.52)));
           }else{
-            const k=s===-1?1:at(14.6,15);
+            const k=s===-1?1-.1*delivery:at(14.6,15);
             barrier(...p,k*(1-at(15.49,16.35)),e);
           }
         }
       }
       for(const e of sides)if(open(e)===0)endpoint(point(-1,e),e>0);
       if(override){
-        const total=override.join===1?4:override.join>=.5?3:1;
-        const travel=total*override.lap;
-        const s=travel<1||travel>3?-1:1;
-        const u=travel<1?travel:travel>3?travel-4:2-travel;
-        const p=point(s,u),q=point(s,u+.0001);
-        dot(...p,48,1,override.join===1?'whee':override.lap===1?'mad':'run',
-          0,atan2(q[1]-p[1],q[0]-p[0])+(s>0?PI:0));
+        const {point:[x,y],tilt}=ride(override.join,override.lap);
+        dot(800+x,415+y,48,1,override.join===1?'whee':override.lap===1?'mad':'run',0,tilt);
         tag(override.join===1?'NO ENDS':override.join>=.5?'2 ENDS':'4 ENDS',800,415,39);
         return;
       }
       if(t>16&&t<31.2)for(const e of sides){
         const [x,y]=point(-1,e),b=point(1,e);
-        withInk(on(e<0?17:17.5,e<0?30.99:20.98)*open(e),()=>{
+        if(b[1]-y>64)withInk(on(e<0?17:17.5,e<0?30.99:20.98)*open(e),()=>{
           g.setLineDash([5,14]);path([[x,y+32],[b[0],b[1]-32]],ink,4);g.setLineDash([]);
         });
       }
@@ -246,16 +267,17 @@ const DotArt=(()=>{
         const travel=(3.566+8.434*clamp(k))%4;
         s=travel<2?-1:1;u=s<0?travel-1:3-travel;dir=s<0?1:-1;
       }
-      const [x,y]=point(s,u),q=point(s,u+.0001);
+      const [x,y]=point(s,u);
       const squash=max(beat(9.09,.33),beat(25.94,.36));
       const d=dir===1?1:-1;
       const runTime=t>5&&t<9.15||t>22&&t<26||t>=31.15&&t<38;
       const pose=squash>.15?'ow':(t>9.4&&t<21.7||t>26&&t<31.15)?'mad':lap?'whee':'run';
       if(runTime)for(let j=0;j<3;j++){
-        const v=u-d*(.13+.095*j);
-        if(abs(v)<.99)circ(...point(s,v),7-j*1.8,ink);
+        const v=u-d*(.16+.095*j);
+        if(abs(v)<=1)circ(...point(s,v),7-j*1.8,ink);
+        else if(!open(Math.sign(v)))circ(...point(-s,2*Math.sign(v)-v),7-j*1.8,ink);
       }
-      const turn=atan2(q[1]-y,q[0]-x);
+      const turn=-s*u*(u<0?left:right)*PI/2;
       dot(x,y,47+(runTime?sin(t*25)*2.3:0),1,pose,squash,turn+(d<0?PI:0));
       impact(1333,373,beat(9.1,.54));
       impact(255,656,beat(25.94,.57),-1);
@@ -281,7 +303,7 @@ const DotArt=(()=>{
 
     // In the two disks, matching points have the same x and height h.
     // Only the two ends of each chord belong to the boundary.
-    const xc=283,ys=s=>403+179*s,rc=151,X=1072,Y=406,R=287;
+    const xc=283,yc=403,ys=s=>yc+179*s,rc=151,X=1072,Y=406,R=287;
     function disk(s,h,scale=1,k=1,outline=false){
       const x=xc,y=ys(s),r=rc*scale,c=color(s);
       place(x,y,k,0,()=>{
@@ -289,10 +311,12 @@ const DotArt=(()=>{
         const rim=outline||(t>=74&&t<81);
         circ(0,0,r,null,rim?gold:white,rim?6:3);
         if(h==null)return;
-        const dx=r*radius(h),dy=-r*h;
-        path([[-dx,dy],[dx,dy]],ink,15);path([[-dx,dy],[dx,dy]],white,6);
-        if(dx<1)circ(0,dy,10,gold,ink,3);
-        else for(const i of sides)endpoint([dx*i,dy],i>0,.73);
+        const dx=r*radius(h),dy=-r*h,k=clamp(dx/23);
+        withInk(k,()=>{
+          path([[-dx,dy],[dx,dy]],ink,15);path([[-dx,dy],[dx,dy]],white,6);
+          for(const i of sides)endpoint([dx*i,dy],i>0,.73*k);
+        });
+        withInk(1-k,()=>circ(0,dy,10,gold,ink,3));
       });
     }
     // Tip the finished wire globe toward us. The two original rims
@@ -305,13 +329,10 @@ const DotArt=(()=>{
       hatch(X,Y,R,R,'#16233025');
       for(let j=-8;j<=8;j++){
         const h=j/9,r=radius(h);
-        let front=[];
-        for(let i=0;i<=160;i++){
-          const u=tau*i/160,d=r*sin(u);
-          if(h*sin(a)+d*cos(a)>0)front.push([X+R*r*cos(u),Y+R*(d*sin(a)-h*cos(a))]);
-          else{if(front.length>1)path(front,ink+'6b',2.3);front=[]}
-        }
-        if(front.length>1)path(front,ink+'6b',2.3);
+        const d=r*cos(a),z=h*sin(a);
+        if(z<=-abs(d))continue;
+        const end=z>=abs(d)?PI:Math.acos(-z/abs(d));
+        path(run(u=>[X+R*r*sin(u),Y+R*(Math.sign(d)*r*cos(u)*sin(a)-h*cos(a))],-end,end,128),ink+'6b',2.3);
       }
       path(outline(-cos(a)),ink,9);path(outline(-cos(a)),gold,5);
       circ(X,Y,R,null,ink,4);
@@ -325,46 +346,67 @@ const DotArt=(()=>{
         const [x,y]=road(s,u,bend,bend,1,1);
         return [mix(xc+u*r*rc,X+x*span,off),mix(initY,dy+y*span,off)];
       },-1,1);
-      rail(pts,16,color(s));
-      endpoint(pts[0],false,.78);endpoint(pts.at(-1),true,.78);
+      const k=clamp(span/32);
+      rail(pts,13,color(s));
+      endpoint(pts[0],false,.74*k);endpoint(pts.at(-1),true,.74*k);
     }
     function latitude(h,tilt,scale=1,marks=true,thin=false){
       const r=scale*R*radius(h),a=Y-scale*R*h*sqrt(max(0,1-tilt*tilt));
-      if(r<1){circ(X,a,10,ink);return}
+      const size=clamp(r/34);
+      if(size<1)withInk(1-size,()=>circ(X,a,11,gold,ink,4));
+      if(size<.05)return;
       for(const s of sides){
         const ring=run(v=>[X+r*cos(v),a+tilt*r*s*sin(v)],0,PI,74);
         if(thin){
           path(ring,ink,7);path(ring,color(s),4.8);
-        }else rail(ring,13,color(s));
+        }else withInk(size,()=>rail(ring,13*size,color(s)));
       }
-      if(marks)for(const i of sides)endpoint([X+r*i,a],i>0,.74);
+      if(marks)for(const i of sides)endpoint([X+r*i,a],i>0,.74*size);
     }
-    function globe(h,amount=1,tip=.32,spin=0){
+    function globe(h,amount=1,tip=.32){
       const hMax=-1+2*amount,cosine=radius(tip);
       const point=(z,u)=>[X+R*radius(z)*cos(u),Y-R*cosine*z+R*tip*radius(z)*sin(u)];
-      // Back halves first, then the gold seam and the near halves.
-      // Keep poles single even though the two strips share them.
-      const heights=run(z=>z,-1,1,18).filter(z=>z<=hMax+.00001);
-      if(amount===1){
-        circ(X,Y,R,white,ink,5);
+      const selected=R*radius(h),size=clamp(selected/34);
+      // Colour encodes the disk of origin. Depth also depends on height.
+      // Split each arc exactly where z*tip + r*cosine*sin(u) changes sign.
+      const heights=run(z=>z,-1,1,18).filter(z=>abs(z)<1&&z<hMax-.001&&abs(z-h)>.001);
+      withInk(ease((amount-.83)/.17),()=>circ(X,Y,R,white,ink,4));
+      const arc=(z,front,bold)=>{
+        const k=radius(z)*cosine;
+        if(k<.00001)return;
+        for(const s of sides){
+          const half=s>0?0:PI;
+          const cut=Math.asin(min(1,max(0,-s*z*tip/k)));
+          const segments=(s>0)===front?[[cut,PI-cut]]:[[0,cut],[PI-cut,PI]];
+          for(const [u,v] of segments){
+            if(v-u<1e-7)continue;
+            const points=run(a=>point(z,a+half),u,v,72);
+            if(bold)rail(points,13*size,color(s));
+            else path(points,color(s),front?6:4);
+          }
+        }
+      };
+      for(const front of [false,true]){
+        const start=front?0:-1,end=front?hMax:min(0,hMax);
+        withInk(front?1:.3,()=>{
+          for(const z of heights)arc(z,front,false);
+          if(start<end)for(const a of [0,PI]){
+            const seam=run(u=>point(sin(u),a),Math.asin(start),Math.asin(end));
+            path(seam,ink,7);path(seam,gold,3.5);
+          }
+        });
+        withInk(size*(front?1:.65),()=>arc(h,front,true));
       }
-      for(const z of heights){
-        const row=run(a=>point(z,a+spin),PI,2*PI);
-        path(row,blue+'9f',6);
-      }
-      for(const a of [0,PI])path(run(z=>point(z,a+spin),-1,hMax,120),ink,6);
-      for(const z of heights)path(run(a=>point(z,a+spin),0,PI),red,6);
-      for(const a of [0,PI])path(run(z=>point(z,a+spin),-1,hMax,120),gold,3);
-      if(h!=null)latitude(h,tip);
+      if(size>0)for(const i of sides)endpoint(point(h,i<0?PI:0),i>0,.74*size);
       for(const z of [-1,1])if(hMax>=z)circ(...point(z,0),8,ink);
+      withInk(1-size,()=>circ(X,Y-R*cosine*h,10,gold,ink,4));
     }
     function diskAct(manual){
       const live=!!manual;
-      const h=live?manual.h:.74*at(57.95,58.88)+.26*at(62.96,64)-2*at(65.04,66.03)+2*at(66.03,70)-at(70.05,72.75);
-      const building=live?manual.all:t>=65.04;
-      const off=live?min(1,manual.bend*2.5):at(47.94,50.03)-Number(t>=57.98)+at(59,60.07);
-      const bend=live?clamp((manual.bend-.4)*2.5):at(51,54.12)-Number(t>=57.98)+at(60.05,61.68);
-      const tipOver=live?clamp((manual.bend-.8)*5):at(55.27,57.56)-Number(t>=57.98)+at(61.8,62.93);
+      const {h,bend:progress,all}=manual||cue(2,t);
+      const building=all||!live&&t>=65.04;
+      const off=min(1,progress*2.5),bend=clamp((progress-.4)*2.5);
+      const tipOver=clamp((progress-.8)*5);
       for(const s of sides)disk(s,live&&manual.skin||t<42.75&&!live?null:h,1,live?1:pop(s===-1?40.46:41.44),live&&manual.skin);
       if(!live&&t<47.94){
         const roll=on(40.45,42.73);
@@ -391,29 +433,35 @@ const DotArt=(()=>{
       if(building){
         const fill=live?1:at(66.03,70),tip=live?.34:mix(.34,.45,at(70,73));
         if(!live&&t<66.03){
-          circ(X,Y+R*radius(tip),9,ink);
-        }else
-        globe(h,fill,tip);
+          latitude(h,tip);
+        }else{
+          const cover=live?(manual.skin?1:0):at(74.95,75.65);
+          withInk(1-cover,()=>globe(h,fill,tip));
+        }
         if(!live&&t>=72.85){
           const a=tau*at(72.85,75.3);
           withInk(1-at(75.2,75.5),()=>dot(X+R*cos(a),Y+R*tip*sin(a),28,1,'whee',0,a));
           withInk(at(74.95,75.65),()=>finishGlobe(mix(Math.asin(.45),PI/2+Math.asin(.35),at(75.32,77.76))));
         }else if(live&&manual.skin)finishGlobe(PI/2+Math.asin(.35));
-      }else if(abs(h)>.9999){
-        circ(X,Y-R*h,17,ink);circ(X,Y-R*h,9,gold);
-        impact(X+12,Y-R*h,beat(63.97,.49),1);
+      }else if(abs(h)===1){
+        const phase=live?tipOver:1;
+        const cy=Y-R*h*sin(Math.acos(.34)*phase);
+        if(off<1){
+          for(const s of sides)circ(mix(xc,X,off),mix(ys(s)-rc*h,Y,off),10,gold,ink,4);
+        }else circ(X,cy,11,gold,ink,4);
+        if(live)return;
+        impact(X+12,cy,beat(63.97,.49),1);
         tag('ONE POINT.',X,365,45);
-        if(!live){
-          dot(760,570,64*pop(64.01),1,'mad');
-          withInk(at(64.07,64.23),()=>tag('AHEM.',958,539,36,red,white,.05));
-        }
+        dot(760,570,64*pop(64.01),1,'mad');
+        withInk(at(64.07,64.23),()=>tag('AHEM.',958,539,36,red,white,.05));
       }else if(tipOver>0){
-        if(abs(h)>.01)withInk(.45*tipOver,()=>latitude(0,.34,1,false,true));
+        if(abs(h)>.01)withInk(.45*clamp(5*radius(h)),()=>latitude(0,.34,1,false,true));
         const angle=Math.acos(.34)*tipOver;
         latitude(h,cos(angle));
-        if(!live&&h>.2)tag('SHORTER!',X,600,40);
+        if(!live&&h>.2)withInk(1-at(63.1,63.87),()=>tag('SHORTER!',X,600,40));
       }else{
-        for(const s of sides)punch(s,h,bend,off);
+        if(!live&&t>=57.98)withInk(.45,()=>latitude(0,.34,1,false,true));
+        if(off>0)withInk(clamp(off*8),()=>{for(const s of sides)punch(s,h,bend,off)});
         if(bend===1&&abs(h)<.001)tag('SAME OLD CIRCLE',X,Y,32);
       }
       if(live)return;
@@ -446,51 +494,71 @@ const DotArt=(()=>{
           path(run(u=>[r*cos(a)*sin(u),r*(tilt*sin(a)*sin(u)-c*cos(u))],0,tau),ink+'57',2.3);
         }
         if(!show)return;
-        const w=r*radius(h);
-        oval(0,-r*c*h,w,w*tilt,color(s),ink,8);
-        oval(0,-r*c*h,w,w*tilt,null,gold,4);
-        if(w<1)circ(0,-r*c*h,9,gold,ink,3);
+        const w=r*radius(h),strength=clamp(w/24);
+        withInk(strength,()=>{
+          oval(0,-r*c*h,w,w*tilt,color(s),ink,8*strength);
+          oval(0,-r*c*h,w,w*tilt,null,gold,4*strength);
+        });
+        withInk(1-strength,()=>circ(0,-r*c*h,9,gold,ink,3));
       });
     }
     // The flat cut disk becomes a cap with the very same boundary.
     // Project (x,depth,z) to (x, depth*sin(view) - z*cos(view)).
     // For z = +/- b*sqrt(1-x²-depth²), an oblate hemisphere has
     // projected vertical radius sqrt(sin(view)^2+(b*cos(view))^2).
-    function cap(s,x,y,r,b,alpha=1,grid=true){
-      if(r<1){circ(x,y,5,gold,ink,2);return}
+    function cap(s,x,y,r,b,grid=true){
       const v=.35,c=radius(v),k=hypot(v,b*c);
       const edge=(z,side)=>run(a=>[x+r*cos(a),y+side*z*r*sin(a)],0,PI);
       const outline=[...edge(k,s),...edge(v,-s).reverse()];
-      withInk(alpha,()=>{
-        path(outline,ink,5,color(s));
-        if(grid){
-          g.save();g.clip();
-          hatch(x,y,r,r*k,'#16233030',11);
-          for(const z of [.25,.5,.75,.92]){
-            const p=r*radius(z);
-            path(run(a=>[x+p*cos(a),y+r*b*s*c*z+p*v*sin(a)],0,PI),ink+'6f',2.6);
-          }
-          for(let i=1;i<=5;i++){
-            const a=i*PI/6;
-            path(run(u=>[x+r*cos(a)*cos(u),y+r*v*sin(a)*cos(u)+r*s*b*c*sin(u)],0,PI/2),ink+'6f',2.7);
-          }
-          g.restore();
+      const weight=min(1,r/80);
+      const rim=side=>{
+        const curve=edge(v,side);
+        path(curve,ink,9*weight);path(curve,gold,5*weight);
+      };
+      path(outline,ink,5*weight,color(s));
+      if(grid&&r>12){
+        g.save();g.clip();
+        hatch(x,y,r,r*k,'#16233030',11);
+        // The front-facing part has normal dot eye >= 0, i.e.
+        // b*c*sin(a)*cos(u) >= s*v*sin(u). Clip each grid curve at
+        // that horizon so its hidden half never sticks through a cap.
+        const project=(u,a)=>[x+r*cos(a)*cos(u),y+r*(v*sin(a)*cos(u)+s*b*c*sin(u))];
+        const gridLine=(fn,lo,hi)=>path(run(fn,lo,hi,80),ink+'6f',2.6*weight);
+        for(const z of [.25,.5,.75,.92]){
+          const limit=s*v*z/(radius(z)*b*c);
+          if(limit>=1)continue;
+          const start=Math.asin(max(-1,limit));
+          gridLine(a=>project(Math.asin(z),a),start,PI-start);
         }
-        path(outline,ink,5);
-        path(edge(v,-s),ink,9);path(edge(v,-s),gold,5);
-      });
+        for(let i=0;i<12;i++){
+          const a=i*PI/6,limit=atan2(b*c*sin(a),v);
+          if(s<0)gridLine(u=>project(u,a),max(0,-limit),PI/2);
+          else if(limit>0)gridLine(u=>project(u,a),0,limit);
+        }
+        g.restore();
+      }
+      // We look down into the red bowl. Its distant lip is visible
+      // only where the turquoise cap has yet to cover the opening.
+      path(outline,ink,5*weight);
+      if(s===1){
+        if(grid)oval(x,y,r,r*v,'#f88259');
+        rim(-1);
+      }
+      rim(1);
     }
     function result(x,y,r,bend=1,gap=0,grid=true){
-      for(const s of [1,-1])cap(s,x,y+s*gap,r,bend,1,grid);
+      const amount=clamp(r/(grid?18:6));
+      withInk(1-amount,()=>circ(x,y,grid?10:5,gold,ink,grid?4:2));
+      // Use the same back-to-front order at every bend, including 1.
+      withInk(amount,()=>{for(const s of [1,-1])cap(s,x,y+s*gap,r,bend,grid)});
     }
     function ballsAct(manual){
       const live=!!manual;
       const w=live?manual.w:0;
-      const h=live?manual.h:.73*at(94.28,95.73)-1.73*at(98.15,99.84)+2*at(99.84,109.95);
+      const {h,bend:progress,all:rows}=manual||cue(3,t);
       const {outer,r}=section(h,w);
-      const delivery=live?min(1,manual.bend*2):at(87.97,90.35);
-      const b=live?max(0,2*manual.bend-1):at(90.82,93.92);
-      const rows=live?manual.all:t>=98.45;
+      const delivery=min(1,progress*2);
+      const b=max(0,2*progress-1);
       if(!live&&t<87.97){
         for(const s of sides){
           if(t<81)disk(s,null);
@@ -519,13 +587,14 @@ const DotArt=(()=>{
       const size=R*(1-.32*reduced);
       const eye=Y-126*reduced;
       if(delivery>0){
-        if(b>=.99999){
-          result(X,eye,r*size);
-        }else for(const s of sides){
-          const x=mix(xc,X,delivery);
-          const y=mix(ys(s)-.93675*rc*outer*h,eye+s*size*.72*(1-b)*r,delivery);
-          cap(s,x,y,mix(rc,size,delivery)*r,b);
-        }
+        const x=mix(xc,X,delivery);
+        const y=mix(yc-radius(.35)*rc*outer*h,eye,delivery);
+        const gap=mix(179,size*.72*(1-b)*r,delivery);
+        withInk(clamp(delivery*7),()=>{
+          if(r===0&&gap>0){
+            for(const s of sides)circ(x,y+s*gap,10,gold,ink,4);
+          }else result(x,y,mix(rc,size,delivery)*r,b,gap);
+        });
       }
       if(rows){
         withInk(live?1:at(99.8,100.12),()=>{
@@ -587,6 +656,6 @@ const DotArt=(()=>{
     }
     return paint;
   }
-  return {road,section,studio};
+  return {road,ride,section,cue,studio};
 })();
 if(typeof module!=='undefined')module.exports=DotArt;

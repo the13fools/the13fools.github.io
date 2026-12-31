@@ -1,6 +1,6 @@
 // Run with node tools/check-dot.cjs
 const assert=require('node:assert/strict');
-const {road,section}=require('../play/spheres/course/dot-art.js');
+const {road,ride,section,cue,studio}=require('../play/spheres/course/dot-art.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' vs '+y);
 for(const size of [[530,241],[1,1]]){
   const [,r]=size;
@@ -21,6 +21,22 @@ for(const size of [[530,241],[1,1]]){
     }
   }
 }
+// At the last frame neither unjoined road can hand Dot to the other.
+for(const [join,side,u] of [[0,-1,1],[.5,1,-1],[1,-1,0]]){
+  const end=ride(join,1);
+  assert.equal(end.side,side);near(end.u,u);
+  for(let i=1;i<=200;i++){
+    const a=ride(join,(i-1)/200),b=ride(join,i/200);
+    assert(Math.hypot(a.point[0]-b.point[0],a.point[1]-b.point[1])<12);
+    if(join===0)assert.equal(b.side,-1);
+  }
+}
+near(cue(2,64.88).h,1);near(cue(3,99.84).h,-1);
+near(cue(3,109.95).h,1);near(cue(3,97.65).h,.73);
+for(let i=0;i<2880;i++){
+  const t=i/24,{h,bend}=cue(t<78.04?2:3,t);
+  assert(Math.abs(h)<=1&&bend>=0&&bend<=1);
+}
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){
@@ -32,3 +48,23 @@ for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){
   if(Math.abs(h)===1)near(r,0);
 }
 console.log('Verified the two joins, closed circles, projected heights and both poles.');
+// Optional frame regressions use the same canvas package as print-dot.
+if(process.argv.includes('--frames')){
+  const {createCanvas}=require('@napi-rs/canvas');
+  const canvas=createCanvas(800,450),g=canvas.getContext('2d');
+  g.scale(.5,.5);
+  const paint=studio(g,createCanvas);
+  function pixel(x,y){return g.getImageData(x/2,y/2,1,1).data}
+  for(const t of [93.24,93.86,93.91,93.92,93.95,94.28]){
+    paint(t);
+    const [r,g]=pixel(1100,400),[a,b]=pixel(1100,576);
+    assert(g>r+50&&a>b+50,'Cap order flipped at '+t);
+  }
+  paint(1,{n:1,join:0,lap:1});
+  const [a,b,c]=pixel(1314,194);
+  assert(a>195&&b>130&&c<90,'Dot moved to the unjoined road');
+  paint(1,{n:2,all:true,h:0,bend:1,skin:true});
+  const [red,green,blue]=pixel(1370,406);
+  assert(red>195&&green>190&&blue>150,'Old equator marker showed through the skin');
+  console.log('Verified Dot’s last frame, the seam during closure and the solid globe silhouette.');
+}

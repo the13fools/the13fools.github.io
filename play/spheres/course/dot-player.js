@@ -148,12 +148,12 @@
     const edge=Math.abs(h)===1,tip=Math.abs(w)===1;
     let copy='';
     if(lab===1){
-      copy=join===0?'Try one join. Can Dot get home?':join===.5?'The diamonds meet. Where will Dot stop?':'Send Dot around the circle.';
+      copy=bending?'Follow the matching ends.':join===0?'Try one join. Can Dot get home?':join===.5?'The diamonds meet. Where will Dot stop?':'Send Dot around the circle.';
       if(lap===1)copy=join===1?'Back home. No U-turn required.':'Ouch. Try one more join.';
     }else if(lab===2){
       copy=skin?'Both rims trace the same gold circle.':edge?'Two copies of one pole.':
         all?'The thick ring comes from the two white cuts.':
-        bend<.4?'Pull the two lines out of the disks.':
+        bend===0?'Drag a white line to choose a cut.':bend<.4?'Pull the two lines out of the disks.':
         bend<.8?'Pink to pink. Diamond to diamond.':bend<1?'Tip the ring back.':'One circle. Try All heights.';
     }else if(lab===3){
       copy=edge?'At this height each disk has shrunk to a point.':all?'The big globe shows one height.|The whole row stands for S³.':
@@ -179,15 +179,11 @@
     $('join').value=fromFilm&&time>=31.12?2:fromFilm&&time>=21?1:0;
     visualJoin=+$('join').value/2;
     $('height').value=0;$('fourth').value=0;$('bend').value=lab===4?100:0;
-    if(fromFilm&&lab===2){
-      if(time>64.98){all=true;skin=time>=75.64;$('bend').value=100}
-      else if(time>57.9){$('height').value=time<63?74:100;if(time>=61.68)$('bend').value=100}
-      else if(time>=50)$('bend').value=time>55.25?100:40;
-    }
-    if(fromFilm&&lab===3&&time>=90){
-      $('bend').value=time>=94?100:50;
-      if(time>95.5&&time<98.2)$('height').value=73;
-      if(time>=98.4)all=true;
+    if(fromFilm&&(lab===2||lab===3)){
+      const pose=DotArt.cue(lab,time);
+      all=pose.all;skin=pose.skin;
+      $('height').value=Math.round(pose.h*10000)/100;
+      $('bend').value=Math.round(pose.bend*10000)/100;
     }
     redraw();
   }
@@ -241,9 +237,12 @@
   // Register a drag on one of the source pieces, or on the row of
   // balls. Keep the same target during the drag across the other piece.
   let drag=null;
+  // In fullscreen the canvas may be letterboxed. Both the backing
+  // resolution and hit testing must use the fitted 16:9 drawing.
+  const fit=rect=>Math.min(rect.width/1600,rect.height/900);
   const coords=e=>{
-    const r=art.getBoundingClientRect();
-    return [(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height];
+    const r=art.getBoundingClientRect(),s=fit(r);
+    return [(e.clientX-r.left-r.width/2)/s+800,(e.clientY-r.top-r.height/2)/s+450];
   };
   function scrub(e){
     if(!drag||drag.pointer!==e.pointerId)return;
@@ -262,6 +261,15 @@
   };
   art.onpointermove=scrub;
   art.onlostpointercapture=()=>{drag=null};
+  // Fine steps preserve the movie pose. Arrow keys still move a whole
+  // percent, so one key press always has a visible effect.
+  for(const slider of [$('height'),$('bend')])slider.onkeydown=e=>{
+    const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+    if(!delta||e.altKey||e.metaKey||e.ctrlKey)return;
+    e.preventDefault();
+    slider.value=+slider.value+delta*(e.shiftKey?10:1);
+    slider.dispatchEvent(new Event('input',{bubbles:true}));
+  };
   $('height').oninput=$('fourth').oninput=redraw;
   $('bend').oninput=()=>{all=skin=false;redraw()};
   $('stack').onclick=()=>{all=!all;skin=false;$('bend').value=100;redraw()};
@@ -281,4 +289,14 @@
     else{mode(0);if(h==='#steps')questions.checked=true;guide()}
   }
   window.addEventListener('hashchange',openHash);openHash();
+  const resize=new ResizeObserver(()=>{
+    const scale=fit(art.getBoundingClientRect());
+    if(!scale)return;
+    const units=Math.max(30,Math.min(160,Math.round(100*scale*devicePixelRatio)));
+    if(art.width===units*16)return;
+    art.width=units*16;art.height=units*9;
+    ctx.setTransform(units/100,0,0,units/100,0,0);
+    if(lab)redraw();else draw();
+  });
+  resize.observe(art);
 })();
