@@ -334,3 +334,33 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
  .sliceFrames button{font-size:clamp(8px,2.4vw,11px)}
  #levelHint{min-height:0}
 }
+
+/* The same S⁴ slice seen along the axis normal to its shared boundary. */
+#foldLab.trace .match,#foldLab.trace label:has(#fourShells){display:none}
+#foldLab.trace .foldWindow{margin-top:4px}
+#foldLab.trace #seamCard{padding-block:15px}
+#seamMaps{width:100%;height:clamp(148px,12.7vw,191px);display:block;contain:size;margin:2px auto}
+#seamCard #mapStatus{min-height:4.35em;margin:6px 0 9px}
+.seamStops{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:5px}
+.seamStops button{padding:8px 2px;font-size:13px}
+#seamTour{background:#145d51;color:white;border-color:transparent}
+#seamTour:hover{background:#177b69}
+.trace .foldLegend span{opacity:.5}
+.trace .foldLegend .lit{opacity:1}
+#seamNotes{padding:25px 2% 0}
+#seamNotes h2{font-size:26px}
+#seamNotes details{padding-inline:0}
+#seamNotes details p{max-width:85ch}
+.seamSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;padding:17px 0 23px}
+.seamSteps button{color:var(--green);background:#ecf3ec;text-align:left}
+.seamSteps button:hover{background:#d8ecde}
+.seamSteps p{font-size:15px}
+@media(max-width:900px){
+ .seamSteps{grid-template-columns:1fr;gap:15px}
+ #seamCard #mapStatus{min-height:0}
+}
+@media(max-width:610px){
+ #seamMaps{height:155px}
+ #foldLab.trace #levelTag{padding-inline:2px;font-size:9px}
+}
+.seamStops [aria-pressed=true]{background:#ffe8bd;border-color:#cc9553}

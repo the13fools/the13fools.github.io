@@ -46,20 +46,24 @@ const FoldGeometry=(()=>{
   // Rotate the viewing space along with the fold. In the open balls the
   // three physical coordinates are x,y,w. The bend introduces z. Keep
   // one unit depth axis S*z + C*w, then turn the 3D camera as usual.
-  function projection(shape,view,balls){
-    const t=balls?shape.S:1,u=balls?shape.C:0;
-    const project=([x,y,z,w=0])=>view([x,y,t*z+u*w]);
+  function projection(shape,view,balls,turn=0){
+    // In the completed S⁴ movie, rotate x into w to expose the seam
+    // x=0. At a quarter turn the image is exactly (w,y,z) at fixed h.
+    const t=turn?(turn===1?0:cos(PI*turn/2)):balls?shape.S:1;
+    const u=turn?sin(PI*turn/2):balls?shape.C:0;
+    const project=([x,y,z,w=0])=>view(turn?[t*x+u*w,y,z]:[x,y,t*z+u*w]);
     // At both ends the active sheet projects just as in the ordinary
     // camera (z is identically zero for the flat disks).
-    if(!t||!u)return {project,cut:view,sight:view.undo([0,0,1])};
+    if(!u||(!t&&!turn))return {project,cut:view,sight:view.undo([0,0,1])};
 
     // For a fixed w the screen map A on (x,y,z) shortens one direction.
     // Undo just that shortening for ray casting. A Aᵀ = I - u² v vᵀ
-    // where v is the screen image of the camera's third basis vector.
-    const [a,b,c]=view([0,0,1]),r=Math.hypot(t,u*c);
+    // where v is the screen image of the shortened axis.
+    const [a,b,c]=view(turn?[1,0,0]:[0,0,1]),r=Math.hypot(t,u*c);
+    if(r<1e-8)return {project,cut:null,sight:view.undo([0,0,1])};
     const k=u*u/(r*(1+r)),xx=1+k*a*a,xy=k*a*b,yy=1+k*b*b;
-    const [i,j]=view.undo([0,0,1]);
-    const sight=[t*i/r,t*j/r,c/r];
+    const [i,j,l]=view.undo([0,0,1]);
+    const sight=turn?[i/r,t*j/r,t*l/r]:[t*i/r,t*j/r,c/r];
     const cut=([x,y,z])=>{
       const [p,q]=project([x,y,z]);
       return [xx*p+xy*q,xy*p+yy*q,x*sight[0]+y*sight[1]+z*sight[2]];

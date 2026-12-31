@@ -8,13 +8,14 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="follow.css?v=1">
-<link rel="stylesheet" href="across.css?v=6">
+<link rel="stylesheet" href="across.css?v=7">
 <script defer src="hemispheres.js?v=2"></script>
-<script defer src="fold-geometry.js?v=6"></script>
+<script defer src="fold-geometry.js?v=7"></script>
 <script defer src="slice-movie.js?v=1"></script>
-<script defer src="fold.js?v=5"></script>
+<script defer src="seam-view.js?v=1"></script>
+<script defer src="fold.js?v=6"></script>
 <script defer src="growing-caps.js?v=2"></script>
-<script defer src="across.js?v=6"></script>
+<script defer src="across.js?v=7"></script>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><a href="follow.html#s4">The one-ball view ↗</a></header>
@@ -138,6 +139,17 @@
   </div>
  </div>
  <aside>
+  <div class="control" id="seamCard" hidden>
+   <small>Two maps of the same seam</small>
+   <h2>The shared S³</h2>
+   <canvas id="seamMaps" aria-label="The negative and positive halves of the seam. Each shell corresponds to one slice height."></canvas>
+   <p id="mapStatus"></p>
+   <div class="seamStops">
+    <button id="landFirst">At 1</button>
+    <button id="landSecond">At 2</button>
+    <button id="seamTour">Trace S³</button>
+   </div>
+  </div>
   <div class="control match">
    <small id="pieces">Same bead · Unfolded</small>
    <h2 id="matchTitle">Watch crossing 2</h2>
@@ -183,6 +195,22 @@
   </div>
   <a id="foldNext" href="#fold3">Next · Fold two solid balls →</a>
  </aside>
+</section>
+<section id="seamNotes" hidden>
+ <h2>Three things to try</h2>
+ <div class="seamSteps">
+  <div><button id="showHit">1 · Stop at crossing 1</button>
+   <p>The bead hits the seam at height +0.72. The gold sphere in the main picture is the lit shell inside the positive map. Turn the camera to see it become round.</p></div>
+  <div><button id="meetMiddle">2 · Match both maps</button>
+   <p>At height zero, the two maps show the same outer sphere. The pink diamond marks one point twice. Drag it on the large sphere to test another match.</p></div>
+  <div><button id="traceAll">3 · Sweep the seam</button>
+   <p>Begin at a point in the negative map. The shell grows to the shared boundary, then shrinks to a point in the positive map. The whole sweep is S³.</p></div>
+ </div>
+ <details><summary>How does the camera turn work?</summary>
+  <p>The glued S⁴ has coordinates (x, y, z, w, h) with x² + y² + z² + w² + h² = 1. Green and purple record the sign of x. On their seam x = 0, so the remaining four coordinates form S³.</p>
+  <p>Pick a height h. The seam at that height is the sphere y² + z² + w² = 1 − h². Each small map uses the three coordinates (w, y, z) and remembers which sign of h to take. The two copies coincide on the rim where h = 0.</p>
+  <p>Turning the camera replaces x in the displayed coordinates by x cos θ + w sin θ. At 90° the camera shows (w, y, z). The two sides project onto the same ball. The bead touches its surface precisely when x = 0, provided the slice follows it. The side indicator keeps track of the sign that the camera hides. The distance to the seam, measured along S⁴, is arcsin |x|. Use Shift and the arrow keys in Seam view to move the diamond with the keyboard.</p>
+ </details>
 </section>
 <section id="levelStrip" hidden aria-label="Compare slices at this fold angle">
  <div class="stripHeader"><h2>One fold at five heights</h2><p>Choose a frame to hold that slice. The bead keeps its own height.</p></div>

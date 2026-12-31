@@ -303,19 +303,26 @@
   function change(){
     if(location.hash==='#pole'&&compare.w&&GrowingCaps.current()===null){BoundaryFold.pause();return}
     const old=stage,previous=BoundaryFold.current(),angle=GrowingCaps.current();
-    const folding=/^#fold[234]$/.test(location.hash);
+    const seam=location.hash==='#seam4';
+    const folding=seam||/^#fold[234]$/.test(location.hash);
     const why=/^#why[234]$/.test(location.hash);
-    stage=location.hash==='#pole'?3:+(location.hash.match(/^#(?:s|fold|why)([234])$/)?.[1]||2);
+    stage=seam?4:location.hash==='#pole'?3:+(location.hash.match(/^#(?:s|fold|why)([234])$/)?.[1]||2);
     $('foldLab').hidden=$('rimInspector').hidden=!folding;
     $('foldNotes').hidden=!folding||stage===4;
-    $('levelStrip').hidden=$('fourNotes').hidden=!folding||stage!==4;
+    $('levelStrip').hidden=$('fourNotes').hidden=!folding||stage!==4||seam;
+    $('seamNotes').hidden=$('seamCard').hidden=!seam;
+    if(seam)$('rimInspector').hidden=true;
     $('tripLab').hidden=folding||why;
     $('capLesson').hidden=!why;
-    $('pole').hidden=$('gluingNotes').hidden=why;
+    $('pole').hidden=$('gluingNotes').hidden=why||seam;
     $('capSources').hidden=stage===4&&!folding&&!why;
     const link=document.querySelector('.intro .inline');
     link.href=why?'https://arxiv.org/pdf/gr-qc/0106033#page=4':'#pole';
     link.textContent=why?'See the two-ball diagram ↗':'Why was the old rim one point? ↓';
+    if(stage===4&&folding){
+      link.href=seam?'#fold4':'#seam4';
+      link.textContent=seam?'← Back to the fold':'See the shared S³ →';
+    }
     $('travelMode').href='#s'+stage;
     $('foldMode').href='#fold'+stage;
     $('whyMode').href='#why'+stage;
@@ -334,6 +341,10 @@
       'Keep the globe still and grow two round patches on it. When do their edges meet all the way around?':
       stage===3?'On S³ the patches are solid balls. Start with a slice through both centers, then move it through the fourth dimension.':
       'Each cap is a 4-ball. Pick a height through S⁴, then a second cut through the S³ at that height.';
+    if(seam){
+      document.querySelector('h1').textContent='Inside the seam of S⁴';
+      $('lead').textContent='The fold is complete. Turn the camera to see the gold sphere where the two halves meet at this height.';
+    }
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -364,7 +375,7 @@
         freeDepth:0,yaw:0,pitch:0,manual:false,slow:0,delay:0,resume:null};
     }
     stop();resize();
-    BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined,state);
+    BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined,state,seam);
     GrowingCaps.activate(why?stage:0,previous?.f);
     if(previous?.running&&!folding&&!why)$('run').click();
   }

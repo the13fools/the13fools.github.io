@@ -183,4 +183,35 @@ for(const f of [0,.001,.2,.47,.73,.998,1]){
     if(!r)assert(frame.data.every(v=>v===0));
   }
 }
-console.log('Verified S²–S⁴ caps, seams, moving and fixed sections, particle positions, collapsed poles, great circles, camera alignment, visibility and rendering.');
+// Turn the closed slice from (x,y,z) into (w,y,z). Every visible
+// boundary shell becomes round. An interior point has squared distance
+// r²−x² from its center, and hence reaches the shell exactly at x=0.
+for(const yaw of [0,.37,1.17,PI/2,2.21])for(const pitch of [0,.23,-.72,1.25]){
+  const basis=H.camera(yaw,pitch);
+  for(const turn of [0,.001,.25,.5,.83,.999,1]){
+    const {project,cut,sight}=projection(shape(1),basis,true,turn);
+    near(hypot(...sight),1);
+    for(const h of [-1,-.72,-.4,0,.72,1]){
+      const g=shape(1,h);
+      for(const t of [.1,1,2.2,4.7]){
+        const a=g.circle(1,t,g.radius*.48),b=g.circle(-1,t,g.radius*.48);
+        same(project(a),project(b));
+        if(turn===1){
+          near(hypot(...project(a)),g.radius);
+          same(basis.undo(project(a)),[a[3],a[1],a[2]]);
+        }
+        if(cut){
+          const point=g.grid(-1,t,.63),[m,n,q]=cut.inverseStretch||[1,0,1];
+          const [u,v]=project(point);
+          same(cut(point).slice(0,2),[m*u+n*v,n*u+q*v]);
+          near(hypot(...cut(point)),hypot(...point));
+        }
+      }
+    }
+    if(turn===1)for(let i=0;i<360;i++){
+      const bead=shape(1).carry(orbit(i,true,undefined,true));
+      near(hypot(...project(bead))**2,1-bead[0]**2-bead[4]**2);
+    }
+  }
+}
+console.log('Verified S²–S⁴ caps, sections, great circles, poles, camera alignment, visibility, seam rotation and boundary shells.');

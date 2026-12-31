@@ -9,6 +9,8 @@ const BoundaryFold=(()=>{
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let open=false,balls=false,four=false,f=0,freeDepth=0,angle=125,yaw=0,pitch=0,manual=false;
   let height=0,sweepDirection=1,levelMotion='ride',poleTime=0;
+  let seamMode=false,turn=0,tour=false;
+  const progress=()=>seamMode?turn:f;
   let W,H,ratio,pixels,drag=null,frame=0,last=0,paintKey='';
   let phase=198,moving=false,bending=false,scanning=false,delay=0,slow=0,path;
   let resume=null;
@@ -17,9 +19,9 @@ const BoundaryFold=(()=>{
   const playing=()=>moving||bending||scanning;
   const exactly=n=>abs(phase-n)<1e-7;
   const bead=()=>FoldGeometry.orbit(phase,balls,undefined,four);
-  const inspector=()=>$('rimInspector').open;
+  const inspector=()=>!seamMode&&$('rimInspector').open;
   const distance=a=>(a+720)%360;
-  const all=()=>balls&&$(four?'fourShells':'cages').checked;
+  const all=()=>seamMode||balls&&$(four?'fourShells':'cages').checked;
   const at=(fn,n=100)=>Array.from({length:n+1},(_,i)=>fn(2*PI*i/n));
   function resize(){
     if(!open||!el.clientWidth)return;
@@ -101,7 +103,12 @@ const BoundaryFold=(()=>{
         pen.label(loc,String(n),'white',badge+2);
       }
     }
-    if(!four||$('fourRoute').checked){pins(two,2);pins(one,1)}
+    if(!four||$('fourRoute').checked){
+      // In the seam view the two crossings belong to different shells.
+      // Only the label in this shell is a landmark on the current S².
+      if(!seamMode||abs(height+Hemispheres.orbitHeight)<.015)pins(two,2);
+      if(!seamMode||abs(height-Hemispheres.orbitHeight)<.015)pins(one,1);
+    }
     for(const crossing of crossings){
       const pt=position(crossing);
       const dt=min(distance(phase-crossing.degrees),distance(crossing.degrees-phase));
@@ -176,8 +183,9 @@ const BoundaryFold=(()=>{
     if(!manual){
       yaw=balls?.37*S*S:.07+.1*S;
       pitch=balls?.78+.47*S*S:.17+1.11*S;
+      if(seamMode){yaw+=.8*turn;pitch-=1.02*turn}
     }
-    const {project:view,cut,sight}=FoldGeometry.projection(g,camera(yaw,pitch),balls);
+    const {project:view,cut,sight}=FoldGeometry.projection(g,camera(yaw,pitch),balls,turn);
     const [dx,dy]=view([0,0,0,1]);
     // Each half fits in a unit ball about its rim center. An orthogonal
     // projection cannot enlarge it, even when the cut is edge-on.
@@ -190,11 +198,15 @@ const BoundaryFold=(()=>{
       return [origin[0]+scale*a,origin[1]-scale*b,c,
         gap<1e-6&&g.occluded(pt,sight),gap];
     };
-    const nextKey=[f,w,g.height,yaw,pitch,balls].join('/');
+    const nextKey=[f,w,g.height,yaw,pitch,balls,turn].join('/');
     if(nextKey!==paintKey){
-      FoldGeometry.shade(pixels,g,w,cut,scale*ratio,
-        (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
-      surface.putImageData(pixels,0,0);paintKey=nextKey;
+      paint.style.opacity=1-turn;
+      if(cut&&turn<1){
+        FoldGeometry.shade(pixels,g,w,cut,scale*ratio,
+          (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
+        surface.putImageData(pixels,0,0);
+      }else surface.clearRect(0,0,paint.width,paint.height);
+      paintKey=nextKey;
     }
     ctx.clearRect(0,0,W,H);
     const hidden=pt=>pt[3];
@@ -216,6 +228,7 @@ const BoundaryFold=(()=>{
     // their colors and fade the duplicate as their separation vanishes.
     const blend=min(1,C*scale/13);
     function rimColor(s){
+      if(seamMode)return '#ffd580';
       const src=s<0?[132,238,210]:[192,176,255];
       return '#'+[197,232,239].map((v,i)=>round(v+(src[i]-v)*blend).toString(16).padStart(2,'0')).join('');
     }
@@ -232,7 +245,7 @@ const BoundaryFold=(()=>{
       ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,2*PI);
       ctx.save();ctx.scale(rx,ry);
       const tint=ctx.createRadialGradient(0,0,.15,0,0,1);
-      tint.addColorStop(0,col+'06');tint.addColorStop(.82,col+'18');tint.addColorStop(1,col+'46');
+      tint.addColorStop(0,col+'06');tint.addColorStop(.82,col+(seamMode?'2e':'18'));tint.addColorStop(1,col+(seamMode?'77':'46'));
       ctx.fillStyle=tint;ctx.fill();ctx.restore();
       ctx.strokeStyle=col+'dd';ctx.lineWidth=1.6;ctx.setLineDash([]);ctx.stroke();
       ctx.restore();
@@ -264,6 +277,7 @@ const BoundaryFold=(()=>{
         ctx.restore();
       }
     }
+    ctx.save();ctx.globalAlpha=1-turn;
     for(const s of sides){
       const surfacePoint=(t,k)=>project(g.grid(s,t,k,w));
       const count=cage?4:6;
@@ -273,6 +287,7 @@ const BoundaryFold=(()=>{
         line(Array.from({length:42},(_,i)=>surfacePoint(t,i/41)),cage?'#f7fff83d':'#f7fff85c',1);
       }
     }
+    ctx.restore();
     for(const s of seam){
       const curve=at(t=>rim(s,t),192),color=rimColor(s);
       ctx.save();if(s<0)ctx.globalAlpha=blend;
@@ -294,15 +309,19 @@ const BoundaryFold=(()=>{
     // Draw the projected route as fine dots and keep the recent trail bold.
     function projectedPath(pts,color,thick){
       if(thick>5||four&&!$('fourRoute').checked)return;
+      ctx.save();
+      if(seamMode&&offCut)ctx.globalAlpha=.36;
       p.line(pts,color,thick,[2,5]);
       for(let j=1;j<pts.length;j++){
         if(min(pts[j-1][4],pts[j][4])<.018)p.line([pts[j-1],pts[j]],color,thick);
       }
+      ctx.restore();
     }
     const crossings=four&&levelMotion!=='ride'&&$('fourRoute').checked?FoldGeometry.atHeight(g):[];
+    if(seamMode)SeamView.draw({g,turn,phase,current,off:offCut,yaw,pitch,project,scale,origin,context:ctx});
     track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line,crossings);
-    if(four)SliceMovie.draw(sample,key,mini,g,phase,current[4],f,yaw,pitch,levelMotion,offCut,crossings);
-    else miniature();
+    if(four&&!seamMode)SliceMovie.draw(sample,key,mini,g,phase,current[4],f,yaw,pitch,levelMotion,offCut,crossings);
+    if(!four)miniature();
     controls(C,offCut,w,f===0&&abs(sight[2])<.09);
   }
   function text(id,value){
@@ -311,14 +330,14 @@ const BoundaryFold=(()=>{
   function controls(C,offCut,w,edgeOn){
     const pct=f===1?100:min(99,round(100*f));
     $('orbit').value=phase;
-    $('amount').value=f===1?1000:min(999,round(1000*f));
-    $('amount').setAttribute('aria-valuetext',pct+'% folded');
+    $('amount').value=progress()===1?1000:min(999,round(1000*progress()));
+    $('amount').setAttribute('aria-valuetext',seamMode?round(turn*90)+' degrees':pct+'% folded');
     const place=exactly(90)?'At 1':exactly(270)?'At 2':bead().side<0?'South':'North';
     $('orbit').setAttribute('aria-valuetext',place+' · '+round(phase)+'°');
     text('whichHalf',place);
     text('moveBead',moving?'Ⅱ Bead':'▶ Bead');
-    text('percent',pct+'%');
-    text('bend',bending?'Ⅱ Fold':f===1?'↺ Fold':'▶ Fold');
+    text('percent',seamMode?round(turn*90)+'°':pct+'%');
+    text('bend',(bending?'Ⅱ ':progress()===1?'↺ ':'▶ ')+(seamMode?'Turn':'Fold'));
     text('gap2',f===1?'Closed':(C<.005?'<1':round(C*100))+'% left');
     $('gapTrack').style.setProperty('--gap',(C*48)+'%');
     text('pauseAll',playing()?'Ⅱ Pause all':'▶ Resume');
@@ -360,7 +379,7 @@ const BoundaryFold=(()=>{
   }
   function toggle(){
     if(playing())return pause();
-    ({moving,bending,scanning}=resume||{moving:true,bending:f<1,scanning:false});
+    ({moving,bending,scanning}=resume||{moving:true,bending:progress()<1,scanning:false});
     update();
   }
   function schedule(){
@@ -386,14 +405,22 @@ const BoundaryFold=(()=>{
     }
     if(bending){
       if(delay>0)delay-=step;
+      else if(seamMode)turn=min(1,turn+step/3.6);
       else f=min(1,f+step/10.8);
-      if(f===1)bending=false;
+      if(progress()===1)bending=false;
     }
     if(scanning&&four){
       if(poleTime>0)poleTime-=dt;
       else{
-        height=max(-1,min(1,height+sweepDirection*dt/5));
-        if(abs(height)===1){sweepDirection*=-1;poleTime=.45}
+        const next=max(-1,min(1,height+sweepDirection*dt/5));
+        // Stop exactly where the two ball maps agree, even if a frame
+        // crosses zero. The independent particle clock continues to run.
+        if(seamMode&&height*sweepDirection<0&&next*sweepDirection>=0){
+          height=0;poleTime=1.5;
+        }else height=next;
+        if(tour&&height===1){
+          tour=scanning=false;levelMotion='holdLevel';$('holdLevel').checked=true;
+        }else if(abs(height)===1){sweepDirection*=-1;poleTime=.45}
       }
     }else if(scanning){
       freeDepth=min(1,freeDepth+dt/6);
@@ -404,7 +431,9 @@ const BoundaryFold=(()=>{
   function movie(start=198,run=true){
     last=0;
     manual=false;
-    f=freeDepth=yaw=pitch=slow=0;
+    turn=freeDepth=yaw=pitch=slow=0;
+    tour=false;f=seamMode?1:0;
+    if(seamMode&&!run)turn=1;
     phase=start;
     $('pathCut').checked=true;$('cages').checked=true;
     if(four){
@@ -414,18 +443,27 @@ const BoundaryFold=(()=>{
     scanning=false;
     moving=bending=run;
     // Let the first open crossing happen before the two halves curl up.
-    delay=start===198?2.1:.65;
+    delay=seamMode?.4:start===198?2.1:.65;
     update();
   }
   function current(){
-    return open?{phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume,four,height,levelMotion}:null;
+    return open?{phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume,four,height,levelMotion,seamMode}:null;
   }
-  function activate(stage,start,state){
+  function activate(stage,start,state,showSeam=false){
     cancelAnimationFrame(frame);frame=last=0;
-    drag=null;moving=bending=scanning=false;
+    drag=null;el.style.cursor='';moving=bending=scanning=false;
     open=stage===2||stage===3||stage===4;
     if(!open)return;
     balls=stage>=3;four=stage===4;
+    seamMode=showSeam;tour=false;turn=0;
+    $('foldLab').classList.toggle('trace',seamMode);
+    $('amount').setAttribute('aria-label',seamMode?'Turn the camera toward the seam':'Progress of the fold');
+    el.setAttribute('aria-label',seamMode?'Drag to turn the gold shell. In seam view drag the diamond or use Shift and arrow keys to move the mark.':'A gold bead crosses the two moving halves. Drag or use arrow keys to rotate.');
+    const stops=seamMode?[[0,'Fold view'],[333,'30°'],[667,'60°'],[1000,'Seam view']]:
+      [[0,'Unfolded'],[500,'Halfway'],[900,'Almost closed'],[1000,'Glued']];
+    document.querySelectorAll('[data-bend]').forEach((b,i)=>{
+      b.dataset.bend=stops[i][0];b.textContent=stops[i][1];
+    });
     path=FoldGeometry.route(balls,four);
     $('foldLab').classList.toggle('four',four);
     $('cutControls').hidden=!balls||four;
@@ -434,8 +472,8 @@ const BoundaryFold=(()=>{
     $('pieces').textContent=four?'One lap · Two crossings':balls?'Same bead · Open balls':'Same bead · Open disks';
     $('matchTitle').textContent=four?'Height of the bead':'Watch crossing 2';
     $('templatePair').setAttribute('aria-label',four?'Particle height over one lap. The horizontal line marks the slice.':'The original maps show the same bead at the same instant.');
-    $('foldNext').href=four?'#why4':balls?'#fold4':'#fold3';
-    $('foldNext').textContent=four?'Why the seam is an S³ →':balls?'Next · Fold two 4-balls →':'Next · Fold two solid balls →';
+    $('foldNext').href=seamMode?'#why4':four?'#seam4':balls?'#fold4':'#fold3';
+    $('foldNext').textContent=seamMode?'How the construction works →':four?'Explore the shared S³ →':balls?'Next · Fold two 4-balls →':'Next · Fold two solid balls →';
     pixels=null;
     if(state){
       ({phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume}=state);
@@ -446,6 +484,11 @@ const BoundaryFold=(()=>{
       if(!balls||!!state.four!==four){
         scanning=false;
         if(resume)resume=resume.moving||resume.bending?{...resume,scanning:false}:null;
+      }
+      if(seamMode||state.seamMode){
+        f=1;manual=false;slow=delay=0;
+        bending=seamMode&&!reduce.matches&&(moving||scanning||bending);
+        turn=seamMode&&!bending?1:0;resume=null;
       }
       schedule();
     }else movie(start,!reduce.matches);
@@ -464,10 +507,10 @@ const BoundaryFold=(()=>{
     moving=true;update();
   };
   $('bend').onclick=()=>{
-    if(f===1)f=0;
+    if(progress()===1){if(seamMode)turn=0;else f=0}
     bending=!bending;delay=0;update();
   };
-  function setFold(value){bending=false;delay=0;f=value;update()}
+  function setFold(value){bending=false;delay=0;if(seamMode)turn=value;else f=value;update()}
   $('amount').oninput=e=>setFold(+e.target.value/1000);
   for(const b of document.querySelectorAll('[data-bend]'))b.onclick=()=>setFold(+b.dataset.bend/1000);
   $('around').oninput=e=>{angle=+e.target.value;draw()};
@@ -487,6 +530,7 @@ const BoundaryFold=(()=>{
   for(const radio of document.querySelectorAll('[name=section]'))radio.onchange=()=>{scanning=false;update()};
   $('cages').onchange=draw;
   function levelMode(mode,value=height){
+    tour=false;
     const held=resume;
     height=value;levelMotion=mode;$(mode).checked=true;
     scanning=mode==='sweepLevel';
@@ -503,25 +547,54 @@ const BoundaryFold=(()=>{
     levelMode('ride');
     $('foldLab').scrollIntoView({block:'nearest'});
   };
+  function inspect(when){
+    turn=1;manual=false;
+    moving=bending=scanning=tour=false;slow=delay=0;
+    phase=when;levelMotion='ride';$('ride').checked=true;
+    update();
+  }
+  function traceSeam(){
+    turn=1;manual=false;bending=false;
+    levelMode('sweepLevel',-1);tour=true;poleTime=.55;
+  }
+  $('landFirst').onclick=()=>inspect(90);
+  $('landSecond').onclick=()=>inspect(270);
+  $('seamTour').onclick=traceSeam;
+  function reveal(){
+    $('foldLab').scrollIntoView({block:'start'});
+  }
+  $('showHit').onclick=()=>{inspect(90);reveal()};
+  $('meetMiddle').onclick=()=>{
+    turn=1;manual=false;bending=false;
+    levelMode('holdLevel',0);reveal();
+  };
+  $('traceAll').onclick=()=>{traceSeam();reveal()};
   $('front').onclick=()=>{manual=false;draw()};
   $('edgeView').onclick=()=>{manual=true;yaw=0;pitch=1.42;draw()};
   function spin(x,y){
     manual=true;yaw+=x*.01;pitch+=y*.01;draw();
   }
   el.onpointerdown=e=>{
-    el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    const mark=seamMode&&SeamView.near(e.offsetX,e.offsetY);
+    el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,mark};
   };
   el.onpointermove=e=>{
+    if(seamMode)el.style.cursor=SeamView.near(e.offsetX,e.offsetY)?'crosshair':'';
     if(e.pointerId!==drag?.id)return;
+    if(drag.mark){if(SeamView.pick(e.offsetX,e.offsetY))draw();return}
     spin(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;
   };
   el.onpointercancel=el.onlostpointercapture=()=>{drag=null};
   el.onkeydown=e=>{
     if(e.key===' '){e.preventDefault();if(!e.repeat)toggle();return}
     const change={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
-    if(change){e.preventDefault();spin(...change)}
+    if(change){
+      e.preventDefault();
+      if(seamMode&&turn===1&&e.shiftKey){SeamView.step(...change);draw()}
+      else spin(...change);
+    }
   };
-  const observer=new ResizeObserver(resize);observer.observe(el);observer.observe(sample);
+  const observer=new ResizeObserver(resize);observer.observe(el);observer.observe(sample);observer.observe($('seamMaps'));
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&open)pause()});
   return {activate,pause,current};
 })();
