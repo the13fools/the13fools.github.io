@@ -364,3 +364,18 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
  #foldLab.trace #levelTag{padding-inline:2px;font-size:9px}
 }
 .seamStops [aria-pressed=true]{background:#ffe8bd;border-color:#cc9553}
+
+#globeLink{display:none;background:#edf3e8;border:1px solid #cddccc;padding:11px 2%;border-radius:15px;gap:15px;align-items:center;color:var(--green);margin:16px 0 0;font-size:15px}
+#foldLab.four:not([hidden])+#globeLink{display:flex}
+#globeLink svg{flex:none}
+#globeLink:hover{background:#e1efe3;text-decoration:none}
+#globeLink span{color:var(--soft);font-weight:400}
+#globeLink strong{display:block;font:23px Georgia,serif;letter-spacing:-.025em;color:var(--ink)}
+#globeLink b{margin-left:auto;flex:none}
+@media(max-width:825px){
+ #globeLink{gap:7px 13px;flex-wrap:wrap;font-size:14px;padding:13px}
+ #globeLink svg{width:53px;height:auto}
+ #globeLink span{flex:1 1 calc(100% - 68px)}
+ #globeLink strong{font-size:20px;margin-bottom:4px}
+ #globeLink b{width:100%;padding-left:66px}
+}

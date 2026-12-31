@@ -1,6 +1,6 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection,atHeight}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection,atHeight,globe}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
   ';({...FoldGeometry,H:Hemispheres})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
@@ -214,4 +214,36 @@ for(const yaw of [0,.37,1.17,PI/2,2.21])for(const pitch of [0,.23,-.72,1.25]){
     }
   }
 }
-console.log('Verified S²–S⁴ caps, sections, great circles, poles, camera alignment, visibility, seam rotation and boundary shells.');
+// In the moving ball charts the two ends of every chord lie on both
+// spherical boundaries. Its interior points lift to opposite signs of x.
+for(const m of [0,1,45,65,89,90])for(const a of [0,1,30,45,89,90]){
+  const trip=globe(m,a);
+  assert.equal(trip.constant,m===90&&a===0);
+  if(!trip.constant){
+    near(trip.frame(trip.peak).h,trip.high);
+    near(trip.frame(trip.peak).dh,0);
+    near(trip.frame(trip.peak+180).h,-trip.high);
+  }
+  near(trip.frame(90).dh,H.orbitHeight*sin(a*PI/180)*sin(m*PI/180));
+  for(let t=0;t<=360;t+=3){
+    const s=trip.frame(t),lifted=trip.lift(s.p);
+    near(hypot(...lifted),1);
+    near(H.dot(lifted,trip.lift(trip.point(t+90))),0);
+    near(s.r*s.r+s.h*s.h,1);
+    if(!m&&a===30)same(lifted,shape(1).carry(orbit(t,true,undefined,true)));
+    assert.equal(s.side,a===90||t===90||t===270?0:t<90||t>270?-1:1);
+    const l=Math.atan2(abs(s.p[0]),s.p[2]);
+    same(s.cut(s.side||1,l),s.p);
+    for(const j of [0,.39,PI/2,PI]){
+      const left=trip.lift(s.cut(-1,j)),right=trip.lift(s.cut(1,j));
+      near(hypot(...left),1);
+      same(left.slice(1),right.slice(1));
+      near(left[4],s.h);
+      if(j===0||j===PI){
+        same(left,right);
+        near(hypot(...left.slice(1,4)),s.r);
+      }
+    }
+  }
+}
+console.log('Verified S²–S⁴ caps, sections, great circles, poles, seam, globe, ball projections and crossings.');

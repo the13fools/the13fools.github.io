@@ -168,5 +168,33 @@ const FoldGeometry=(()=>{
       }
     }
   }
-  return {shape,shade,orbit,route,atHeight,inSection,inclination,projection,capSection};
+  // An isometric S² inside the closed S⁴. A point (x,u,v) on the globe
+  // has (x,y,z,w,h)=(x,v,b*u,0,k*u). At the original settings its orbit
+  // is exactly shape(1).carry(orbit(phase,true,undefined,true)).
+  function globe(meridian=0,slant=30){
+    const rad=PI/180,k=Hemispheres.orbitHeight,b=sqrt(1-k*k);
+    const m=meridian*rad,a=slant*rad;
+    const start=[0,cos(m),sin(m)];
+    const velocity=[cos(a),sin(a)*sin(m),-sin(a)*cos(m)];
+    const onSeam=slant===90;
+    const amplitude=Math.hypot(start[1],velocity[1]);
+    const constant=amplitude<1e-12;
+    const peak=constant?null:90+Math.atan2(velocity[1],start[1])/rad;
+    const lift=([x,u,v])=>[x,v,b*u,0,k*u];
+    function point(degrees){
+      const t=(degrees-90)*rad;
+      return start.map((p,i)=>p*cos(t)+velocity[i]*sin(t));
+    }
+    function frame(degrees){
+      const p=point(degrees),[x,y,z,w,h]=lift(p);
+      const r=sqrt(1-h*h),span=sqrt(max(0,1-p[1]*p[1]));
+      const dh=k*point(degrees+90)[1];
+      // Each semicircle projects to a segment in its own ball. The two
+      // endpoints are on the shared boundary at x=0.
+      const cut=(side,t)=>[side*span*sin(t),p[1],span*cos(t)];
+      return {p,h,dh,r,span,cut,ball:[y,z,w],side:abs(x)<1e-10?0:Math.sign(x)};
+    }
+    return {point,lift,frame,onSeam,peak,constant,high:amplitude*k};
+  }
+  return {shape,shade,orbit,route,atHeight,inSection,inclination,projection,capSection,globe};
 })();

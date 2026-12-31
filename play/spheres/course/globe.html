@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A globe inside S⁴ · Spheres &amp; Knots</title>
+<meta name="description" content="Follow one great circle on an ordinary globe inside the 4-sphere. Watch its moving slice in two 3-balls. Change the launch direction and see when the bead crosses the seam.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="globe.css?v=1">
+<script defer src="hemispheres.js?v=2"></script>
+<script defer src="fold-geometry.js?v=8"></script>
+<script defer src="globe.js?v=1"></script>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><a href="across.html#seam4">Inside the seam ↗</a></header>
+<main>
+ <div class="intro">
+  <div><small>Two 4-balls &nbsp; / &nbsp; One trip</small>
+   <h1>A globe inside S⁴</h1>
+   <p>The bead changes balls when it crosses the seam. Does it have to stop climbing at the same instant?</p>
+  </div>
+  <a class="inline" href="#geometry">Why a globe? ↓</a>
+ </div>
+ <section class="scene" aria-label="One great circle in two views">
+  <div class="toolbar">
+   <div class="modes" role="group" aria-label="Choose a path">
+    <button data-path="0">Original path</button>
+    <button data-path="1">Still climbing</button>
+    <button data-path="2">On the seam</button>
+   </div>
+   <span class="turnHint">Drag either view to turn it</span>
+   <div class="viewtools">
+    <button id="restore">Reset view</button>
+    <button id="copy">Map the white ring</button>
+   </div>
+  </div>
+  <div id="pictures">
+   <canvas id="world" tabindex="0" aria-label="The same bead on a globe and in two ball maps. Drag either picture to turn it. Use arrow keys for the globe and Shift with arrows for the balls."></canvas>
+   <div id="globeTitle">A globe in S⁴</div>
+   <div id="ballTitle">Two balls at <span id="level"></span></div>
+  </div>
+  <p id="caption"></p>
+  <div class="film">
+   <button id="play">▶ Play</button>
+   <div id="strip">
+    <canvas id="chart" aria-hidden="true"></canvas>
+    <input id="phase" type="range" min="0" max="360" step=".1" value="52" aria-label="Height over one lap. Drag to choose a moment." title="Height over one lap · Drag to choose a moment">
+   </div>
+   <div class="stops" role="group" aria-label="Pause on a landmark">
+    <button id="pass">At seam</button>
+    <button id="peak">At top</button>
+    <button id="slow">Slow replay</button>
+   </div>
+  </div>
+ </section>
+ <section class="adjust" aria-label="Choose the great circle">
+  <div>
+   <h2>Set your own path</h2>
+   <p id="pathText"></p>
+  </div>
+  <div>
+   <label for="start">Starting point <output id="startVal" for="start"></output></label>
+   <input id="start" type="range" min="0" max="90" value="65">
+   <p>Drag the pink diamond on the globe or use this slider.</p>
+  </div>
+  <div>
+   <label for="heading">Launch angle <output id="angleVal" for="heading"></output></label>
+   <input id="heading" type="range" min="0" max="90" value="45">
+   <p>At 0° go straight across. At 90° stay on the seam.</p>
+  </div>
+ </section>
+ <section class="reading" id="geometry">
+  <div>
+   <small>01 &nbsp; / &nbsp; Find the globe</small>
+   <h2>One path fits on an ordinary sphere</h2>
+   <p>Imagine taking a globe and coloring two hemispheres green and purple. Set it inside S⁴ so that green sits in the south 4-ball, purple sits in the north 4-ball and the color boundary sits in their shared S³.</p>
+   <p>The gold path is a great circle on this globe. Try <b>Still climbing</b>. Stop <b>At seam</b>, then <b>At top</b>. The bead has entered purple before it reaches its greatest height. The two events coincide on the original path.</p>
+   <p>The graph shows height over one lap. Drag along it to go back and forth. A change of background color marks a crossing. The white circle marks the highest slice.</p>
+  </div>
+  <div>
+   <small>02 &nbsp; / &nbsp; Read one frame</small>
+   <h2>Where does the white ring go?</h2>
+   <p>Cut the globe horizontally through the bead. The white ring splits into a green half and a purple half. Each belongs to the solid ball of its color. Press <b>Map the white ring</b> to watch each half flatten to a line.</p>
+   <p>The two ends of each line lie on the ball’s surface. Match pink to pink and blue to blue. The bead can change balls at either matching pair. On the seam it appears in both maps at once.</p>
+  </div>
+ </section>
+ <details>
+  <summary>Check the coordinates and the two kinds of motion</summary>
+  <p>Use (x, y, z, w, h) on the unit S⁴. The sign of x chooses a 4-ball. Height h chooses a slice. At fixed h, the two maps show (y, z, w) in balls of radius √(1 − h²). Each map recovers x from its sign and the sphere equation. They agree on their outer spheres, where x = 0.</p>
+  <p>Take an ordinary globe x² + u² + v² = 1. With k = 0.72 and b = √(1 − k²), put it in S⁴ by sending</p>
+  <div class="formula">(x, u, v) &nbsp;↦&nbsp; (x, v, bu, 0, ku).</div>
+  <p>Lengths are preserved because b² + k² = 1. The globe reaches heights ±0.72. Fixing h fixes u. The white ring has x² + v² = 1 − u². Each half projects to the same interval in v, at z = bu and w = 0, in its own ball.</p>
+  <p>Let m be the starting angle down the seam and a the launch angle from the direction straight across. Start at P = (0, cos m, sin m) with velocity V = (cos a, sin a sin m, −sin a cos m). These unit vectors are perpendicular. After traveling an angle t, the bead is at P cos t + V sin t.</p>
+  <p>At the pink diamond, x changes at rate cos a and height changes at rate k sin a sin m. The original path has m = 0° and a = 30°, so its height levels off right at the crossing. At a = 90° the entire trip lies in x = 0. Choosing m = 90° and a = 0° keeps the whole trip at h = 0.</p>
+ </details>
+</main>
+<footer><a href="across.html#fold4">← Fold the two 4-balls</a><a href="across.html#seam4">Explore the whole seam →</a></footer>
+</body>
+</html>
