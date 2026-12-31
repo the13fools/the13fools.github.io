@@ -296,6 +296,10 @@
     const delta={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[ev.key];
     if(delta&&!flat()){ev.preventDefault();rotate(...delta)}
   };
+  let savedFold=null,nextMovie=false;
+  $('foldNext').addEventListener('click',e=>{
+    nextMovie=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&stage===2;
+  });
   function change(){
     if(location.hash==='#pole'&&compare.w){BoundaryFold.pause();return}
     const old=stage,previous=BoundaryFold.current();
@@ -306,7 +310,6 @@
     $('switcher').hidden=stage===4;
     $('travelMode').href='#s'+stage;
     $('foldMode').href='#fold'+stage;
-    $('foldMode').textContent=stage===2?'Fold the disks with the bead':'Fold the balls with the bead';
     $('travelMode').setAttribute('aria-current',!folding?'page':'false');
     $('foldMode').setAttribute('aria-current',folding?'page':'false');
     document.querySelector('h1').textContent=folding?'Where did the jump go?':'Crossing the equator';
@@ -314,8 +317,8 @@
     const page=stages[stage];
     for(const k of Object.keys(page))$(k).textContent=page[k];
     if(folding)$('lead').textContent=stage===2?
-      'The disks already touch at 1. Watch the gold bead jump between the two copies of 2 as the disks fold into a sphere.':
-      'Two solid balls fold into S³. The colored cut follows the gold bead. Watch the two copies of 2 come together.';
+      'The disks touch at 1. Watch the jump at 2 shrink as they fold into a sphere.':
+      'Each colored disk cuts through a solid ball. Fold the balls into S³ and watch the jump at 2 shrink.';
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -330,9 +333,16 @@
     }
     if(nav.getBoundingClientRect().top<0&&location.hash!=='#pole')nav.scrollIntoView({block:'start'});
     const fromMaps=compare.w&&!previous&&stage===old;
-    if(previous&&!folding)t=previous.phase;
+    if(previous&&!folding){t=previous.phase;savedFold={...previous,stage:old}}
+    // A dimension tab compares the same instant. The lesson's Next link
+    // instead plays the new example from its beginning.
+    let state=nextMovie?null:previous;
+    nextMovie=false;
+    if(folding&&fromMaps&&savedFold?.stage===stage){
+      state={...savedFold,phase:t,running,slow:0};
+    }
     stop();resize();
-    BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined);
+    BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined,state);
     if(previous?.running&&!folding)$('run').click();
   }
   addEventListener('hashchange',change);

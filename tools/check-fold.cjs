@@ -1,8 +1,8 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
-  ';({shape:FoldGeometry.shape,H:Hemispheres,orbit:FoldGeometry.orbit,route:FoldGeometry.route})');
+  ';({...FoldGeometry,H:Hemispheres})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
 function near(a,b){assert(abs(a-b)<1e-8,a+' vs '+b)}
 const same=(a,b)=>near(hypot(...a.map((x,i)=>x-b[i])),0);
@@ -52,6 +52,7 @@ for(const balls of [false,true]){
       const [X,Y,Z,W]=g.carry(p);
       near(hypot(g.S*X,g.S*Y,g.S*Z+g.C*g.C,g.S*W),1);
       if(!balls)near(W,0);
+      else same(inSection([X,Y,Z,W],inclination),g.carry(orbit(degree,false)));
       if(i===0)same([X,Y,Z,W],[p.side*(1-p.v[0]*p.radius),p.v[1]*p.radius,0,p.v[2]*p.radius]);
       if(i===20){
         const t=degree*PI/180,b=balls?.72:0;
@@ -61,4 +62,30 @@ for(const balls of [false,true]){
     }
   }
 }
-console.log('Verified seam pairs, cap geometry, bead positions, split trails, gap lengths and final great circles in S² and S³.');
+// Looking down z at flat disks, the grid cannot be hidden. A tilted
+// camera looking at a closed sphere must hide exactly its back hemisphere.
+for(const camera of [H.camera(0,0),H.camera(.62,-1.2),H.camera(2.4,.22)]){
+  const sight=camera.undo([0,0,1]);
+  for(let degree=0;degree<360;degree++){
+    const q=orbit(degree,true);
+    assert.equal(shape(0).occluded(shape(0).carry(q),sight),false);
+    const x=shape(1).carry(q);
+    assert.equal(shape(1).occluded(x,sight),camera(x)[2]<-1e-7);
+  }
+}
+// With half the sphere folded toward the eye, the opposite cap can
+// block a marked point. An empty part of the supporting sphere cannot.
+const half=shape(.5);
+assert(half.occluded(half.circle(-1,Math.PI),[1,0,0]));
+assert(!half.occluded(half.circle(-1,Math.PI),[0,0,-1]));
+const frame={width:81,height:41,data:new Uint8ClampedArray(81*41*4)};
+const alpha=(x,y)=>frame.data[4*(y*81+x)+3];
+for(const f of [0,.5,1]){
+  shade(frame,shape(f),0,H.camera(0,0),18,40.5,20.5);
+  assert.equal(alpha(39,20),255);
+  assert.equal(alpha(40,1),0);
+  assert.equal(alpha(10,20),f===0?255:0);
+  shade(frame,shape(f),1,H.camera(0,0),18,40.5,20.5);
+  assert(frame.data.every(v=>v===0));
+}
+console.log('Verified seams, cap geometry, positions, trails, gaps, great circles, full-path cuts, visibility and rendering.');

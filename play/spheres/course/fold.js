@@ -1,16 +1,20 @@
 const BoundaryFold=(()=>{
   'use strict';
   const {PI,sin,cos,abs,sqrt,hypot,min,max,round}=Math;
-  const {camera,pen,gold,ink,colors}=Hemispheres;
+  const {camera,pen,gold,ink}=Hemispheres;
   const $=id=>document.getElementById(id),rad=PI/180;
   const paint=$('caps'),surface=paint.getContext('2d');
   const el=$('sewing'),ctx=el.getContext('2d'),p=pen(ctx);
   const sample=$('templatePair'),key=sample.getContext('2d'),mini=pen(key);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  let open=false,balls=false,f=0,w=0,angle=125,yaw=0,pitch=0,manual=false;
-  let W,H,ratio,pixels,depth,drag=null,frame=0,last=0,paintKey='';
+  let open=false,balls=false,f=0,freeDepth=0,angle=125,yaw=0,pitch=0,manual=false;
+  let W,H,ratio,pixels,drag=null,frame=0,last=0,paintKey='';
   let phase=198,moving=false,bending=false,scanning=false,delay=0,slow=0,path;
+  let resume=null;
+  const throughPath=()=>balls&&$('pathCut').checked;
   const following=()=>balls&&$('followCut').checked;
+  const playing=()=>moving||bending||scanning;
+  const exactly=n=>abs(phase-n)<1e-7;
   const bead=()=>FoldGeometry.orbit(phase,balls);
   const inspector=()=>$('rimInspector').open;
   const distance=a=>(a+720)%360;
@@ -19,14 +23,13 @@ const BoundaryFold=(()=>{
   function resize(){
     if(!open||!el.clientWidth)return;
     W=el.clientWidth;H=el.clientHeight;
-    ratio=min(devicePixelRatio||1,1.65,Math.sqrt(710000/(W*H)));
+    ratio=min(max(1.45,devicePixelRatio||1),2,Math.sqrt(885000/(W*H)));
     for(const c of [el,paint,sample]){
       c.width=round(c.clientWidth*ratio);
       c.height=round(c.clientHeight*ratio);
     }
     pixels=surface.createImageData(paint.width,paint.height);
     paintKey='';
-    depth=new Float32Array(pixels.width*pixels.height);
     for(const c of [ctx,key]){
       c.setTransform(ratio,0,0,ratio,0,0);
       c.lineJoin=c.lineCap='round';
@@ -55,39 +58,67 @@ const BoundaryFold=(()=>{
         pen.line(tail,tiny?'#c4650a':'#ffb43f',tiny?3:4.4);
       }
     }
-    const one=ends[0].at(-1),two=[ends[0][0],ends[1].at(-1)];
-    function pin(pt,n,side){
-      const radius=tiny?7:W<480?8:10;
-      const sy=n===1?1:-1;
-      const v=radius+(tiny?8:16);
-      const sizeX=tiny?sample.clientWidth:W,sizeY=tiny?sample.clientHeight:H;
-      const y=max(radius+1,min(sizeY-radius-1,pt[1]+sy*v));
-      const x=side*v*.42+(abs(y-pt[1])<r+radius+2?(side||1)*v:0);
-      const loc=[max(radius+1,min(sizeX-radius-1,pt[0]+x)),y];
-      pen.line([pt,loc],n===1?'#d6f8ff':'#ffbdd0',1.2);
-      pen.disc(loc,radius,ink,n===1?'#c5f1ed':'#ffafc2',1.45);
-      pen.label(loc,String(n),'white',radius+2);
+    const one=[ends[0].at(-1),ends[1][0]],two=[ends[0][0],ends[1].at(-1)];
+    const dots=exactly(270)&&(tiny||f<1)?two:exactly(90)&&tiny?one:[now];
+    const sw=tiny?sample.clientWidth:W,sh=tiny?sample.clientHeight:H;
+    const badge=tiny?6.6:W<480?8:10;
+    const placed=[];
+    // Keep labels outside the path and attach both leaders when the two
+    // projections are close. Coinciding pixels do not imply a closed gap.
+    function pins(points,n){
+      const col=n===1?'#bcefe4':'#ffb4c9';
+      const gap=hypot(points[0][0]-points[1][0],points[0][1]-points[1][1]);
+      const groups=gap<2*badge+5?[points]:points.map(pt=>[pt]);
+      for(const group of groups){
+        const x=(group[0][0]+group.at(-1)[0])/2,y=(group[0][1]+group.at(-1)[1])/2;
+        const sx=(x-sw*.5)/(sw*.5),sy=(y-sh*.5)/(sh*.5);
+        // The center of an open pair has no radial direction. Keep 1
+        // below that join even as the first frame begins to bend.
+        const base=tiny?Math.atan2(n===1?1:-1,sx*.6):
+          n===1&&!manual?PI/2:Math.atan2(sy,sx);
+        let loc,best=Infinity;
+        for(const offset of [0,.38,-.38,.78,-.78,1.22,-1.22,1.65,-1.65,2.1,-2.1,PI]){
+          const a=base+offset,len=badge+r+(tiny?4:9);
+          const ex=x+len*cos(a),ey=y+len*sin(a);
+          const u=max(badge+2,min(sw-badge-2,ex)),v=max(badge+2,min(sh-badge-2,ey));
+          let score=abs(offset)*6+hypot(u-ex,v-ey);
+          for(const pt of placed)score+=max(0,2*badge+4-hypot(pt[0]-u,pt[1]-v))*18;
+          // Reserve room for the bead along the entire route. Otherwise
+          // a label would dodge the bead and snap back on every lap.
+          for(const arc of ends)for(let i=0;i<arc.length;i+=3){
+            score+=max(0,badge+r+2-hypot(arc[i][0]-u,arc[i][1]-v));
+          }
+          if(score<best){best=score;loc=[u,v]}
+          if(score<.001)break;
+        }
+        placed.push(loc);
+        for(const pt of group){
+          pen.line([pt,loc],tiny?'#526670':col,1.25);
+          pen.disc(pt,tiny?2:3,col,ink,1);
+        }
+        pen.disc(loc,badge,ink,col,1.4);
+        pen.label(loc,String(n),'white',badge+2);
+      }
     }
-    if(tiny)pin(ends[1][0],1,1);
-    pin(one,1,tiny?-1:0);
-    const near=hypot(two[1][0]-two[0][0],two[1][1]-two[0][1])<(tiny?14:20);
-    if(near)pin([(two[0][0]+two[1][0])/2,(two[0][1]+two[1][1])/2],2,0);
-    else for(let i=0;i<2;i++)pin(two[i],2,i*2-1);
-    if(!tiny&&f<1&&pulse>0){
+    pins(two,2);pins(one,1);
+    if(f<1&&pulse>0&&!tiny){
       ctx.save();ctx.globalAlpha=pulse;
-      for(const pt of two)pen.disc(pt,r+11-6*pulse,null,'#ffb8ca',2.3);
+      for(const pt of two)pen.disc(pt,r+8-4*pulse,null,'#ffbbcd',2.2);
       ctx.restore();
     }
-    if(offCut){
-      pen.disc(now,r,ink,gold,2.6);pen.disc(now,2.5,gold);
-    }else{
-      pen.disc(now,r+2,'#fff6c9',ink,1.4);
-      pen.bead(now,r);
+    for(const pt of dots){
+      if(offCut){
+        pen.disc(pt,r,ink,gold,2.6);pen.disc(pt,2.5,gold);
+      }else{
+        pen.disc(pt,r+2,'#fff6c9',ink,1.4);
+        pen.bead(pt,r);
+      }
     }
   }
 
   function miniature(){
     const width=sample.clientWidth,height=sample.clientHeight;
+    if(!width||!height)return;
     const r=min(width*.196,height*.394),cy=height/2;
     key.clearRect(0,0,width,height);
     const view=balls?camera(.27,-.39):camera(0,0);
@@ -124,47 +155,48 @@ const BoundaryFold=(()=>{
   function draw(){
     if(!open||!pixels)return;
     const g=FoldGeometry.shape(f),S=g.S,C=g.C;
-    const current=g.carry(bead());
-    if(following())w=current[3];
+    const section=throughPath()?FoldGeometry.inclination:0;
+    const carry=q=>FoldGeometry.inSection(g.carry(q),section);
+    const current=carry(bead());
+    // Keep the last free cut independent of the disk view and bead.
+    const w=!balls||throughPath()?0:following()?current[3]:freeDepth;
     const offCut=balls&&abs(current[3]-w)>.00001;
     // The optional oblique projection displaces a section according to w.
     // Within each section the camera remains exactly orthographic.
-    const cage=all(),dx=balls?.36:0,dy=balls?.26:0;
+    const cage=all(),dx=balls?.49:0,dy=balls?.49:0;
     if(!manual){
-      yaw=.04+.07*S;
-      pitch=.27+1.41*S;
+      yaw=.07+.1*S;
+      pitch=.17+1.11*S;
     }
     const view=camera(yaw,pitch);
+    const sight=view.undo([0,0,1]);
     // Each bent half fits in a unit ball about its rim center. Include
     // the displaced layers when bounding the projection after a drag.
     const [ex,ey]=view([1,0,0]);
     const halfWidth=max(1+C,hypot(1,dx)+C*abs(ex));
     const halfHeight=max(1.04,hypot(1,dy)+C*abs(ey));
-    const scale=min((W/2-18)/halfWidth,(H/2-(W<480?28:36))/halfHeight);
+    const scale=min((W/2-18)/halfWidth,(H/2-(W<480?23:29))/halfHeight);
     const origin=[W*.5,H*.5];
-    const project=([x,y,z,k])=>{
-      const [a,b,c]=view([x,y,z]);
-      return [origin[0]+scale*(a+k*dx),origin[1]-scale*(b+k*dy),c];
+    const project=pt=>{
+      const [a,b,c]=view(pt),k=pt[3];
+      return [origin[0]+scale*(a+k*dx),origin[1]-scale*(b+k*dy),c,
+        abs(k-w)<1e-6&&g.occluded(pt,sight),abs(k-w)];
     };
     const nextKey=[f,w,yaw,pitch,balls].join('/');
     if(nextKey!==paintKey){
-      FoldGeometry.shade(pixels,depth,g,w,view,scale*ratio,
+      FoldGeometry.shade(pixels,g,w,view,scale*ratio,
         (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
       surface.putImageData(pixels,0,0);paintKey=nextKey;
     }
     ctx.clearRect(0,0,W,H);
-    const hidden=([x,y,z])=>{
-      const i=Math.floor(x*ratio),j=Math.floor(y*ratio);
-      return i>=0&&j>=0&&i<pixels.width&&j<pixels.height&&depth[i+j*pixels.width]>z+.024;
-    };
-    // The front part of a curve is solid. Only the seam gets a dashed
-    // continuation through the far side of the surface.
+    const hidden=pt=>pt[3];
+    // The rear part of a marked curve is still traceable through the cap.
     function line(pts,color,thick=1,rear=null){
       let start=0,back=hidden(pts[0]);
       for(let i=1;i<pts.length;i++){
         const next=hidden(pts[i]);
         if(next!==back||i===pts.length-1){
-          if(!back||rear)p.line(pts.slice(start,i+1),back?rear:color,back?1.25:thick,back?[3,5]:[]);
+          if(!back||rear)p.line(pts.slice(start,i+1),back?rear:color,back?max(1.3,thick*.8):thick,back?[5,4]:[]);
           start=i;back=next;
         }
       }
@@ -172,19 +204,47 @@ const BoundaryFold=(()=>{
     const sides=[-1,1];
     const rim=(s,t,k=w)=>project(g.circle(s,t,k));
     const seam=f===1?[1]:sides;
+    // At closure the two grids and rims lie on top of each other. Merge
+    // their colors and fade the duplicate as their separation vanishes.
+    const blend=min(1,C*scale/13);
+    function rimColor(s){
+      const src=s<0?[132,238,210]:[192,176,255];
+      return '#'+[197,232,239].map((v,i)=>round(v+(src[i]-v)*blend).toString(16).padStart(2,'0')).join('');
+    }
+    function envelope(s,col){
+      // Project the full boundary sphere, including the invisible layers.
+      // The eigenvalues of A Aᵀ give the squared radii of its silhouette.
+      const [x,y]=project([s*C,0,0,0]);
+      const [ax,ay]=view([-s*C,0,S]),[bx,by]=view([0,1,0]);
+      const a=ax*ax+bx*bx+dx*dx,b=-ax*ay-bx*by-dx*dy,c=ay*ay+by*by+dy*dy;
+      const d=hypot(a-c,2*b),rx=scale*sqrt((a+c+d)/2),ry=scale*sqrt(max(0,(a+c-d)/2));
+      if(ry<.5)return;
+      ctx.save();
+      ctx.translate(x,y);ctx.rotate(.5*Math.atan2(2*b,a-c));
+      ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,2*PI);
+      ctx.save();ctx.scale(rx,ry);
+      const tint=ctx.createRadialGradient(0,0,.15,0,0,1);
+      tint.addColorStop(0,col+'00');tint.addColorStop(.85,col+'0b');tint.addColorStop(1,col+'31');
+      ctx.fillStyle=tint;ctx.fill();ctx.restore();
+      ctx.strokeStyle=col+'a0';ctx.lineWidth=1.2;ctx.setLineDash([]);ctx.stroke();
+      ctx.restore();
+    }
     if(cage){
       // The ball boundaries are two copies of S² indexed by (t,w).
       // Every neighboring layer folds at the same angle as the active one.
       for(const s of seam){
-        const col=f===1?'#ffdc9a':colors[(s+1)/2];
+        ctx.save();if(s<0)ctx.globalAlpha=blend;
+        const col=rimColor(s);
+        envelope(s,col);
         for(let i=-2;i<=2;i++){
           const k=sin(i*PI/6);
-          p.line(at(t=>rim(s,t,k),72),col+'48',1);
+          if(i!==0||w!==0)p.line(at(t=>rim(s,t,k),72),col+'66',1);
         }
         for(let i=0;i<5;i++){
           const a=i*PI/5;
-          p.line(at(t=>project(g.lift(s,cos(t)*cos(a),cos(t)*sin(a),sin(t))),84),col+'46',1);
+          p.line(at(t=>project(g.lift(s,cos(t)*cos(a),cos(t)*sin(a),sin(t))),84),col+'54',1);
         }
+        ctx.restore();
       }
     }
     for(const s of sides){
@@ -197,9 +257,12 @@ const BoundaryFold=(()=>{
       }
     }
     for(const s of seam){
-      const curve=at(t=>rim(s,t),192),color=f===1?'#c5e8ef':colors[(1+s)/2];
+      const curve=at(t=>rim(s,t),192),color=rimColor(s);
+      ctx.save();if(s<0)ctx.globalAlpha=blend;
       line(curve,'#0b2536cf',4.6);
       line(curve,color,2.65,color+'ca');
+      if(abs(w)===1)p.disc(curve[0],4.5,color,ink,1);
+      ctx.restore();
     }
     if(inspector()){
       const pair=sides.map(s=>rim(s,angle*rad));
@@ -210,19 +273,28 @@ const BoundaryFold=(()=>{
       $('separation').textContent=gap<1e-7?'Together':'Gap '+(gap<.005?'< 0.01':gap.toFixed(2));
       $('around').disabled=abs(w)>=1;
     }
-    track(p,q=>project(g.carry(q)),false,offCut,balls?null:line);
+    // In a parallel slice most of the orbit lies outside the surface.
+    // Draw the projected route as fine dots and keep the recent trail bold.
+    function projectedPath(pts,color,thick){
+      if(thick>5)return;
+      p.line(pts,color,thick,[2,5]);
+      for(let j=1;j<pts.length;j++){
+        if(min(pts[j-1][4],pts[j][4])<.018)p.line([pts[j-1],pts[j]],color,thick);
+      }
+    }
+    track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line);
     miniature();
-    controls(C,offCut);
+    controls(C,offCut,w);
   }
   function text(id,value){
     if($(id).textContent!==value)$(id).textContent=value;
   }
-  function controls(C,offCut){
+  function controls(C,offCut,w){
     const pct=f===1?100:min(99,round(100*f));
     $('orbit').value=phase;
     $('amount').value=f===1?1000:min(999,round(1000*f));
     $('amount').setAttribute('aria-valuetext',pct+'% folded');
-    const place=abs(phase-90)<.05?'At 1':abs(phase-270)<.05?'At 2':bead().side<0?'South':'North';
+    const place=exactly(90)?'At 1':exactly(270)?'At 2':bead().side<0?'South':'North';
     $('orbit').setAttribute('aria-valuetext',place+' · '+round(phase)+'°');
     text('whichHalf',place);
     text('moveBead',moving?'Ⅱ Bead':'▶ Bead');
@@ -230,30 +302,41 @@ const BoundaryFold=(()=>{
     text('bend',bending?'Ⅱ Fold':f===1?'↺ Fold':'▶ Fold');
     text('gap2',f===1?'Closed':(C<.005?'<1':round(C*100))+'% left');
     $('gapTrack').style.setProperty('--gap',(C*48)+'%');
-    text('watchCrossing',slow>0?'Resume normal speed':'Watch 2 in slow motion');
-    const nearTwo=abs(phase-270)<20;
-    text('foldCaption',f===1?'One closed path. The bead now passes through 2 without jumping.':
-      nearTwo?(phase<=270?'At 2 the bead leaves the purple half. Look for the matching 2 on the green half.':
-        'The bead has crossed to green. The space between the two marks is a gap in the drawing.'):
-      f===0?'The bead crosses at 1 without a jump. The two copies of 2 are still far apart.':
-      'The two copies of 2 are coming together. Each lap brings a shorter jump.');
-    text('comparisonHint',f===1?'The small maps still show a jump at 2. In the large picture those two points have met.':
-      'The small maps stay open. Compare the same crossing in both pictures.');
+    text('pauseAll',playing()?'Ⅱ Pause all':'▶ Resume');
+    text('watchCrossing',slow>0&&moving?'Normal speed':'Replay 2 slowly');
+    text('foldCaption',f===1?
+      'One continuous loop. Compare crossing 2 here with the jump on the open maps.':
+      exactly(270)?'One bead, shown twice at 2. Move the fold slider to bring its two copies together.':
+      abs(phase-90)<=22?'The halves already touch at 1. The bead can cross here without a jump.':
+      abs(phase-270)<=22?(phase<270?'The bead is leaving purple at 2. Look for the matching 2 on green.':
+        'The bead just arrived on green. The gap between the two 2s is only in the drawing.'):
+      f===0?'The halves touch at 1. The bead has to jump between the two copies of 2.':
+      'As the rims bend together, the jump at 2 gets shorter.');
     if(balls){
-      text('scan',scanning?'Pause sweep':'Sweep');
+      text('scan',scanning?'Stop':'Sweep');
       $('sliceDepth').value=round(w*100);
-      text('cutRead','w = '+(abs(w)<.005?0:w).toFixed(2));
-      text('cutHint',offCut?'The hollow bead is outside this cut. Select Follow bead to bring the cut to it.':
-        'The colored cut contains the bead. The gold line shows its full route through both balls.');
+      text('cutRead',throughPath()?'Tilted':'w = '+(abs(w)<.005?0:w).toFixed(2));
+      text('cutHint',throughPath()?(all()?'One cut holds the whole loop. The grids show the boundaries of both solid balls.':
+        'One cut holds the whole loop. Turn on Show balls to see how far the balls extend past it.'):
+        following()?'The cut moves with the bead. Dots trace the parts of the loop outside this cut.':
+        offCut?'The hollow bead is outside this cut. Choose Follow bead to bring the cut to it.':
+        'The bead is in this cut. Drag the depth slider to look through the other layers.');
     }
+    for(const b of document.querySelectorAll('[data-at]'))b.setAttribute('aria-pressed',!moving&&exactly(+b.dataset.at));
     for(const b of document.querySelectorAll('[data-bend]'))b.setAttribute('aria-pressed',+b.dataset.bend===+$('amount').value);
   }
   // The orbit, bending and independent depth sweep are separate transports.
   // In particular, finishing a fold leaves the bead clock running.
   function pause(){
+    if(playing())resume={moving,bending,scanning};
     cancelAnimationFrame(frame);
     frame=last=0;moving=bending=scanning=false;
     draw();
+  }
+  function toggle(){
+    if(playing())return pause();
+    ({moving,bending,scanning}=resume||{moving:true,bending:f<1,scanning:false});
+    update();
   }
   function schedule(){
     if(moving||bending||scanning){
@@ -263,6 +346,7 @@ const BoundaryFold=(()=>{
     }
   }
   function update(){
+    resume=null;
     draw();schedule();
   }
   function tick(now){
@@ -280,23 +364,27 @@ const BoundaryFold=(()=>{
       if(f===1)bending=false;
     }
     if(scanning){
-      w=min(1,w+dt/6);
-      if(w===1)scanning=false;
+      freeDepth=min(1,freeDepth+dt/6);
+      if(freeDepth===1)scanning=false;
     }
     update();
   }
   function movie(start=198,run=true){
+    last=0;
     manual=false;
-    f=w=yaw=pitch=slow=0;
+    f=freeDepth=yaw=pitch=slow=0;
     phase=start;
-    $('followCut').checked=true;$('cages').checked=true;
+    $('pathCut').checked=true;$('cages').checked=true;
     scanning=false;
     moving=bending=run;
     // Let the first open crossing happen before the two halves curl up.
     delay=start===198?2.1:.65;
     update();
   }
-  function activate(stage,start){
+  function current(){
+    return open?{phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume}:null;
+  }
+  function activate(stage,start,state){
     cancelAnimationFrame(frame);frame=last=0;
     drag=null;moving=bending=scanning=false;
     open=stage===2||stage===3;
@@ -309,14 +397,25 @@ const BoundaryFold=(()=>{
     $('foldNext').href=balls?'#s3':'#fold3';
     $('foldNext').textContent=balls?'Next · Explore the separate balls →':'Next · Fold two solid balls →';
     pixels=null;
-    movie(start,!reduce.matches);
+    if(state){
+      ({phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume}=state);
+      if(!balls){
+        scanning=false;
+        if(resume)resume=resume.moving||resume.bending?{...resume,scanning:false}:null;
+      }
+      schedule();
+    }else movie(start,!reduce.matches);
     resize();
   }
   $('restartMovie').onclick=()=>movie();
+  $('pauseAll').onclick=toggle;
+  for(const b of document.querySelectorAll('[data-at]'))b.onclick=()=>{
+    pause();phase=+b.dataset.at;slow=0;delay=0;draw();
+  };
   $('moveBead').onclick=()=>{moving=!moving;if(!moving)slow=0;update()};
   $('orbit').oninput=e=>{moving=false;slow=0;phase=+e.target.value;update()};
   $('watchCrossing').onclick=()=>{
-    if(slow>0)slow=0;
+    if(slow>0&&moving)slow=0;
     else {phase=233;slow=4.7}
     moving=true;update();
   };
@@ -330,18 +429,18 @@ const BoundaryFold=(()=>{
   $('around').oninput=e=>{angle=+e.target.value;draw()};
   $('rimInspector').ontoggle=draw;
   function setCut(value){
-    $('followCut').checked=false;scanning=false;w=value;update();
+    $('freeCut').checked=true;scanning=false;freeDepth=value;update();
   }
   $('central').onclick=()=>setCut(0);
   $('scan').onclick=()=>{
     if(!scanning){
-      if(following()||w===0||w>=.999)w=-1;
-      $('followCut').checked=false;
+      if(following()||throughPath()||freeDepth===0||freeDepth>=.999)freeDepth=-1;
+      $('freeCut').checked=true;
     }
     scanning=!scanning;update();
   };
   $('sliceDepth').oninput=e=>setCut(+e.target.value/100);
-  $('followCut').onchange=()=>{scanning=false;update()};
+  for(const radio of document.querySelectorAll('[name=section]'))radio.onchange=()=>{scanning=false;update()};
   $('cages').onchange=draw;
   $('front').onclick=()=>{manual=false;draw()};
   $('edgeView').onclick=()=>{manual=true;yaw=0;pitch=1.42;draw()};
@@ -357,10 +456,11 @@ const BoundaryFold=(()=>{
   };
   el.onpointercancel=el.onlostpointercapture=()=>{drag=null};
   el.onkeydown=e=>{
+    if(e.key===' '){e.preventDefault();if(!e.repeat)toggle();return}
     const change={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
     if(change){e.preventDefault();spin(...change)}
   };
   const observer=new ResizeObserver(resize);observer.observe(el);observer.observe(sample);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&open)pause()});
-  return {activate,pause,current:()=>open?{phase,running:moving}:null};
+  return {activate,pause,current};
 })();

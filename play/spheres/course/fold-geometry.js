@@ -7,8 +7,9 @@ const FoldGeometry=(()=>{
   // endpoint. That way a stroke never bridges the gap in the open drawing.
   // In S³ incline the orbit out of w=0. This rotates a round great circle
   // and leaves its two intersections with the equator in exactly the same places.
+  const inclination=.72;
   function orbit(degrees,balls,side){
-    const t=degrees*PI/180,tilt=balls?.72:0;
+    const t=degrees*PI/180,tilt=balls?inclination:0;
     const a=sin(t),b=.5*cos(t),length=Math.hypot(a,b);
     const radius=2*Math.atan2(length,sqrt(.75)*abs(cos(t)))/PI;
     const v=[a/length,b*cos(tilt)/length,b*sin(tilt)/length];
@@ -16,6 +17,11 @@ const FoldGeometry=(()=>{
   }
   function route(balls){
     return [-1,1].map(side=>Array.from({length:121},(_,j)=>orbit(side*90+1.5*j,balls,side)));
+  }
+  // Turn the cut's coordinate axes in the (Y,w) plane. Turning them
+  // through the orbit's incline makes the entire orbit lie at w=0.
+  function inSection([x,y,z,w],angle){
+    return [x,y*cos(angle)+w*sin(angle),z,w*cos(angle)-y*sin(angle)];
   }
   function shape(f){
     const a=f*PI/2,S=sin(a),C=f===1?0:cos(a);
@@ -41,17 +47,26 @@ const FoldGeometry=(()=>{
       const k=S>1e-8?sin(a*radius)/S:radius;
       return lift(side,k*v[0],k*v[1],k*v[2]);
     }
-    return {S,C,lift,circle,grid,carry};
+    // A ray from a point on one cap can meet the common supporting
+    // sphere once more. Only the parts inside a cap can occlude a curve.
+    // Evaluate this in model space to avoid flicker at subpixel edges.
+    function occluded([x,y,z],[i,j,k]){
+      if(S<1e-6)return false;
+      const d=S*(x*i+y*j+z*k)+C*C*k;
+      if(d>=-1e-7)return false;
+      return S*abs(S*x-2*d*i)+C*(S*z-2*d*k)>=S*S*C-1e-10;
+    }
+    return {S,C,lift,circle,grid,carry,occluded};
   }
 
   // Intersect the orthographic rays with |S P + C² e_z|² = 1 − S² w².
   // The half-space S |X| + C Z ≥ S C selects just the two cap patches.
-  // Both share a depth buffer, including when the eye is inside the bend.
-  function shade(image,depth,shape,w,view,scale,ox,oy){
+  // Test the front intersection first, then the back if the front misses.
+  function shade(image,shape,w,view,scale,ox,oy){
     const {width:W,height:H,data}=image,{C,S}=shape;
     const [ax,ay,az]=view([1,0,0]),[bx,by,bz]=view([0,1,0]),[cx,cy,cz]=view([0,0,1]);
     const c2=C*C,K=1-S*S*w*w,flat=S<1e-6;
-    data.fill(0);depth.fill(-Infinity);
+    data.fill(0);
     if(abs(w)>=1||flat&&abs(cz)<1e-6)return;
     for(let j=0;j<H;j++){
       const y=(oy-j-.5)/scale,ny=S*y+c2*cy;
@@ -70,21 +85,21 @@ const FoldGeometry=(()=>{
           if(S*abs(X)+C*Z<S*C)continue;
         }
         const id=j*W+i;
-        depth[id]=z;
         const inv=(nz<0?-1:1)/sqrt(K);
-        const light=max(0,(-.43*nx+.59*ny+.68*nz)*inv);
+        const light=max(0,(-.36*nx+.53*ny+.76*nz)*inv);
         const rim=1-abs(nz*inv);
-        const tone=(.34+.54*light+.14*rim*rim)*(nz<0?.78:1);
+        const edge=rim*rim*rim;
+        const tone=(.43+.52*light+.16*edge)*(nz<0?.9:1);
         const base=max(0,(-.23*nx+.32*ny+.917*nz)*inv);
         const square=base*base,fourth=square*square,eighth=fourth*fourth;
-        const high=38*eighth*eighth*square;
+        const high=42*eighth*eighth*square+23*edge;
         const u=id*4;
-        data[u]=(X<0?80:169)*tone+high;
-        data[u+1]=(X<0?189:146)*tone+high;
-        data[u+2]=(X<0?171:238)*tone+high;
+        data[u]=(X<0?63:168)*tone+high;
+        data[u+1]=(X<0?199:143)*tone+high;
+        data[u+2]=(X<0?177:239)*tone+high;
         data[u+3]=255;
       }
     }
   }
-  return {shape,shade,orbit,route};
+  return {shape,shade,orbit,route,inSection,inclination};
 })();
