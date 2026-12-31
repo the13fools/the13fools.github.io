@@ -1,6 +1,6 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route,inSection,inclination,shade,projection}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
   ';({...FoldGeometry,H:Hemispheres})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
@@ -8,13 +8,30 @@ function near(a,b){assert(abs(a-b)<1e-8,a+' vs '+b)}
 const same=(a,b)=>near(hypot(...a.map((x,i)=>x-b[i])),0);
 for(const f of [0,.00001,.15,.33,.59,.8,.999999,1]){
   const g=shape(f);
+  const central=capSection(f);
+  for(const s of [-1,1]){
+    same(central.rim(s,0),[0,0,1,0]);
+    same(central.rim(s,PI),central.meridian(s*f*PI));
+    const tip=g.grid(s,0,0);
+    same([g.S*tip[0],0,g.S*tip[2]+g.C*g.C,0],central.meridian(s*f*PI/2));
+  }
+  if(f<1)assert(!capSection(f,(1+g.S)/2).visible);
   same(g.lift(-1,1,0),g.lift(1,1,0));
   for(let j=0;j<=32;j++)for(let i=0;i<=48;i++){
     const w=(j-16)/16,t=i*PI/24,r=sqrt(1-w*w),u=r*cos(t),v=r*sin(t);
     const a=g.circle(-1,t,w),b=g.circle(1,t,w);
+    const fixed=capSection(f,w*g.S);
+    assert(fixed.visible);
+    near(fixed.r,g.S*r);
     near(b[0]-a[0],2*g.C*(1-u));same(a.slice(1),b.slice(1));
     if(f===1){same(a,b);same(a,[0,v,u,w])}
     for(const s of [-1,1]){
+      const [x,y,z,h]=g.circle(s,t,w);
+      const q=fixed.rim(s,t);
+      same(q,[g.S*x,g.S*y,g.S*z+g.C*g.C,g.S*h]);
+      near(hypot(...q),1);
+      near(s*g.S*q[0]+g.C*q[2],g.C);
+      if(f===1)same(q,[0,r*sin(t),r*cos(t),w]);
       same(g.circle(s,t,w),g.grid(s,t,1,w));
       for(const k of [0,.33,.65,1]){
         const pt=g.grid(s,t,k,w),[X,Y,Z,W]=pt;
@@ -116,4 +133,4 @@ for(const f of [0,.5,1]){
   shade(frame,shape(f),1,H.camera(0,0),18,40.5,20.5);
   assert(frame.data.every(v=>v===0));
 }
-console.log('Verified seams, cap geometry, positions, trails, gaps, great circles, full-path cuts, round shells, camera alignment, visibility and rendering.');
+console.log('Verified fixed and magnified cap geometry, seam latitudes, positions, trails, gaps, great circles, full-path cuts, round shells, camera alignment, visibility and rendering.');

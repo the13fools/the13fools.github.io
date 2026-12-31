@@ -301,24 +301,36 @@
     nextMovie=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&stage===2;
   });
   function change(){
-    if(location.hash==='#pole'&&compare.w){BoundaryFold.pause();return}
-    const old=stage,previous=BoundaryFold.current();
+    if(location.hash==='#pole'&&compare.w&&GrowingCaps.current()===null){BoundaryFold.pause();return}
+    const old=stage,previous=BoundaryFold.current(),angle=GrowingCaps.current();
     const folding=['#fold2','#fold3'].includes(location.hash);
-    stage=({s3:3,fold3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
+    const why=['#why2','#why3'].includes(location.hash);
+    stage=({s3:3,fold3:3,why3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
     $('foldLab').hidden=$('foldNotes').hidden=$('rimInspector').hidden=!folding;
-    $('tripLab').hidden=folding;
+    $('tripLab').hidden=folding||why;
+    $('capLesson').hidden=!why;
+    $('pole').hidden=$('gluingNotes').hidden=why;
+    $('capSources').hidden=stage===4;
+    const link=document.querySelector('.intro .inline');
+    link.href=why?'https://arxiv.org/pdf/gr-qc/0106033#page=4':'#pole';
+    link.textContent=why?'See the two-ball diagram ↗':'Why was the old rim one point? ↓';
     $('switcher').hidden=stage===4;
     $('travelMode').href='#s'+stage;
     $('foldMode').href='#fold'+stage;
-    $('travelMode').setAttribute('aria-current',!folding?'page':'false');
+    $('whyMode').href='#why'+stage;
+    $('travelMode').setAttribute('aria-current',!folding&&!why?'page':'false');
     $('foldMode').setAttribute('aria-current',folding?'page':'false');
-    document.querySelector('h1').textContent=folding?'Where did the jump go?':'Crossing the equator';
+    $('whyMode').setAttribute('aria-current',why?'page':'false');
+    document.querySelector('h1').textContent=why?'Two caps, one sphere':folding?'Where did the jump go?':'Crossing the equator';
     if(old!==2&&stage===2&&abs(d[2])+abs(e[2])>.0001)reset();
     const page=stages[stage];
     for(const k of Object.keys(page))$(k).textContent=page[k];
     if(folding)$('lead').textContent=stage===2?
       'The disks touch at 1. Watch the jump at 2 shrink as they fold into a sphere.':
       'Each colored disk cuts through a solid ball. Fold the balls into S³ and watch the jump at 2 shrink.';
+    if(why)$('lead').textContent=stage===2?
+      'Keep the globe still and grow two round patches on it. When do their edges meet all the way around?':
+      'On S³ the patches are solid balls. Start with a slice through both centers, then move it through the fourth dimension.';
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -327,12 +339,12 @@
     $('maps').style.cursor=flat()?'crosshair':'grab';
     const nav=document.querySelector('.chapters');
     for(const [i,a] of [...nav.querySelectorAll('a')].entries()){
-      a.href=(folding&&i<2?'#fold':'#s')+(i+2);
+      a.href=(i===2?'#s':why?'#why':folding?'#fold':'#s')+(i+2);
       if(i+2===stage)a.setAttribute('aria-current','step');
       else a.removeAttribute('aria-current');
     }
     if(nav.getBoundingClientRect().top<0&&location.hash!=='#pole')nav.scrollIntoView({block:'start'});
-    const fromMaps=compare.w&&!previous&&stage===old;
+    const fromMaps=compare.w&&!previous&&angle===null&&stage===old;
     if(previous&&!folding){t=previous.phase;savedFold={...previous,stage:old}}
     // A dimension tab compares the same instant. The lesson's Next link
     // instead plays the new example from its beginning.
@@ -341,9 +353,17 @@
     if(folding&&fromMaps&&savedFold?.stage===stage){
       state={...savedFold,phase:t,running,slow:0};
     }
+    if(folding&&angle!==null){
+      // Use the central section for the comparison. A fixed height on
+      // the unit sphere can lie completely outside the zoomed-in caps.
+      $('pathCut').checked=$('cages').checked=true;
+      state={f:angle,phase:savedFold?.phase??270,running:false,bending:false,scanning:false,
+        freeDepth:0,yaw:0,pitch:0,manual:false,slow:0,delay:0,resume:null};
+    }
     stop();resize();
     BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined,state);
-    if(previous?.running&&!folding)$('run').click();
+    GrowingCaps.activate(why?stage:0,previous?.f);
+    if(previous?.running&&!folding&&!why)$('run').click();
   }
   addEventListener('hashchange',change);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)go(t)});

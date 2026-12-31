@@ -150,10 +150,10 @@
 #foldCaption{min-height:2.8em;font-size:14px;margin-bottom:3px;line-height:1.4;display:grid;align-items:center}
 #foldLab .timeline{margin-top:9px}
 #templatePair{height:clamp(100px,8vw,129px)}
-body:has(#foldLab:not([hidden])) .intro:first-child{padding-block:15px}
-body:has(#foldLab:not([hidden])) .intro h1{font-size:clamp(35px,4vw,50px)}
+body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro:first-child{padding-block:15px}
+body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:clamp(35px,4vw,50px)}
 @media(min-width:901px){
- body:has(#foldLab:not([hidden])) .intro:first-child p{font-size:17px;max-width:90ch}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro:first-child p{font-size:17px;max-width:90ch}
 }
 @media(max-width:900px){
  #foldLab .foldWindow{height:min(50vw,355px)}
@@ -197,7 +197,7 @@ body:has(#foldLab:not([hidden])) .intro h1{font-size:clamp(35px,4vw,50px)}
  .viewNav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-bottom:13px;align-items:center}
  .viewNav .chapters,.viewNav #switcher{margin:0}
  #foldLab .tip{padding-block:13px}
- body:has(#foldLab:not([hidden])) .intro:first-child{flex-wrap:nowrap}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro:first-child{flex-wrap:nowrap}
 }
 @media(max-width:610px){
  #foldLab .foldWindow{margin-inline:-4px}
@@ -213,15 +213,86 @@ body:has(#foldLab:not([hidden])) .intro h1{font-size:clamp(35px,4vw,50px)}
  #foldLab .foldTop button{padding:8px 5px}
 }
 @media(min-width:901px) and (max-height:830px){
- body:has(#foldLab:not([hidden])) header{padding-block:9px}
- body:has(#foldLab:not([hidden])) .intro:first-child{padding-block:11px}
- body:has(#foldLab:not([hidden])) .intro small{display:none}
- body:has(#foldLab:not([hidden])) .intro h1{font-size:37px}
- body:has(#foldLab:not([hidden])) .intro:first-child p{margin-top:6px;font-size:16px}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) header{padding-block:9px}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro:first-child{padding-block:11px}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro small{display:none}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:37px}
+ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro:first-child p{margin-top:6px;font-size:16px}
  #foldLab .scene{padding-block:11px}
  #foldLab .foldWindow{height:clamp(255px,36vh,300px)}
  #foldLab .control{padding-block:10px}
  #templatePair{height:96px;margin:3px 0}
  #foldLab #foldNext{padding-block:9px}
  #foldLab .clock{padding-top:6px}
+}
+
+/* Keep the fixed-sphere explanation alongside the same two experiments. */
+#capLab .scene{padding:19px 19px 15px}
+.capViews{display:grid;grid-template-columns:1fr 1fr;flex:1;align-items:center;margin-inline:-8px}
+.capViews>div{min-width:0;text-align:center}
+.capViews>div+div{border-left:1px solid #c3e9f024}
+.capViews h2{font-size:clamp(19px,1.75vw,26px);color:#fff7e7}
+.capViews canvas{width:100%;height:clamp(254px,26vw,365px);display:block;contain:size;margin-top:8px}
+#capGlobe{cursor:grab;touch-action:none;outline-offset:-4px}
+#capGlobe:active{cursor:grabbing}
+.capLegend,.capClock{display:flex;align-items:center;gap:13px}
+.capLegend{border-bottom:1px solid #c4e6ff30;padding-block:8px;justify-content:space-between;font-size:14px;color:#d7e9ec}
+.capLegend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:white;margin-right:7px}
+#capHome{font-size:12px;padding:6px 9px}
+.capClock{margin-top:12px}
+#capAngle{accent-color:var(--gold)}
+#angleRead{font:600 14px var(--mono);color:var(--gold);width:50px;text-align:right}
+#grow{background:var(--gold);color:var(--ink);min-width:96px;border:0}
+#grow:hover{background:#ffd797}
+#capLab .control{padding:18px 20px}
+#capLab .control h2{margin-top:6px}
+#capLab .tip{display:block}
+#height{width:100%;display:block;margin-top:7px}
+#capDepth .cutActions{margin:6px 0 9px}
+#capDisk a{display:block;font-size:14px;margin-top:8px}
+#capRule{min-height:4.35em}
+#capText{min-height:5.8em}
+#sliceText{min-height:4.35em}
+#compareFold{font-size:15px;display:flex;align-items:center;color:var(--green);padding:15px 20px}
+#compareFold:hover{background:#eef4ed}
+.capExplanation,#capSources{padding:24px 2%}
+#capSources{border-bottom:1px solid var(--line)}
+#capSources ul{max-width:99ch;font-size:15px;padding-left:19px;margin-bottom:0}
+#capSources li+li{margin-top:9px}
+.capExplanation p,#capMath p,#capSources p{max-width:86ch}
+.capExplanation h2,#capSources h2{font-size:26px}
+.capFormula{color:var(--green);font:21px Georgia,serif;padding:14px 16px;background:#e3efe7;border-radius:8px;margin:12px 0;width:max-content;max-width:100%}
+@media(min-width:901px) and (max-width:1070px){
+ .viewNav .chapters a{font-size:13px;gap:7px}
+ #switcher a{font-size:13px;padding-inline:9px}
+ #capLab .control{padding:15px}
+}
+@media(max-width:900px){
+ #capLab .control{padding:15px}
+ #compareFold{grid-column:1/-1;justify-content:center;border-top:1px solid var(--line)}
+ #capLab .tip{border-block:none}
+ #capText,#capRule,#sliceText{min-height:0}
+ .capViews canvas{height:clamp(188px,40vw,295px)}
+}
+@media(max-width:610px){
+ #capLab .scene{padding:14px 10px}
+ .capViews h2{font-size:clamp(14px,4vw,19px)}
+ .capViews canvas{height:45vw}
+ .capLegend{font-size:12px;gap:5px}
+ #capHome{font-size:11px;padding:6px}
+ #grow{font-size:13px;min-width:74px;padding-inline:5px}
+ .capClock{gap:7px}
+ #capLab .tip{border-top:1px solid var(--line)}
+ #switcher{max-width:100%;gap:2px}
+ #switcher a{font-size:clamp(10px,2.99vw,12px);padding:7px clamp(4px,1.6vw,9px)}
+}
+
+.seamGuide{display:flex;align-items:center;gap:9px;min-height:98px}
+#seamBall{flex:none;width:clamp(85px,7vw,98px);height:auto}
+#capLab #sliceText{min-height:0;margin:0}
+#capLab #capDepth{padding-bottom:10px}
+#capLab #capDepth .cutActions{margin-bottom:3px}
+@media(max-width:900px){
+ .seamGuide{min-height:0}
+ #capLab #capDepth .cutActions{margin-bottom:10px}
 }

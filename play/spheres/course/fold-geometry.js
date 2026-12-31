@@ -83,6 +83,17 @@ const FoldGeometry=(()=>{
     return {S,C,lift,circle,grid,carry,occluded};
   }
 
+  // Same caps on a fixed unit sphere. Here h is the fourth coordinate
+  // BEFORE the movie magnifies by 1/S, so h = S*w. A boundary has
+  // center C*n on the axis n=(±S,0,C) and radius S in that hyperplane.
+  function capSection(f,h=0){
+    const {S,C}=shape(f),radius=sqrt(max(0,1-h*h));
+    const visible=abs(h)<=S+4*Number.EPSILON,r=sqrt(max(0,S*S-h*h));
+    const meridian=t=>[sin(t),0,cos(t),0];
+    const rim=(side,t)=>[side*C*(S-r*cos(t)),r*sin(t),C*C+S*r*cos(t),h];
+    return {S,C,radius,visible,r,meridian,rim};
+  }
+
   // Intersect the orthographic rays with |S P + C² e_z|² = 1 − S² w².
   // The half-space S |X| + C Z ≥ S C selects just the two cap patches.
   // Test the front intersection first, then the back if the front misses.
@@ -127,5 +138,5 @@ const FoldGeometry=(()=>{
       }
     }
   }
-  return {shape,shade,orbit,route,inSection,inclination,projection};
+  return {shape,shade,orbit,route,inSection,inclination,projection,capSection};
 })();
