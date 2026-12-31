@@ -122,8 +122,10 @@ header>a:last-child{white-space:nowrap}
 #trips{display:flex;align-items:center;gap:5px;white-space:nowrap}
 #trips a{padding:4px 8px;color:var(--ink);font:bold 18px Georgia;border:1px solid var(--line);border-radius:3px}
 #trips a[aria-current=page],#trips a:hover{background:var(--gold);text-decoration:none}
-#math a{color:var(--red);text-decoration:underline}
+#trips #greatLink{font:inherit;padding:6px 8px}
+#math a,#straight a{color:var(--red);text-decoration:underline}
 #projector.following #art{cursor:pointer}
+#projector.flying #art{touch-action:pan-y pinch-zoom}
 #rideControls,#itinerary,.routes{display:flex;align-items:center;gap:10px}
 #rideControls,#itinerary{padding:10px 16px;flex-wrap:wrap}
 #itinerary{border-top:1px solid #ffffff42}
@@ -135,6 +137,17 @@ header>a:last-child{white-space:nowrap}
 #ride button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #dimension,#toMovie{color:var(--gold)}
 .routes{gap:4px}
+#launch,#launch label,.orbitClock{display:flex;align-items:center;gap:9px}
+#launch{padding:4px 16px;border-top:1px solid #ffffff42;gap:22px}
+#launch label{flex:1;font-size:14px;font-weight:700;white-space:nowrap}
+#launch output{color:var(--gold);font:bold 15px var(--mono);width:4ch;text-align:right}
+.orbitClock{gap:4px}
+#angle{min-width:4ch}
+@media(max-width:1050px){
+ #itinerary{gap:6px;padding:8px}
+ #itinerary button{padding:7px;font-size:14px}
+ #tripName{margin-right:0}
+}
 @media(max-width:880px){
  header{gap:6px;font-size:12px}
  #itinerary,#rideControls{gap:6px;padding:8px}
@@ -142,6 +155,7 @@ header>a:last-child{white-space:nowrap}
  #tripName,#tripRead{font-size:13px}
  #ride #move{min-width:100px}
  #buttons{flex-wrap:wrap}
+ #launch{gap:9px;padding:4px 8px}
 }
 @media(max-width:745px){
  header{flex-wrap:wrap;padding:10px 2px}
@@ -151,6 +165,12 @@ header>a:last-child{white-space:nowrap}
  #itinerary .routes{width:100%;order:1}
  .routes button{flex:1}
  #tripRead{margin:0 auto}
+ #launch{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px}
+ #launch label{font-size:13px}
+ #launch output{font-size:13px}
+ #launch:has(#tiltRow:not([hidden])) :is(.orbitClock,#resetOrbit){grid-row:1/3}
+ #launch #resetOrbit{grid-column:3}
+ #tiltRow{grid-column:2}
 }
 @media(max-width:560px){
  #tripTime{flex-basis:100%;order:-1;height:22px}
@@ -163,6 +183,14 @@ header>a:last-child{white-space:nowrap}
  #tripRead,#tripName{font-size:clamp(11px,3vw,13px)}
  header{font-size:clamp(10px,2.85vw,13px)}
  #buttons{gap:4px}
+ #trips a{padding:4px 9px}
+ #trips #greatLink{font-size:11px}
+ #launch{padding:6px;column-gap:6px}
+ #launch label{gap:5px;font-size:12px}
+ .orbitClock{flex-direction:column;gap:0}
+ .orbitClock svg{width:37px;height:37px}
+ #launch .orbitClock output{text-align:center}
+ #ride .routes button{font-size:clamp(11px,3vw,13px);padding:8px 3px}
 }
 @media(max-width:382px){
  #tripRead{letter-spacing:-.45px}

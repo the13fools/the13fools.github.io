@@ -6,13 +6,13 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=3">
-<script src="dot-art.js?v=3" defer></script>
-<script src="dot-player.js?v=3" defer></script>
+<link rel="stylesheet" href="dot.css?v=4">
+<script src="dot-art.js?v=4" defer></script>
+<script src="dot-player.js?v=4" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
- <nav id="trips" aria-label="Follow Dot through slices">Follow Dot <a href="#follow2">S²</a><a href="#follow3">S³</a><a href="#follow4">S⁴</a></nav>
+ <nav id="trips" aria-label="Follow Dot through slices">Follow Dot <a href="#follow2">S²</a><a href="#follow3">S³</a><a href="#follow4">S⁴</a><a id="greatLink" href="#geodesic3">Geodesics ↗</a></nav>
  <a href="globe.html#gap">Next film · Mind the Gap ↗</a></header>
 <main>
 <h1 class="sr">Dot vs. The End</h1>
@@ -43,6 +43,7 @@
    <input id="tripTime" aria-label="Dot’s position on the trip" type="range" min="0" max="10000" value="0">
    <button id="slower" aria-pressed="false">½ speed</button>
    <button id="hold" aria-pressed="false">Hold slice</button>
+   <button id="crossing" hidden>Next seam</button>
    <button id="sliceHere">Cut here</button>
    <button id="toMovie">Back to film</button>
   </div>
@@ -52,9 +53,24 @@
     <button data-route="across">Along one row</button>
     <button data-route="rows">Change rows</button>
     <button data-route="both">Both</button>
+    <button data-route="great">Geodesic</button>
    </div>
    <span id="tripRead"></span>
    <button id="dimension">Next →</button>
+  </div>
+  <div id="launch" hidden>
+   <div class="orbitClock">
+    <svg viewBox="-27 -27 54 54" width="46" height="46" aria-hidden="true">
+     <path d="M-20 0A20 20 0 0 1 20 0" fill="none" stroke="#5edcd2" stroke-width="4"/>
+     <path d="M-20 0A20 20 0 0 0 20 0" fill="none" stroke="#ff8467" stroke-width="4"/>
+     <path d="M-20 0H20" stroke="#fff7df" stroke-width="1.5" stroke-dasharray="3 3"/>
+     <g id="hand"><path d="M0 0H20" stroke="#ffd337" stroke-width="2"/><circle cx="20" cy="0" r="5.5" fill="#ffd337" stroke="#172430" stroke-width="2"/></g>
+    </svg>
+    <output id="angle" for="tripTime">0°</output>
+   </div>
+   <label>Heading <input type="range" id="headingAngle" min="-65" max="65" value="36"><output for="headingAngle" id="headingVal">36°</output></label>
+   <label id="tiltRow">Tilt into w <input type="range" id="tiltAngle" min="-75" max="75" value="45"><output for="tiltAngle" id="tiltVal">45°</output></label>
+   <button id="resetOrbit">Reset</button>
   </div>
  </div>
  <div id="bench" hidden>
@@ -102,6 +118,14 @@
   <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
+<details id="straight">
+ <summary>How can Dot be going straight on a curved track?</summary>
+ <p>Draw a circle on a globe using a plane through its center. A traveller on that great circle turns only toward the center of the globe. There’s no sideways steering. The same construction works on <a href="#geodesic3">S³</a> and <a href="#geodesic4">S⁴</a>. The little dial shows the circle in its own plane. Equal times sweep out equal angles.</p>
+ <p>Start at the point marked 1. Call that unit vector <i>P</i> and the launch direction <i>V</i>. Pick <i>V</i> of length one and perpendicular to <i>P</i>. At angle <i>t</i> in radians, Dot is at <b>γ(t) = P cos t + V sin t</b>. Its speed is one per radian, and γ″ = −γ. All the acceleration is normal to the sphere, so this is a geodesic for the round metric. Halfway around, Dot is at −<i>P</i>, marked 2.</p>
+ <p><b>Reading the maps.</b> In coordinates (<i>x, d, z, y, w</i>), let <i>y</i> be height and <i>d</i> be depth. On S³, <i>w</i> is zero. The sign of <i>z</i> chooses teal or red. Both balls show (<i>x, d, y</i>), so when <i>z</i> is zero they show the same point on their skins. At each height, the two colored disks fit together to give the globe (<i>x, d, z</i>). The row spreads out these globes by height. Every mark on the track uses its own height.</p>
+ <p>On S⁴ the extra coordinate <i>w</i> picks a row. The two balls have radius √(1 − <i>w</i>²). The dashed outlines show their largest size. Each track includes the entire lap projected over all rows. Only the gold pin has to lie inside the current cut. Try setting “Tilt into w” to zero and comparing the two dimensions at the same angle.</p>
+ <p><b>Reproduce the launch.</b> We use <i>P</i> = (0.6, −0.45, 0, √7/4, 0) and <i>E</i> = (−0.6, −0.8, 0, 0, 0). Heading α and tilt β give <i>V</i> = cos β (cos α <i>e</i><sub>z</sub> + sin α <i>E</i>) + sin β <i>e</i><sub>w</sub>. These controls choose a family of great circles through 1. Changing a slider picks a different circle at the same phase.</p>
+</details>
 <details id="math">
  <summary>Why does the same trick work again?</summary>
  <p>Imagine cutting an ordinary globe into a front and a back. Flatten each half into a disk. Pick a point on the cut. It now has two drawings, one on each rim. To put the globe back, match each rim point with its own twin. All the points inside each disk stay distinct.</p>

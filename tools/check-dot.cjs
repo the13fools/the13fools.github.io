@@ -1,6 +1,7 @@
 // Run with node tools/check-dot.cjs
 const assert=require('node:assert/strict');
-const {road,ride,section,cue,studio,journey,lapPoint,travelStart,fourStart,credits,duration}=require('../play/spheres/course/dot-art.js');
+const {road,ride,section,cue,studio,journey,lapPoint,travelStart,fourStart,credits,duration,
+  greatCircle,inBall,onGlobe,inRow,rowPhase,traveler}=require('../play/spheres/course/dot-art.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' vs '+y);
 for(const size of [[530,241],[1,1]]){
   const [,r]=size;
@@ -74,6 +75,42 @@ for(const t of [.25,.75]){
   near(lapPoint(4,t,'rows').outer,0);
 }
 console.log('Verified all movie slices, closed laps, the sphere of hoops and the collapse of both rows.');
+// Equal time steps give equal chords. The symmetric second difference
+// points exactly towards the origin, with no tangential acceleration.
+const coords=['x','d','z','y','w'];
+for(const n of [3,4])for(const heading of [-65,-32,0,36,65]){
+  for(const tilt of n===3?[0]:[-75,-45,0,45,75]){
+    const orbit=greatCircle(n,heading,tilt);
+    const start=orbit(0),tangent=orbit(.25);
+    near(coords.reduce((dot,k)=>dot+start[k]*tangent[k],0),0);
+    for(let i=0;i<=432;i++){
+      const u=i/432,p=orbit(u),prev=orbit(u-1/432),next=orbit(u+1/432);
+      const delta=2*Math.PI/432,opposite=orbit(u+.5);
+      checkPoint(p,n);
+      near(Math.hypot(...coords.map(k=>next[k]-p[k])),2*Math.sin(delta/2));
+      const restored=traveler(p.h,p.w,p.a,p.az);
+      for(const k of coords){
+        near(prev[k]+next[k],2*Math.cos(delta)*p[k]);
+        near(restored[k],p[k]);
+        near(opposite[k],-p[k]);
+      }
+      if(i%216===0){
+        assert.equal(p.z,0);near(p.w,0);
+        near(Math.hypot(p.x,p.d,p.y),1);
+      }else assert.equal(Math.sign(p.z),i<216?1:-1);
+      const [bx,by]=inBall(p),[gx,gy]=onGlobe(p),[rx,ry]=inRow(p);
+      near(bx,gx);
+      near(by+Math.sqrt(1-.35**2)*p.y,.35*p.d);
+      near(rx,800+675*p.outer*p.h+55*gx);near(ry,610+55*gy);
+      // The picker snaps within .006 of each crossing.
+      const err=Math.abs(rowPhase(orbit,rx,ry)-u);
+      assert(Math.min(err,1-err)<.006,'Row scrub switched arcs');
+      assert(Math.hypot(bx,by)<=p.outer+1e-9);
+      assert(Math.hypot(gx,gy)<=p.r+1e-9);
+    }
+  }
+}
+console.log('Verified great circles, constant angular speed, both seam handoffs and matching projections.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){
@@ -91,6 +128,15 @@ if(process.argv.includes('--frames')){
   const canvas=createCanvas(800,450),g=canvas.getContext('2d');
   g.scale(.5,.5);
   const paint=studio(g,createCanvas);
+  function flight(n,tilt,progress){
+    const orbit=greatCircle(n,36,tilt);
+    paint(18*progress,{n,orbit,q:orbit(progress),progress,copy:'One lap.|Two maps.'});
+    return g.getImageData(0,0,canvas.width,canvas.height).data;
+  }
+  for(const t of [0,.18,.5,.75]){
+    const equator=flight(4,0,t);
+    assert(flight(3,0,t).every((v,i)=>v===equator[i]),'Equatorial cuts differ');
+  }
   function pixel(x,y){return g.getImageData(x/2,y/2,1,1).data}
   for(const t of [93.24,93.86,93.91,93.92,93.95,94.28]){
     paint(t);

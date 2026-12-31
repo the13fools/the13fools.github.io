@@ -58,6 +58,7 @@
   let time=0,playing=false,preview=true,held=null,silent=false,offset=0,token=0,raf=0;
   let lab=0,runner=0,lap=0,all=false,skin=false,bending=0,visualJoin=0;
   let following=false,route='across',progress=0,rideFrame=0,slow=false,locked=false,extra=0;
+  let orbit=null;
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -73,6 +74,17 @@
     $('explain').textContent=lab?n[2]:'Give Dot two roads. Join just one pair of ends. Before you join the other pair, guess where Dot will get stuck.';
     $('hint').textContent=lab?n[3]:'Watch it through, or turn on Pause for questions and take over the drawing at each stop.';
     if(following)[$('heading').textContent,$('explain').textContent,$('hint').textContent]=travelNotes[lab];
+    $('greatLink').hash=lab===4?'#geodesic4':'#geodesic3';
+    if(following&&route==='great'){
+      $('series').textContent='S'+sub[lab-1]+'  /  Round metric';
+      $('heading').textContent=lab===3?'Where is the jump?':'Why does the track stick out?';
+      $('explain').textContent=lab===3?
+        'Trace the teal arc from 1 to 2, then the red arc back to 1. Choose Next seam. The two copies of the highlighted number are the same point. Watch the gold pin on the row as Dot changes balls. It never jumps.':
+        'Each ball is a slice through a 4-ball at Dot’s current w. The track shows the whole lap, including parts from larger slices. The dashed circles show the largest balls. The gold pin always sits on the current cut.';
+      $('hint').textContent=lab===3?
+        'The disks with gold rims fit together to make the globe in the middle. Drag Dot along the loop on the row. Choose Cut here to take that globe apart.':
+        'The small disk shows height across and w up. Pause, set the tilt to zero and switch to S³. The pictures match. Come back to S⁴ and increase the tilt. At 1 and 2 every launch passes through w = 0.';
+    }
     for(const a of trips)a.setAttribute('aria-current',following&&a.hash===location.hash?'page':'false');
     const scene=lab===4?4:lab===3&&following?3:lab-1;
     for(const [i,button] of acts.entries())button.setAttribute('aria-current',scene===i?'true':'false');
@@ -139,7 +151,8 @@
     offset=performance.now()-time*1000;tick();
   }
   function toggle(){if(following)toggleRide();else if(!lab)playing?pause():play()}
-  $('play').onclick=art.onclick=$('cover').onclick=$('continue').onclick=toggle;
+  $('play').onclick=$('cover').onclick=$('continue').onclick=toggle;
+  art.onclick=()=>{if(!tracing)toggle()};
   $('seek').oninput=e=>go(+e.target.value/24);
   questions.onchange=()=>{held=null;guide();draw()};
   $('mute').onclick=()=>{
@@ -223,7 +236,7 @@
   }
   function mode(n,fromFilm=false){
     stopRide();following=false;stopRun();pause();lab=n;
-    $('ride').hidden=true;ui.classList.remove('following');
+    $('ride').hidden=true;ui.classList.remove('following','flying');
     $('startRide').hidden=n<2;
     $('startRide').textContent='Follow Dot';
     $('startRide').onclick=()=>follow(lab);
@@ -253,10 +266,43 @@
   // The pin, the close-up, the sample strip and the readout share
   // a single point. Evaluate backwards for the tail, even on seek.
   function currentPoint(ago=0){
+    if(route==='great')return orbit(progress-ago);
     return locked?DotArt.lapPoint(lab,progress,route,extra-ago):DotArt.lapPoint(lab,progress-ago,route,extra);
+  }
+  function launch(){
+    const heading=+$('headingAngle').value,tilt=+$('tiltAngle').value;
+    $('headingVal').textContent=heading+'°';$('tiltVal').textContent=tilt+'°';
+    orbit=DotArt.greatCircle(lab,heading,tilt);
+    rideDraw();
+  }
+  function flightLabel(q){
+    if(!q.z){
+      const number=q.y>0?1:2;
+      return 'Both copies of '+number+' are one point.|Dot crosses the gold seam here.';
+    }
+    if(lab===4&&+$('tiltAngle').value!==0){
+      if(q.outer<.55)return 'The colored balls shrink with the row.|The track remembers the whole lap.';
+      return 'The small map shows which row.|The gold pin picks out Dot’s globe.';
+    }
+    return q.z>0?'From 1 to 2 through the teal ball.|Watch the same trip along the row.':
+        'From 2 back to 1 through the red ball.|Drag the loop to trace the trip yourself.';
+  }
+  function showPosition(q,copy){
+    $('tripTime').value=Math.round(progress*10000);
+    const read=lab===4?'y '+fixed(q.y)+'   w '+fixed(q.w):'Height '+fixed(q.y);
+    $('tripRead').textContent=read;
+    $('tripTime').setAttribute('aria-valuetext',Math.round(progress*100)+'% · '+read);
+    art.setAttribute('aria-label',copy.replace('|',' ')+' '+read);
   }
   function rideDraw(){
     const q=currentPoint();
+    if(route==='great'){
+      const copy=flightLabel(q);
+      render(18*progress,{n:lab,q,orbit,progress,copy});
+      $('hand').setAttribute('transform','rotate('+(-360*progress)+')');
+      $('angle').textContent=Math.round(360*progress)+'°';
+      showPosition(q,copy);return;
+    }
     const trail=Array.from({length:39},(_,i)=>currentPoint((38-i)/400));
     const copy=locked&&q.r<1e-6?'This slice is a point. Nowhere to run!':
       locked&&lab===2?'Height held. Dot still has a circle to run around.':
@@ -271,11 +317,7 @@
       route==='rows'?'Dot stays in the middle of each row.|Watch the whole row change size.':
       'The pin picks a row and a globe.|Dot can still move around that globe.';
     render(18*(progress+extra),{n:lab,q,route,trail,copy});
-    $('tripTime').value=Math.round(progress*10000);
-    const read=lab===4?'y '+fixed(q.y)+'   w '+fixed(q.w):'Height '+fixed(q.y);
-    $('tripRead').textContent=read;
-    $('tripTime').setAttribute('aria-valuetext',Math.round(progress*100)+'% · '+read);
-    art.setAttribute('aria-label',copy.replace('|',' ')+' '+read);
+    showPosition(q,copy);
   }
   function stopRide(){
     cancelAnimationFrame(rideFrame);rideFrame=0;
@@ -298,23 +340,31 @@
   }
   function pickRoute(name){
     route=name;
+    const great=route==='great';
+    ui.classList.toggle('flying',great);
+    const hash=(great?'#geodesic':'#follow')+lab;
+    if(location.hash!==hash)history.replaceState(null,'',hash);
+    if(great){locked=false;extra=0;$('hold').setAttribute('aria-pressed','false')}
+    $('hold').hidden=great;
+    $('crossing').hidden=$('launch').hidden=!great;
+    $('tiltRow').hidden=lab!==4;
+    $('tripName').textContent=(great?'Geodesic':'Follow Dot')+' · S'+sub[lab-1];
+    $('dimension').textContent=great?(lab===3?'To S⁴ →':'← To S³'):lab===4?'Back to S²':'Next · S'+sub[lab]+' →';
     for(const b of routes)b.setAttribute('aria-pressed',b.dataset.route===name);
-    rideDraw();
+    showNotes();
+    if(great)launch();else rideDraw();
   }
-  function follow(n,restore=false){
-    history.replaceState(null,'','#follow'+n);
+  function follow(n,restore=false,initial='across'){
     mode(n);following=true;
     $('ride').hidden=false;$('bench').hidden=true;
     ui.classList.remove('cutting');ui.classList.add('following');
-    $('tripName').textContent='Follow Dot · S'+sub[n-1];
-    $('dimension').textContent=n===4?'Back to S²':'Next · S'+sub[n]+' →';
     routes[0].parentElement.hidden=n===2;
     routes[0].textContent=n===3?'One hoop':'Along one row';
     routes[1].hidden=n!==4;
     routes[2].textContent=n===3?'Two balls':'Both';
     if(!restore){progress=extra=0;locked=false}
     $('hold').setAttribute('aria-pressed',locked);
-    pickRoute(restore?route:'across');showNotes();
+    pickRoute(restore?route:initial);
     if(!restore&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggleRide();
     if(!document.fullscreenElement&&!ui.classList.contains('expanded'))ui.scrollIntoView({block:'nearest'});
   }
@@ -325,7 +375,19 @@
   $('hold').onclick=()=>{
     locked=!locked;$('hold').setAttribute('aria-pressed',locked);rideDraw();
   };
-  $('dimension').onclick=()=>follow(lab===4?2:lab+1);
+  $('headingAngle').oninput=$('tiltAngle').oninput=launch;
+  $('resetOrbit').onclick=()=>{
+    $('headingAngle').value=36;$('tiltAngle').value=45;progress=0;launch();
+  };
+  $('crossing').onclick=()=>{
+    stopRide();progress=progress<.5?.5:0;rideDraw();
+  };
+  $('dimension').onclick=()=>{
+    if(route!=='great'){follow(lab===4?2:lab+1);return}
+    const running=!!rideFrame;
+    follow(lab===3?4:3,true);
+    if(running)toggleRide();
+  };
   $('toMovie').onclick=()=>navigate(0);
   $('sliceHere').onclick=()=>{
     const q=currentPoint();
@@ -360,7 +422,7 @@
   };
   // Register a drag on one of the source pieces, or on the row of
   // balls. Keep the same target during the drag across the other piece.
-  let drag=null;
+  let drag=null,tracing=false;
   // In fullscreen the canvas may be letterboxed. Both the backing
   // resolution and hit testing must use the fitted 16:9 drawing.
   const fit=rect=>Math.min(rect.width/1600,rect.height/900);
@@ -371,10 +433,25 @@
   function scrub(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     const [x,y]=coords(e);
+    if(drag.orbit){
+      if(!following||route!=='great')return;
+      progress=y<565&&Math.abs(x-800)>478?(x<800?.5:0):DotArt.rowPhase(orbit,x,y);
+      rideDraw();return;
+    }
     const h=drag.row?(x-1073)/459:(drag.y-y)/drag.radius;
     $('height').value=Math.round(100*h);redraw();
   }
   art.onpointerdown=e=>{
+    tracing=false;
+    if(following&&route==='great'){
+      const [x,y]=coords(e);
+      if(y>=506&&y<=680&&Math.abs(x-800)<580){
+        stopRide();tracing=true;
+        drag={pointer:e.pointerId,orbit:true};
+        art.setPointerCapture(e.pointerId);scrub(e);
+      }
+      return;
+    }
     if(following||lab<2||$('height').disabled)return;
     const [x,y]=coords(e),r=151*DotArt.section(0,+$('fourth').value/100).outer;
     const center=y<403?224:582;
@@ -409,7 +486,8 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#follow[234]$/.test(h))follow(+h.slice(-1));
+    if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');
+    else if(/^#follow[234]$/.test(h))follow(+h.slice(-1));
     else if(/^#s[1-4]$/.test(h))mode(+h.slice(-1));
     else{mode(0);if(h==='#steps')questions.checked=true;guide()}
   }

@@ -71,6 +71,48 @@ const DotArt=(()=>{
     return traveler(cross?(rows?.91:1)*sin((rows?2:1)*u):0,rows?(cross?.94:1)*sin(u):0,
       2*v+.4,longitude+(route==='both'?1.28*sin(2*v):0));
   }
+  // Start on the seam (z = w = 0). In (x,d,z,y,w) coordinates
+  // P = (.6,-.45,0,sqrt(7)/4,0), E = (-.6,-.8,0,0,0).
+  // E, e_z and e_w are orthonormal and perpendicular to P. The two
+  // launch angles choose a unit tangent V in their span. Hence this
+  // is an exact great circle, with no time stepping or reprojection.
+  function greatCircle(n,heading=36,tilt=45){
+    const a=heading*PI/180,b=n===4?tilt*PI/180:0;
+    const lateral=sin(a)*cos(b),vz=cos(a)*cos(b),vw=sin(b);
+    return lap=>{
+      const phase=lap-floor(lap),t=tau*phase;
+      const s=phase===0||phase===.5?0:sin(t),c=cos(t);
+      const x=.6*c-.6*lateral*s,d=-.45*c-.8*lateral*s;
+      const z=vz*s,y=sqrt(7)/4*c,w=vw*s;
+      const outer=radius(w),r=hypot(x,d,z);
+      return {x,d,z,y,w,r,outer,h:outer?y/outer:0,
+        az:atan2(d,x),a:atan2(z,hypot(x,d))};
+    };
+  }
+  // Orthographic views at the same camera angle as ball() and result().
+  // The row translates each globe in proportion to its true height y.
+  const camera=.35,vertical=radius(camera);
+  const inBall=p=>[p.x,camera*p.d-vertical*p.y];
+  const onGlobe=p=>[p.x,camera*p.d-vertical*p.z];
+  const inRow=p=>[800+675*p.y+55*p.x,610+55*onGlobe(p)[1]];
+  // Pick in screen space. The same height occurs twice per lap, so
+  // inverting only the horizontal coordinate would skip the return arc.
+  function rowPhase(orbit,x,y){
+    let u=0,best=Infinity,[px,py]=inRow(orbit(0));
+    // Test segments, not just sample points. At high tilt the two arcs
+    // can be closer together than the spacing of consecutive samples.
+    const count=240;
+    for(let i=0;i<count;i++){
+      const [nx,ny]=inRow(orbit((i+1)/count)),dx=nx-px,dy=ny-py;
+      const t=clamp(((x-px)*dx+(y-py)*dy)/(dx*dx+dy*dy));
+      const dist=(x-px-t*dx)**2+(y-py-t*dy)**2;
+      if(dist<best){best=dist;u=(i+t)/count}
+      px=nx;py=ny;
+    }
+    const seam=Math.round(2*u)/2;
+    if(abs(u-seam)<.006)u=seam;
+    return u-floor(u);
+  }
   // Share the lift, bend and tilt clock with the sliders. Otherwise a
   // paused polar section is liable to reopen at the equator.
   function cue(n,t){
@@ -882,6 +924,110 @@ const DotArt=(()=>{
         'All the rows and the two tips together make S⁴.');
     }
 
+    // In S⁴ the chart at a given w is smaller than the unit ball.
+    // Keep the projected orbit at a fixed scale. Its other points belong
+    // to other cuts, so they can lie outside today's coloured region.
+    function flight({n,q,orbit,progress,copy}){
+      const mid=293,size=207,side=q.z>0?-1:1,seam=q.z===0;
+      const tilted=n===4&&orbit(.25).w!==0;
+      const atSeam=q.y>0?1:2;
+      const halves=[[-1,0,.5],[1,.5,1]];
+      const project=(center,fn,p)=>{
+        const [x,y]=fn(p);
+        return [center+size*x,mid+size*y];
+      };
+      function badge(pt,num){
+        const hit=seam&&atSeam===num;
+        if(hit)circ(...pt,31,white,ink,3);
+        circ(...pt,21,hit?gold:white,ink,4);
+        label(String(num),pt[0],pt[1]+1,27,ink,bold);
+      }
+      function routeLine(pos,s,start,end){
+        const curve=u=>pos(orbit(u));
+        const pts=run(curve,start,end,76);
+        path(pts,white,14);path(pts,ink,10);
+        path(pts,s<0?'#007978':'#c53525',5.5);
+        const m=(start+end)/2,[cx,cy]=curve(m),[nx,ny]=curve(m+.005);
+        place(cx,cy,1,atan2(ny-cy,nx-cx),()=>{
+          path([[-13,-12],[13,0],[-13,12],[-7,0]],white,3,ink);
+        });
+        // Clip the recent tail in parameter space, including the wrap
+        // at lap zero. There is never a line across the gap between balls.
+        for(const lap of [progress,progress+1]){
+          const a=max(start,lap-.103),b=min(end,lap);
+          if(a<b)trace(run(curve,a,b,26));
+        }
+      }
+      for(const [s,start,end] of halves){
+        const cx=s<0?278:1322,active=seam||side===s;
+        const pos=p=>project(cx,inBall,p);
+        tag(s<0?'TEAL BALL':'RED BALL',cx,48,33,active?ink:white,active?white:ink,s*.026);
+        if(tilted){
+          g.save();g.setLineDash([8,10]);circ(cx,mid,size,null,ink+'80',3);g.restore();
+        }
+        const k=size/rc;
+        g.save();g.translate(cx-k*xc,mid-k*ys(s));g.scale(k,k);
+        ball(s,q.h,1,q.outer);
+        g.restore();
+        routeLine(pos,s,start,end);
+        badge(pos(orbit(0)),1);badge(pos(orbit(.5)),2);
+        if(!seam&&active)pin(...pos(q),17);
+      }
+      tag('DOT’S GLOBE',800,48,33,ink,white,.012);
+      result(800,mid,size*q.r);
+      const [dx,dy]=project(800,onGlobe,q);
+      const ahead=orbit(progress+.003);
+      rider(dx,dy,39,ahead.x<q.x?-1:1,vertical*q.d+camera*q.z<0);
+
+      // This strip really is a map of the same path. A point on a
+      // thumbnail is its centre (height y) plus the local globe offset.
+      const center=800+675*q.y;
+      for(let j=-5;j<=5;j++){
+        const h=j/5,x=800+675*q.outer*h;
+        withInk(.49*clamp((abs(h-q.h)-.08)/.10),()=>swatch(x,610,55*q.outer*radius(h)));
+      }
+      circ(center,610,55*q.r+8,gold,ink,3);
+      swatch(center,610,55*q.r);
+      for(const part of halves)routeLine(inRow,...part);
+      for(const t0 of [0,.5]){
+        const [x,y0]=inRow(orbit(t0)),loc=[x+(t0?-55:55),536];
+        path([loc,[x,y0]],white,7);path([loc,[x,y0]],ink,3);
+        circ(x,y0,6,white,ink,3);
+        badge(loc,t0?2:1);
+      }
+      pin(...inRow(q),12);
+      const span=675*q.outer,y=695;
+      if(tilted)dash([[125,y],[1475,y]],ink+'60',3);
+      path([[800-span,y],[800+span,y]],ink,4);
+      for(let i=-5;i<=5;i++){
+        const x=800+i*span/5;
+        path([[x,y-6],[x,y+6]],ink,3);
+      }
+      pin(center,y,9);
+      label('LOW',69,y,26,ink,type);label('HIGH',1530,y,26,ink,type);
+      if(!tilted){caption(copy);return}
+      // The sign of w is invisible in the two balls alone. Locate the
+      // current row on the (y,w) disk used in the fourth act of the film.
+      const cx=173,cy=801,k=78;
+      circ(cx,cy,k,white,ink,3.5);
+      for(let j=-4;j<=4;j++){
+        const z=j/5,half=k*radius(z);
+        path([[cx-half,cy-z*k],[cx+half,cy-z*k]],ink+'55',2);
+      }
+      const rowY=cy-k*q.w;
+      const row=[[cx-k*q.outer,rowY],[cx+k*q.outer,rowY]];
+      path(row,ink,10);path(row,gold,5);
+      for(const [s,a,b] of halves){
+        path(run(u=>{
+          const p=orbit(u);return [cx+k*p.y,cy-k*p.w];
+        },a,b,36),color(s),4.5);
+      }
+      pin(cx+k*q.y,rowY,10);
+      label('+w',57,747,28,ink,type);label('−w',57,854,28,ink,type);
+      const [line1,line2]=copy.split('|');
+      label(line1,918,770,46,ink,bold,'center',1240);
+      label(line2,918,837,37,ink,type,'center',1240);
+    }
     function ending(){
       place(800,377,1,.02,()=>{
         label('THE END',0,0,287,ink,heavy);
@@ -896,6 +1042,7 @@ const DotArt=(()=>{
       g.save();g.lineCap='round';g.lineJoin='round';
       g.drawImage(stock,0,0);
       if(manual){
+        if(manual.orbit){flight(manual);g.restore();return}
         if(manual.q&&manual.n===2)followLatitude(manual);
         else if(manual.q)journeyScene(manual);
         else if(manual.n===1)roads(manual);
@@ -926,6 +1073,6 @@ const DotArt=(()=>{
     }
     return paint;
   }
-  return {road,ride,section,cue,studio,traveler,journey,lapPoint,travelStart,fourStart,credits,duration};
+  return {road,ride,section,cue,studio,traveler,journey,lapPoint,greatCircle,inBall,onGlobe,inRow,rowPhase,travelStart,fourStart,credits,duration};
 })();
 if(typeof module!=='undefined')module.exports=DotArt;
