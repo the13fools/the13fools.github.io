@@ -1,6 +1,6 @@
 // Run with node tools/check-dot.cjs
 const assert=require('node:assert/strict');
-const {road,ride,section,cue,studio}=require('../play/spheres/course/dot-art.js');
+const {road,ride,section,cue,studio,journey,lapPoint,travelStart,fourStart,credits,duration}=require('../play/spheres/course/dot-art.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' vs '+y);
 for(const size of [[530,241],[1,1]]){
   const [,r]=size;
@@ -32,11 +32,48 @@ for(const [join,side,u] of [[0,-1,1],[.5,1,-1],[1,-1,0]]){
   }
 }
 near(cue(2,64.88).h,1);near(cue(3,99.84).h,-1);
-near(cue(3,109.95).h,1);near(cue(3,97.65).h,.73);
-for(let i=0;i<2880;i++){
+near(cue(3,112.97).h,1);near(cue(3,97.65).h,.73);
+function checkPoint({x,d,z,y,w,h,r,outer},n){
+  near(Math.hypot(x,d,z),r);
+  near(Math.hypot(x,d,z,y,w),1);
+  near(y,h*outer);
+  if(n<4)near(w,0);
+}
+for(let i=0;i<duration*24;i++){
   const t=i/24,{h,bend}=cue(t<78.04?2:3,t);
   assert(Math.abs(h)<=1&&bend>=0&&bend<=1);
+  if(t>=travelStart&&t<credits){
+    const q=journey(t);
+    checkPoint(q,t<fourStart?3:4);
+    near(q.h,h);
+    if(t<131)near(q.az,journey(travelStart).az);
+    if(t>=fourStart&&t<=151)near(q.w,0);
+    if(t>=151&&t<=160)near(q.y,0);
+  }
 }
+near(journey(156).outer,0);
+for(const n of [2,3,4])for(const route of ['across','rows','both']){
+  for(let j=-38;j<=432;j++){
+    const p=lapPoint(n,j/432,route),q=lapPoint(n,j/432+1,route);
+    checkPoint(p,n);
+    const held=lapPoint(n,j/432,route,.13);
+    for(const coord of ['h','w','y','r'])near(p[coord],held[coord]);
+    near(held.z,held.r*Math.sin(q.a+.26*Math.PI*2));
+    checkPoint(held,n);
+    for(const coord of ['x','d','z','y','w'])near(p[coord],q[coord]);
+    if(n===3&&route==='across'){
+      near(p.az,lapPoint(n,0,route).az);
+      near(Math.hypot(p.h,p.r*Math.cos(p.a),p.z),1);
+    }
+    if(n===4&&route==='rows')near(p.y,0);
+    if(route==='across')near(p.w,0);
+  }
+}
+for(const t of [.25,.75]){
+  near(lapPoint(3,t,'across').r,0);
+  near(lapPoint(4,t,'rows').outer,0);
+}
+console.log('Verified all movie slices, closed laps, the sphere of hoops and the collapse of both rows.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

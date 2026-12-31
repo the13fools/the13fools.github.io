@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dot vs. The End · Spheres &amp; Knots</title>
-<meta name="description" content="An animated argument with a dead end. Join two roads to make a circle, then build a sphere one circle at a time. Stop and try the joins yourself.">
+<meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=1">
-<script src="dot-art.js?v=2" defer></script>
-<script src="dot-player.js?v=2" defer></script>
+<link rel="stylesheet" href="dot.css?v=3">
+<script src="dot-art.js?v=3" defer></script>
+<script src="dot-player.js?v=3" defer></script>
 </head>
 <body>
-<header><a href="../"><i></i> Spheres &amp; Knots</a><a href="globe.html#gap">Next film · Mind the Gap ↗</a></header>
+<header><a href="../"><i></i> Spheres &amp; Knots</a>
+ <nav id="trips" aria-label="Follow Dot through slices">Follow Dot <a href="#follow2">S²</a><a href="#follow3">S³</a><a href="#follow4">S⁴</a></nav>
+ <a href="globe.html#gap">Next film · Mind the Gap ↗</a></header>
 <main>
 <h1 class="sr">Dot vs. The End</h1>
 <section id="projector" aria-label="Interactive short film">
@@ -19,10 +21,10 @@
   <canvas id="art" width="1600" height="900" role="img" aria-label="Dot, a furious little yellow ball, takes on a striped roadblock."></canvas>
   <button id="cover" aria-label="Play Dot vs. The End with music"><span>▶ Play film</span></button>
  </div>
- <audio id="score" preload="metadata" src="dot.mp3"></audio>
+ <audio id="score" preload="metadata" src="dot.mp3?v=3"></audio>
  <div id="transport">
   <button id="play">▶ Play</button>
-  <input id="seek" aria-label="Film position" type="range" min="0" max="2880" step="1" value="0">
+  <input id="seek" aria-label="Film position" type="range" min="0" max="4320" step="1" value="0">
   <output id="clock" for="seek">0:00</output>
   <button id="mute">Mute</button>
   <button id="big" aria-label="Full screen">⛶</button>
@@ -30,15 +32,36 @@
  </div>
  <div id="pauseBar">
   <label><input type="checkbox" id="stops"> Pause for questions</label>
-  <span id="question" aria-live="polite">Two minutes · Music on</span>
+  <span id="question" aria-live="polite">Three minutes · Music on</span>
   <button id="why" hidden aria-expanded="false" aria-controls="answer">Hint</button>
   <button id="continue" hidden>Next bit →</button>
  </div>
  <div id="answer" hidden></div>
+ <div id="ride" hidden>
+  <div id="rideControls">
+   <button id="move">Ⅱ Pause Dot</button>
+   <input id="tripTime" aria-label="Dot’s position on the trip" type="range" min="0" max="10000" value="0">
+   <button id="slower" aria-pressed="false">½ speed</button>
+   <button id="hold" aria-pressed="false">Hold slice</button>
+   <button id="sliceHere">Cut here</button>
+   <button id="toMovie">Back to film</button>
+  </div>
+  <div id="itinerary">
+   <strong id="tripName"></strong>
+   <div class="routes" role="group" aria-label="Choose Dot’s route">
+    <button data-route="across">Along one row</button>
+    <button data-route="rows">Change rows</button>
+    <button data-route="both">Both</button>
+   </div>
+   <span id="tripRead"></span>
+   <button id="dimension">Next →</button>
+  </div>
+ </div>
  <div id="bench" hidden>
   <div id="buttons">
    <button id="previous" aria-label="Previous experiment">←</button>
    <b id="stepName"></b>
+   <button id="startRide">Follow Dot</button>
    <button id="next">Next →</button>
    <button id="return">Back to film</button>
   </div>
@@ -47,7 +70,7 @@
     <input id="join" type="range" min="0" max="2" value="0" step="1">
     <output for="join" id="ends">Neither</output></label>
    <label id="wRow">Fourth coordinate
-    <input id="fourth" type="range" min="-100" max="100" value="0">
+    <input id="fourth" type="range" min="-100" max="100" step=".01" value="0">
     <output id="wVal" for="fourth">0</output></label>
    <label id="heightRow">Cut height
     <input id="height" type="range" min="-100" max="100" step=".01" value="0">
@@ -65,7 +88,7 @@
 <p id="silent" hidden>The score couldn’t load. The animation still works with the sound off.</p>
 <section class="notes">
  <div>
-  <span class="ticket" id="series">A musical argument in three acts</span>
+  <span class="ticket" id="series">A musical argument in four acts</span>
   <h2 id="heading">How many ends can we get rid of?</h2>
   <p id="explain">Give Dot two roads. Join just one pair of ends. Before you join the other pair, guess where Dot will get stuck.</p>
   <p id="hint">Watch it through, or turn on <strong>Pause for questions</strong> and take over the drawing at each stop.</p>
@@ -75,21 +98,25 @@
   <button data-time="5"><span>0:05</span> Two roads <b>S¹</b></button>
   <button data-time="40.45"><span>0:40</span> Two disks <b>S²</b></button>
   <button data-time="78.05"><span>1:18</span> Two solid balls <b>S³</b></button>
-  <button data-lab="4"><span>Encore</span> A slice of a slice <b>S⁴</b></button>
+  <button data-time="113"><span>1:53</span> Between the globes <b>S³</b></button>
+  <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
 <details id="math">
  <summary>Why does the same trick work again?</summary>
  <p>Imagine cutting an ordinary globe into a front and a back. Flatten each half into a disk. Pick a point on the cut. It now has two drawings, one on each rim. To put the globe back, match each rim point with its own twin. All the points inside each disk stay distinct.</p>
  <p>Hold a ruler across both disks at the same height. You get two short roads. Just their endpoints are on the rims. After the matching, those two roads make one circle. As the ruler slides, each point of each disk lands on exactly one road. This accounts for the entire surface, including the two poles where the roads shrink away.</p>
- <p>The same reasoning works for two solid balls. A horizontal cut finds two filled disks. The points to match lie on the two rims, so the joined cut gives an ordinary sphere. You need one sphere for <em>every</em> intermediate height, with a single point at each extreme. This whole collection, with nearby slices fitting smoothly together, is the 3-sphere.</p>
+ <p>The same reasoning works for two solid balls. A horizontal cut finds two filled disks. The points to match lie on the two rims, so the joined cut gives an ordinary sphere. Every point in either ball has a height, and the matching on the skins preserves height. We have accounted for the entire space when we include every height and the single point at each end.</p>
+ <p><b>Try crossing a gap.</b> In <a href="#follow3">Follow Dot on S³</a>, pause between two printed globes. Dot still has a perfectly good globe there. A tiny neighborhood looks like a patch of that globe times a short height interval. Dot has two independent directions to move on the patch and one more to change height. At a tip the globes shrink to a point, like nested shells around the center of a ball.</p>
+ <p><b>Why the white hoops?</b> Keep one great circle at the same longitude on every globe. Those circles, together with the tips, make one ordinary sphere inside S³. Dot can leave it by walking sideways on a globe. Choose “Two balls” to see the rest of the room Dot has to move.</p>
  <p>For a coordinate check, pick a point <i>x</i> in a unit ball of dimension <i>n</i>. Give its two copies one extra coordinate, +√(1 − ‖<i>x</i>‖²) and −√(1 − ‖<i>x</i>‖²). Both land on the unit <i>n</i>-sphere. They agree precisely on the boundary, where ‖<i>x</i>‖ = 1. Forgetting the extra coordinate gives the two maps back. The cartoon stretches and enlarges the pieces to show which points meet.</p>
- <p>In the encore, freeze a fourth coordinate <i>w</i>. Each 4-ball leaves a solid ball of radius <i>R</i> = √(1 − <i>w</i>²). The height slider moves a fraction <i>h</i> of the way from its middle toward either end. The displayed sphere has radius <i>R</i>√(1 − <i>h</i>²). One whole row stands for one S³. Let <i>w</i> vary to get S⁴. At <i>w</i> = ±1 the entire row contracts to one point per end.</p>
+ <p>In <a href="#follow4">Follow Dot on S⁴</a>, freeze a fourth coordinate <i>w</i>. Each 4-ball leaves a solid ball of radius <i>R</i> = √(1 − <i>w</i>²). The height slider sets a fraction <i>h</i> of that radius. The globe at height <i>y</i> = <i>Rh</i> has radius √(1 − <i>w</i>² − <i>y</i>²). A whole row gives one S³. Let <i>w</i> vary to get S⁴. At <i>w</i> = ±1 the entire row contracts to one point per end.</p>
+ <p>The map uses <i>y</i> across and <i>w</i> up. Every interior location stands for an entire globe. Each location on the rim stands for a single point. Try “Hold slice” in the middle, then at the rim. The yellow trail on the map records which slices Dot visited. A dotted outline lets you see Dot through the back of a globe.</p>
 </details>
 <details>
  <summary>Film description, credits &amp; controls</summary>
  <p>A yellow dot hits a barrier. A second road arrives. Two diamond marks meet, and Dot runs around a U-bend into another dead end. When the two pink marks meet too, Dot runs laps around a circle.</p>
- <p>Two horizontal lines leave a pair of disks and bend into that same circle. Higher lines form smaller circles. Stacking them builds a globe. Next, two solid balls yield disks at each height. The rims of the disks join in gold to make a globe. A row of globes stands in for all the slices of the 3-sphere. The fourth dimension is an interactive encore.</p>
+ <p>Two horizontal lines leave a pair of disks and bend into that same circle. Higher lines form smaller circles. Stacking them builds a globe. Next, two solid balls yield disks at each height. The rims of the disks join in gold to make a globe. Dot crosses the row of globes on white hoops. Then the row takes its place in a disk of rows, and Dot travels across and between them.</p>
  <p>Original drawings, animation and geometry for Spheres &amp; Knots. The instrumental score was made with Sound. Press Space to play or pause, and the left and right arrow keys to step one frame at a time. The player and experiments share the same drawing code.</p>
 </details>
 <footer><a href="across.html#fold2">Follow the moving bead →</a><a href="globe.html#film">Across &amp; Up →</a></footer>

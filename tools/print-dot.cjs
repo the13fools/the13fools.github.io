@@ -2,7 +2,7 @@
 // node tools/print-dot.cjs movie DIR SCORE.wav
 'use strict';
 const {createCanvas}=require('@napi-rs/canvas');
-const {studio}=require('../play/spheres/course/dot-art.js');
+const {studio,duration}=require('../play/spheres/course/dot-art.js');
 const fs=require('node:fs'),path=require('node:path');
 const {spawn}=require('node:child_process'),{once}=require('node:events');
 const [mode,out,...args]=process.argv.slice(2);
@@ -22,7 +22,7 @@ if(mode==='frames'){
       '-i',args[0],'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-preset','veryfast','-threads','6',
       '-c:a','aac','-b:a','192k','-movflags','+faststart',file],{stdio:['pipe','ignore','inherit']});
     const done=once(enc,'close');
-    for(let i=0;i<24*120;i++){
+    for(let i=0;i<24*duration;i++){
       render(i/24);
       if(!enc.stdin.write(Buffer.from(stage.data())))await once(enc.stdin,'drain');
       if(i%240===0)console.log('Frame',i);

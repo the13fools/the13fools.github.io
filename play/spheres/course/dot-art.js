@@ -36,18 +36,52 @@ const DotArt=(()=>{
     const outer=radius(w),y=h*outer;
     return {outer,y,r:outer*radius(h)};
   }
+  // (x,d,z) is the actual location on the little sphere. With y and w
+  // appended, the coordinates lie on a unit S³ or S⁴. h is a slider
+  // fraction *within* the current row, whereas y is physical height.
+  const longitude=.63;
+  function traveler(h,w,a,az=longitude){
+    const {outer,y,r}=section(h,w);
+    return {h,w,a,az,r,y,outer,x:r*cos(a)*cos(az),d:r*cos(a)*sin(az),z:r*sin(a)};
+  }
+  const travelStart=113,fourStart=138,credits=173,duration=180;
+  // Follow the gold meridian of each globe. Turning in longitude lets
+  // Dot leave the ordinary sphere swept out by those meridians.
+  function journey(t){
+    const ramp=(a,b)=>ease((t-a)/(b-a));
+    const a=(t-travelStart)*tau/8+.4;
+    const az=longitude+tau*ramp(131,137);
+    if(t<fourStart){
+      const h=cos(PI/2*(ramp(113,119)+ramp(119,125)-ramp(125,131)));
+      return traveler(h,0,a,az);
+    }
+    const both=ramp(160,163);
+    const h=.9*sin(tau*ramp(142,151))+.88*both*sin((t-160)*tau/6.5);
+    const w=sin(PI*ramp(151,161))-.83*both*sin((t-160)*tau/11);
+    return traveler(h,w,a,az+.88*both*sin((t-160)*tau/5));
+  }
+  // Periodic routes for the live instrument. They agree at the ends
+  // of a lap and preserve the same projection as the film.
+  function lapPoint(n,lap,route,extra=0){
+    // Hold the cut at u while the angle on it keeps advancing.
+    const u=lap*tau,v=(lap+extra)*tau;
+    if(n===2)return traveler(.86*sin(u),0,2*v+.4);
+    const rows=n===4&&route!=='across';
+    const cross=!rows||route==='both';
+    return traveler(cross?(rows?.91:1)*sin((rows?2:1)*u):0,rows?(cross?.94:1)*sin(u):0,
+      2*v+.4,longitude+(route==='both'?1.28*sin(2*v):0));
+  }
   // Share the lift, bend and tilt clock with the sliders. Otherwise a
   // paused polar section is liable to reopen at the equator.
   function cue(n,t){
     const ramp=(a,b)=>ease((t-a)/(b-a));
     if(n===2){
       const h=.74*ramp(57.95,58.88)+.26*ramp(62.96,64)-2*ramp(65.04,66.03)+2*ramp(66.03,70)-ramp(70.05,72.75);
-      const bend=t<57.98?
-        .4*ramp(47.94,50.03)+.4*ramp(51,54.12)+.2*ramp(55.27,57.56):
-        .4*ramp(59,60.07)+.4*ramp(60.05,61.68)+.2*ramp(61.8,62.93);
+      const bend=.4*ramp(47.94,50.03)+.4*ramp(51,54.12)+.2*ramp(55.27,57.56);
       return {h,bend,all:t>=66.03,skin:t>=75.64};
     }
-    const h=.73*ramp(94.28,95.73)-1.73*ramp(98.15,99.84)+2*ramp(99.84,109.95);
+    if(t>=travelStart)return {...journey(t),bend:1,all:true,skin:false};
+    const h=.73*ramp(94.28,95.73)-1.73*ramp(98.15,99.84)+2*ramp(99.84,112.97);
     return {h,bend:.5*ramp(87.97,90.35)+.5*ramp(90.82,93.92),all:t>=98.45,skin:false};
   }
   function studio(g,makeCanvas){
@@ -167,6 +201,17 @@ const DotArt=(()=>{
         }
       });
     }
+    // A single cartoon face is accompanied by small registration pins
+    // wherever another picture shows the same event.
+    function pin(x,y,r=11){
+      circ(x,y,r+5,white);circ(x,y,r,gold,ink,3.5);
+    }
+    function rider(x,y,r,look=1,behind=false,pose='whee'){
+      if(behind){
+        g.save();g.setLineDash([5,6]);circ(x,y,r+7,white,ink,2.7);g.restore();
+      }
+      dot(x,y,r,look,pose,0,.08*sin(t*5));
+    }
     function barrier(x,y,k,side){
       place(x,y,k,0,()=>{
         g.scale(side,1);
@@ -264,13 +309,13 @@ const DotArt=(()=>{
       }
       if(lap){
         const k=(t-31.15)/6.82;
-        const travel=(3.566+8.434*clamp(k))%4;
+        const travel=(3.566+8.434*clamp(k)+at(37.97,40.42))%4;
         s=travel<2?-1:1;u=s<0?travel-1:3-travel;dir=s<0?1:-1;
       }
       const [x,y]=point(s,u);
       const squash=max(beat(9.09,.33),beat(25.94,.36));
       const d=dir===1?1:-1;
-      const runTime=t>5&&t<9.15||t>22&&t<26||t>=31.15&&t<38;
+      const runTime=t>5&&t<9.15||t>22&&t<26||t>=31.15;
       const pose=squash>.15?'ow':(t>9.4&&t<21.7||t>26&&t<31.15)?'mad':lap?'whee':'run';
       if(runTime)for(let j=0;j<3;j++){
         const v=u-d*(.16+.095*j);
@@ -439,8 +484,6 @@ const DotArt=(()=>{
           withInk(1-cover,()=>globe(h,fill,tip));
         }
         if(!live&&t>=72.85){
-          const a=tau*at(72.85,75.3);
-          withInk(1-at(75.2,75.5),()=>dot(X+R*cos(a),Y+R*tip*sin(a),28,1,'whee',0,a));
           withInk(at(74.95,75.65),()=>finishGlobe(mix(Math.asin(.45),PI/2+Math.asin(.35),at(75.32,77.76))));
         }else if(live&&manual.skin)finishGlobe(PI/2+Math.asin(.35));
       }else if(abs(h)===1){
@@ -452,15 +495,13 @@ const DotArt=(()=>{
         if(live)return;
         impact(X+12,cy,beat(63.97,.49),1);
         tag('ONE POINT.',X,365,45);
-        dot(760,570,64*pop(64.01),1,'mad');
-        withInk(at(64.07,64.23),()=>tag('AHEM.',958,539,36,red,white,.05));
+          withInk(at(64.07,64.23),()=>tag('AHEM.',X+197,177,36,red,white,.05));
       }else if(tipOver>0){
         if(abs(h)>.01)withInk(.45*clamp(5*radius(h)),()=>latitude(0,.34,1,false,true));
         const angle=Math.acos(.34)*tipOver;
         latitude(h,cos(angle));
         if(!live&&h>.2)withInk(1-at(63.1,63.87),()=>tag('SHORTER!',X,600,40));
       }else{
-        if(!live&&t>=57.98)withInk(.45,()=>latitude(0,.34,1,false,true));
         if(off>0)withInk(clamp(off*8),()=>{for(const s of sides)punch(s,h,bend,off)});
         if(bend===1&&abs(h)<.001)tag('SAME OLD CIRCLE',X,Y,32);
       }
@@ -567,7 +608,6 @@ const DotArt=(()=>{
         if(t<81){
           tag('THE END.',X,367,95);
           withInk(at(78.97,79.07),()=>tag('OBJECTION!',X+34,414,87,red,white,-.18));
-          dot(701,578,87*pop(78.92),1,'mad',0,-.17);
           caption('Dot would like a word about the third dimension.');
         }else if(t<83.9){
           tag('TWO SOLID BALLS',X,362,58);
@@ -613,28 +653,252 @@ const DotArt=(()=>{
         });
       }
       if(live)return;
-      if(t>=110)tag('S³',X,411,62,ink,white,-.1);
+      if(t>=111.45)tag('S³',X,439,53,ink,white,-.1);
       caption(t<90.84?'Each cut gives a disk. Gold marks its rim.':
         t<94.35?'Glue these two rims. We know this trick.':
         t<98.3?'One height gives a whole sphere.|A higher cut gives a smaller one.':
-        t<104?'Keep a sphere for every height.':
-        t<110?'Each frame shows just one slice.|Imagine filling in every height between frames.':
-        'All those spheres and the two tips make S³.');
+        t<104?'Each globe in the row records one height.':
+        t<109?'Watch the arrow. Dot visits the heights in between.':
+        'The whole family, tip to tip, makes S³.');
     }
+    function diskRider(manual){
+      const {h,bend:p}=manual||cue(2,t),r=radius(h),off=min(1,2.5*p),b=clamp((p-.4)*2.5);
+      const start=54.12;
+      // Before gluing, Dot can only pace along one of the two roads.
+      const a=manual?manual.park.a:-PI/2+1.22*sin(1.26*(min(start,t)-40.42))+1.04*max(0,t-start);
+      const s=sin(a)>0?1:-1,x0=xc+rc*r*cos(a),y0=ys(s)-rc*h;
+      const angle=manual&&manual.skin?-Math.asin(.35):t<65.04?Math.acos(.34)*clamp((p-.8)*5):
+        mix(Math.acos(mix(.34,.45,at(70,73))),-Math.asin(.35),at(75.32,77.76));
+      const [u,v]=road(s,mix(cos(a),2*Math.asin(cos(a))/PI,b),b,b,1,1);
+      const x=mix(x0,X+R*r*u,off);
+      const y=mix(y0,Y+R*(r*v*cos(angle)-h*sin(angle)),off);
+      if(off>.5){
+        pin(x0,y0);
+        withInk(1-clamp(8*r*abs(sin(a))),()=>pin(x0,ys(-s)-rc*h));
+      }
+      const back=b===1&&r*sin(a)*sin(angle)+h*cos(angle)<0;
+      rider(x,y,off?32:36,s<0?1:-1,back,t>=64&&t<65.04?'mad':'whee');
+    }
+    function ballRider(manual){
+      const {h,bend:p}=manual||cue(3,t),off=min(1,p*2),b=max(0,p*2-1);
+      const a=1.56+.99*sin((min(t,93.92)-78.04)*1.13)+max(0,t-93.92)*.92;
+      const q=manual?traveler(h,manual.w,manual.park.a,manual.park.az):traveler(h,0,a,longitude+.57*cos(t*1.35));
+      const s=q.z>=0?-1:1,v=.35,c=radius(v),shrunk=manual?Number(manual.all):at(98.45,99.94);
+      const x0=xc+rc*q.x,y0=ys(s)+rc*(q.d*(manual?v:mix(1,v,at(80.95,81.7)))-q.y*c);
+      const size=R*(1-.32*shrunk);
+      const x=mix(x0,X+size*q.x,off);
+      const y=mix(y0,Y-126*shrunk+size*(s*.72*(1-b)*q.r+v*q.d-c*b*q.z),off);
+      if(off>.5){
+        pin(x0,y0);
+        withInk(1-clamp(9*abs(q.z)),()=>pin(x0,ys(-s)+rc*(q.d*v-q.y*c)));
+      }
+      rider(x,y,34,q.x>0?-1:1,b===1&&q.d*c+q.z*v<0,!manual&&t<81?'mad':'whee');
+      if(shrunk===1){
+        const mx=1073+459*h;
+        pin(mx,683,9);
+        path([[mx,638],[mx,655]],ink,3);
+      }
+    }
+    // The shared coordinate maps take unit-sphere samples, not screen
+    // interpolations. In a row the sphere at fixed y has r²=1-w²-y².
+    function dash(pts,col=ink,width=3){
+      g.save();g.setLineDash([7,10]);path(pts,col,width);g.restore();
+    }
+    function trace(points,col=gold){
+      for(const outline of [true,false])for(let i=1;i<points.length;i++){
+        const k=i/points.length;
+        path([points[i-1],points[i]],outline?ink:col,(outline?11:6)*k);
+      }
+    }
+    function swatch(x,y,r,hoop=false){
+      if(r<1.5){circ(x,y,2.8,ink);return}
+      circ(x,y,r,red);
+      const upper=run(a=>[x+r*cos(a),y-r*sin(a)],0,PI,20);
+      const rim=run(a=>[x+r*cos(a),y+.35*r*sin(a)],0,PI,20);
+      path([...upper,...rim.slice().reverse()],null,0,blue);
+      path(rim,ink,min(2.3,r/6));circ(x,y,r,null,ink,min(2.6,r/6));
+      if(hoop&&r>8){
+        // The travelling pin must stay on the same meridian in the
+        // thumbnail and the close-up, including the tilt of the globe.
+        path(run(a=>[x+r*cos(a)*cos(longitude),
+          y+r*(.35*cos(a)*sin(longitude)-radius(.35)*sin(a))],0,tau,40),white,2);
+      }
+    }
+    function band(q,four){
+      const cx=four?1164:800,cy=four?616:625;
+      const span=four?335*q.outer:659,scale=four?27:48,xx=cx+q.h*span;
+      // Printed samples fade under the travelling cut. Its coordinate
+      // changes continuously, including in the gaps between the samples.
+      for(let i=-5;i<=5;i++){
+        const a=i/5,x=cx+span*a;
+        const k=clamp((abs(a-q.h)-.066)/.11);
+        withInk(.62*k,()=>swatch(x,cy,scale*radius(a)*q.outer,!four));
+      }
+      const ring=scale*q.r;
+      circ(xx,cy,ring+10,gold,ink,3.2);
+      swatch(xx,cy,ring,!four);
+      if(ring>7)pin(xx+scale*q.x,cy+scale*(.35*q.d-radius(.35)*q.z),5);
+      const y=cy+scale+29;
+      path([[cx-span,y],[cx+span,y]],ink,3.4);
+      for(let j=-5;j<=5;j++){
+        const x=cx+j*span/5;
+        path([[x,y-5],[x,y+5]],ink,3);
+      }
+      pin(xx,y,8.5);
+      if(four)label(q.outer<.015?'ONE TIP':'ONE ROW = ONE S³',cx,714,27,ink,type);
+      else{
+        label('LOW',cx-span,741,23,ink,type);label('HIGH',cx+span,741,23,ink,type);
+      }
+    }
+    function hoops(q,trail,gather){
+      // In each S² keep the SAME great circle. With coordinates
+      // (h, r cos(a), r sin(a)) the collection is exactly a unit S².
+      const cx=412,cy=323,K=221,v=.405,c=radius(v);
+      const pos=p=>[cx+K*(c*p.h+v*p.r*cos(p.a)),cy-K*p.r*sin(p.a)];
+      withInk(ease((gather-.62)/.38),()=>circ(cx,cy,K,white,ink,4));
+      for(const front of [false,true]){
+        for(let j=-5;j<=5;j++){
+          const h=j/5,r=radius(h);
+          const k=ease((gather-.025*(j+5))/.75);
+          const x=mix(800+659*h,cx+K*c*h,k),y=mix(625,cy,k);
+          const a=mix(32,K*v,k)*r,b=mix(48,K,k)*r;
+          if(!r){
+            if(front)circ(x,y,6,ink);continue;
+          }
+          const curve=run(u=>[x+a*cos(u),y-b*sin(u)],front?-PI/2:PI/2,front?PI/2:1.5*PI);
+          path(curve,front?ink:blue+'80',front?4:3);
+        }
+      }
+      if(gather<1)return;
+      const x=cx+K*c*q.h;
+      oval(x,cy,K*v*q.r,K*q.r,null,ink,12);
+      oval(x,cy,K*v*q.r,K*q.r,null,gold,7);
+      trace(trail.map(pos));
+      pin(...pos(q),13);
+    }
+    function rowMap(q,trail){
+      // (y,w) lives in a disk. A horizontal row has half-length
+      // sqrt(1-w²) and each address contains an S², except on the rim.
+      const X=393,Y=394,K=279;
+      const pos=p=>[X+K*p.y,Y-K*p.w];
+      const [x,y]=pos(q);
+      circ(X,Y,K,white,ink,4);
+      for(let j=-4;j<=4;j++){
+        const w=j/5,d=Y-K*w,r=radius(w);
+        withInk(.59*clamp(abs(q.w-w)*8),()=>{
+          path([[X-K*r,d],[X+K*r,d]],ink+'70',2.5);
+          for(let i=-5;i<=5;i++){
+            const h=i/5;
+            swatch(X+K*r*h,d,19*r*radius(h));
+          }
+        });
+      }
+      const a=X-K*q.outer,b=X+K*q.outer;
+      path([[a,y],[b,y]],ink,11);
+      path([[a,y],[b,y]],gold,6);
+      for(let i=-5;i<=5;i++){
+        const h=i/5;
+        if(abs(q.h-h)>.075)swatch(X+K*q.outer*h,y,19*q.outer*radius(h));
+      }
+      dash([[b,y],[712,y],[782,616],[826,616]],ink+'aa',3);
+      trace(trail.map(pos));
+      pin(x,y,14);
+    }
+    function closeUp(q,trail,four,reference=true){
+      const cx=1160,cy=317,r=193;
+      const c=radius(.35);
+      const pos=p=>[cx+r*p.x,cy+r*(.35*p.d-c*p.z)];
+      // History on this globe records directions. Earlier unit directions
+      // are rescaled to the current radius; the atlas holds true heights.
+      const at=(a,az)=>pos(traveler(q.h,q.w,a,az));
+      if(q.r>.03)result(cx,cy,q.r*r);
+      if(reference&&q.r>.11){
+        const mark=Math.atan2(.35,c*sin(longitude));
+        const back=run(a=>at(a,longitude),mark+PI/2,mark+1.5*PI);
+        const front=run(a=>at(a,longitude),mark-PI/2,mark+PI/2);
+        dash(back,white,5);path(front,ink,12);path(front,white,6.5);
+      }
+      if(q.r>.16)trace(trail.slice(-25).map(p=>at(p.a,p.az)));
+      const [x,y]=pos(q);
+      rider(x,y,37,q.x>0?-1:1,q.r>.17&&c*q.d+.35*q.z<0,q.r<.08?'mad':'whee');
+    }
+    function followLatitude({q,trail}){
+      diskAct({h:q.h,all:true,skin:false,bend:1});
+      const pos=p=>[X+R*p.r*cos(p.a),Y+R*(.34*p.z-radius(.34)*p.h)];
+      trace(trail.map(pos));
+      const s=q.z>0?1:-1;
+      const locate=i=>pin(xc+rc*q.r*cos(q.a),ys(i)-rc*q.h);
+      locate(s);withInk(1-clamp(9*abs(q.z)),()=>locate(-s));
+      rider(...pos(q),35,-s,radius(.34)*q.z+.34*q.h<0);
+    }
+    function followBalls(q){
+      tag('TWO BALL MAPS',412,50,31);
+      g.save();g.translate(199,17);g.scale(.75,.75);
+      for(const s of sides)ball(s,q.h);
+      const locate=s=>pin(xc+rc*q.x,ys(s)+rc*(.35*q.d-radius(.35)*q.h),16);
+      const s=q.z>=0?-1:1;
+      locate(s);withInk(1-clamp(9*abs(q.z)),()=>locate(-s));
+      g.restore();
+    }
+    function journeyScene(manual){
+      const four=manual?manual.n===4:t>=fourStart;
+      const q=manual?manual.q:journey(t);
+      const start=four?fourStart:travelStart;
+      const trail=manual?manual.trail:run(u=>journey(u),max(start,t-2),t,38);
+      const wander=manual?manual.route==='both':t>=131;
+      if(four){
+        tag('S⁴  /  ALL ROWS',393,56,32);
+        rowMap(q,trail);
+      }else if(!wander){
+        tag('ONE HOOP FROM EACH',412,50,32);
+        hoops(q,trail,manual?1:at(113,118.9));
+      }else if(manual){
+        followBalls(q);
+      }else{
+        tag('ONE SPHERE',412,52,31);
+        label('TWO WAYS',412,218,84,ink,heavy,'center',626);
+        label('TO TURN',412,315,84,ink,heavy,'center',626);
+        tag('+ A WAY TO CHANGE HEIGHT',412,442,33,red,white,-.045);
+      }
+      tag('DOT’S SPHERE',1164,51,31,ink,white,.015);
+      closeUp(q,trail,four,!four);
+      band(q,four);
+      if(manual)return;
+      caption(t<116?'Keep one white hoop from each globe.':
+        t<119?'Fit the hoops together, in height order.':
+        t<123?'The hoops form an ordinary sphere.|Both gold dots mark the same traveller.':
+        t<127?'The row shows samples. Dot crosses every height.':
+        t<131?'Now let Dot use the rest of each globe.':
+        t<134.5?'Now Dot can step off the white hoop.':
+        t<138?'Two directions on a globe. One along the row.|That makes three in S³.':
+        t<142?'Another dimension? Fine. Have another row.':
+        t<146?'The gold row is one whole S³.|Each little globe is a slice of that row.':
+        t<151?'First, run along the row.':
+        t<154?'Now change rows. Watch every globe shrink.':
+        t<158?'At the very top, the entire row is a point.':
+        t<161?'On the way down the globes grow back.':
+        t<166?'Along the row and between rows.':
+        t<170?'Two ways on the globe. Two on the map.':
+        'All the rows and the two tips together make S⁴.');
+    }
+
     function ending(){
       place(800,377,1,.02,()=>{
         label('THE END',0,0,287,ink,heavy);
-        withInk(at(114.45,114.55),()=>tag('REMOVED BY DOT',-12,56,97,red,white,-.131));
+        withInk(at(174.45,174.55),()=>tag('REMOVED BY DOT',-12,56,97,red,white,-.131));
       });
-      dot(1286,627,96*pop(115.94),-1,'whee',0,.16);
-      withInk(at(116,116.2),()=>label('Try a fourth dimension?',800,776,51,ink,type));
+      const k=at(173,176.05);
+      dot(362+936*k,627-140*sin(k*PI)+6*sin(4*t),57+39*k,k>.96?-1:1,'whee',0,.16);
+      withInk(at(176,176.2),()=>label('No dead ends. Still late.',761,776,51,ink,type));
     }
     function paint(time,manual=null){
       t=time;
       g.save();g.lineCap='round';g.lineJoin='round';
       g.drawImage(stock,0,0);
       if(manual){
-        if(manual.n===1)roads(manual);
+        if(manual.q&&manual.n===2)followLatitude(manual);
+        else if(manual.q)journeyScene(manual);
+        else if(manual.n===1)roads(manual);
         else if(manual.n===2)diskAct(manual);
         else if(manual.n===4&&abs(manual.w)===1){
           circ(800,392,19,gold,ink,5);
@@ -646,16 +910,22 @@ const DotArt=(()=>{
             tag('BALLS SLICED AGAIN',1110,46,27);
           }
         }
+        if(manual.park){
+          if(manual.n===2)diskRider(manual);
+          else if(abs(manual.w)===1)rider(800,392,35,1,false,'mad');
+          else ballRider(manual);
+        }
         caption(manual.copy);
       }else if(t<4.96)title();
       else if(t<40.42)roads();
-      else if(t<78.04)diskAct();
-      else if(t<112.98)ballsAct();
+      else if(t<78.04){diskAct();diskRider()}
+      else if(t<travelStart){ballsAct();ballRider()}
+      else if(t<credits)journeyScene();
       else ending();
       g.restore();
     }
     return paint;
   }
-  return {road,ride,section,cue,studio};
+  return {road,ride,section,cue,studio,traveler,journey,lapPoint,travelStart,fourStart,credits,duration};
 })();
 if(typeof module!=='undefined')module.exports=DotArt;
