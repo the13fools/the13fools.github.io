@@ -365,17 +365,17 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
 }
 .seamStops [aria-pressed=true]{background:#ffe8bd;border-color:#cc9553}
 
-#globeLink{display:none;background:#edf3e8;border:1px solid #cddccc;padding:11px 2%;border-radius:15px;gap:15px;align-items:center;color:var(--green);margin:16px 0 0;font-size:15px}
-#foldLab.four:not([hidden])+#globeLink{display:flex}
-#globeLink svg{flex:none}
-#globeLink:hover{background:#e1efe3;text-decoration:none}
-#globeLink span{color:var(--soft);font-weight:400}
-#globeLink strong{display:block;font:23px Georgia,serif;letter-spacing:-.025em;color:var(--ink)}
-#globeLink b{margin-left:auto;flex:none}
-@media(max-width:825px){
- #globeLink{gap:7px 13px;flex-wrap:wrap;font-size:14px;padding:13px}
- #globeLink svg{width:53px;height:auto}
- #globeLink span{flex:1 1 calc(100% - 68px)}
- #globeLink strong{font-size:20px;margin-bottom:4px}
- #globeLink b{width:100%;padding-left:66px}
+.nextFilm{display:none;align-items:center;gap:2vw;padding:12px 2% 12px 0;border-radius:15px;color:#ffeecc;background:#0c1017;margin:16px 0 0;overflow:hidden}
+#foldLab.four:not([hidden])+.nextFilm{display:flex}
+.nextFilm .still{width:clamp(245px,25%,330px);flex:none}
+.nextFilm img{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.nextFilm h2{font-size:clamp(21px,2.2vw,28px)}
+.nextFilm p{color:#d4d7ce;font-size:15px;margin:7px 0}
+.nextFilm a{display:inline-block;font-size:14px;color:#ffda65}
+#globeLink{margin-left:18px;color:#6bdbd1}
+@media(max-width:725px){
+ #foldLab.four:not([hidden])+.nextFilm{display:block;padding:14px}
+ .nextFilm .still{width:min(100%,325px)}
+ .nextFilm h2{margin-top:7px}
+ .nextFilm a,#globeLink{margin:4px 12px 0 0}
 }

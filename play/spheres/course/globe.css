@@ -99,3 +99,81 @@ body{max-width:1390px}
  .adjust label,.adjust output{font-size:12px}
  #caption{font-size:12px}
 }
+
+/* Film and live drawing share ink, lettering, and the two map colors. */
+:root{--paper:#101318;--ink:#fff0d4;--white:#fff0d4;--soft:#c9cbc6;--line:#393e41;--green:#53d6cb;--red:#ff8662;--gold:#ffd037;--dark:#0b1016}
+body{font-family:"Avenir Next",Avenir,"Helvetica Neue",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{padding:12px 0;letter-spacing:.045em}
+header a,footer a{color:var(--soft)}
+header a:first-child{display:flex;align-items:center;gap:12px}
+header i{width:10px;height:10px;background:#42d5ce;border-radius:50%;box-shadow:13px 0 #ff6847,26px 0 #ffd037;margin-right:26px}
+header nav{display:flex;gap:18px;letter-spacing:0;text-transform:none;font:600 15px "Avenir Next",system-ui,sans-serif}
+header nav a{border-bottom:2px solid transparent;padding-bottom:2px}
+header [aria-current=page]{color:var(--gold);border-color:currentColor}
+header a:hover,footer a:hover{color:var(--ink);text-decoration:none}
+h1,h2,#globeTitle,#ballTitle{font-family:Futura,"Avenir Next",system-ui,sans-serif;font-weight:600}
+h1{letter-spacing:-.045em}
+#pictures #globeTitle,#pictures #ballTitle{font-weight:500;font-size:clamp(16px,1.6vw,22px)}
+.intro h1{font-size:clamp(32px,3.6vw,47px)}
+.scene{border-radius:5px;border:1px solid #343c44;background:radial-gradient(ellipse at 54% 51%,#101b26,#090c12)}
+.scene button,#cinema button{border-color:#4b5153}
+.scene button:hover,#cinema button:hover{background:#283134}
+.modes{background:#1c2429}
+.modes button[aria-pressed=true]{background:var(--ink);color:#15191d}
+.turnHint,#caption{color:#f7ead3}
+.turnHint{opacity:.76}
+#level{color:var(--gold)}
+#play,#cinema #roll{background:var(--gold);color:#0d141a;border:none}
+#play:hover,#cinema #roll:hover{background:#ffe078}
+#start{accent-color:#fc95b9}
+.adjust #heading{accent-color:var(--green)}
+.formula{color:var(--ink)}
+#cinema{width:min(100%,max(730px,calc((100svh - 155px) * 1.77778)));margin:15px auto 0}
+#screen{position:relative;background:#090c12;aspect-ratio:16/9;isolation:isolate}
+#short{display:block;width:100%;height:100%;cursor:pointer}
+#cinema #projection{position:absolute;border:0;inset:0;width:100%;height:100%;background:transparent;padding:0}
+#projection span{position:absolute;left:6.5%;bottom:5.5%;border-radius:3em;background:#ffefcd;color:#12141a;display:flex;align-items:center;justify-content:center;min-height:8.8%;min-width:15%;padding:4px 14px;font-size:clamp(12px,1.5vw,21px);font-weight:650;white-space:pre}
+#cinema #projection:hover span{background:var(--gold)}
+#projection:active{transform:none}
+.transport{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.transport button{color:var(--ink);font-size:13px;border-radius:4px;padding:8px 11px}
+#roll{min-width:84px}
+#seek{accent-color:#fdd553;flex:1;min-width:0}
+#stamp{font:14px var(--mono);color:#ffefcf}
+#expand{font-size:21px;line-height:16px}
+#take{min-width:9em;font-size:15px;text-align:right;color:var(--green)}
+.program{display:grid;grid-template-columns:1.08fr 1fr;gap:9%;padding:35px 0}
+.program h1{font-size:clamp(30px,3vw,45px);margin-top:10px}
+.program b{color:var(--ink)}
+#cueList{display:flex;flex-direction:column}
+#cueList small{margin-bottom:9px}
+#cueList button{display:flex;gap:25px;padding:11px 0;align-items:baseline;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:15px}
+#cueList time{color:var(--gold);font:500 13px var(--mono)}
+#cinema details{padding-inline:0}
+@media(max-width:830px){
+ header{flex-wrap:wrap;font-size:11px}
+ header nav{font-size:14px;gap:12px}
+ .turnHint{display:none}
+ .program{gap:5%;font-size:15px}
+}
+@media(max-width:675px){
+ header{padding:11px 0 7px;gap:9px;font-size:10px}
+ header nav{order:3;width:100%;justify-content:center;gap:30px}
+ .transport{gap:7px;display:grid;grid-template-columns:auto auto auto auto 1fr}
+ .transport button{padding:7px;font-size:12px}
+ #seek{grid-area:1/1/2/6;width:100%}
+ #stamp{font-size:12px}
+ #roll,#take{min-width:0}
+ #take{font-size:13px}
+ #cinema{margin-top:8px}
+ #projection span{font-size:clamp(11px,2.6vw,14px);padding:4px 11px;bottom:3%}
+ .transport{padding:6px 0 12px}
+ .program{grid-template-columns:1fr;gap:22px;padding:21px 0}
+ .adjust h2{font-size:20px}
+}
+@media(max-width:379px){
+ #projection span{left:5.8%;font-size:10px;padding:3px 7px}
+ .transport{gap:5px}
+ .transport button,#take{font-size:11px}
+}

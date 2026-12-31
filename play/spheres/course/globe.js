@@ -1,7 +1,8 @@
 (()=>{
   'use strict';
   const {sin,cos,PI,sqrt,hypot,abs,min,max,round,atan2}=Math;
-  const {camera,pen,colors,gold,ink,orbitHeight:k}=Hemispheres;
+  const {camera,pen,ink,orbitHeight:k}=Hemispheres;
+  const colors=['#42d5ce','#ff6847'],gold='#ffd037';
   const $=id=>document.getElementById(id);
   const world=$('world'),ctx=world.getContext('2d'),brush=pen(ctx);
   const chart=$('chart'),graph=chart.getContext('2d'),plot=pen(graph);
@@ -23,7 +24,7 @@
   const coord=(p,q,t)=>p.map((x,i)=>mix(x,q[i],t));
   let globe,route,phase=52,running=false,slow=false,copy=null,linger=0;
   let width,height,scale,split,layout,drag,frame=0,last=0;
-  const home=[[-.46,.29],[.22,.23]];
+  const home=[[-.41,.26],[.19,.23]];
   const angles=home.map(v=>v.slice());
   const shade=document.createElement('canvas'),cache=shade.getContext('2d');
   let shadeKey='';
@@ -61,14 +62,16 @@
         const u=(2*i+1)/N-1,v=1-(2*j+1)/N,z2=1-u*u-v*v;
         if(z2<0)continue;
         const z=sqrt(z2),south=ax*u+ay*v+az*z<0;
-        const light=max(0,-.45*u+.52*v+.72*z);
-        const sheen=max(0,-.29*u+.37*v+.882*z)**24;
-        const edge=(1-z)**3;
-        const f=.36+.61*light+edge*.19,glint=sheen*29+edge*32;
+        const light=max(0,-.44*u+.69*v+.62*z);
+        const sheen=max(0,-.287*u+.395*v+.873*z)**23;
+        const edge=(1-z)**2,bounce=max(0,.53*u-.72*v-.32*z)**3;
+        const grain=((Math.imul(i+1,58320791)^Math.imul(j+83,1010923))>>>8)%17-8;
+        const f=.21+.75*light+.24*edge+.19*bounce;
+        const glint=13*light**4+55*sheen+62*edge+38*bounce+grain;
         const h=(j*N+i)*4;
-        d[h]=(south?55:166)*f+glint;
-        d[h+1]=(south?204:135)*f+glint;
-        d[h+2]=(south?173:235)*f+glint;
+        d[h]=(south?24:255)*f+glint;
+        d[h+1]=(south?205:75)*f+glint+3;
+        d[h+2]=(south?193:41)*f+glint+10;
         d[h+3]=255;
       }
       cache.putImageData(image,0,0);
@@ -169,8 +172,13 @@
     const track=route.map(pos);
     depthLine(track,'#192439b0',5);
     depthLine(track,gold,2.8,'#ffda8e95');
-    const tail=sample(a=>pos(globe.point(a)),44,phase-35,phase);
-    depthLine(tail,'#ffab32',5,'#ffbf5ed4');
+    for(let i=10;i>0;i--){
+      const pt=pos(globe.point(phase-3.2*i));
+      ctx.save();ctx.globalAlpha=(.74-.06*i)*(pt[2]<0?.55:1);
+      brush.disc(pt,(10-i*.63)*(narrow.matches?.38:.55),gold);ctx.restore();
+    }
+    const tail=sample(a=>pos(globe.point(a)),18,phase-12,phase);
+    depthLine(tail,gold,4.4,'#ffbf5ed4');
     const sides=[-1,1],balls=sides.map(side=>ball(side,section,turn));
     const cuts=sides.map(side=>sample(t=>section.cut(side,t),60,0,PI));
     const arcs=cuts.map(points=>points.map(pos));
@@ -253,11 +261,10 @@
     pressed($('slow'),slow);
     $('copy').disabled=s.span<.025&&copy===null;
   }
-  function configure(){
-    const m=+$('start').value,a=+$('heading').value;
+  function configure(m=+$('start').value,a=+$('heading').value){
     globe=FoldGeometry.globe(m,a);
     route=sample(globe.point,180,0,360);
-    text('startVal',m+'°');text('angleVal',a+'°');
+    text('startVal',round(m*10)/10+'°');text('angleVal',round(a*10)/10+'°');
     for(const el of document.querySelectorAll('[data-path]')){
       const [u,v]=cases[el.dataset.path];
       pressed(el,m===u&&a===v);
@@ -372,6 +379,80 @@
   reduced.onchange=()=>{if(reduced.matches)stop(phase)};
   const observer=new ResizeObserver(resize);
   observer.observe(world);observer.observe(chart);
-  preset(location.hash==='#original'?0:1,!reduced.matches);
-  resize();
+  // Leave the experiment paused, with the same geometry the film used.
+  function enterFrame(time){
+    const cue=AcrossCues.at(time);
+    angles[0]=cue.camera;angles[1]=home[1].slice();
+    $('start').value=cue.start;$('heading').value=cue.heading;
+    configure(cue.start,cue.heading);stop(cue.phase);
+  }
+  const video=$('short');
+  let pending=null,atFrame=null,cinema=false;
+  const clock=t=>'0:'+String(floorTime(t)).padStart(2,'0');
+  function floorTime(t){return Math.min(48,Math.floor(t))}
+  function updateReel(){
+    const time=pending??video.currentTime;
+    $('seek').value=round(24*time);
+    $('seek').setAttribute('aria-valuetext',clock(time)+' of 0:48');
+    text('stamp',clock(time));
+    text('take',time>=2&&time<44.5?'Try this frame →':'Try the path →');
+    text('roll',video.ended?'↺ Replay':video.paused?'▶ Play':'Ⅱ Pause');
+    $('projection').hidden=!(video.ended||video.paused&&time===0);
+    $('projection').querySelector('span').textContent=video.ended?'↺  Replay':'▶  Play film';
+  }
+  function seek(time){
+    video.pause();
+    if(video.readyState>=1){pending=null;video.currentTime=time}
+    else{pending=time;if(video.preload!=='auto'){video.preload='auto';video.load()}}
+    updateReel();
+  }
+  function toggleFilm(){
+    if(!video.paused){video.pause();return}
+    if(video.ended)video.currentTime=0;
+    video.play().catch(e=>{if(e.name!=='AbortError')$('projectionError').hidden=false});
+  }
+  $('roll').onclick=$('projection').onclick=toggleFilm;
+  video.onclick=()=>{if(!video.controls)toggleFilm()};
+  video.onloadedmetadata=()=>{if(pending!==null)seek(pending)};
+  video.onerror=()=>{$('projectionError').hidden=false};
+  for(const name of ['timeupdate','play','pause','ended','seeked'])video.addEventListener(name,updateReel);
+  $('seek').oninput=e=>seek(+e.target.value/24);
+  $('sound').onclick=()=>{video.muted=!video.muted;text('sound',video.muted?'Unmute':'Mute')};
+  $('expand').onclick=async()=>{
+    video.controls=true;
+    try{
+      if(video.requestFullscreen)await video.requestFullscreen();
+      else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+      else window.open(video.src,'_blank','noopener');
+    }catch{video.controls=false;window.open(video.src,'_blank','noopener')}
+  };
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)video.controls=false});
+  video.addEventListener('webkitendfullscreen',()=>{video.controls=false});
+  for(const btn of document.querySelectorAll('[data-cue]'))btn.onclick=()=>{
+    seek(+btn.dataset.cue);$('screen').scrollIntoView({block:'nearest'});
+  };
+  $('take').onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    video.pause();const time=pending??video.currentTime;
+    atFrame=time>=2&&time<44.5?time:29;
+  };
+  function switchView(){
+    cinema=location.hash==='#film';
+    $('screenLink').setAttribute('aria-current',cinema?'page':'false');
+    $('labLink').setAttribute('aria-current',cinema?'false':'page');
+    $('cinema').hidden=!cinema;$('instrument').hidden=cinema;
+    if(cinema){
+      if(globe)stop(phase);
+      if(!video.hasAttribute('src'))video.src='across-up.mp4';
+      updateReel();
+    }else{
+      video.pause();
+      if(atFrame!==null){enterFrame(atFrame);atFrame=null}
+      else if(!globe||location.hash==='#original')preset(location.hash==='#original'?0:1,!reduced.matches);
+      resize();
+    }
+    if(location.hash==='#lab'||cinema)scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',switchView);
+  switchView();
 })();

@@ -3,20 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A globe inside S⁴ · Spheres &amp; Knots</title>
+<title>Across &amp; Up · A globe inside S⁴ · Spheres &amp; Knots</title>
 <meta name="description" content="Follow one great circle on an ordinary globe inside the 4-sphere. Watch its moving slice in two 3-balls. Change the launch direction and see when the bead crosses the seam.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
-<link rel="stylesheet" href="globe.css?v=1">
+<link rel="stylesheet" href="globe.css?v=2">
 <script defer src="hemispheres.js?v=2"></script>
 <script defer src="fold-geometry.js?v=8"></script>
-<script defer src="globe.js?v=1"></script>
+<script defer src="across-cues.js?v=1"></script>
+<script defer src="globe.js?v=2"></script>
 </head>
 <body>
-<header><a href="../">← Spheres &amp; Knots</a><a href="across.html#seam4">Inside the seam ↗</a></header>
+<header>
+ <a href="../"><i aria-hidden="true"></i>Spheres &amp; Knots</a>
+ <nav aria-label="Across and Up"><a id="screenLink" href="#film">▶ Film &nbsp;0:48</a><a id="labLink" href="#lab">Experiment</a></nav>
+ <a href="across.html#seam4">Inside the seam ↗</a>
+</header>
 <main>
+ <section id="cinema" aria-label="Across and Up, a 48-second film" hidden>
+  <div id="screen">
+   <video id="short" poster="across-up.jpg" playsinline preload="none" aria-label="Across and Up. Instrumental music with on-screen text. A description follows the player."></video>
+   <button id="projection" aria-label="Play Across and Up with sound"><span>▶ &nbsp; Play film</span></button>
+  </div>
+  <div class="transport">
+   <button id="roll">▶ Play</button>
+   <input type="range" id="seek" min="0" max="1151" value="0" step="1" aria-label="Frame in the film">
+   <output for="seek" id="stamp">0:00</output>
+   <button id="sound">Mute</button>
+   <button id="expand" aria-label="Watch full screen" title="Full screen">⛶</button>
+   <a href="#lab" id="take">Try the path →</a>
+  </div>
+  <p id="projectionError" role="alert" hidden>Playback is unavailable here. <a href="across-up.mp4">Open the film directly</a> or <a href="#lab">try the experiment</a>.</p>
+  <div class="program">
+   <div>
+    <small>A mathematical short &nbsp; / &nbsp; 48 seconds</small>
+    <h1>Across &amp; Up</h1>
+    <p>A bead crosses the seam between two 4-balls. Does it have to start descending the moment it crosses?</p>
+    <p>Pause anywhere along the trip. Choose <b>Try this frame</b> to take over the path, turn the globe or change the launch angle.</p>
+   </div>
+   <div id="cueList">
+    <small>Pause on a frame</small>
+    <button data-cue="9.625"><time>0:09</time>The original crossing</button>
+    <button data-cue="24.83"><time>0:24</time>Half a ring in each ball</button>
+    <button data-cue="29"><time>0:29</time>Across the seam</button>
+    <button data-cue="34.75"><time>0:34</time>The highest slice</button>
+    <button data-cue="42"><time>0:42</time>Along the seam</button>
+   </div>
+  </div>
+  <details><summary>Film description and credits</summary>
+   <p>Three taps mark a path across and up. A yellow bead climbs around a globe embedded in the four-sphere. It crosses from turquoise to vermilion at the top of its path. We move the crossing lower and try again.</p>
+   <p>A white ring cuts through the globe at the bead’s height. Taps mark four points on each half. The sound rises as the halves flatten into lines inside two solid balls. Together the balls show a single three-dimensional slice of the four-sphere.</p>
+   <p>This time the bead changes balls while it is still climbing. For an instant it appears in both maps. On the final path the bead stays on the seam, so both maps show it all the time.</p>
+   <p>An original Spheres &amp; Knots animation with a score made with Sound. The drawing and the experiment use the same great circles. The transfer of the two arcs is a visual guide to the projection.</p>
+   <p><a href="across-up.mp4" download>Download the film · MP4</a></p>
+  </details>
+ </section>
+ <div id="instrument">
  <div class="intro">
-  <div><small>Two 4-balls &nbsp; / &nbsp; One trip</small>
+  <div><small>Across &amp; Up &nbsp; / &nbsp; Two 4-balls</small>
    <h1>A globe inside S⁴</h1>
    <p>The bead changes balls when it crosses the seam. Does it have to stop climbing at the same instant?</p>
   </div>
@@ -74,14 +118,14 @@
   <div>
    <small>01 &nbsp; / &nbsp; Find the globe</small>
    <h2>One path fits on an ordinary sphere</h2>
-   <p>Imagine taking a globe and coloring two hemispheres green and purple. Set it inside S⁴ so that green sits in the south 4-ball, purple sits in the north 4-ball and the color boundary sits in their shared S³.</p>
-   <p>The gold path is a great circle on this globe. Try <b>Still climbing</b>. Stop <b>At seam</b>, then <b>At top</b>. The bead has entered purple before it reaches its greatest height. The two events coincide on the original path.</p>
+   <p>Paint one hemisphere turquoise and the other vermilion. Set this globe inside S⁴ so that turquoise sits in the south 4-ball, vermilion sits in the north 4-ball and the color boundary sits in their shared S³.</p>
+   <p>The gold path is a great circle on this globe. Try <b>Still climbing</b>. Stop <b>At seam</b>, then <b>At top</b>. The bead has entered vermilion before it reaches its greatest height. The two events coincide on the original path.</p>
    <p>The graph shows height over one lap. Drag along it to go back and forth. A change of background color marks a crossing. The white circle marks the highest slice.</p>
   </div>
   <div>
    <small>02 &nbsp; / &nbsp; Read one frame</small>
    <h2>Where does the white ring go?</h2>
-   <p>Cut the globe horizontally through the bead. The white ring splits into a green half and a purple half. Each belongs to the solid ball of its color. Press <b>Map the white ring</b> to watch each half flatten to a line.</p>
+   <p>Cut the globe horizontally through the bead. The white ring splits into a turquoise half and a vermilion half. Each belongs to the solid ball of its color. Press <b>Map the white ring</b> to watch each half flatten to a line.</p>
    <p>The two ends of each line lie on the ball’s surface. Match pink to pink and blue to blue. The bead can change balls at either matching pair. On the seam it appears in both maps at once.</p>
   </div>
  </section>
@@ -94,6 +138,7 @@
   <p>Let m be the starting angle down the seam and a the launch angle from the direction straight across. Start at P = (0, cos m, sin m) with velocity V = (cos a, sin a sin m, −sin a cos m). These unit vectors are perpendicular. After traveling an angle t, the bead is at P cos t + V sin t.</p>
   <p>At the pink diamond, x changes at rate cos a and height changes at rate k sin a sin m. The original path has m = 0° and a = 30°, so its height levels off right at the crossing. At a = 90° the entire trip lies in x = 0. Choosing m = 90° and a = 0° keeps the whole trip at h = 0.</p>
  </details>
+ </div>
 </main>
 <footer><a href="across.html#fold4">← Fold the two 4-balls</a><a href="across.html#seam4">Explore the whole seam →</a></footer>
 </body>
