@@ -249,6 +249,7 @@
     }else go(t);
   };
   $('north').onclick=()=>{
+    BoundaryFold.pause();
     const play=!north;stop();north=play;
     if(north&&latitude===90)latitude=-90;
     render();drawMaps();
@@ -296,12 +297,25 @@
     if(delta&&!flat()){ev.preventDefault();rotate(...delta)}
   };
   function change(){
-    if(location.hash==='#pole'&&main.w)return;
+    if(location.hash==='#pole'&&compare.w){BoundaryFold.pause();return}
     const old=stage;
-    stage=({s3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
+    const folding=['#fold2','#fold3'].includes(location.hash);
+    stage=({s3:3,fold3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
+    $('foldLab').hidden=$('foldNotes').hidden=!folding;
+    $('tripLab').hidden=folding;
+    $('switcher').hidden=stage===4;
+    $('travelMode').href='#s'+stage;
+    $('foldMode').href='#fold'+stage;
+    $('foldMode').textContent=stage===2?'Fold the disks':'Fold the balls';
+    $('travelMode').setAttribute('aria-current',!folding?'page':'false');
+    $('foldMode').setAttribute('aria-current',folding?'page':'false');
+    document.querySelector('h1').textContent=folding?(stage===2?'Fold two disks into S²':'Fold two balls into S³'):'Crossing the equator';
     if(old!==2&&stage===2&&abs(d[2])+abs(e[2])>.0001)reset();
     const page=stages[stage];
     for(const k of Object.keys(page))$(k).textContent=page[k];
+    if(folding)$('lead').textContent=stage===2?
+      'Start with the disks touching at 1. Can you get every other pair of rim points to meet too?':
+      'Each ball bends into a fourth direction. Watch one cut close, then sweep through all the cuts to see how the entire surfaces meet.';
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -309,12 +323,14 @@
     $('next').href=stage<4?'#s'+(stage+1):'fields.html?particles=1&pair=1#s4';
     $('maps').style.cursor=flat()?'crosshair':'grab';
     const nav=document.querySelector('.chapters');
-    for(const a of nav.querySelectorAll('a')){
-      if(a.hash==='#s'+stage)a.setAttribute('aria-current','step');
+    for(const [i,a] of [...nav.querySelectorAll('a')].entries()){
+      a.href=(folding&&i<2?'#fold':'#s')+(i+2);
+      if(i+2===stage)a.setAttribute('aria-current','step');
       else a.removeAttribute('aria-current');
     }
     if(nav.getBoundingClientRect().top<0&&location.hash!=='#pole')nav.scrollIntoView({block:'start'});
     stop();resize();
+    BoundaryFold.activate(folding?stage:0);
   }
   addEventListener('hashchange',change);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)go(t)});

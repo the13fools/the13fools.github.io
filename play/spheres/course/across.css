@@ -65,3 +65,64 @@
  #meet{font-size:11px;padding:6px;margin:0}
  .titles h2{font-size:15px}
 }
+
+[hidden]{display:none!important}
+#switcher{display:flex;gap:4px;margin:-4px auto 14px;padding:4px;width:max-content;background:#e3e8df;border-radius:12px}
+#switcher a{color:var(--soft);padding:7px 17px;font-size:14px;border-radius:9px}
+#switcher [aria-current=page]{background:#106955;color:#fff}
+.foldTop,.foldLegend,.foldLabel,.cutActions,.cutActions label{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.foldTop{font-size:14px;color:#effef6}
+.foldTop button,.cutActions button{font-size:13px;padding:7px 10px}
+.foldLegend{gap:16px;font-weight:600}
+.foldLegend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mint);margin-right:6px}
+.foldLegend #halfB:before{background:#c3b1ff}
+.foldWindow{position:relative;flex:1 0 auto;height:clamp(300px,28.5vw,432px);margin:2px -13px}
+.foldWindow canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-4px}
+#sewing{touch-action:none;cursor:grab}
+#sewing:active{cursor:grabbing}
+#foldCaption{color:#ecf6f3;text-align:center;min-height:3em;margin:1px 0 7px;font-size:15px}
+#bend{min-width:110px;background:var(--gold);color:var(--dark);border:none}
+#bend:hover{background:#ffda98}
+#percent{font:600 14px var(--mono);min-width:4ch;text-align:right;color:var(--gold)}
+#amount{accent-color:var(--gold);flex:1;min-width:0;width:0}
+#foldLab .control{padding:17px 19px}
+#templatePair{display:block;contain:size;width:100%;height:clamp(112px,9.5vw,139px);margin:6px 0 9px;cursor:crosshair;touch-action:none}
+.foldLabel{font-size:14px;font-weight:650}
+.foldLabel output{font:600 12px var(--mono);color:var(--green)}
+#around,#sliceDepth{width:100%;display:block}
+#around{accent-color:#ae6a11}
+#foldLab .tip{display:block}
+#foldLab .control p{margin-top:6px}
+#diskHint .inline{margin-top:3px}
+#foldNext{padding:15px 19px;display:block;color:var(--green);font-size:15px}
+#foldNext:hover{background:#eef4ed}
+.cutActions{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:5px 0 9px}
+.cutActions label{font-size:13px;gap:4px;font-weight:600;cursor:pointer}
+.cutActions button{padding:6px 8px;font-size:12px}
+#foldNotes{margin-top:25px}
+#foldNotes p{max-width:84ch}
+@media(max-width:1060px){
+ #foldLab .control{padding:14px}
+ .foldWindow{margin-inline:-6px}
+}
+@media(max-width:900px){
+ #foldLab aside{grid-template-columns:1fr 1fr}
+ #foldNext{grid-column:1/-1;text-align:center;border-top:1px solid var(--line)}
+ .foldWindow{height:min(51vw,390px)}
+ #templatePair{height:107px}
+}
+@media(max-width:610px){
+ #switcher{margin-top:0}
+ #switcher a{font-size:13px;padding:6px 10px}
+ .foldWindow{height:clamp(208px,60vw,325px)}
+ #foldCaption{font-size:13px;min-height:3.2em}
+ .foldLegend{gap:9px;font-size:12px}
+ .foldTop button{font-size:12px;padding:6px 9px}
+ #bend{min-width:83px}
+ #percent{font-size:12px}
+ #foldLab .timeline button{font-size:11px}
+ #foldLab .control{padding:14px 15px}
+ #templatePair{height:105px}
+ #foldLab .tip{border-block:1px solid var(--line)}
+ #foldNext{border:none}
+}
