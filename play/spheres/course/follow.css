@@ -1,0 +1,75 @@
+.chapters,.titles,.readouts{display:grid;align-items:center;text-align:center}
+.chapters{grid-template-columns:repeat(3,1fr);margin-bottom:16px;gap:8px}
+.chapters a{display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #cacfc2;border-radius:10px;color:var(--soft);padding:8px 4px;font-size:15px}
+.chapters b{font:25px Georgia,serif;color:var(--green)}
+.chapters [aria-current]{background:#d6ece0;border-color:#5f9788;color:#0d4d41}
+.lab{grid-template-columns:minmax(0,1fr) clamp(303px,26vw,350px)}
+.scene{padding:22px 24px 14px;background:radial-gradient(ellipse at 46% 41%,#1a404e 0%,#092332 78%)}
+.titles,.readouts{grid-template-columns:1fr 1fr}
+.titles h2{font-size:clamp(21px,1.9vw,28px);letter-spacing:-.02em}
+#pair{width:100%;display:block;height:clamp(255px,29vw,417px);flex:auto;touch-action:pan-y}
+.readouts{color:var(--mint);font:500 13px/1.5 var(--mono)}
+#leftRead{color:var(--gold)}
+.clock{display:flex;gap:16px;align-items:center;padding-top:15px;margin-top:16px;border-top:1px solid #ffffff30}
+#run{background:var(--gold);color:#0e2c3a;border-color:transparent;min-width:98px}
+#run:hover{background:#ffda98}
+#time{accent-color:var(--gold)}
+#motion{font-size:14px;line-height:1.45;color:#d5e9eb;margin-top:10px;min-height:2.9em}
+aside{grid-template-rows:auto 1fr auto}
+.control{padding:21px 22px}
+.control h2{margin-top:6px}
+#tiltControls{margin-top:14px}
+.ends,.examine .row{display:flex;align-items:center;justify-content:space-between;font-weight:650;color:var(--ink);font-size:14px}
+.ends,#replay{font-size:13px}
+#tilt,#mark{display:block;width:100%}
+#mark{accent-color:#b14961;margin:5px 0}
+.examine{background:#f8f1e9;border-block:1px solid #e4dad1}
+.examine label{color:#973f59}
+#result{min-height:3em;margin:4px 0 12px}
+#sweep{width:100%;background:#fffcf7;border-color:#c5b5ae}
+#sweep:hover{background:#f4e5dc}
+#next{padding:16px 22px;color:#0a6553;display:block}
+#next:hover{background:#eff6ec}
+#ballNote{margin-top:15px}
+@media(max-width:1060px){
+ .scene{padding:18px 14px 13px}
+ .clock{gap:9px}
+ .control{padding:17px}
+ #run{min-width:84px}
+}
+@media(max-width:900px){
+ body{max-width:768px}
+ .lab{display:block}
+ #pair{height:min(42vw,325px);flex:none}
+ aside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+ .examine{border:0}
+ #next{grid-column:1/-1;border-top:1px solid var(--line);text-align:center}
+ .chapters{margin-bottom:10px}
+}
+@media(max-width:610px){
+ .intro h1{font-size:clamp(31px,7.9vw,42px)}
+ .chapters a{gap:5px;font-size:13px}
+ .chapters b{font-size:21px}
+ .chapters{gap:5px}
+ .titles h2{font-size:clamp(16px,4vw,21px)}
+ .readouts{font-size:11px}
+ #pair{width:calc(100% + 20px);margin:1px -10px}
+ .scene{padding:15px 11px 11px}
+ #motion{font-size:13px;margin-top:7px}
+ .clock{margin-top:10px;padding-top:10px;flex-wrap:wrap;gap:6px}
+ #time{flex:1 1 55%}
+ .clock .modes{width:100%}
+ .clock button{padding-block:7px}
+ .modes button{flex:auto}
+ aside{display:block}
+ .control{padding:13px 16px}
+ .control h2{margin-top:3px;font-size:23px}
+ #tiltControls{margin-top:10px}
+ #result{min-height:0}
+ .reading{padding-inline:0}
+}
+@media(max-width:420px){
+ .chapters a{flex-direction:column;gap:0;padding:4px}
+ .titles h2{font-size:16px}
+ .readouts{font-size:10px;letter-spacing:-.03em}
+}

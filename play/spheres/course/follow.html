@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s hiding in the line? · Spheres &amp; Knots</title>
+<meta name="description" content="Follow one particle from a circle on S² to a three-dimensional slice of S⁴. Sweep a mark across the line to see each slice take shape.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="follow.css?v=1">
+<script defer src="follow-core.js?v=1"></script>
+<script defer src="follow.js?v=1"></script>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><a href="fields.html?particles=1#s4">Particle lab ↗</a></header>
+<main>
+<div class="intro"><div>
+<small>Following a particle &nbsp; / &nbsp; S² to S⁴</small>
+<h1>What’s hiding in the line?</h1>
+<p id="lead">Imagine a bead moving on a globe. The mint line is its circle of latitude seen edge-on.</p>
+</div></div>
+<nav class="chapters" aria-label="Choose a dimension">
+<a href="#s2"><b>S²</b><span>A circle</span></a>
+<a href="#s3"><b>S³</b><span>A sphere</span></a>
+<a href="#s4"><b>S⁴</b><span>A 3-sphere</span></a>
+</nav>
+<section class="lab" aria-label="A moving particle and its slice">
+<div class="scene">
+ <div class="titles"><h2 id="sideTitle">Globe from the side</h2><h2 id="sliceTitle">Circle from above</h2></div>
+ <canvas id="pair" aria-label="Two views of one slice. Use the mark slider to explore the mint line, or drag directly on the line."></canvas>
+ <div class="readouts"><span id="leftRead"></span><span id="rightRead"></span></div>
+ <div class="clock">
+  <button id="run">▶ Play</button>
+  <input id="time" type="range" min="0" max="480" value="48" aria-label="Time along the orbit">
+  <div class="modes" role="group" aria-label="Slice height">
+   <button id="follow" aria-pressed="true">Follow A</button><button id="hold" aria-pressed="false">Hold here</button>
+  </div>
+ </div>
+ <div id="motion"></div>
+</div>
+<aside>
+ <div class="control">
+  <small id="step">01 / 03</small>
+  <h2 id="heading">One mark, two points</h2>
+  <p id="explain"></p>
+  <div id="tiltControls">
+   <div class="ends"><label id="tiltStart" for="tilt">Edge-on</label><span id="tiltEnd">From above</span></div>
+   <input id="tilt" type="range" min="0" max="100" value="100" aria-label="Build this view from the previous one">
+   <button id="replay" class="inline">Replay the turn</button>
+  </div>
+  <p id="ballNote" hidden>The left end is the center. The entire rim is the right endpoint.</p>
+ </div>
+ <div class="control examine">
+  <div class="row"><label for="mark">Move the pink mark</label><button class="inline" id="atA">Back to A</button></div>
+  <input id="mark" type="range" min="-1000" max="1000" value="0" aria-label="Position of the pink mark along the mint line">
+  <p id="result"></p>
+  <button id="sweep">Sweep the line</button>
+ </div>
+ <a id="next" href="#s3">Next · Follow a sphere →</a>
+</aside>
+</section>
+<div class="reading">
+ <section><small>Try it</small><h2>Let the bead leave</h2>
+  <p>Press <b>Hold here</b>, then <b>Play</b>. The slice stays at one height. As soon as A moves above or below it, the gold bead disappears on the right. You can still see A on the left.</p>
+  <p>Press <b>Follow A</b>. The slice catches up. Watch it shrink as A climbs and grow as A comes back down. Switch dimensions to keep watching the same trip.</p>
+ </section>
+ <section><small id="whyLabel">From S² to S³</small><h2 id="why"></h2><p id="whyText"></p>
+  <p id="tryNext"></p>
+ </section>
+</div>
+<details><summary>The coordinates behind the pictures</summary>
+<p>The left drawing keeps just two numbers, horizontal position <i>x</i> and height <i>h</i>. The particle follows <i>x</i> = (√3/2) cos <i>t</i>, <i>h</i> = (√3/2) sin <i>t</i>, with <i>y</i> = 1/2. Each extra coordinate starts at zero and stays there. The clock runs through one turn. It is the same rotation as “One simple turn” in the particle lab.</p>
+<p>Fix the height. The radius of the slice is R = √(1 − h²). Now also fix <i>x</i>. The hidden coordinates must have squared lengths adding to R² − x². With one coordinate there are two signs, with two a circle, with three a sphere. At either end of the line the sum is zero, so only one point is possible.</p>
+<p>On S⁴, write the slice as (x, y, z, b) with length R. To draw it as a ball, put x = −R at the center and use the direction (−b, y, z). The fraction of the way to the rim is arccos(−x/R) divided by π. This measures angle. A shell can look large even when the corresponding sphere on S³ is tiny. At x = R all directions meet. The lab link keeps this choice of center and fits the ball to the window.</p>
+</details>
+</main>
+<footer><a href="fields.html">← Paint a vector field</a><a id="labLink" href="fields.html?particles=1#s4">Follow A in the particle lab →</a></footer>
+</body>
+</html>

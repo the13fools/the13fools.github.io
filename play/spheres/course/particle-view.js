@@ -2,7 +2,10 @@
 const ParticleView=(()=>{
   'use strict';
   const {PI,cos,sin,abs,max,min,hypot,asin,round,atan2,sqrt}=Math;
-  const P=FieldParticles,{point,latitude,lower,lift,STEPS}=P;
+  const P=FieldParticles,{point,latitude,STEPS}=P;
+  const lesson=new URLSearchParams(location.search).get('lesson');
+  const guidedChart=lesson!==null&&Number.isFinite(+lesson)&&+lesson>=0&&+lesson<=STEPS;
+  const {lower,lift,chartArrow}=guidedChart?P.lessonChart:P;
   const {unit,mul}=FieldMesh;
   const V=THREE.Vector3,Q=THREE.Quaternion;
   const gold='#ffcb66',mint='#7cf2cf',ice='#bcdded',ink='#092434';
@@ -75,6 +78,8 @@ const ParticleView=(()=>{
   }
   function mount(){
     const $=id=>document.getElementById(id);
+    $('shellOption').hidden=!guidedChart;
+    const showShell=()=>guidedChart&&$('tripShell').checked;
     const side=setup('overview'),room=setup('room');
     let input=null,source=null,field=null,choice='',selection=0,paths=[],lat=0,follow=false;
     let ids=[];
@@ -121,6 +126,7 @@ const ParticleView=(()=>{
       hits=[];
       const spot=i=>{const loc=project(points[i]);side.seed(loc,ids[i],i===selection);hits.push({loc,i})};
       points.forEach((_,i)=>{if(i!==selection)spot(i)});spot(selection);
+      if(showShell()&&same(latitude(p),angle))disk(...g,r>106?11:9.5,'transparent','#ff90ae',2);
     }
     function ball(p,angle,on){
       const {r,cx,cy,w,h}=room.start();
@@ -151,14 +157,27 @@ const ParticleView=(()=>{
       for(let i=0;i<3;i++){
         const a=[0,0,0];a[i]=1;
         line(screen(mul(a,-.96)),screen(mul(a,.96)),'#a9deed24');
-        if(i===0&&r>95)label(...screen(mul(a,1.08)),'x',ice,12);
+        if(i===0&&r>95)label(...screen(mul(a,1.08)),guidedChart?'−b':'x',ice,12);
+      }
+      if(on&&showShell()){
+        // A constant x projects to a single radius in the lesson chart.
+        const pos=lower(p),u=pos?hypot(...pos):1;
+        disk(cx,cy,max(2,r*u),'#ff799415','#ff90ae',1.9);
+        if(pos&&u>.002)for(let j=0;j<5;j++){
+          const ring=[],theta=j*PI/5;
+          for(let i=0;i<=80;i++){
+            const a=i*PI/40;
+            ring.push(screen([u*cos(a)*cos(theta),u*sin(a),u*cos(a)*sin(theta)]));
+          }
+          path(ring,'#ffadbf91',1.1);
+        }
       }
       if($('tripArrows').checked){
         if(!Number.isFinite(arrowLat)||abs(arrowLat-angle)>.001){
           arrowLat=angle;
           arrows=glyphs.map(x=>{
             const a=lift(x,angle),v=field.velocity(a);
-            return {x,...P.chartArrow(a,v)};
+            return {x,...chartArrow(a,v)};
           });
         }
         const size=max(.1,...arrows.map(a=>hypot(...a.tangent)));
@@ -235,6 +254,7 @@ const ParticleView=(()=>{
       let message;
       const guided=simple&&selection===0;
       if(still)message='The field is zero at '+who+'. Try another position, change the field, or reset the example.';
+      else if(follow&&showShell()&&abs(lat)<PI/2-1e-7)message='Every point on the pink shell lines up with '+who+' on the left. The ball is enlarged to fit. Press Hold here to let '+who+' leave the slice.';
       else if(follow)message='The mint line moves with '+who+'. The ball shows the slice that contains '+who+' at every instant. Press Hold here to let the particle leave.';
       else if(!on)message=who+' is '+degree(abs(here-lat)).replace('+','')+(here>lat?' above':' below')+' this slice. '+(P.lastCrossing(paths[selection],time,lat)?'The ring marks the last crossing. ':'')+'Press Follow '+who+' to bring the slice to the particle.';
       else if(guided&&time<.01)message='A starts on the equator. Press Play. Watch the gold dot leave the mint line on the left and disappear from the ball.';
@@ -311,12 +331,19 @@ const ParticleView=(()=>{
     function fix(a){lat=a;follow=false;render()}
     function open(config){
       show=true;input=config;
+      const resume=!source&&guidedChart;
       const changed=!source||source.data!==input.data||source.revision!==input.revision||source.m!==input.m||source.part!==input.part||source.slice!==input.slice;
       source=config;
       $('trackField').replaceChildren(new Option('One simple turn','through'),new Option('Combined flow','mix'),new Option('Painter · '+config.label,'current'));
       if(changed){
         const start=input.data.start;
-        if(start==='through'&&input.part==='all'&&input.slice===4)demo();
+        if(start==='through'&&input.part==='all'&&input.slice===4){
+          demo();
+          if(resume){
+            time=+lesson;follow=true;stop();$('tripArrows').checked=false;
+            $('modeNote').textContent='Same bead and shells. Turn on field directions to see the flow.';
+          }
+        }
         else{
           const ang=(input.slice-4)*PI/8;
           let seed=lift([1/3,.15,0],ang);
@@ -355,6 +382,7 @@ const ParticleView=(()=>{
       paths=seeds.map(a=>field.path(a));refresh();
     };
     $('tripArrows').onchange=render;
+    $('tripShell').onchange=render;
     $('seedDepth').oninput=()=>{
       const t=+$('seedDepth').value;
       $('depthText').textContent=t===0?'Middle':abs(t)+'% '+(t>0?'front':'back');

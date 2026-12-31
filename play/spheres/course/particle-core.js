@@ -110,5 +110,16 @@ const FieldParticles=(()=>{
       b.map((x,i)=>(x*(-n[3]*speed+r*u[3])+(u[i]-speed*x)*t/r)/PI);
     return {tangent,w};
   }
-  return {sampler,latitude,lift,lower,point,lastCrossing,chartArrow,STEPS,TAU};
+  // Use x as the polar coordinate in the guided lesson. Only the display
+  // frame changes. Particle integration and mesh sampling stay in R⁵.
+  const inLessonFrame=([x,y,z,b,h])=>[-b,y,z,x,h];
+  const lessonChart={
+    lower:p=>lower(inLessonFrame(p)),
+    lift:(a,lat)=>{
+      const [u,y,z,x,h]=lift(a,lat);
+      return [x,y,z,-u,h];
+    },
+    chartArrow:(p,v)=>chartArrow(inLessonFrame(p),inLessonFrame(v))
+  };
+  return {sampler,latitude,lift,lower,point,lastCrossing,chartArrow,lessonChart,STEPS,TAU};
 })();
