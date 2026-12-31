@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing the equator · Spheres &amp; Knots</title>
+<meta name="description" content="Two disks make a sphere. Two solid balls make a 3-sphere. Follow a particle through their shared equator, then move the whole slice through S⁴.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="metric.css?v=1">
+<link rel="stylesheet" href="follow.css?v=1">
+<link rel="stylesheet" href="across.css?v=1">
+<script defer src="hemispheres.js?v=1"></script>
+<script defer src="across.js?v=1"></script>
+</head>
+<body>
+<header><a href="../">← Spheres &amp; Knots</a><a href="follow.html#s4">The one-ball view ↗</a></header>
+<main>
+<div class="intro">
+ <div><small>Two hemispheres &nbsp; / &nbsp; One space</small>
+ <h1>Crossing the equator</h1>
+ <p id="lead">Cut a globe at the equator. Flatten each hemisphere into a disk. A ship that leaves one disk enters the other at the very same spot.</p></div>
+ <a class="inline" href="#pole">Why was the old rim one point? ↓</a>
+</div>
+<nav class="chapters" aria-label="Choose a space">
+ <a href="#s2"><b>S²</b><span>Two disks</span></a>
+ <a href="#s3"><b>S³</b><span>Two balls</span></a>
+ <a href="#s4"><b>S⁴</b><span>Moving slice</span></a>
+</nav>
+<section class="lab" aria-label="Follow the gold bead">
+ <div class="scene">
+  <div class="titles"><h2 id="leftName">South disk</h2><button id="meet" aria-pressed="false">Join at 1</button><h2 id="rightName">North disk</h2></div>
+  <canvas id="maps" tabindex="0" aria-label="Matching maps. Select a crossing with a tap. On the balls, drag or use the arrow keys to turn both maps."></canvas>
+  <div class="caption" id="where"></div>
+  <div class="clock">
+   <button id="run">▶ Play</button>
+   <input type="range" id="time" min="0" max="360" step="0.5" value="49" aria-label="Position along the trip">
+   <button id="cross">Next crossing</button>
+  </div>
+  <div class="timeline" role="group" aria-label="Inspect the first crossing">
+   <button data-stop="65">Just before</button><button data-stop="90">On the equator</button><button data-stop="115">Just after</button>
+  </div>
+ </div>
+ <aside>
+  <div class="control">
+   <small id="context"></small>
+   <h2 id="heading"></h2>
+   <canvas id="key" aria-label="One continuous trip, shown in a single picture"></canvas>
+   <p id="explain"></p>
+  </div>
+  <div class="control tip">
+   <b id="action"></b>
+   <p id="hint"></p>
+   <button class="inline" id="reset">Reset view and route</button>
+  </div>
+  <a id="next" href="#s3">Next · Two solid balls →</a>
+ </aside>
+</section>
+<section id="pole">
+ <div class="intro"><div><small>Compare the maps</small>
+ <h2>How can the old rim be one point?</h2>
+ <p>Send three travelers north along different meridians. They all arrive at the same pole.</p>
+ </div></div>
+ <div class="comparison">
+  <div class="headings"><h3 id="singleName"></h3><h3 id="doubleName"></h3></div>
+  <canvas id="routes" aria-label="Three colored paths spread out toward the rim on one map. On two maps the same paths meet at the center of the northern half."></canvas>
+  <div class="trip">
+   <button id="north">Go north</button>
+   <input type="range" id="latitude" min="-90" max="90" value="0" step="1" aria-label="Latitude of the three travelers">
+   <button id="middle">Equator</button><button id="end">North pole</button>
+  </div>
+  <p id="report"></p>
+ </div>
+ <div class="reading">
+  <section><h2>One map</h2>
+   <p>The center is the south pole. Distance from the center records how far north you’ve gone. The equator is halfway out. At the outer edge you’ve gone as far north as possible. Every direction from the center takes you to the <b>same north pole</b>.</p>
+  </section>
+  <section><h2>Two maps</h2>
+   <p>Give the north pole a center of its own. Now both maps stop at the equator. Match <b>each point to its twin</b> on the other map. Crossing 1 and crossing 2 are different places. Only the two copies of 1 coincide, and likewise for 2.</p>
+  </section>
+ </div>
+</section>
+<details><summary>What is being glued, exactly?</summary>
+<p>Write a unit 3-sphere as (x, v) where v has three coordinates and x² + |v|² = 1. The south half has x ≤ 0. The north half has x ≥ 0. At x = 0, v is any unit vector, so the two halves share a whole S². We glue (0, v) to (0, v) for each v. On an ordinary globe v has just two coordinates, so the shared set is a circle.</p>
+<p>Let θ be the angle measured from the south pole. In the single map the radius is θ/π. In the two maps the radius is 2θ/π on the south side and 2(π − θ)/π on the north side. At θ = π, (x, v) = (1, 0) regardless of the direction we took. You can see that one point at the center of the north map.</p>
+<p>The bead follows a great circle on S² or S³. In the S⁴ example we move this entire S³ through heights h = 0.72 sin t, multiplying its coordinates by √(1 − h²). This illustrates a moving slice. The particle lab lets you try a different trajectory driven by a vector field.</p>
+</details>
+</main>
+<footer><a href="follow.html#s2">← What’s hiding in the line?</a><a href="fields.html?particles=1&amp;pair=1#s4">Seed your own particles →</a></footer>
+</body>
+</html>

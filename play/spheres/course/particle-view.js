@@ -4,7 +4,8 @@ const ParticleView=(()=>{
   const {PI,cos,sin,abs,max,min,hypot,asin,round,atan2,sqrt}=Math;
   const P=FieldParticles,{point,latitude,STEPS}=P;
   const lesson=new URLSearchParams(location.search).get('lesson');
-  const guidedChart=lesson!==null&&Number.isFinite(+lesson)&&+lesson>=0&&+lesson<=STEPS;
+  const openPair=new URLSearchParams(location.search).has('pair');
+  const guidedChart=openPair||lesson!==null&&Number.isFinite(+lesson)&&+lesson>=0&&+lesson<=STEPS;
   const {lower,lift,chartArrow}=guidedChart?P.lessonChart:P;
   const {unit,mul}=FieldMesh;
   const V=THREE.Vector3,Q=THREE.Quaternion;
@@ -79,8 +80,11 @@ const ParticleView=(()=>{
   function mount(){
     const $=id=>document.getElementById(id);
     $('shellOption').hidden=!guidedChart;
-    const showShell=()=>guidedChart&&$('tripShell').checked;
+    let paired=openPair,pairLayout=null;
+    const H=Hemispheres;
+    const showShell=()=>!paired&&guidedChart&&$('tripShell').checked;
     const side=setup('overview'),room=setup('room');
+    const pen=H.pen(room.ctx);
     let input=null,source=null,field=null,choice='',selection=0,paths=[],lat=0,follow=false;
     let ids=[];
     let time=0,playing=false,frame=0,last=0,show=false,simple=false,linger=0;
@@ -97,7 +101,7 @@ const ParticleView=(()=>{
       }
       line(xy([0,-1]),xy([0,1]),'#98c9d733',1);
       if(h>235&&w>225){
-        label(cx,cy-r-11,'North',ice,11);label(cx,cy+r+11,'South',ice,11);
+        label(cx,cy-r-11,paired?'h = 1':'North',ice,11);label(cx,cy+r+11,paired?'h = −1':'South',ice,11);
       }
       const y=sin(angle),len=cos(angle),u=xy([-len,y]),v=xy([len,y]);
       const trail=paths[selection];
@@ -108,6 +112,10 @@ const ParticleView=(()=>{
       path([...trail.slice(0,Math.floor(time)+1).map(project),project(p)],gold,2.5);
       line(u,v,'#6df6d742',9);line(u,v,mint,2.6);
       disk(...u,3.2,mint);disk(...v,3.2,mint);
+      if(paired){
+        line([cx,u[1]],v,H.colors[1],3);disk(...v,3.3,H.colors[1]);
+        disk(cx,u[1],3,'#ffffff',ink,1);
+      }
       if(w>235&&abs(y)<.96){
         const e=v[0]+(w-12-v[0])*.53;
         path([v,[e,v[1]],[e,cy],[w-9,cy]],'#87e1cb99',1.4,[4,3]);
@@ -235,13 +243,68 @@ const ParticleView=(()=>{
         label(cx,cy+r*.69,s,gold,12);
       }
     }
+    function twoBalls(p,angle,on){
+      const {w,h,ctx}=room.start();
+      ctx.clearRect(0,0,w,h);
+      const r=min(w*.2,(h-32)*.42),cx=w*.25,cy=h*.49;
+      const a=H.fromS4(p),at={},turn=v=>toWorld(v,q);
+      pairLayout=null;
+      if(abs(cos(angle))<1e-8){
+        pen.disc([2*cx,cy],5,mint);
+        if(on)room.seed([2*cx,cy],ids[selection],true);
+        pen.label([2*cx,cy+25],'One point',mint);
+        return;
+      }
+      pairLayout={cx,cy,r};
+      for(const s of [-1,1]){
+        const x=(2+s)*cx;
+        at[s]=pen.map([x,cy],r,turn,s,false,on&&a&&(!a.side||a.side===s));
+        pen.label([x,cy+r+17],s<0?'South':'North',H.colors[(s+1)/2],r>85?14:12);
+      }
+      // Never draw a spurious line across the gap between the maps.
+      // At a seam, the endpoint of each fragment is the same unit vector.
+      if(follow){
+        let prev=null;
+        const trace=b=>{
+          if(b&&prev){
+            const segment=(s,u,v)=>{
+              if(hypot(...u.map((x,i)=>x-v[i]))<.4)pen.line([at[s](u),at[s](v)],gold,2.1);
+            };
+            if(b.side*prev.side<0){
+              const seam=H.unit(b.v.map((x,i)=>x+prev.v[i]));
+              segment(prev.side,prev.v,seam);segment(b.side,seam,b.v);
+            }else for(const s of [-1,1]){
+              if(s*b.side>=0&&s*prev.side>=0)segment(s,prev.v,b.v);
+            }
+          }
+          prev=b;
+        };
+        for(let i=max(0,Math.floor(time)-105);i<time;i++)trace(H.fromS4(paths[selection][i]));
+        trace(a);
+      }
+      function bead(pos,i,selected){
+        if(!pos)return;
+        if(selected&&!pos.side)pen.link(at[-1](pos.v),at[1](pos.v));
+        for(const s of [-1,1])if(s*pos.side>=0)room.seed(at[s](pos.v),ids[i],selected);
+      }
+      points.forEach((u,i)=>{
+        if(i!==selection&&same(latitude(u),angle))bead(H.fromS4(u),i,false);
+      });
+      if(on)bead(a,selection,true);
+      else{
+        const last=P.lastCrossing(paths[selection],time,angle);
+        const pos=last&&H.fromS4(last);
+        if(pos)for(const s of [-1,1])if(pos.side*s>=0)pen.disc(at[s](pos.v),6,ink,'#ffe2a0',2);
+      }
+    }
     function render(){
       if(!show||!paths.length||!side.radius||!room.radius)return;
       points=paths.map(a=>point(a,time));
       const p=points[selection],here=latitude(p),who=name(ids[selection]);
       if(follow)lat=here;
       const on=same(lat,here);
-      overview(p,lat);ball(p,lat,on);
+      overview(p,lat);
+      if(paired)twoBalls(p,lat,on);else ball(p,lat,on);
       $('latitude').value=lat*deg;$('tripTime').value=round(time);
       $('pRead').textContent=who+' · '+degree(here);$('sRead').textContent='Slice · '+degree(lat);
       $('tripProgress').textContent=round(100*time/STEPS)+'%';
@@ -253,7 +316,13 @@ const ParticleView=(()=>{
       const still=hypot(...field.velocity(p))<1e-7;
       let message;
       const guided=simple&&selection===0;
-      if(still)message='The field is zero at '+who+'. Try another position, change the field, or reset the example.';
+      if(paired&&on&&abs(cos(lat))<1e-8)message='This slice has shrunk to a point. Both balls come back as the slice moves away from the pole.';
+      else if(still)message='The field is zero at '+who+'. Try another position, change the field, or reset the example.';
+      else if(paired&&on){
+        const s=H.fromS4(p).side;
+        message=!s?'Both gold dots show '+who+' at one shared point on the equator of this S³.':
+          who+' is in the '+(s<0?'south':'north')+' ball. '+(follow?'At the shared surface the bead appears in both maps. Each map is enlarged to fit.':'Press Follow '+who+' to keep the bead in view.');
+      }
       else if(follow&&showShell()&&abs(lat)<PI/2-1e-7)message='Every point on the pink shell lines up with '+who+' on the left. The ball is enlarged to fit. Press Hold here to let '+who+' leave the slice.';
       else if(follow)message='The mint line moves with '+who+'. The ball shows the slice that contains '+who+' at every instant. Press Hold here to let the particle leave.';
       else if(!on)message=who+' is '+degree(abs(here-lat)).replace('+','')+(here>lat?' above':' below')+' this slice. '+(P.lastCrossing(paths[selection],time,lat)?'The ring marks the last crossing. ':'')+'Press Follow '+who+' to bring the slice to the particle.';
@@ -284,6 +353,14 @@ const ParticleView=(()=>{
             if((latitude(point(a,mid))-lat)*da>0)lo=mid;else hi=mid;
           }
           time=hi;linger=t+1150;
+        }else if(paired&&follow&&abs(point(a,time)[0])>1e-7&&point(a,time)[0]*point(a,next)[0]<=0){
+          const sign=Math.sign(point(a,time)[0]);
+          let lo=time,hi=next;
+          for(let i=0;i<30;i++){
+            const mid=(lo+hi)/2;
+            if(sign*point(a,mid)[0]>0)lo=mid;else hi=mid;
+          }
+          time=hi;linger=t+1500;
         }else if(simple&&selection===0&&time<120&&next>=120){
           time=120;linger=t+800;
         }else time=next;
@@ -301,7 +378,9 @@ const ParticleView=(()=>{
       $('trackWho').value=selection;
       $('dropSeed').disabled=paths.length<2;
       $('seedCenter').disabled=paths.length>=count;
-      $('seedHint').textContent=paths.length>=count?'All 16 particles are in use. Remove one to make room.':'Tap inside the ball to add a particle. Drag to turn the ball. Pick a letter to change which particle you follow.';
+      $('seedHint').textContent=paths.length>=count?'All 16 particles are in use. Remove one to make room.':
+        paired?'Tap either ball to add a particle. Drag to turn both. Pick a letter to follow a different particle.':
+        'Tap inside the ball to add a particle. Drag to turn the ball. Pick a letter to change which particle you follow.';
       render();
     }
     function setField(key){
@@ -312,7 +391,7 @@ const ParticleView=(()=>{
       $('trackField').value=key;
     }
     function begin(seed,key,angle){
-      time=0;stop();follow=false;lat=angle;selection=0;q=initialCamera();
+      time=0;stop();follow=paired;lat=angle;selection=0;q=initialCamera();
       ids=[0];paths=[];setField(key);
       simple=key==='through';paths.push(field.path(seed));refresh();
     }
@@ -320,16 +399,37 @@ const ParticleView=(()=>{
       $('tripArrows').checked=true;$('seedDepth').value=0;$('depthText').textContent='Middle';
       begin(starter,'through',0);
     }
-    function add(x){
+    function add(x,hemisphere=-1){
       if(paths.length>=count)return;
       stop();
-      const seed=lift(x,lat);
+      const seed=paired?H.toS4(hemisphere,x,lat):lift(x,lat);
       let id=0;while(ids.includes(id))id++;ids.push(id);
       selection=paths.length;paths.push(field.path(seed,time));refresh();
     }
     function choose(i){selection=i;$('trackWho').value=i;render()}
     function fix(a){lat=a;follow=false;render()}
+    function mapMode(on){
+      paired=on;
+      $('journey').classList.toggle('twins',paired);
+      $('singleMap').setAttribute('aria-pressed',!paired);
+      $('twoMaps').setAttribute('aria-pressed',paired);
+      $('roomTitle').textContent=paired?'Two halves of one S³':'Inside one S³';
+      $('lead').textContent=paired?'One S³ slice, drawn in two halves. The gold bead changes balls when it passes the middle of the colored line.':'The gold dot moves on S⁴. The mint line marks the entire 3-sphere shown on the right.';
+      $('landmarks').querySelector('[data-time="120"]').textContent=paired?'At seam':'Highest point';
+      $('landmarks').querySelector('[data-time="240"]').textContent=paired?'South ball':'Cross again';
+      $('landmarks').querySelector('[data-time="360"]').hidden=!paired;
+      $('seedCenter').textContent=paired?'Add at south center':'Add at center';
+      $('seedNorth').hidden=!paired;
+      $('modeNote').textContent=paired?'Each surface point has one twin on the other ball.':'Hold a latitude still or move it with a particle.';
+      if(show&&paths.length){size();refresh()}
+    }
+    $('singleMap').onclick=()=>mapMode(false);
+    $('twoMaps').onclick=()=>{
+      if(!paired&&simple&&selection===0&&time===0&&lat===0)follow=true;
+      mapMode(true);
+    };
     function open(config){
+      mapMode(paired);
       show=true;input=config;
       const resume=!source&&guidedChart;
       const changed=!source||source.data!==input.data||source.revision!==input.revision||source.m!==input.m||source.part!==input.part||source.slice!==input.slice;
@@ -340,8 +440,8 @@ const ParticleView=(()=>{
         if(start==='through'&&input.part==='all'&&input.slice===4){
           demo();
           if(resume){
-            time=+lesson;follow=true;stop();$('tripArrows').checked=false;
-            $('modeNote').textContent='Same bead and shells. Turn on field directions to see the flow.';
+            time=+lesson||0;follow=true;stop();$('tripArrows').checked=false;
+            if(!paired)$('modeNote').textContent='Same bead and shells. Turn on field directions to see the flow.';
           }
         }
         else{
@@ -388,6 +488,7 @@ const ParticleView=(()=>{
       $('depthText').textContent=t===0?'Middle':abs(t)+'% '+(t>0?'front':'back');
     };
     $('seedCenter').onclick=()=>add([0,0,0]);
+    $('seedNorth').onclick=()=>add([0,0,0],1);
     side.el.onpointerdown=e=>{
       const [x,y]=side.mouse(e),[u,v]=side.xy([x,y]);
       const near=hits.slice().reverse().find(a=>hypot(u-a.loc[0],v-a.loc[1])<14);
@@ -411,9 +512,17 @@ const ParticleView=(()=>{
     room.el.onpointerup=e=>{
       if(!drag||drag.id!==e.pointerId)return;
       const clicked=!drag.moved;drag=null;if(!clicked)return;
-      const [x,y]=room.mouse(e),s=1-x*x-y*y;if(s<0)return;
+      let [x,y]=room.mouse(e),hemisphere=-1;
+      if(paired){
+        if(!pairLayout)return;
+        const {cx,cy,r}=pairLayout;
+        const rect=room.el.getBoundingClientRect(),u=e.clientX-rect.left;
+        hemisphere=u<2*cx?-1:1;
+        x=(u-(2+hemisphere)*cx)/r;y=(cy-e.clientY+rect.top)/r;
+      }
+      const s=1-x*x-y*y;if(s<0)return;
       const z=sqrt(s)*Number($('seedDepth').value)/100;
-      add(toWorld([x,y,z],q.clone().invert()));
+      add(toWorld([x,y,z],q.clone().invert()),hemisphere);
     };
     room.el.onpointercancel=room.el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
     room.el.onkeydown=e=>{

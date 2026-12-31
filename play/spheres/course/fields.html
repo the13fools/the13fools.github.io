@@ -8,14 +8,15 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="fields.css?v=2">
-<link rel="stylesheet" href="particle.css?v=1">
+<link rel="stylesheet" href="particle.css?v=2">
 <script defer src="../four-sphere/skeleton/borromean-three.min.js?v=faces"></script>
 <script defer src="field-core.js?v=2"></script>
 <script defer src="field-chart.js?v=3"></script>
 <script defer src="field-cut.js?v=2"></script>
 <script defer src="field-view.js?v=2"></script>
 <script defer src="particle-core.js?v=2"></script>
-<script defer src="particle-view.js?v=2"></script>
+<script defer src="hemispheres.js?v=1"></script>
+<script defer src="particle-view.js?v=3"></script>
 <script defer src="fields.js?v=3"></script>
 </head>
 <body>
@@ -35,6 +36,12 @@
 <section id="journey" hidden aria-label="Particle paths on the four-sphere">
  <div class="journeyLab">
   <div class="scene">
+   <div class="roomSwitch">
+    <div class="modes" role="group" aria-label="Draw the same three-sphere">
+     <button id="singleMap" aria-pressed="true">One ball</button><button id="twoMaps" aria-pressed="false">Two balls</button>
+    </div>
+    <a href="across.html#s3">How do the balls meet? ↗</a>
+   </div>
    <div class="flightPair">
     <figure>
      <figcaption>Side view of S⁴</figcaption>
@@ -42,7 +49,7 @@
      <div class="level gold" id="pRead"></div>
     </figure>
     <figure>
-     <figcaption>Inside one S³</figcaption>
+     <figcaption id="roomTitle">Inside one S³</figcaption>
      <canvas id="room" aria-label="The three-dimensional slice. Click to add a particle or drag to turn the ball." tabindex="0"></canvas>
      <div class="level" id="sRead"></div>
     </figure>
@@ -54,7 +61,7 @@
     <button id="tripNext">Continue</button>
    </div>
    <div class="waypoints" id="landmarks" role="group" aria-label="Stops along the example path">
-    <button data-time="0">Start</button><button data-time="120">Highest point</button><button data-time="240">Cross again</button><button data-time="480">Full turn</button>
+    <button data-time="0">Start</button><button data-time="120">Highest point</button><button data-time="240">Cross again</button><button data-time="360" hidden>Return seam</button><button data-time="480">Full turn</button>
    </div>
    <div class="tripCaption" id="tripCaption"></div>
   </div>
@@ -70,7 +77,7 @@
      <label for="trackWho">Particle</label><select id="trackWho" aria-label="Selected particle"></select><button id="dropSeed">Remove</button>
     </div>
     <div class="row tripPick"><label for="trackField">Field</label><select id="trackField"></select></div>
-    <label class="check"><input id="tripArrows" type="checkbox" checked> Show field directions</label>
+    <label class="check" id="arrowOption"><input id="tripArrows" type="checkbox" checked> Show field directions</label>
     <div id="shellOption" hidden><label class="check"><input id="tripShell" type="checkbox" checked> Show the matching pink shell</label></div>
    </div>
    <div class="control lesson">
@@ -79,12 +86,14 @@
     <div class="row coord"><label for="seedDepth">Depth of new seeds</label><output id="depthText" for="seedDepth">Middle</output></div>
     <input type="range" min="-95" max="95" id="seedDepth" value="0" step="5">
     <button id="seedCenter" class="inline">Add at center</button>
+    <button id="seedNorth" class="inline" hidden>Add at north center</button>
    </div>
   </aside>
  </div>
  <div class="reading">
   <section><small>Read the two pictures</small><h2>One line stands for a whole room</h2>
    <p><a href="follow.html#s2">Turn a circle edge-on and build up to this ball →</a></p>
+   <p><a href="across.html#s2">See two disks become two solid balls →</a></p>
    <p>Picture a globe with a bird flying north from the equator. Seen edge-on, the equator looks like a line. A camera showing only the equator loses the bird as soon as it flies north. A camera that changes latitude can keep it in sight.</p>
    <p>Here the mint line represents all points of S⁴ at one height. Together they form a three-sphere. The right picture opens up that single three-sphere so you can see inside it. <b>Hold here</b> fixes the height. <b>Follow</b> changes the height to keep the gold particle in the room.</p>
   </section>
@@ -94,6 +103,7 @@
   </section>
  </div>
  <details><summary>Coordinates, trails and the mesh calculation</summary>
+  <p><b>Two balls</b> splits the current slice at x = 0. The south ball covers x ≤ 0 and the north ball covers x ≥ 0. The entire spherical surface of each is shared, point for point. The two-ball view shows the moving path. Switch back to one ball to see the field arrows. The single map normally uses the b axis. When you arrive from the lessons it uses x so the pole matches the two-ball view.</p>
   <p>Write a point as (x, y, z, b, h) with squared length one. The side view keeps x and h. Different points can overlap in this projection. At latitude λ, h = sin λ and the three-sphere has radius cos λ. At either pole it shrinks to one point. The example starts at (√3/2, 1/2, 0, 0, 0) and rotates in the x–h plane. Its maximum latitude is 60°.</p>
   <p>We magnify each three-sphere to the same size. The center of the ball is its south pole. Distance from that center represents angular distance, reaching 180° at the boundary. The entire boundary stands for one north pole. Here we include the cap cropped in the painter. A dashed trail in the ball shows the recent path with each position drawn in its own moving slice.</p>
   <p>At each point we find the 4-simplex along its ray from the origin. We extend its fitted vertex arrows linearly over that cone and project onto the tangent space of S⁴. A fourth-order Runge–Kutta step with normalization follows the full field, including the component normal to the slice. This works between the seven painter layers and in both caps.</p>
