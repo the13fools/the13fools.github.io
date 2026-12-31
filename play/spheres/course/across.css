@@ -296,3 +296,41 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
  .seamGuide{min-height:0}
  #capLab #capDepth .cutActions{margin-bottom:10px}
 }
+
+/* One moving 3D section of the two 4-balls. */
+#levelTag{position:absolute;z-index:1;top:4px;left:12px;background:#0b2232bc;padding:4px 8px;border-radius:6px;color:#c1e4df;font:600 12px/1.4 var(--mono);pointer-events:none}
+#foldLab.four .inspectStops{grid-template-columns:repeat(4,1fr)}
+.four #templatePair{margin:5px 0;height:clamp(100px,9vw,138px)}
+#levelControls .sectionModes{grid-template-columns:repeat(3,1fr)}
+#level,#innerDepth{width:100%;display:block}
+#levelHint{min-height:4.35em;margin:4px 0;line-height:1.45}
+#levelControls .cutActions{margin:6px 0 0;gap:12px}
+#levelStrip{margin-block:18px;padding:17px 20px;border-radius:17px;background:#102d3c;color:#f6f5ea}
+.stripHeader,.stripFoot{display:flex;align-items:center;gap:8px 20px;justify-content:space-between;flex-wrap:wrap}
+.stripHeader h2{font-size:24px}
+.stripHeader p,.stripFoot{font-size:14px;margin:0;color:#c0d8dc}
+.sliceFrames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-block:13px}
+.sliceFrames button{font:600 12px var(--mono);color:#b7d9da;background:#0b2331;padding:4px 1px 9px;border-color:#395865}
+.sliceFrames button:hover,.sliceFrames button[aria-pressed=true]{background:#224958;color:#fff;border-color:var(--mint)}
+.sliceFrames canvas{display:block;contain:size;width:100%;height:clamp(76px,8.6vw,130px);margin-bottom:5px}
+.stripFoot span{flex:1 1 320px}
+#rideAgain{border-color:#68a798;color:var(--mint);font-size:13px}
+#rideAgain:hover{background:#275665}
+#insideLevel{margin-block:6px}
+#capFourIntro{padding-top:0}
+#fourNotes{border-top:none}
+@media(max-width:900px){
+ #levelStrip{padding:14px}
+ .sliceFrames{gap:5px}
+}
+@media(max-width:610px){
+ #levelTag{font-size:10px;left:3px;top:1px;padding:2px 5px}
+ #foldLab.four .foldWindow{height:clamp(215px,58vw,315px)}
+ #levelStrip{padding:13px 8px}
+ .stripHeader,.stripFoot{padding-inline:6px}
+ .stripHeader p,.stripFoot{font-size:13px}
+ .sliceFrames{gap:3px}
+ .sliceFrames canvas{height:17vw}
+ .sliceFrames button{font-size:clamp(8px,2.4vw,11px)}
+ #levelHint{min-height:0}
+}

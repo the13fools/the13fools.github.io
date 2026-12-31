@@ -7,18 +7,19 @@ const BoundaryFold=(()=>{
   const el=$('sewing'),ctx=el.getContext('2d'),p=pen(ctx);
   const sample=$('templatePair'),key=sample.getContext('2d'),mini=pen(key);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  let open=false,balls=false,f=0,freeDepth=0,angle=125,yaw=0,pitch=0,manual=false;
+  let open=false,balls=false,four=false,f=0,freeDepth=0,angle=125,yaw=0,pitch=0,manual=false;
+  let height=0,sweepDirection=1,levelMotion='ride',poleTime=0;
   let W,H,ratio,pixels,drag=null,frame=0,last=0,paintKey='';
   let phase=198,moving=false,bending=false,scanning=false,delay=0,slow=0,path;
   let resume=null;
-  const throughPath=()=>balls&&$('pathCut').checked;
-  const following=()=>balls&&$('followCut').checked;
+  const throughPath=()=>balls&&!four&&$('pathCut').checked;
+  const following=()=>balls&&!four&&$('followCut').checked;
   const playing=()=>moving||bending||scanning;
   const exactly=n=>abs(phase-n)<1e-7;
-  const bead=()=>FoldGeometry.orbit(phase,balls);
+  const bead=()=>FoldGeometry.orbit(phase,balls,undefined,four);
   const inspector=()=>$('rimInspector').open;
   const distance=a=>(a+720)%360;
-  const all=()=>balls&&$('cages').checked;
+  const all=()=>balls&&$(four?'fourShells':'cages').checked;
   const at=(fn,n=100)=>Array.from({length:n+1},(_,i)=>fn(2*PI*i/n));
   function resize(){
     if(!open||!el.clientWidth)return;
@@ -39,7 +40,7 @@ const BoundaryFold=(()=>{
 
   // Each trail is clipped to the side where that part of the trip took
   // place. Even its oldest sample moves with the current fold.
-  function track(pen,position,tiny=false,offCut=false,stroke=null){
+  function track(pen,position,tiny=false,offCut=false,stroke=null,crossings=[]){
     const q=bead(),now=position(q),r=tiny?5.4:W<480?7:9;
     const age=distance(phase-270),approach=distance(270-phase);
     const pulse=max(0,1-min(age,approach)/29);
@@ -59,7 +60,7 @@ const BoundaryFold=(()=>{
       }
     }
     const one=[ends[0].at(-1),ends[1][0]],two=[ends[0][0],ends[1].at(-1)];
-    const dots=exactly(270)&&(tiny||f<1)?two:exactly(90)&&tiny?one:[now];
+    const dots=exactly(270)&&(tiny||f<1)?two:exactly(90)&&(tiny||four&&f<1)?one:[now];
     const sw=tiny?sample.clientWidth:W,sh=tiny?sample.clientHeight:H;
     const badge=tiny?6.6:W<480?8:10;
     const placed=[];
@@ -100,8 +101,15 @@ const BoundaryFold=(()=>{
         pen.label(loc,String(n),'white',badge+2);
       }
     }
-    pins(two,2);pins(one,1);
-    if(f<1&&pulse>0&&!tiny){
+    if(!four||$('fourRoute').checked){pins(two,2);pins(one,1)}
+    for(const crossing of crossings){
+      const pt=position(crossing);
+      const dt=min(distance(phase-crossing.degrees),distance(crossing.degrees-phase));
+      const flash=max(0,1-dt/16);
+      pen.disc(pt,5+9*flash,null,ink,4);
+      pen.disc(pt,5+9*flash,null,'#fff1a8',2.2);
+    }
+    if(f<1&&pulse>0&&!tiny&&(!four||$('fourRoute').checked)){
       ctx.save();ctx.globalAlpha=pulse;
       for(const pt of two)pen.disc(pt,r+8-4*pulse,null,'#ffbbcd',2.2);
       ctx.restore();
@@ -154,13 +162,16 @@ const BoundaryFold=(()=>{
   }
   function draw(){
     if(!open||!pixels)return;
-    const g=FoldGeometry.shape(f),S=g.S,C=g.C;
+    const whole=FoldGeometry.shape(f);
     const section=throughPath()?FoldGeometry.inclination:0;
-    const carry=q=>FoldGeometry.inSection(g.carry(q),section);
+    const carry=four?whole.carry:q=>FoldGeometry.inSection(whole.carry(q),section);
     const current=carry(bead());
+    if(four&&levelMotion==='ride')height=current[4];
+    const g=four?FoldGeometry.shape(f,height):whole,{S,C,radius}=g;
     // Keep the last free cut independent of the disk view and bead.
-    const w=!balls||throughPath()?0:following()?current[3]:freeDepth;
-    const offCut=balls&&abs(current[3]-w)>.00001;
+    const w=!balls||four||throughPath()?0:following()?current[3]:freeDepth;
+    const gapToCut=pt=>four?abs(pt[4]-height):abs(pt[3]-w);
+    const offCut=balls&&gapToCut(current)>.00001;
     const cage=all();
     if(!manual){
       yaw=balls?.37*S*S:.07+.1*S;
@@ -170,16 +181,16 @@ const BoundaryFold=(()=>{
     const [dx,dy]=view([0,0,0,1]);
     // Each half fits in a unit ball about its rim center. An orthogonal
     // projection cannot enlarge it, even when the cut is edge-on.
-    const [ex,ey]=view([1,0,0]);
+    const [,ey]=view([1,0,0]);
     const halfWidth=1+C,halfHeight=max(1.04,1+C*abs(ey));
     const scale=min((W/2-18)/halfWidth,(H/2-(W<480?23:29))/halfHeight);
     const origin=[W*.5,H*.5];
     const project=pt=>{
-      const [a,b,c]=view(pt),k=pt[3];
+      const [a,b,c]=view(pt),gap=pt.length===5?gapToCut(pt):abs(pt[3]-w);
       return [origin[0]+scale*a,origin[1]-scale*b,c,
-        abs(k-w)<1e-6&&g.occluded(pt,sight),abs(k-w)];
+        gap<1e-6&&g.occluded(pt,sight),gap];
     };
-    const nextKey=[f,w,yaw,pitch,balls].join('/');
+    const nextKey=[f,w,g.height,yaw,pitch,balls].join('/');
     if(nextKey!==paintKey){
       FoldGeometry.shade(pixels,g,w,cut,scale*ratio,
         (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
@@ -214,7 +225,7 @@ const BoundaryFold=(()=>{
       const [x,y]=project([s*C,0,0,0]);
       const [ax,ay]=view([-s*C,0,S]),[bx,by]=view([0,1,0]);
       const a=ax*ax+bx*bx+dx*dx,b=-ax*ay-bx*by-dx*dy,c=ay*ay+by*by+dy*dy;
-      const d=hypot(a-c,2*b),rx=scale*sqrt((a+c+d)/2),ry=scale*sqrt(max(0,(a+c-d)/2));
+      const d=hypot(a-c,2*b),rx=scale*radius*sqrt((a+c+d)/2),ry=scale*radius*sqrt(max(0,(a+c-d)/2));
       if(ry<.5)return;
       ctx.save();
       ctx.translate(x,y);ctx.rotate(.5*Math.atan2(2*b,a-c));
@@ -226,7 +237,7 @@ const BoundaryFold=(()=>{
       ctx.strokeStyle=col+'dd';ctx.lineWidth=1.6;ctx.setLineDash([]);ctx.stroke();
       ctx.restore();
     }
-    if(cage){
+    if(cage&&radius>0){
       // The ball boundaries are two copies of S² indexed by (t,w).
       // Every neighboring layer folds at the same angle as the active one.
       for(const s of seam){
@@ -238,13 +249,13 @@ const BoundaryFold=(()=>{
         const [ax,ay]=view([-s*C,0,S]),[bx,by]=view([0,1,0]);
         const front=Hemispheres.cross([ax,bx,dx],[ay,by,dy]);
         const shell=(u,v,k)=>{
-          const pt=project(g.lift(s,u,v,k));
+          const pt=project(g.lift(s,radius*u,radius*v,radius*k));
           pt[2]=-s*(front[0]*u+front[1]*v+front[2]*k);
           return pt;
         };
         for(let i=-2;i<=2;i++){
-          const k=sin(i*PI/6),radius=cos(i*PI/6);
-          if(i!==0||w!==0)p.wire(at(t=>shell(radius*cos(t),radius*sin(t),k),96),col);
+          const k=sin(i*PI/6),r=cos(i*PI/6);
+          if(i!==0||w!==0)p.wire(at(t=>shell(r*cos(t),r*sin(t),k),96),col);
         }
         for(let i=0;i<5;i++){
           const a=i*PI/5;
@@ -267,29 +278,31 @@ const BoundaryFold=(()=>{
       ctx.save();if(s<0)ctx.globalAlpha=blend;
       line(curve,'#0b2536cf',4.6);
       line(curve,color,2.65,color+'ca');
-      if(abs(w)===1)p.disc(curve[0],4.5,color,ink,1);
+      if(abs(w)===radius)p.disc(curve[0],4.5,color,ink,1);
       ctx.restore();
     }
     if(inspector()){
       const pair=sides.map(s=>rim(s,angle*rad));
-      const gap=2*C*(1-sqrt(1-w*w)*cos(angle*rad));
+      const gap=2*C*(1-sqrt(max(0,radius*radius-w*w))*cos(angle*rad));
       const pink='#ff9abc';
       if(gap>1e-7)p.line(pair,pink,1.5,[3,5]);
       for(const pt of pair)p.disc(pt,6,pink,ink,1.5);
       $('separation').textContent=gap<1e-7?'Together':'Gap '+(gap<.005?'< 0.01':gap.toFixed(2));
-      $('around').disabled=abs(w)>=1;
+      $('around').disabled=abs(w)>=radius;
     }
     // In a parallel slice most of the orbit lies outside the surface.
     // Draw the projected route as fine dots and keep the recent trail bold.
     function projectedPath(pts,color,thick){
-      if(thick>5)return;
+      if(thick>5||four&&!$('fourRoute').checked)return;
       p.line(pts,color,thick,[2,5]);
       for(let j=1;j<pts.length;j++){
         if(min(pts[j-1][4],pts[j][4])<.018)p.line([pts[j-1],pts[j]],color,thick);
       }
     }
-    track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line);
-    miniature();
+    const crossings=four&&levelMotion!=='ride'&&$('fourRoute').checked?FoldGeometry.atHeight(g):[];
+    track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line,crossings);
+    if(four)SliceMovie.draw(sample,key,mini,g,phase,current[4],f,yaw,pitch,levelMotion,offCut,crossings);
+    else miniature();
     controls(C,offCut,w,f===0&&abs(sight[2])<.09);
   }
   function text(id,value){
@@ -310,7 +323,7 @@ const BoundaryFold=(()=>{
     $('gapTrack').style.setProperty('--gap',(C*48)+'%');
     text('pauseAll',playing()?'Ⅱ Pause all':'▶ Resume');
     text('watchCrossing',slow>0&&moving?'Normal speed':'Replay 2 slowly');
-    text('foldCaption',edgeOn&&balls&&all()&&abs(w)<1?
+    if(!four)text('foldCaption',edgeOn&&balls&&all()&&abs(w)<1?
       'You’re looking edge-on at the cut. Each disk looks like a line inside a round ball.':
       f===1?
       'One continuous loop. Compare crossing 2 here with the jump on the open maps.':
@@ -320,7 +333,7 @@ const BoundaryFold=(()=>{
         'The bead just arrived on green. The gap between the two 2s is only in the drawing.'):
       f===0?'The halves touch at 1. The bead has to jump between the two copies of 2.':
       'As the rims bend together, the jump at 2 gets shorter.');
-    if(balls){
+    if(balls&&!four){
       text('scan',scanning?'Stop':'Sweep');
       $('sliceDepth').value=round(w*100);
       text('cutRead',throughPath()?'Tilted':'w = '+(abs(w)<.005?0:w).toFixed(2));
@@ -358,6 +371,7 @@ const BoundaryFold=(()=>{
     }
   }
   function update(){
+    if(four&&levelMotion==='sweepLevel'&&playing())scanning=true;
     resume=null;
     draw();schedule();
   }
@@ -375,7 +389,13 @@ const BoundaryFold=(()=>{
       else f=min(1,f+step/10.8);
       if(f===1)bending=false;
     }
-    if(scanning){
+    if(scanning&&four){
+      if(poleTime>0)poleTime-=dt;
+      else{
+        height=max(-1,min(1,height+sweepDirection*dt/5));
+        if(abs(height)===1){sweepDirection*=-1;poleTime=.45}
+      }
+    }else if(scanning){
       freeDepth=min(1,freeDepth+dt/6);
       if(freeDepth===1)scanning=false;
     }
@@ -387,6 +407,10 @@ const BoundaryFold=(()=>{
     f=freeDepth=yaw=pitch=slow=0;
     phase=start;
     $('pathCut').checked=true;$('cages').checked=true;
+    if(four){
+      height=0;levelMotion='ride';$('ride').checked=true;
+      $('fourShells').checked=$('fourRoute').checked=true;
+    }
     scanning=false;
     moving=bending=run;
     // Let the first open crossing happen before the two halves curl up.
@@ -394,24 +418,32 @@ const BoundaryFold=(()=>{
     update();
   }
   function current(){
-    return open?{phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume}:null;
+    return open?{phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume,four,height,levelMotion}:null;
   }
   function activate(stage,start,state){
     cancelAnimationFrame(frame);frame=last=0;
     drag=null;moving=bending=scanning=false;
-    open=stage===2||stage===3;
+    open=stage===2||stage===3||stage===4;
     if(!open)return;
-    balls=stage===3;
-    path=FoldGeometry.route(balls);
-    $('cutControls').hidden=!balls;
+    balls=stage>=3;four=stage===4;
+    path=FoldGeometry.route(balls,four);
+    $('foldLab').classList.toggle('four',four);
+    $('cutControls').hidden=!balls||four;
     $('diskHint').hidden=balls;
-    $('pieces').textContent=balls?'Same bead · Open balls':'Same bead · Open disks';
-    $('foldNext').href=balls?'#s3':'#fold3';
-    $('foldNext').textContent=balls?'Next · Explore the separate balls →':'Next · Fold two solid balls →';
+    for(const id of ['levelControls','levelTag','firstStop'])$(id).hidden=!four;
+    $('pieces').textContent=four?'One lap · Two crossings':balls?'Same bead · Open balls':'Same bead · Open disks';
+    $('matchTitle').textContent=four?'Height of the bead':'Watch crossing 2';
+    $('templatePair').setAttribute('aria-label',four?'Particle height over one lap. The horizontal line marks the slice.':'The original maps show the same bead at the same instant.');
+    $('foldNext').href=four?'#why4':balls?'#fold4':'#fold3';
+    $('foldNext').textContent=four?'Why the seam is an S³ →':balls?'Next · Fold two 4-balls →':'Next · Fold two solid balls →';
     pixels=null;
     if(state){
       ({phase,running:moving,f,freeDepth,yaw,pitch,manual,bending,scanning,slow,delay,resume}=state);
-      if(!balls){
+      if(four){
+        levelMotion=state.four?state.levelMotion:'ride';
+        height=state.four?state.height:0;$(levelMotion).checked=true;
+      }
+      if(!balls||!!state.four!==four){
         scanning=false;
         if(resume)resume=resume.moving||resume.bending?{...resume,scanning:false}:null;
       }
@@ -454,6 +486,23 @@ const BoundaryFold=(()=>{
   $('sliceDepth').oninput=e=>setCut(+e.target.value/100);
   for(const radio of document.querySelectorAll('[name=section]'))radio.onchange=()=>{scanning=false;update()};
   $('cages').onchange=draw;
+  function levelMode(mode,value=height){
+    const held=resume;
+    height=value;levelMotion=mode;$(mode).checked=true;
+    scanning=mode==='sweepLevel';
+    if(scanning){sweepDirection=height>.85?-1:1;poleTime=0}
+    update();
+    if(!playing()&&held&&(held.moving||held.bending))resume={...held,scanning:false};
+  }
+  for(const radio of document.querySelectorAll('[name=levelMode]'))radio.onchange=()=>levelMode(radio.id);
+  $('level').oninput=e=>levelMode('holdLevel',+e.target.value);
+  $('levelZero').onclick=()=>levelMode('holdLevel',0);
+  $('fourShells').onchange=$('fourRoute').onchange=draw;
+  for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>levelMode('holdLevel',+b.dataset.level);
+  $('rideAgain').onclick=()=>{
+    levelMode('ride');
+    $('foldLab').scrollIntoView({block:'nearest'});
+  };
   $('front').onclick=()=>{manual=false;draw()};
   $('edgeView').onclick=()=>{manual=true;yaw=0;pitch=1.42;draw()};
   function spin(x,y){

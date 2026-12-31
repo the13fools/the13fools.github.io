@@ -1,4 +1,4 @@
-// A family of tangent spherical caps in R³ or R⁴. The view tracks the
+// A family of tangent spherical caps in R³, R⁴ or R⁵. The view tracks the
 // midpoint of the two rim centers. Subtract sin(a) from Z to keep 1 fixed.
 const FoldGeometry=(()=>{
   'use strict';
@@ -8,15 +8,35 @@ const FoldGeometry=(()=>{
   // In S³ incline the orbit out of w=0. This rotates a round great circle
   // and leaves its two intersections with the equator in exactly the same places.
   const inclination=.72;
-  function orbit(degrees,balls,side){
-    const t=degrees*PI/180,tilt=balls?inclination:0;
+  function orbit(degrees,balls,side,four=false){
+    const t=degrees*PI/180,tilt=balls&&!four?inclination:0;
     const a=sin(t),b=.5*cos(t),length=Math.hypot(a,b);
     const radius=2*Math.atan2(length,sqrt(.75)*abs(cos(t)))/PI;
     const v=[a/length,b*cos(tilt)/length,b*sin(tilt)/length];
+    if(four){
+      // In coordinates (u,v,w,h), rotate u toward h. The two crossings
+      // occur in opposite layers h=±orbitHeight. The orbit stays in w=0.
+      const k=Hemispheres.orbitHeight;
+      v.push(k*v[0]);v[0]*=sqrt(1-k*k);
+    }
     return {degrees,side:side??(cos(t)<0?1:-1),v,radius};
   }
-  function route(balls){
-    return [-1,1].map(side=>Array.from({length:121},(_,j)=>orbit(side*90+1.5*j,balls,side)));
+  function route(balls,four=false){
+    return [-1,1].map(side=>Array.from({length:121},(_,j)=>orbit(side*90+1.5*j,balls,side,four)));
+  }
+  // Height is monotone along each half of the lifted path. Locate the
+  // exact slice crossings even between successive animation frames.
+  function atHeight(g){
+    const h=g.height,limit=Hemispheres.orbitHeight;
+    if(abs(h)>limit)return [];
+    let lo=-90,hi=90;
+    for(let i=0;i<33;i++){
+      const t=(lo+hi)/2;
+      if(g.carry(orbit(t,true,-1,true))[4]<h)lo=t;
+      else hi=t;
+    }
+    const angle=abs(h)===limit?Math.sign(h)*90:h===0?0:(lo+hi)/2;
+    return [orbit(angle,true,-1,true),orbit(180-angle,true,1,true)];
   }
   // Turn the cut's coordinate axes in the (Y,w) plane. Turning them
   // through the orbit's incline makes the entire orbit lie at w=0.
@@ -47,21 +67,22 @@ const FoldGeometry=(()=>{
     cut.inverseStretch=[xx,xy,yy];
     return {project,cut,sight};
   }
-  function shape(f){
+  function shape(f,height=0){
     const a=f*PI/2,S=sin(a),C=f===1?0:cos(a);
-    function lift(side,u,v,w=0){
-      const h=max(0,1-u*u-v*v-w*w);
+    const radius=sqrt(max(0,1-height*height));
+    function lift(side,u,v,w=0,level=height){
+      const h=max(0,1-u*u-v*v-w*w-level*level);
       // Stable form of (sqrt(C² + S² h) - C) / S at a=0 and the rim.
       const n=h>1e-14?S*h/(sqrt(C*C+S*S*h)+C):0;
       return [side*(C*(1-u)+S*n),v,S*u+C*n,w];
     }
     function circle(side,t,w=0){
-      const r=sqrt(max(0,1-w*w));
+      const r=sqrt(max(0,radius*radius-w*w));
       return lift(side,r*cos(t),r*sin(t),w);
     }
     // Azimuthally spaced grid lines, with even spacing on the final sphere.
     function grid(side,t,k,w=0){
-      const r=sqrt(max(0,1-w*w)),b=Math.atan2(S*r,C);
+      const r=sqrt(max(0,radius*radius-w*w)),b=Math.atan2(S*r,C);
       const l=r*(b>1e-7?sin(b*k)/sin(b):k);
       return lift(side,l*cos(t),l*sin(t),w);
     }
@@ -69,6 +90,10 @@ const FoldGeometry=(()=>{
       // Angular radius in the bending cap. At full closure this is
       // exactly Hemispheres.join, with the axes ordered (x, v, u, w).
       const k=S>1e-8?sin(a*radius)/S:radius;
+      if(v.length===4){
+        const h=k*v[3];
+        return [...lift(side,k*v[0],k*v[1],k*v[2],h),h];
+      }
       return lift(side,k*v[0],k*v[1],k*v[2]);
     }
     // A ray from a point on one cap can meet the common supporting
@@ -80,7 +105,7 @@ const FoldGeometry=(()=>{
       if(d>=-1e-7)return false;
       return S*abs(S*x-2*d*i)+C*(S*z-2*d*k)>=S*S*C-1e-10;
     }
-    return {S,C,lift,circle,grid,carry,occluded};
+    return {S,C,height,radius,lift,circle,grid,carry,occluded};
   }
 
   // Same caps on a fixed unit sphere. Here h is the fourth coordinate
@@ -101,9 +126,10 @@ const FoldGeometry=(()=>{
     const {width:W,height:H,data}=image,{C,S}=shape;
     const [ax,ay,az]=view([1,0,0]),[bx,by,bz]=view([0,1,0]),[cx,cy,cz]=view([0,0,1]);
     const [xx,xy,yy]=view.inverseStretch||[1,0,1];
-    const c2=C*C,K=1-S*S*w*w,flat=S<1e-6;
+    const depth2=w*w+shape.height*shape.height;
+    const c2=C*C,K=1-S*S*depth2,flat=S<1e-6;
     data.fill(0);
-    if(abs(w)>=1||flat&&abs(cz)<1e-6)return;
+    if(depth2>=1||flat&&abs(cz)<1e-6)return;
     for(let j=0;j<H;j++){
       const v=(oy-j-.5)/scale;
       for(let i=0;i<W;i++){
@@ -115,7 +141,7 @@ const FoldGeometry=(()=>{
         let X=ax*x+ay*y+az*z,Z=cx*x+cy*y+cz*z;
         if(flat){
           const Y=bx*x+by*y+bz*z;
-          if((abs(X)-1)**2+Y*Y+w*w>1)continue;
+          if((abs(X)-1)**2+Y*Y+depth2>1)continue;
         }else if(S*abs(X)+C*Z<S*C){
           nz=-nz;z=(nz-c2*cz)/S;
           X=ax*x+ay*y+az*z;Z=cx*x+cy*y+cz*z;
@@ -138,5 +164,5 @@ const FoldGeometry=(()=>{
       }
     }
   }
-  return {shape,shade,orbit,route,inSection,inclination,projection,capSection};
+  return {shape,shade,orbit,route,atHeight,inSection,inclination,projection,capSection};
 })();

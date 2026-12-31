@@ -298,39 +298,42 @@
   };
   let savedFold=null,nextMovie=false;
   $('foldNext').addEventListener('click',e=>{
-    nextMovie=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&stage===2;
+    nextMovie=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&stage<4;
   });
   function change(){
     if(location.hash==='#pole'&&compare.w&&GrowingCaps.current()===null){BoundaryFold.pause();return}
     const old=stage,previous=BoundaryFold.current(),angle=GrowingCaps.current();
-    const folding=['#fold2','#fold3'].includes(location.hash);
-    const why=['#why2','#why3'].includes(location.hash);
-    stage=({s3:3,fold3:3,why3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
-    $('foldLab').hidden=$('foldNotes').hidden=$('rimInspector').hidden=!folding;
+    const folding=/^#fold[234]$/.test(location.hash);
+    const why=/^#why[234]$/.test(location.hash);
+    stage=location.hash==='#pole'?3:+(location.hash.match(/^#(?:s|fold|why)([234])$/)?.[1]||2);
+    $('foldLab').hidden=$('rimInspector').hidden=!folding;
+    $('foldNotes').hidden=!folding||stage===4;
+    $('levelStrip').hidden=$('fourNotes').hidden=!folding||stage!==4;
     $('tripLab').hidden=folding||why;
     $('capLesson').hidden=!why;
     $('pole').hidden=$('gluingNotes').hidden=why;
-    $('capSources').hidden=stage===4;
+    $('capSources').hidden=stage===4&&!folding&&!why;
     const link=document.querySelector('.intro .inline');
     link.href=why?'https://arxiv.org/pdf/gr-qc/0106033#page=4':'#pole';
     link.textContent=why?'See the two-ball diagram ↗':'Why was the old rim one point? ↓';
-    $('switcher').hidden=stage===4;
     $('travelMode').href='#s'+stage;
     $('foldMode').href='#fold'+stage;
     $('whyMode').href='#why'+stage;
     $('travelMode').setAttribute('aria-current',!folding&&!why?'page':'false');
     $('foldMode').setAttribute('aria-current',folding?'page':'false');
     $('whyMode').setAttribute('aria-current',why?'page':'false');
-    document.querySelector('h1').textContent=why?'Two caps, one sphere':folding?'Where did the jump go?':'Crossing the equator';
+    document.querySelector('h1').textContent=why?'Two caps, one sphere':folding?(stage===4?'Folding two 4-balls into S⁴':'Where did the jump go?'):'Crossing the equator';
     if(old!==2&&stage===2&&abs(d[2])+abs(e[2])>.0001)reset();
     const page=stages[stage];
     for(const k of Object.keys(page))$(k).textContent=page[k];
     if(folding)$('lead').textContent=stage===2?
       'The disks touch at 1. Watch the jump at 2 shrink as they fold into a sphere.':
-      'Each colored disk cuts through a solid ball. Fold the balls into S³ and watch the jump at 2 shrink.';
+      stage===3?'Each colored disk cuts through a solid ball. Fold the balls into S³ and watch the jump at 2 shrink.':
+      'Follow the bead through one 3D slice at a time. Each pair of solid balls folds into a slice of S⁴.';
     if(why)$('lead').textContent=stage===2?
       'Keep the globe still and grow two round patches on it. When do their edges meet all the way around?':
-      'On S³ the patches are solid balls. Start with a slice through both centers, then move it through the fourth dimension.';
+      stage===3?'On S³ the patches are solid balls. Start with a slice through both centers, then move it through the fourth dimension.':
+      'Each cap is a 4-ball. Pick a height through S⁴, then a second cut through the S³ at that height.';
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -339,7 +342,7 @@
     $('maps').style.cursor=flat()?'crosshair':'grab';
     const nav=document.querySelector('.chapters');
     for(const [i,a] of [...nav.querySelectorAll('a')].entries()){
-      a.href=(i===2?'#s':why?'#why':folding?'#fold':'#s')+(i+2);
+      a.href=(why?'#why':folding?'#fold':'#s')+(i+2);
       if(i+2===stage)a.setAttribute('aria-current','step');
       else a.removeAttribute('aria-current');
     }

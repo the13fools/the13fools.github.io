@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossing the equator · Spheres &amp; Knots</title>
-<meta name="description" content="Watch a moving bead as two disks fold into a sphere and two balls fold into a 3-sphere. Compare the same crossing on the original maps and the folded model.">
+<meta name="description" content="Watch a moving bead as two disks fold into a sphere and two balls fold into a 3-sphere, then follow a slice as two 4-balls form S⁴. Compare the same crossing on the original maps and the folded model.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="follow.css?v=1">
-<link rel="stylesheet" href="across.css?v=5">
-<script defer src="hemispheres.js?v=1"></script>
-<script defer src="fold-geometry.js?v=5"></script>
-<script defer src="fold.js?v=4"></script>
-<script defer src="growing-caps.js?v=1"></script>
-<script defer src="across.js?v=5"></script>
+<link rel="stylesheet" href="across.css?v=6">
+<script defer src="hemispheres.js?v=2"></script>
+<script defer src="fold-geometry.js?v=6"></script>
+<script defer src="slice-movie.js?v=1"></script>
+<script defer src="fold.js?v=5"></script>
+<script defer src="growing-caps.js?v=2"></script>
+<script defer src="across.js?v=6"></script>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><a href="follow.html#s4">The one-ball view ↗</a></header>
@@ -70,6 +71,10 @@
    <div class="control tip" id="capDepth" hidden>
     <label class="foldLabel" for="height">Slice height <output for="height" id="heightRead">0.00</output></label>
     <input id="height" type="range" aria-label="Fourth coordinate on the unit sphere" min="-1" max="1" step=".01" value="0">
+    <div id="insideLevel" hidden>
+     <label class="foldLabel" for="innerDepth">Within this S³ <output id="innerRead" for="innerDepth"></output></label>
+     <input id="innerDepth" type="range" min="-1" max="1" step=".01" value="0" aria-label="Relative depth inside the selected S³">
+    </div>
     <div class="cutActions"><button id="capSweep">Sweep glued S³</button><button id="capCenter">Center</button></div>
     <div class="seamGuide">
      <canvas id="seamBall" width="208" height="208" aria-label="The shared boundary of the two balls. The gold ring shows the current slice." hidden></canvas>
@@ -88,14 +93,19 @@
   <h2>Why does the movie start flat?</h2>
   <p>Here the globe stays the same size. In <b>Fold in motion</b> we zoom in to keep each rim the same size as its cap grows. Zoom far enough into a tiny patch of a sphere and it looks flat. The flat pieces at 0° are the limiting view.</p>
  </div>
+ <div class="capExplanation" id="capFourIntro" hidden>
+  <h2>Why two sliders?</h2>
+  <p>Height selects an S³ inside S⁴. The second slider selects an S² inside that S³, measured as a fraction of its radius. At 90° the little globe shows the shared boundary within this height. The gold ring traces the second cut. The circle on the left always stays at the middle of both cuts.</p>
+  <p>The fold movie tilts the bead’s circle into the extra dimension. The two numbered crossings there sit at heights +0.72 and −0.72. Here A and B mark the tips along the central circle, at height zero.</p>
+ </div>
  <details id="capMath">
   <summary>Why do the entire boundaries meet at 90°?</summary>
-  <p>Write a point of the unit sphere as <i>q</i> = (x, y, z) on S² or (x, y, z, h) on S³. Mark <b>1</b> at z = 1. The two white centers move an angle <i>a</i> away from 1 in opposite directions. Their x coordinates are ±sin <i>a</i>, their z coordinate is cos <i>a</i>, and the remaining coordinates vanish.</p>
+  <p>Write a point of the unit sphere as <i>q</i> = (x, y, z) on S², on S³ as (x, y, z, h), or on S⁴ as (x, y, z, w, h). Mark the starting point at z = 1. The two white centers move an angle <i>a</i> away from that point in opposite directions. Their x coordinates are ±sin <i>a</i>, their z coordinate is cos <i>a</i>, and the remaining coordinates vanish.</p>
   <p>Color everything within angle <i>a</i> of each center. The dot product of unit vectors is the cosine of the angle between them, so each color has a simple test.</p>
   <div class="capFormula">±x sin <i>a</i> + z cos <i>a</i> ≥ cos <i>a</i></div>
-  <p>Before 90°, a point in both colors must satisfy both inequalities. Add them and divide by 2 cos <i>a</i>. This gives z ≥ 1, so only <b>1</b> belongs to both.</p>
-  <p>At 90° the tests become x ≤ 0 and x ≥ 0. Together they cover the sphere. Their overlap is <b>every point with x = 0</b>. On S² this is the circle y² + z² = 1. On S³ it is the sphere y² + z² + h² = 1. Point <b>2</b> is just one member of that family.</p>
-  <p>For a positive angle, the movie moves the midpoint between the two rim centers to the origin and scales lengths by 1/sin <i>a</i>. The two outer tips are 2 sin(2<i>a</i>) apart on the fixed globe, measured in a straight line. In the movie that distance becomes 4 cos <i>a</i>. This is why the jump shrinks even while the caps grow. At a fixed angle, the height h here corresponds to depth w = h/sin <i>a</i> in the movie.</p>
+  <p>Before 90°, a point in both colors must satisfy both inequalities. Add them and divide by 2 cos <i>a</i>. This gives z ≥ 1, so only the starting point belongs to both.</p>
+  <p>At 90° the tests become x ≤ 0 and x ≥ 0. Together they cover the sphere. Their overlap is <b>every point with x = 0</b>. On S² this is the circle y² + z² = 1. On S³ it is the sphere y² + z² + h² = 1. On S⁴, add one coordinate w. The overlap is the S³ given by y² + z² + w² + h² = 1. Each height h leaves a spherical boundary inside that slice.</p>
+  <p>For a positive angle, the movie moves the midpoint between the two rim centers to the origin and scales lengths by 1/sin <i>a</i>. The two outer tips are 2 sin(2<i>a</i>) apart on the fixed globe, measured in a straight line. In the movie that distance becomes 4 cos <i>a</i>. This is why the jump shrinks even while the caps grow. The movie divides each height by sin <i>a</i>, too. On S⁴ the bead crosses away from the central tips. At each crossing the original gap is different, but the fraction left is still cos <i>a</i>.</p>
  </details>
 </section>
 <section id="foldLab" class="lab" aria-label="Glue the entire boundary" hidden>
@@ -105,6 +115,7 @@
    <div class="foldTools"><button id="front">Reset view</button><button id="restartMovie">↺ Replay</button><button id="pauseAll">Ⅱ Pause all</button></div>
   </div>
   <div class="foldWindow">
+   <div id="levelTag" hidden></div>
    <canvas id="caps" aria-hidden="true"></canvas>
    <canvas id="sewing" tabindex="0" aria-label="A gold bead crosses the two moving halves. Drag or use arrow keys to rotate."></canvas>
   </div>
@@ -129,14 +140,30 @@
  <aside>
   <div class="control match">
    <small id="pieces">Same bead · Unfolded</small>
-   <h2>Watch crossing 2</h2>
+   <h2 id="matchTitle">Watch crossing 2</h2>
    <canvas id="templatePair" aria-label="The original maps show the same bead at the same instant."></canvas>
    <div class="foldLabel">Gap at 2 <output id="gap2" for="amount">100%</output></div>
    <div id="gapTrack"><i></i><i></i></div>
-   <div class="inspectStops" role="group" aria-label="Stop at crossing 2">
+   <div class="inspectStops" role="group" aria-label="Stop at a crossing">
+    <button id="firstStop" data-at="90" hidden>At 1</button>
     <button data-at="250">Before</button><button data-at="270">At 2</button><button data-at="290">After</button>
    </div>
    <button id="watchCrossing">Replay 2 slowly</button>
+  </div>
+  <div class="control tip" id="levelControls" hidden>
+   <label class="foldLabel" for="level">Slice height <output id="levelRead" for="level"></output></label>
+   <div class="sectionModes" role="group" aria-label="Slice motion">
+    <label><input type="radio" name="levelMode" id="ride" checked>Follow</label>
+    <label><input type="radio" name="levelMode" id="holdLevel">Hold</label>
+    <label><input type="radio" name="levelMode" id="sweepLevel">Sweep</label>
+   </div>
+   <input type="range" id="level" min="-1" max="1" value="0" step=".001" aria-label="Height through the two 4-balls">
+   <p id="levelHint"></p>
+   <div class="cutActions">
+    <button id="levelZero">Center</button>
+    <label><input id="fourShells" type="checkbox" checked> Grids</label>
+    <label><input id="fourRoute" type="checkbox" checked> Path</label>
+   </div>
   </div>
   <div class="control tip" id="cutControls" hidden>
    <div class="foldLabel">Cut through S³ <output id="cutRead" for="sliceDepth"></output></div>
@@ -156,6 +183,17 @@
   </div>
   <a id="foldNext" href="#fold3">Next · Fold two solid balls →</a>
  </aside>
+</section>
+<section id="levelStrip" hidden aria-label="Compare slices at this fold angle">
+ <div class="stripHeader"><h2>One fold at five heights</h2><p>Choose a frame to hold that slice. The bead keeps its own height.</p></div>
+ <div class="sliceFrames">
+  <button data-level="-.9"><canvas aria-hidden="true"></canvas>−0.90</button>
+  <button data-level="-.72"><canvas aria-hidden="true"></canvas>−0.72 · 2</button>
+  <button data-level="0"><canvas aria-hidden="true"></canvas>0.00</button>
+  <button data-level=".72"><canvas aria-hidden="true"></canvas>+0.72 · 1</button>
+  <button data-level=".9"><canvas aria-hidden="true"></canvas>+0.90</button>
+ </div>
+ <div class="stripFoot"><span>At each height a 4-ball gives a solid 3-ball. Its wire grid is a sphere. The colored disk cuts through its middle.</span><button id="rideAgain">Follow bead ↑</button></div>
 </section>
 <details id="rimInspector" hidden>
  <summary>Track a different pair of boundary points</summary>
@@ -192,6 +230,13 @@
   <a id="next" href="#s3">Next · Two solid balls →</a>
  </aside>
 </section>
+<details id="fourNotes" hidden>
+ <summary>What moves in the S⁴ movie?</summary>
+ <p><b>Fold.</b> Imagine two copies of the 4-ball. Slice both at the same height h. The two solid balls you see have radius √(1 − h²). At either extreme each ball shrinks to a point. The movie bends every layer together. Away from height zero even the inner ends start apart.</p>
+ <p><b>Glue.</b> At full closure the two solid balls at height h make a round S³ for −1 &lt; h &lt; 1. Their common boundary is an S². Let h run from −1 to 1. The S³ slices fill S⁴, and the boundary spheres together form the S³ shared by the two 4-balls. At each end there is just one point.</p>
+ <p><b>Bead.</b> On the finished sphere its path is the great circle (−√3 cos t / 2, cos t / 2, √(1 − 0.72²) sin t, 0, 0.72 sin t). It crosses from green to purple at 1, then back at 2. We carry that path with the material as it bends. During the fold h measures height in the magnified model.</p>
+ <p><b>Read the picture.</b> The dotted path projects other heights onto this view. Choose Hold or Sweep to see the bead turn hollow when it leaves the displayed slice. When Path is on, pale rings mark the intersections with the displayed slice. Follow keeps it in the slice. At a crossing two gold marks show one instant on the two maps.</p>
+</details>
 <details id="foldNotes" hidden>
  <summary>How the path and the fold work</summary>
  <p>At 0% fold, imagine cutting an orange straight through its center. Turn the orange. Its outline stays round, while the cut face looks like a disk, an oval or a line depending on your view. In the S³ picture each grid is the skin of such a ball. As the fold begins, the balls bend into a fourth direction and the camera turns to show it.</p>
@@ -238,7 +283,7 @@
 <details id="gluingNotes"><summary>What is being glued, exactly?</summary>
 <p>Write a unit 3-sphere as (x, v) where v has three coordinates and x² + |v|² = 1. The south half has x ≤ 0. The north half has x ≥ 0. At x = 0, v is any unit vector, so the two halves share a whole S². We glue (0, v) to (0, v) for each v. On an ordinary globe v has just two coordinates, so the shared set is a circle.</p>
 <p>Let θ be the angle measured from the south pole. In the single map the radius is θ/π. In the two maps the radius is 2θ/π on the south side and 2(π − θ)/π on the north side. At θ = π, (x, v) = (1, 0) regardless of the direction we took. You can see that one point at the center of the north map.</p>
-<p>The bead follows a great circle on S² or S³. In the S⁴ example we move this entire S³ through heights h = 0.72 sin t, multiplying its coordinates by √(1 − h²). This illustrates a moving slice. The particle lab lets you try a different trajectory driven by a vector field.</p>
+<p>The bead follows a great circle on each sphere. On S⁴ one axis of the circle tilts into the extra dimension, so its height is h = 0.72 sin t and its S³ slice has radius √(1 − h²). This illustrates a moving slice. The particle lab lets you try a different trajectory driven by a vector field.</p>
 </details>
 </main>
 <footer><a href="follow.html#s2">← What’s hiding in the line?</a><a href="fields.html?particles=1&amp;pair=1#s4">Seed your own particles →</a></footer>

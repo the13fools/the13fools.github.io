@@ -1,6 +1,6 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection,atHeight}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
   ';({...FoldGeometry,H:Hemispheres})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
@@ -133,4 +133,54 @@ for(const f of [0,.5,1]){
   shade(frame,shape(f),1,H.camera(0,0),18,40.5,20.5);
   assert(frame.data.every(v=>v===0));
 }
-console.log('Verified fixed and magnified cap geometry, seam latitudes, positions, trails, gaps, great circles, full-path cuts, round shells, camera alignment, visibility and rendering.');
+// On S⁴ the slice h must be the ACTUAL fifth component of the bead,
+// including during the fold. The earlier two-ball chart describes the
+// same great circle at closure, in its own basis for the equator.
+const fourRoute=route(true,true),axis=sqrt(1-H.orbitHeight**2);
+for(const f of [0,.001,.2,.47,.73,.998,1]){
+  const g=shape(f),{S,C}=g;
+  const [south,north]=fourRoute.map(arc=>arc.map(g.carry));
+  for(const [sign,left,right] of [[1,south.at(-1),north[0]],[-1,south[0],north.at(-1)]]){
+    near(left[4],sign*H.orbitHeight);same(left.slice(1),right.slice(1));
+    near(right[0]-left[0],2*C*(1-sign*axis));
+    if(f===1)same(left,right);
+  }
+  for(let i=0;i<720;i++){
+    const q=orbit(i/2,true,undefined,true),t=i*PI/360;
+    const [x,y,z,w,h]=g.carry(q),layer=shape(f,h);
+    near(w,0);near(hypot(S*x,S*y,S*z+C*C,S*w,S*h),1);
+    const k=S?sin(f*PI/2*q.radius)/S:q.radius;
+    same(layer.lift(q.side,k*q.v[0],k*q.v[1],k*q.v[2]),[x,y,z,w]);
+    assert(abs(h)<=H.orbitHeight+1e-9);
+    if(f===1){
+      const p=H.orbit(t,[1,0,0],[0,1,0],true);
+      same([x,z,y,w,h],[p.x,...p.u,p.h]);
+      same([x,y,z,w,h],[-sqrt(.75)*cos(t),.5*cos(t),axis*sin(t),0,H.orbitHeight*sin(t)]);
+      near(hypot(x,y,z,w),layer.radius);
+    }
+  }
+  for(const h of [-1,-.999,-.72,-.719,-.3,0,.5,.719,.72,.999,1]){
+    const layer=shape(f,h),r=layer.radius;
+    const hits=atHeight(layer);
+    assert.equal(hits.length,abs(h)<=H.orbitHeight?2:0);
+    for(const hit of hits)near(layer.carry(hit)[4],h);
+    if(abs(h)===H.orbitHeight&&f===1)same(layer.carry(hits[0]),layer.carry(hits[1]));
+    const fixed=capSection(f,S*h);
+    for(let i=0;i<=12;i++){
+      const t=i*PI/6,w=sin(t)*r;
+      for(const side of [-1,1]){
+        const [x,y,z,v]=layer.circle(side,t);
+        same([S*x,S*y,S*z+C*C,S*v,S*h],[...fixed.rim(side,t).slice(0,3),0,S*h]);
+        const face=layer.circle(side,t,w);
+        same(face,layer.grid(side,t,1,w));
+        if(f===1){
+          near(face[0],0);near(hypot(...face),r);
+          same(face,layer.circle(-side,t,w));
+        }
+      }
+    }
+    shade(frame,layer,0,H.camera(0,0),18,40.5,20.5);
+    if(!r)assert(frame.data.every(v=>v===0));
+  }
+}
+console.log('Verified S²–S⁴ caps, seams, moving and fixed sections, particle positions, collapsed poles, great circles, camera alignment, visibility and rendering.');

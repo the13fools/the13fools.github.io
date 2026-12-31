@@ -12,7 +12,7 @@ const GrowingCaps=(()=>{
   inset.setTransform(2,0,0,2,0,0);inset.lineCap=inset.lineJoin='round';
   const sides=[-1,1],color=s=>colors[(s+1)/2],one='#bcf9e6',two='#ffb4c9';
   const sample=(fn,a=2*PI,n=120)=>Array.from({length:n+1},(_,i)=>fn(i*a/n));
-  let active=false,balls=false,f=.5,h=0,yaw=.21,pitch=-.52;
+  let active=false,balls=false,four=false,f=.5,h=0,inner=0,yaw=.21,pitch=-.52;
   let motion='',frame=0,last=0,targets=[],dwell=0,drag=null;
   let image,ratio,profileKey='';
   const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
@@ -58,13 +58,13 @@ const GrowingCaps=(()=>{
       plot.line([spot,mark],col,1.5);plot.disc(spot,3.4,col,ink,1);
       plot.disc(mark,size,ink,col,1.5);plot.label(mark,n,'#ffffff',size+2);
     }
-    label(0,'1',one);
+    label(0,four?'A':'1',one);
     if(f>0){
       if(sin(2*a)*r>13){
-        for(const s of sides)label(2*s*a,'2',two);
+        for(const s of sides)label(2*s*a,four?'B':'2',two);
       }else{
         for(const s of sides)plot.disc(pt(2*s*a),3,two,ink,.8);
-        if(f>.5)label(PI,'2',two);
+        if(f>.5)label(PI,four?'B':'2',two);
       }
     }
   }
@@ -125,7 +125,7 @@ const GrowingCaps=(()=>{
       const d=i*PI/8;
       stroke(sample(t=>screen([r*cos(d)*sin(t),r*sin(d)*sin(t),r*cos(t)])),'#c6e5ee42',.85);
     }
-    if(!h){
+    if(!h&&!inner){
       stroke(sample(t=>screen(g.meridian(t))),'#abc4cb9c',1.5,'#94b5bd60');
       for(const s of sides)stroke(sample(t=>screen(g.meridian(s*t)),2*a),color(s),2.6,color(s)+'90');
     }
@@ -140,7 +140,7 @@ const GrowingCaps=(()=>{
         }
       }
     }
-    if(!h){
+    if(!h&&!inner){
       for(const s of sides){
         if(f>.045)world.disc(screen(g.meridian(s*a)),w<235?3.8:5.5,'#fffefa',ink,1.8);
         if(f>0)world.disc(screen(g.meridian(2*s*a)),4,two,ink,1.3);
@@ -152,51 +152,60 @@ const GrowingCaps=(()=>{
   // At closure the seam x=0 has coordinates (y,z,h) on a unit S².
   // Its latitude h is exactly the circle separating the colored disks.
   function drawSeam(g){
-    const turn=camera(.22,-.37);
+    const turn=camera(.22,-.37),r=four?sqrt(max(0,1-h*h)):1;
     const pos=(y,z,height)=>{
       const [a,b,d]=turn([y,height,z]);
       return [52+45*a,52-45*b,d];
     };
     inset.clearRect(0,0,104,104);
-    seam.disc([52,52],45,'#dbece4','#659788',1.3);
+    seam.disc([52,52],45*r,'#dbece4','#659788',1.3);
     for(let i=0;i<5;i++){
       const t=i*PI/5;
-      seam.wire(sample(q=>pos(sin(q)*cos(t),sin(q)*sin(t),cos(q))), '#32705e');
+      seam.wire(sample(q=>pos(r*sin(q)*cos(t),r*sin(q)*sin(t),r*cos(q))), '#32705e');
     }
     for(const d of [-.8,-.45,0,.45,.8]){
-      const r=sqrt(1-d*d);
-      seam.wire(sample(t=>pos(r*cos(t),r*sin(t),d)),'#32705e');
+      const l=r*sqrt(1-d*d);
+      seam.wire(sample(t=>pos(l*cos(t),l*sin(t),r*d)),'#32705e');
     }
-    const ring=sample(t=>pos(g.radius*cos(t),g.radius*sin(t),h));
+    const level=four?r*inner:h;
+    const ring=sample(t=>pos(g.radius*cos(t),g.radius*sin(t),level));
     seam.line(ring,'#86591b',4);seam.line(ring,'#ffd36f',2.3);
-    if(!g.radius)seam.disc(pos(0,0,h),4,'#ffd36f','#86591b',1.5);
+    if(!g.radius)seam.disc(pos(0,0,level),4,'#ffd36f','#86591b',1.5);
   }
   function draw(){
     if(!active||!image)return;
-    const a=f*PI/2,g=FoldGeometry.capSection(f,h);
+    // The second coordinate is measured as a fraction of the radius
+    // left after the first cut. Only their squared sum enters the test.
+    const a=f*PI/2,w=inner*sqrt(max(0,1-h*h));
+    const g=FoldGeometry.capSection(f,abs(inner)===1?1:hypot(h,w));
     drawCircle(a);drawGlobe(g,a);
     $('seamBall').hidden=!balls||f!==1;
     if(balls&&f===1)drawSeam(g);
     $('capAngle').value=90*f;$('height').value=h;
     text('angleRead',format(90*f));
     text('heightRead',(abs(h)<.005?0:h).toFixed(2));
-    text('globeLabel',balls?'One S² slice':'On the globe');
+    text('globeLabel',four?'Inside the S³ slice':balls?'One S² slice':'On the globe');
+    $('innerDepth').value=inner;$('innerDepth').disabled=abs(h)===1;
+    text('innerRead',round(inner*100)+'%');
     text('grow',motion==='grow'?'Ⅱ Pause':f===1?'↺ Grow':'▶ Grow');
-    text('capSweep',motion==='sweep'?'Ⅱ Stop sweep':'Sweep glued S³');
-    text('capTitle',f===0?'One starting point':f===1?'A whole equator':f<=.5?'Keep 1 on both rims':'Watch the two 2s');
-    text('capText',f===0?'Both caps begin at 1. Press Grow to send their centers in opposite directions along the circle.':
-      f===1?'Each white dot is now a quarter turn from 1. Each cap covers a hemisphere. The two pink tips meet at 2.':
-      'Each white dot has moved '+format(90*f)+' from 1. Give its cap that same angular radius. One edge stays at 1 while the other travels twice as far.');
-    text('capRule',f===1?(balls?'Each ball now shares its entire spherical boundary with the other. Sweep the slices to trace it.':
+    text('capSweep',motion==='sweep'?'Ⅱ Stop sweep':four?'Sweep glued S⁴':'Sweep glued S³');
+    const start=four?'A':'1',end=four?'B':'2';
+    text('capTitle',f===0?'One starting point':f===1?'A whole equator':f<=.5?'Keep '+start+' on both rims':'Watch the pink tips');
+    text('capText',f===0?'Both caps begin at '+start+'. Press Grow to send their centers in opposite directions along the circle.':
+      f===1?'Each white dot is now a quarter turn from '+start+'. Each cap covers a hemisphere. The two pink tips meet at '+end+'.':
+      'Each white dot has moved '+format(90*f)+' from '+start+'. Give its cap that same angular radius. One edge stays at '+start+' while the other travels twice as far.');
+    text('capRule',f===1?(four?'Each 4-ball shares its S³ boundary with the other. Sweep the heights to see one S² of that boundary at a time.':
+      balls?'Each ball now shares its entire spherical boundary with the other. Sweep the slices to trace it.':
       'Turn the globe. The gold circle is the shared edge of both disks. Points 1 and 2 are just two places on it.'):
       'A cap contains every point within that angle of its center. The circle shows one route across both caps.');
-    text('sliceText',!g.radius?'At the extreme height the whole slice is one point.':
+    text('sliceText',!g.radius?(abs(h)===1?'At the extreme height the whole slice is one point.':'At this depth the inner cut is one point.'):
       !g.visible?'This slice misses both caps. Move toward height 0 to find them again.':
+      f===1&&four?'The little sphere is the seam at this height. Its gold ring divides the two colors in the big picture.':
       f===1?'This is the shared S². Its gold ring is the same circle that divides the colors in the large slice.':
-      g.r<1e-6&&h?'This slice just grazes the two caps. Each colored patch is a point.':
-      h?'Only the globe changes height. Return to the center to see the two caps touch at 1.':
+      g.r<1e-6&&(h||inner)?'This slice just grazes the two caps. Each colored patch is a point.':
+      h||inner?'Only the globe changes. Choose Center to see the two caps touch at '+start+'.':
       'The central slice contains the entire circle on the left. Move the slider to cut across both balls.');
-    text('compareFold',(h?'Central fold at ':'See the fold at ')+format(90*f)+' →');
+    text('compareFold',(h&&!four?'Central fold at ':'See the fold at ')+format(90*f)+' →');
     for(const b of document.querySelectorAll('[data-radius]'))b.setAttribute('aria-pressed',abs(+b.dataset.radius-90*f)<.00001);
   }
   function stop(){
@@ -226,8 +235,8 @@ const GrowingCaps=(()=>{
     stop();
     if(!paused){
       motion=next;
-      if(next==='grow'){h=0;if(f===1)f=0}
-      else {f=1;targets=[1,-1,0]}
+      if(next==='grow'){h=inner=0;if(f===1)f=0}
+      else {f=1;inner=0;targets=[1,-1,0]}
       frame=requestAnimationFrame(tick);
     }
     draw();
@@ -238,7 +247,8 @@ const GrowingCaps=(()=>{
   $('capAngle').oninput=e=>angle(+e.target.value);
   for(const b of document.querySelectorAll('[data-radius]'))b.onclick=()=>angle(+b.dataset.radius);
   $('height').oninput=e=>{stop();h=+e.target.value;draw()};
-  $('capCenter').onclick=()=>{stop();h=0;draw()};
+  $('innerDepth').oninput=e=>{stop();inner=+e.target.value;draw()};
+  $('capCenter').onclick=()=>{stop();h=inner=0;draw()};
   $('capHome').onclick=()=>{yaw=.21;pitch=-.52;draw()};
   function spin(dx,dy){yaw+=dx*.01;pitch+=dy*.01;draw()}
   globe.onpointerdown=e=>{
@@ -260,9 +270,12 @@ const GrowingCaps=(()=>{
   function activate(stage,start){
     stop();active=!!stage;drag=null;
     if(!active)return;
-    if(start!==undefined){f=start;h=0}
-    balls=stage===3;
+    if(start!==undefined){f=start;h=inner=0}
+    balls=stage>=3;four=stage===4;
+    profile.setAttribute('aria-label','Two arcs on a great circle meeting at '+(four?'A':'1')+'. White dots mark their centers.');
+    if(!four)inner=0;
     if(!balls)h=0;
+    $('capFourIntro').hidden=$('insideLevel').hidden=!four;
     $('capDepth').hidden=!balls;
     $('capDisk').hidden=balls;
     $('compareFold').href='#fold'+stage;

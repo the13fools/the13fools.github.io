@@ -26,13 +26,14 @@ const Hemispheres=(()=>{
     const [x,minusB,y,z]=join(side,v);
     return [...times([x,y,z,-minusB],cos(lat)),sin(lat)];
   }
-  // One great circle, with two antipodal crossings d and −d. In the last
-  // lesson only the latitude of its containing S³ changes.
+  // Tilt one axis of the great circle into the extra coordinate on S⁴.
+  // Keeping the two axes orthonormal gives unit speed on the closed sphere.
+  const orbitHeight=.72;
   function orbit(t,d,e,moving){
-    const h=moving?.72*sin(t):0,r=sqrt(1-h*h);
+    const tilt=moving?orbitHeight:0,h=tilt*sin(t),r=sqrt(1-h*h);
     const x=-sqrt(.75)*cos(t);
-    const v=d.map((a,i)=>a*sin(t)+e[i]*.5*cos(t));
-    return {x:x*r,u:times(v,r),h,r,...split(x,v)};
+    const u=d.map((a,i)=>a*sqrt(1-tilt*tilt)*sin(t)+e[i]*.5*cos(t));
+    return {x,u,h,r,...split(x,u)};
   }
   function camera(yaw,pitch){
     const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch);
@@ -114,5 +115,5 @@ const Hemispheres=(()=>{
     }
     return {line,disc,label,bead,curve,wire,map,link};
   }
-  return {split,join,fromS4,toS4,orbit,camera,pen,colors,gold,ink,times,unit,cross,dot};
+  return {split,join,fromS4,toS4,orbit,orbitHeight,camera,pen,colors,gold,ink,times,unit,cross,dot};
 })();
