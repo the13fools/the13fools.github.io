@@ -1,6 +1,6 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route,inSection,inclination,shade}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade,projection}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
   ';({...FoldGeometry,H:Hemispheres})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
@@ -62,6 +62,34 @@ for(const balls of [false,true]){
     }
   }
 }
+// The open 3-balls must project to circles even with a disk seen edge-on.
+// Check the full boundary map, including the w direction, on both sides.
+for(const yaw of [0,.1,.67,PI/2,2.04])for(const pitch of [0,-.33,.78,PI/2,2.9]){
+  const view=H.camera(yaw,pitch);
+  for(const f of [0,.001,.11,.5,.88,.999,1]){
+    const g=shape(f),{project,cut,sight}=projection(g,view,true);
+    if(!f)for(const s of [-1,1]){
+      const center=project(g.lift(s,0,0));
+      const basis=[[1,0,0],[0,1,0],[0,0,1]].map(v=>{
+        const pt=project(g.lift(s,...v));
+        return pt.map((x,i)=>x-center[i]);
+      });
+      const x=basis.map(b=>b[0]),y=basis.map(b=>b[1]);
+      near(hypot(...x),1);near(hypot(...y),1);near(H.dot(x,y),0);
+    }
+    // Casting a pixel back into the current section must recover the
+    // same projected point for the fill, rim, grid and moving particle.
+    near(hypot(...sight),1);
+    for(const w of [-.65,0,.3]){
+      const pt=g.grid(-1,.71,.73,w);
+      const [a,b]=project(pt),[x,y]=project([0,0,0,w]);
+      const [xx,xy,yy]=cut.inverseStretch||[1,0,1];
+      same(cut(pt).slice(0,2),[xx*(a-x)+xy*(b-y),xy*(a-x)+yy*(b-y)]);
+      near(hypot(...cut(pt)),hypot(...pt.slice(0,3)));
+      near(cut(pt)[2],H.dot(sight,pt));
+    }
+  }
+}
 // Looking down z at flat disks, the grid cannot be hidden. A tilted
 // camera looking at a closed sphere must hide exactly its back hemisphere.
 for(const camera of [H.camera(0,0),H.camera(.62,-1.2),H.camera(2.4,.22)]){
@@ -88,4 +116,4 @@ for(const f of [0,.5,1]){
   shade(frame,shape(f),1,H.camera(0,0),18,40.5,20.5);
   assert(frame.data.every(v=>v===0));
 }
-console.log('Verified seams, cap geometry, positions, trails, gaps, great circles, full-path cuts, visibility and rendering.');
+console.log('Verified seams, cap geometry, positions, trails, gaps, great circles, full-path cuts, round shells, camera alignment, visibility and rendering.');

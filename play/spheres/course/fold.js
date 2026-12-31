@@ -161,30 +161,27 @@ const BoundaryFold=(()=>{
     // Keep the last free cut independent of the disk view and bead.
     const w=!balls||throughPath()?0:following()?current[3]:freeDepth;
     const offCut=balls&&abs(current[3]-w)>.00001;
-    // The optional oblique projection displaces a section according to w.
-    // Within each section the camera remains exactly orthographic.
-    const cage=all(),dx=balls?.49:0,dy=balls?.49:0;
+    const cage=all();
     if(!manual){
-      yaw=.07+.1*S;
-      pitch=.17+1.11*S;
+      yaw=balls?.37*S*S:.07+.1*S;
+      pitch=balls?.78+.47*S*S:.17+1.11*S;
     }
-    const view=camera(yaw,pitch);
-    const sight=view.undo([0,0,1]);
-    // Each bent half fits in a unit ball about its rim center. Include
-    // the displaced layers when bounding the projection after a drag.
+    const {project:view,cut,sight}=FoldGeometry.projection(g,camera(yaw,pitch),balls);
+    const [dx,dy]=view([0,0,0,1]);
+    // Each half fits in a unit ball about its rim center. An orthogonal
+    // projection cannot enlarge it, even when the cut is edge-on.
     const [ex,ey]=view([1,0,0]);
-    const halfWidth=max(1+C,hypot(1,dx)+C*abs(ex));
-    const halfHeight=max(1.04,hypot(1,dy)+C*abs(ey));
+    const halfWidth=1+C,halfHeight=max(1.04,1+C*abs(ey));
     const scale=min((W/2-18)/halfWidth,(H/2-(W<480?23:29))/halfHeight);
     const origin=[W*.5,H*.5];
     const project=pt=>{
       const [a,b,c]=view(pt),k=pt[3];
-      return [origin[0]+scale*(a+k*dx),origin[1]-scale*(b+k*dy),c,
+      return [origin[0]+scale*a,origin[1]-scale*b,c,
         abs(k-w)<1e-6&&g.occluded(pt,sight),abs(k-w)];
     };
     const nextKey=[f,w,yaw,pitch,balls].join('/');
     if(nextKey!==paintKey){
-      FoldGeometry.shade(pixels,g,w,view,scale*ratio,
+      FoldGeometry.shade(pixels,g,w,cut,scale*ratio,
         (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
       surface.putImageData(pixels,0,0);paintKey=nextKey;
     }
@@ -224,9 +221,9 @@ const BoundaryFold=(()=>{
       ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,2*PI);
       ctx.save();ctx.scale(rx,ry);
       const tint=ctx.createRadialGradient(0,0,.15,0,0,1);
-      tint.addColorStop(0,col+'00');tint.addColorStop(.85,col+'0b');tint.addColorStop(1,col+'31');
+      tint.addColorStop(0,col+'06');tint.addColorStop(.82,col+'18');tint.addColorStop(1,col+'46');
       ctx.fillStyle=tint;ctx.fill();ctx.restore();
-      ctx.strokeStyle=col+'a0';ctx.lineWidth=1.2;ctx.setLineDash([]);ctx.stroke();
+      ctx.strokeStyle=col+'dd';ctx.lineWidth=1.6;ctx.setLineDash([]);ctx.stroke();
       ctx.restore();
     }
     if(cage){
@@ -236,13 +233,22 @@ const BoundaryFold=(()=>{
         ctx.save();if(s<0)ctx.globalAlpha=blend;
         const col=rimColor(s);
         envelope(s,col);
+        // The null direction of the two screen rows separates the
+        // near and far halves of each spherical boundary grid.
+        const [ax,ay]=view([-s*C,0,S]),[bx,by]=view([0,1,0]);
+        const front=Hemispheres.cross([ax,bx,dx],[ay,by,dy]);
+        const shell=(u,v,k)=>{
+          const pt=project(g.lift(s,u,v,k));
+          pt[2]=-s*(front[0]*u+front[1]*v+front[2]*k);
+          return pt;
+        };
         for(let i=-2;i<=2;i++){
-          const k=sin(i*PI/6);
-          if(i!==0||w!==0)p.line(at(t=>rim(s,t,k),72),col+'66',1);
+          const k=sin(i*PI/6),radius=cos(i*PI/6);
+          if(i!==0||w!==0)p.wire(at(t=>shell(radius*cos(t),radius*sin(t),k),96),col);
         }
         for(let i=0;i<5;i++){
           const a=i*PI/5;
-          p.line(at(t=>project(g.lift(s,cos(t)*cos(a),cos(t)*sin(a),sin(t))),84),col+'54',1);
+          p.wire(at(t=>shell(cos(t)*cos(a),cos(t)*sin(a),sin(t)),96),col);
         }
         ctx.restore();
       }
@@ -284,12 +290,12 @@ const BoundaryFold=(()=>{
     }
     track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line);
     miniature();
-    controls(C,offCut,w);
+    controls(C,offCut,w,f===0&&abs(sight[2])<.09);
   }
   function text(id,value){
     if($(id).textContent!==value)$(id).textContent=value;
   }
-  function controls(C,offCut,w){
+  function controls(C,offCut,w,edgeOn){
     const pct=f===1?100:min(99,round(100*f));
     $('orbit').value=phase;
     $('amount').value=f===1?1000:min(999,round(1000*f));
@@ -304,7 +310,9 @@ const BoundaryFold=(()=>{
     $('gapTrack').style.setProperty('--gap',(C*48)+'%');
     text('pauseAll',playing()?'Ⅱ Pause all':'▶ Resume');
     text('watchCrossing',slow>0&&moving?'Normal speed':'Replay 2 slowly');
-    text('foldCaption',f===1?
+    text('foldCaption',edgeOn&&balls&&all()&&abs(w)<1?
+      'You’re looking edge-on at the cut. Each disk looks like a line inside a round ball.':
+      f===1?
       'One continuous loop. Compare crossing 2 here with the jump on the open maps.':
       exactly(270)?'One bead, shown twice at 2. Move the fold slider to bring its two copies together.':
       abs(phase-90)<=22?'The halves already touch at 1. The bead can cross here without a jump.':
@@ -316,11 +324,15 @@ const BoundaryFold=(()=>{
       text('scan',scanning?'Stop':'Sweep');
       $('sliceDepth').value=round(w*100);
       text('cutRead',throughPath()?'Tilted':'w = '+(abs(w)<.005?0:w).toFixed(2));
-      text('cutHint',throughPath()?(all()?'One cut holds the whole loop. The grids show the boundaries of both solid balls.':
-        'One cut holds the whole loop. Turn on Show balls to see how far the balls extend past it.'):
-        following()?'The cut moves with the bead. Dots trace the parts of the loop outside this cut.':
-        offCut?'The hollow bead is outside this cut. Choose Follow bead to bring the cut to it.':
-        'The bead is in this cut. Drag the depth slider to look through the other layers.');
+      if(throughPath()){
+        text('cutHint',!all()?'One cut holds the whole loop. Turn on Show balls to see how far the balls extend past it.':
+          f===0?'Drag up or down. Each grid is a sphere. The colored disk slices through the ball inside.':
+          'One cut holds the whole loop. The grids show the boundaries of both solid balls.');
+      }else{
+        text('cutHint',following()?'The cut moves with the bead. Dots trace the parts of the loop outside this cut.':
+          offCut?'The hollow bead is outside this cut. Choose Follow bead to bring the cut to it.':
+          'The bead is in this cut. Drag the depth slider to look through the other layers.');
+      }
     }
     for(const b of document.querySelectorAll('[data-at]'))b.setAttribute('aria-pressed',!moving&&exactly(+b.dataset.at));
     for(const b of document.querySelectorAll('[data-bend]'))b.setAttribute('aria-pressed',+b.dataset.bend===+$('amount').value);

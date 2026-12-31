@@ -23,6 +23,30 @@ const FoldGeometry=(()=>{
   function inSection([x,y,z,w],angle){
     return [x,y*cos(angle)+w*sin(angle),z,w*cos(angle)-y*sin(angle)];
   }
+  // Rotate the viewing space along with the fold. In the open balls the
+  // three physical coordinates are x,y,w. The bend introduces z. Keep
+  // one unit depth axis S*z + C*w, then turn the 3D camera as usual.
+  function projection(shape,view,balls){
+    const t=balls?shape.S:1,u=balls?shape.C:0;
+    const project=([x,y,z,w=0])=>view([x,y,t*z+u*w]);
+    // At both ends the active sheet projects just as in the ordinary
+    // camera (z is identically zero for the flat disks).
+    if(!t||!u)return {project,cut:view,sight:view.undo([0,0,1])};
+
+    // For a fixed w the screen map A on (x,y,z) shortens one direction.
+    // Undo just that shortening for ray casting. A Aᵀ = I - u² v vᵀ
+    // where v is the screen image of the camera's third basis vector.
+    const [a,b,c]=view([0,0,1]),r=Math.hypot(t,u*c);
+    const k=u*u/(r*(1+r)),xx=1+k*a*a,xy=k*a*b,yy=1+k*b*b;
+    const [i,j]=view.undo([0,0,1]);
+    const sight=[t*i/r,t*j/r,c/r];
+    const cut=([x,y,z])=>{
+      const [p,q]=project([x,y,z]);
+      return [xx*p+xy*q,xy*p+yy*q,x*sight[0]+y*sight[1]+z*sight[2]];
+    };
+    cut.inverseStretch=[xx,xy,yy];
+    return {project,cut,sight};
+  }
   function shape(f){
     const a=f*PI/2,S=sin(a),C=f===1?0:cos(a);
     function lift(side,u,v,w=0){
@@ -65,13 +89,15 @@ const FoldGeometry=(()=>{
   function shade(image,shape,w,view,scale,ox,oy){
     const {width:W,height:H,data}=image,{C,S}=shape;
     const [ax,ay,az]=view([1,0,0]),[bx,by,bz]=view([0,1,0]),[cx,cy,cz]=view([0,0,1]);
+    const [xx,xy,yy]=view.inverseStretch||[1,0,1];
     const c2=C*C,K=1-S*S*w*w,flat=S<1e-6;
     data.fill(0);
     if(abs(w)>=1||flat&&abs(cz)<1e-6)return;
     for(let j=0;j<H;j++){
-      const y=(oy-j-.5)/scale,ny=S*y+c2*cy;
+      const v=(oy-j-.5)/scale;
       for(let i=0;i<W;i++){
-        const x=(i+.5-ox)/scale,nx=S*x+c2*cx;
+        const h=(i+.5-ox)/scale,x=h*xx+v*xy,y=h*xy+v*yy;
+        const nx=S*x+c2*cx,ny=S*y+c2*cy;
         const d=K-nx*nx-ny*ny;
         if(!flat&&d<=0)continue;
         let nz=flat?cz:sqrt(d),z=flat?-(cx*x+cy*y)/cz:(nz-c2*cz)/S;
@@ -101,5 +127,5 @@ const FoldGeometry=(()=>{
       }
     }
   }
-  return {shape,shade,orbit,route,inSection,inclination};
+  return {shape,shade,orbit,route,inSection,inclination,projection};
 })();
