@@ -188,3 +188,14 @@ h1{letter-spacing:-.045em}
 @media(max-width:385px){
  #gapLink::before,#screenLink::before{content:''}
 }
+
+#dotLink::before{content:'▶ ';font-size:.8em}
+@media(max-width:965px){
+ header{flex-wrap:wrap}
+ header nav{order:3;width:100%;justify-content:center;gap:clamp(8px,3vw,24px)}
+}
+@media(max-width:560px){
+ header nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;text-align:center}
+ header nav a{font-size:13px}
+ #dotLink::before,#gapLink::before,#screenLink::before{content:''}
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot vs. The End · Spheres &amp; Knots</title>
+<meta name="description" content="An animated argument with a dead end. Join two roads to make a circle, then build a sphere one circle at a time. Stop and try the joins yourself.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="dot.css?v=1">
+<script src="dot-art.js?v=1" defer></script>
+<script src="dot-player.js?v=1" defer></script>
+</head>
+<body>
+<header><a href="../"><i></i> Spheres &amp; Knots</a><a href="globe.html#gap">Next film · Mind the Gap ↗</a></header>
+<main>
+<h1 class="sr">Dot vs. The End</h1>
+<section id="projector" aria-label="Interactive short film">
+ <div id="screen">
+  <canvas id="art" width="1600" height="900" role="img" aria-label="Dot, a furious little yellow ball, takes on a striped roadblock."></canvas>
+  <button id="cover" aria-label="Play Dot vs. The End with music"><span>▶ Play film</span></button>
+ </div>
+ <audio id="score" preload="metadata" src="dot.mp3"></audio>
+ <div id="transport">
+  <button id="play">▶ Play</button>
+  <input id="seek" aria-label="Film position" type="range" min="0" max="2880" step="1" value="0">
+  <output id="clock" for="seek">0:00</output>
+  <button id="mute">Mute</button>
+  <button id="big" aria-label="Full screen">⛶</button>
+  <button id="try">Try the roads ↗</button>
+ </div>
+ <div id="pauseBar">
+  <label><input type="checkbox" id="stops"> Pause for questions</label>
+  <span id="question" aria-live="polite">Two minutes · Music on</span>
+  <button id="why" hidden aria-expanded="false" aria-controls="answer">Hint</button>
+  <button id="continue" hidden>Next bit →</button>
+ </div>
+ <div id="answer" hidden></div>
+ <div id="bench" hidden>
+  <div id="buttons">
+   <button id="previous" aria-label="Previous experiment">←</button>
+   <b id="stepName"></b>
+   <button id="next">Next →</button>
+   <button id="return">Back to film</button>
+  </div>
+  <div class="sliders">
+   <label id="roadRow">Join the ends
+    <input id="join" type="range" min="0" max="2" value="0" step="1">
+    <output for="join" id="ends">Neither</output></label>
+   <label id="wRow">Fourth coordinate
+    <input id="fourth" type="range" min="-100" max="100" value="0">
+    <output id="wVal" for="fourth">0</output></label>
+   <label id="heightRow">Cut height
+    <input id="height" type="range" min="-100" max="100" value="0">
+    <output id="hVal" for="height">0</output></label>
+   <label id="bendRow">Lift &amp; join
+    <input id="bend" type="range" min="0" max="100" value="0">
+    <output id="bVal" for="bend">0%</output></label>
+   <button id="run">Send Dot</button>
+   <button id="stack" aria-pressed="false">All heights</button>
+   <button id="skin" aria-pressed="false">Show seam</button>
+   <button id="reset">Reset</button>
+  </div>
+ </div>
+</section>
+<p id="silent" hidden>The score couldn’t load. The animation still works with the sound off.</p>
+<section class="notes">
+ <div>
+  <span class="ticket" id="series">A musical argument in three acts</span>
+  <h2 id="heading">How many ends can we get rid of?</h2>
+  <p id="explain">Give Dot two roads. Join just one pair of ends. Before you join the other pair, guess where Dot will get stuck.</p>
+  <p id="hint">Watch it through, or turn on <strong>Pause for questions</strong> and take over the drawing at each stop.</p>
+ </div>
+ <nav class="acts" aria-label="Choose a scene">
+  <span class="ticket">Jump in</span>
+  <button data-time="5"><span>0:05</span> Two roads <b>S¹</b></button>
+  <button data-time="40.45"><span>0:40</span> Two disks <b>S²</b></button>
+  <button data-time="78.05"><span>1:18</span> Two solid balls <b>S³</b></button>
+  <button data-lab="4"><span>Encore</span> A slice of a slice <b>S⁴</b></button>
+ </nav>
+</section>
+<details id="math">
+ <summary>Why does the same trick work again?</summary>
+ <p>Imagine cutting an ordinary globe into a front and a back. Flatten each half into a disk. Pick a point on the cut. It now has two drawings, one on each rim. To put the globe back, match each rim point with its own twin. All the points inside each disk stay distinct.</p>
+ <p>Hold a ruler across both disks at the same height. You get two short roads. Just their endpoints are on the rims. After the matching, those two roads make one circle. As the ruler slides, each point of each disk lands on exactly one road. This accounts for the entire surface, including the two poles where the roads shrink away.</p>
+ <p>The same reasoning works for two solid balls. A horizontal cut finds two filled disks. The points to match lie on the two rims, so the joined cut gives an ordinary sphere. You need one sphere for <em>every</em> intermediate height, with a single point at each extreme. This whole collection, with nearby slices fitting smoothly together, is the 3-sphere.</p>
+ <p>For a coordinate check, pick a point <i>x</i> in a unit ball of dimension <i>n</i>. Give its two copies one extra coordinate, +√(1 − ‖<i>x</i>‖²) and −√(1 − ‖<i>x</i>‖²). Both land on the unit <i>n</i>-sphere. They agree precisely on the boundary, where ‖<i>x</i>‖ = 1. Forgetting the extra coordinate gives the two maps back. The cartoon stretches and enlarges the pieces to show which points meet.</p>
+ <p>In the encore, freeze a fourth coordinate <i>w</i>. Each 4-ball leaves a solid ball of radius <i>R</i> = √(1 − <i>w</i>²). The height slider moves a fraction <i>h</i> of the way from its middle toward either end. The displayed sphere has radius <i>R</i>√(1 − <i>h</i>²). One whole row stands for one S³. Let <i>w</i> vary to get S⁴. At <i>w</i> = ±1 the entire row contracts to one point per end.</p>
+</details>
+<details>
+ <summary>Film description, credits &amp; controls</summary>
+ <p>A yellow dot hits a barrier. A second road arrives. Two diamond marks meet, and Dot runs around a U-bend into another dead end. When the two pink marks meet too, Dot runs laps around a circle.</p>
+ <p>Two horizontal lines leave a pair of disks and bend into that same circle. Higher lines form smaller circles. Stacking them builds a globe. Next, two solid balls yield disks at each height. The rims of the disks join in gold to make a globe. A row of globes stands in for all the slices of the 3-sphere. The fourth dimension is an interactive encore.</p>
+ <p>Original drawings, animation and geometry for Spheres &amp; Knots. The instrumental score was made with Sound. Press Space to play or pause, and the left and right arrow keys to step one frame at a time. The player and experiments share the same drawing code.</p>
+</details>
+<footer><a href="across.html#fold2">Follow the moving bead →</a><a href="globe.html#film">Across &amp; Up →</a></footer>
+</main>
+</body>
+</html>
