@@ -12,7 +12,7 @@
 .clock button{padding-inline:10px}
 .timeline{display:flex;justify-content:center;gap:6px;margin-top:12px}
 .timeline button{flex:1;font-size:13px}
-.timeline [aria-pressed=true]{background:#ffe5b2;color:#162f39}
+.scene .timeline [aria-pressed=true],.scene .timeline [aria-pressed=true]:hover{background:#ffe5b2;color:#162f39}
 .tip{background:#eff4ed;border-block:1px solid var(--line);font-size:14px}
 .tip p{margin:4px 0 9px}
 #pole{scroll-margin:8px;margin-top:14px}
@@ -68,7 +68,7 @@
 
 [hidden]{display:none!important}
 #switcher{display:flex;gap:4px;margin:-4px auto 14px;padding:4px;width:max-content;background:#e3e8df;border-radius:12px}
-#switcher a{color:var(--soft);padding:7px 17px;font-size:14px;border-radius:9px}
+#switcher a{color:var(--soft);padding:7px 12px;font-size:14px;border-radius:9px}
 #switcher [aria-current=page]{background:#106955;color:#fff}
 .foldTop,.foldLegend,.foldLabel,.cutActions,.cutActions label{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .foldTop{font-size:14px;color:#effef6}
@@ -81,12 +81,12 @@
 #sewing{touch-action:none;cursor:grab}
 #sewing:active{cursor:grabbing}
 #foldCaption{color:#ecf6f3;text-align:center;min-height:3em;margin:1px 0 7px;font-size:15px}
-#bend{min-width:110px;background:var(--gold);color:var(--dark);border:none}
-#bend:hover{background:#ffda98}
-#percent{font:600 14px var(--mono);min-width:4ch;text-align:right;color:var(--gold)}
-#amount{accent-color:var(--gold);flex:1;min-width:0;width:0}
+#bend{background:var(--mint);color:var(--dark);border:none}
+#bend:hover{background:#acfce2}
+#percent{color:var(--mint)}
+#amount{accent-color:var(--mint);flex:1;min-width:0;width:0}
 #foldLab .control{padding:17px 19px}
-#templatePair{display:block;contain:size;width:100%;height:clamp(112px,9.5vw,139px);margin:6px 0 9px;cursor:crosshair;touch-action:none}
+#templatePair{display:block;contain:size;width:100%;height:clamp(112px,9.5vw,139px);margin:6px 0 9px;}
 .foldLabel{font-size:14px;font-weight:650}
 .foldLabel output{font:600 12px var(--mono);color:var(--green)}
 #around,#sliceDepth{width:100%;display:block}
@@ -125,4 +125,61 @@
  #templatePair{height:105px}
  #foldLab .tip{border-block:1px solid var(--line)}
  #foldNext{border:none}
+}
+
+/* The two transports share a scale and stay visible together. */
+#foldLab .scene{padding:15px 20px}
+#foldLab .foldWindow{height:clamp(288px,25vw,390px)}
+#foldLab .clock{display:grid;grid-template-columns:90px 1fr 58px;gap:12px;padding-top:9px}
+#foldLab .clock button{min-width:0;padding:8px 5px;border:0}
+#foldLab .clock input{width:100%;margin:auto}
+#foldLab .clock output{font:600 13px var(--mono);text-align:right}
+#foldLab .foldBar{border:0}
+.foldTools{display:flex;gap:6px;align-items:center}
+#moveBead{background:var(--gold);color:var(--dark)}
+#moveBead:hover{background:#ffdf9f}
+#orbit{accent-color:var(--gold)}
+#whichHalf{color:var(--gold)}
+#gapTrack{--gap:48%;height:14px;margin:5px 4px 8px;position:relative;background:linear-gradient(#b6c7be,#b6c7be) center / 100% 2px no-repeat}
+#gapTrack i{width:12px;height:12px;border-radius:50%;border:2px solid #85364d;background:#ffc8cd;position:absolute;top:1px}
+#gapTrack i:first-child{left:calc(50% - var(--gap) - 6px)}
+#gapTrack i+i{right:calc(50% - var(--gap) - 6px)}
+#gap2{color:#92412d}
+#watchCrossing{width:100%;margin-top:12px;color:var(--green);border-color:#97b6a8;background:#eef5ed}
+#comparisonHint{min-height:3em}
+#watchCrossing:hover{background:#daeee3}
+#rimInspector{margin-top:18px;border-bottom:0}
+#rimInspector .foldLabel{margin-top:16px}
+#rimInspector+#foldNotes{margin-top:0}
+#around{accent-color:#b64974}
+#foldCaption{min-height:2.8em;font-size:14px;margin-bottom:3px;line-height:1.4;display:grid;align-items:center}
+#foldLab .timeline{margin-top:9px}
+#templatePair{height:clamp(100px,8vw,129px)}
+body:has(#foldLab:not([hidden])) .intro:first-child{padding-block:15px}
+body:has(#foldLab:not([hidden])) .intro h1{font-size:clamp(35px,4vw,50px)}
+body:has(#foldLab:not([hidden])) .chapters{margin-bottom:11px}
+@media(min-width:901px){
+ body:has(#foldLab:not([hidden])) .intro:first-child p{font-size:17px;max-width:82ch}
+ body:has(#foldLab:not([hidden])) #switcher{margin:0 0 12px}
+}
+@media(max-width:900px){
+ #foldLab .foldWindow{height:min(50vw,355px)}
+}
+@media(max-width:610px){
+ #foldLab .scene{padding:11px 10px}
+ #foldLab .foldWindow{height:clamp(196px,55vw,304px)}
+ #switcher a{font-size:12px;padding:7px 8px}
+ #foldLab .foldTop button{font-size:11px;padding:5px 6px}
+ #foldLab .clock{grid-template-columns:70px 1fr 43px;gap:8px;padding-top:7px}
+ #foldLab .clock output{font-size:11px}
+ #foldCaption{font-size:13px;min-height:3em}
+ .foldLegend{gap:6px;font-size:11px}
+ .foldLegend span:before{width:8px;height:8px;margin-right:4px}
+ #templatePair{height:104px}
+}
+@media(max-width:359px){
+ #switcher a{font-size:11px;padding-inline:6px}
+ #foldLab .foldTools{gap:4px}
+ #foldLab .foldTop button{font-size:10px;padding:5px 4px}
+ #foldCaption{min-height:4.2em}
 }

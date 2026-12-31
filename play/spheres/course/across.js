@@ -298,24 +298,24 @@
   };
   function change(){
     if(location.hash==='#pole'&&compare.w){BoundaryFold.pause();return}
-    const old=stage;
+    const old=stage,previous=BoundaryFold.current();
     const folding=['#fold2','#fold3'].includes(location.hash);
     stage=({s3:3,fold3:3,s4:4,pole:3})[location.hash.slice(1)]||2;
-    $('foldLab').hidden=$('foldNotes').hidden=!folding;
+    $('foldLab').hidden=$('foldNotes').hidden=$('rimInspector').hidden=!folding;
     $('tripLab').hidden=folding;
     $('switcher').hidden=stage===4;
     $('travelMode').href='#s'+stage;
     $('foldMode').href='#fold'+stage;
-    $('foldMode').textContent=stage===2?'Fold the disks':'Fold the balls';
+    $('foldMode').textContent=stage===2?'Fold the disks with the bead':'Fold the balls with the bead';
     $('travelMode').setAttribute('aria-current',!folding?'page':'false');
     $('foldMode').setAttribute('aria-current',folding?'page':'false');
-    document.querySelector('h1').textContent=folding?(stage===2?'Fold two disks into S²':'Fold two balls into S³'):'Crossing the equator';
+    document.querySelector('h1').textContent=folding?'Where did the jump go?':'Crossing the equator';
     if(old!==2&&stage===2&&abs(d[2])+abs(e[2])>.0001)reset();
     const page=stages[stage];
     for(const k of Object.keys(page))$(k).textContent=page[k];
     if(folding)$('lead').textContent=stage===2?
-      'Start with the disks touching at 1. Can you get every other pair of rim points to meet too?':
-      'Each ball bends into a fourth direction. Watch one cut close, then sweep through all the cuts to see how the entire surfaces meet.';
+      'The disks already touch at 1. Watch the gold bead jump between the two copies of 2 as the disks fold into a sphere.':
+      'Two solid balls fold into S³. The colored cut follows the gold bead. Watch the two copies of 2 come together.';
     $('leftName').textContent=flat()?'South disk':'South ball';
     $('rightName').textContent=flat()?'North disk':'North ball';
     $('singleName').textContent=flat()?'One disk':'One ball';
@@ -329,8 +329,11 @@
       else a.removeAttribute('aria-current');
     }
     if(nav.getBoundingClientRect().top<0&&location.hash!=='#pole')nav.scrollIntoView({block:'start'});
+    const fromMaps=compare.w&&!previous&&stage===old;
+    if(previous&&!folding)t=previous.phase;
     stop();resize();
-    BoundaryFold.activate(folding?stage:0);
+    BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined);
+    if(previous?.running&&!folding)$('run').click();
   }
   addEventListener('hashchange',change);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)go(t)});

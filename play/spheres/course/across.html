@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crossing the equator · Spheres &amp; Knots</title>
-<meta name="description" content="Fold two disks into a sphere, then two solid balls into a 3-sphere. Watch their boundaries meet and follow a particle across the equator.">
+<meta name="description" content="Watch a moving bead as two disks fold into a sphere and two balls fold into a 3-sphere. Compare the same crossing on the original maps and the folded model.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="follow.css?v=1">
-<link rel="stylesheet" href="across.css?v=2">
+<link rel="stylesheet" href="across.css?v=3">
 <script defer src="hemispheres.js?v=1"></script>
-<script defer src="fold-geometry.js?v=1"></script>
-<script defer src="fold.js?v=1"></script>
-<script defer src="across.js?v=2"></script>
+<script defer src="fold-geometry.js?v=2"></script>
+<script defer src="fold.js?v=2"></script>
+<script defer src="across.js?v=3"></script>
 </head>
 <body>
 <header><a href="../">← Spheres &amp; Knots</a><a href="follow.html#s4">The one-ball view ↗</a></header>
@@ -29,55 +29,68 @@
  <a href="#s4"><b>S⁴</b><span>Moving slice</span></a>
 </nav>
 <nav id="switcher" aria-label="Choose an experiment">
- <a id="travelMode" href="#s2">Follow the bead</a>
- <a id="foldMode" href="#fold2">Fold the disks</a>
+ <a id="travelMode" href="#s2">Separate maps</a>
+ <a id="foldMode" href="#fold2">Fold with the bead</a>
 </nav>
 <section id="foldLab" class="lab" aria-label="Glue the entire boundary" hidden>
  <div class="scene">
   <div class="foldTop">
    <div class="foldLegend"><span id="halfA">South</span><span id="halfB">North</span></div>
-   <button id="front">Reset view</button>
+   <div class="foldTools"><button id="front">Reset view</button><button id="restartMovie">↺ Replay both</button></div>
   </div>
   <div class="foldWindow">
    <canvas id="caps" aria-hidden="true"></canvas>
-   <canvas id="sewing" tabindex="0" aria-label="Folded surfaces. Drag or use arrow keys to rotate. Use the rim slider to pick corresponding boundary points."></canvas>
+   <canvas id="sewing" tabindex="0" aria-label="A gold bead crosses the two moving halves. Drag or use arrow keys to rotate."></canvas>
   </div>
   <div id="foldCaption"></div>
-  <div class="clock">
+  <div class="clock beadBar">
+   <button id="moveBead">▶ Bead</button>
+   <input id="orbit" type="range" min="0" max="360" step="0.1" value="198" aria-label="Bead position along the path">
+   <output id="whichHalf" for="orbit">North</output>
+  </div>
+  <div class="clock foldBar">
    <button id="bend">▶ Fold</button>
    <input id="amount" type="range" min="0" max="1000" value="0" aria-label="Progress of the fold">
    <output id="percent" for="amount">0%</output>
   </div>
   <div class="timeline">
-   <button data-bend="0">Start</button>
-   <button data-bend="530">Halfway</button>
+   <button data-bend="0">Unfolded</button>
+   <button data-bend="500">Halfway</button>
    <button data-bend="900">Almost closed</button>
    <button data-bend="1000">Glued</button>
   </div>
  </div>
  <aside>
   <div class="control match">
-   <small id="pieces">On the two disks</small>
-   <h2 id="pairName">Pick a pair of points</h2>
-   <canvas id="templatePair" aria-label="The matching gold marks on the original halves"></canvas>
-   <label class="foldLabel" for="around">Around the rim <output id="separation" for="around amount sliceDepth"></output></label>
-   <input id="around" type="range" min="0" max="360" value="125" aria-label="Angle around the rim">
-   <p id="matchHint"></p>
+   <small id="pieces">Same bead · Unfolded</small>
+   <h2>Watch crossing 2</h2>
+   <canvas id="templatePair" aria-label="The original maps show the same bead at the same instant."></canvas>
+   <div class="foldLabel">Gap at 2 <output id="gap2" for="amount">100%</output></div>
+   <div id="gapTrack"><i></i><i></i></div>
+   <p id="comparisonHint">These maps stay open. The two ends of the path on the large model move together.</p>
+   <button id="watchCrossing">Watch 2 in slow motion</button>
   </div>
   <div class="control tip" id="cutControls" hidden>
-   <label class="foldLabel" for="sliceDepth">Cut through the balls <output id="cutRead" for="sliceDepth"></output></label>
+   <label class="foldLabel" for="sliceDepth">Depth of the cut <output id="cutRead" for="sliceDepth"></output></label>
    <input id="sliceDepth" type="range" min="-100" max="100" value="0" aria-label="Depth of the section through both balls">
-   <div class="cutActions"><button id="scan">Sweep</button><button id="central">Middle</button><label><input id="cages" type="checkbox" checked> Whole balls</label></div>
+   <div class="cutActions"><label><input id="followCut" type="checkbox" checked> Follow bead</label><label><input id="cages" type="checkbox" checked> Show balls</label></div>
    <p id="cutHint"></p>
+   <div class="cutActions"><button id="scan">Sweep</button><button id="central">Middle</button></div>
   </div>
   <div class="control tip" id="diskHint">
-   <b>What happens to the centers?</b>
-   <p>The white dots stay apart. They become the two poles. Only the rim points meet their partners.</p>
+   <b>Try the fold slider</b>
+   <p>Let the bead keep moving. Slide from <b>Unfolded</b> to <b>Glued</b>. The gold path closes into one circle.</p>
    <button id="edgeView" class="inline">Look from the side</button>
   </div>
   <a id="foldNext" href="#fold3">Next · Fold two solid balls →</a>
  </aside>
 </section>
+<details id="rimInspector" hidden>
+ <summary>Track a different pair of boundary points</summary>
+ <label class="foldLabel" for="around">Around the rim <output id="separation" for="around amount sliceDepth"></output></label>
+ <input id="around" type="range" min="0" max="360" value="125" aria-label="Angle around the rim">
+ <p id="matchHint">The pink marks show a second pair of matching points. Move the slider to see them around the rim.</p>
+</details>
 <section id="tripLab" class="lab" aria-label="Follow the gold bead">
  <div class="scene">
   <div class="titles"><h2 id="leftName">South disk</h2><button id="meet" aria-pressed="false">Join at 1</button><h2 id="rightName">North disk</h2></div>
@@ -108,9 +121,11 @@
  </aside>
 </section>
 <details id="foldNotes" hidden>
- <summary>What moves in the fourth dimension?</summary>
- <p>Start with two disks touching at 1. The centers move out of their original plane as the disks bend. With two solid balls, we need a fourth coordinate for that motion. The wire grid shows the two outer surfaces. The colored sheets show one cut through the solid interiors. Turn off <b>Whole balls</b> to isolate the cut.</p>
- <p>Call the depth of the cut w. At depth w each disk has radius √(1 − w²). Once folded, the two disks make a round sphere of that radius. Sweeping from w = −1 to w = 1 goes from a point through a whole family of spheres and back to a point. Together they make S³. Their equators, taken together, make the S² where the two balls meet.</p>
+ <summary>How the path and the fold work</summary>
+ <p>The bead runs around a great circle. A crossing looks like a jump when we draw the same place twice. At 1 the halves already touch. At 2 the distance between the copies starts at four disk radii, then shrinks to zero. The meter gives the fraction of that original gap remaining.</p>
+ <p>The small maps stay unfolded and always show the same instant as the large model. The bright gold trail marks where the bead has just been. On the disks a dashed arc passes behind the surface. The bead stays visible so you can follow it all the way around.</p>
+ <p>Start with two disks touching at 1. The centers move out of their original plane as the disks bend. With two solid balls, we need a fourth coordinate for that motion. The wire grid shows the two outer surfaces. The colored sheets show one cut through the solid interiors. Turn off <b>Show balls</b> to isolate the cut.</p>
+ <p>Call the depth of the cut w. At depth w each disk has radius √(1 − w²). Once folded, the two disks make a round sphere of that radius. Sweeping from w = −1 to w = 1 goes from a point through a whole family of spheres and back to a point. Together they make S³. Their equators form the S² where the two balls meet. The curve shows the entire route projected into the drawing. With <b>Follow bead</b> on, the cut contains the current bead, while the rest of its path can pass outside the cut.</p>
  <p>For a boundary point (u, v, w) with u² + v² + w² = 1, its two copies at bend angle a are (±(1 − u) cos a, v, u sin a, w), up to a common translation. At a = 90° they agree for every choice of (u, v, w). Different points remain distinct. For disks use w = 0. This deformation stretches the material as it bends.</p>
 </details>
 <section id="pole">

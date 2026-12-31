@@ -1,8 +1,8 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
-  ';({shape:FoldGeometry.shape,H:Hemispheres})');
+  ';({shape:FoldGeometry.shape,H:Hemispheres,orbit:FoldGeometry.orbit,route:FoldGeometry.route})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
 function near(a,b){assert(abs(a-b)<1e-8,a+' vs '+b)}
 const same=(a,b)=>near(hypot(...a.map((x,i)=>x-b[i])),0);
@@ -33,4 +33,32 @@ for(const f of [0,.00001,.15,.33,.59,.8,.999999,1]){
     }
   }
 }
-console.log('Verified 12936 seam pairs including both tips. Cuts, cap geometry and final equator agree with the bead maps.');
+// The trail has two disjoint strokes. Its outer endpoints approach
+// each other continuously as the caps bend. Its inner endpoints coincide.
+for(const balls of [false,true]){
+  const arcs=route(balls);
+  for(let i=0;i<=20;i++){
+    const g=shape(i/20);
+    const [left,right]=arcs.map(arc=>arc.map(g.carry));
+    same(left.at(-1),right[0]);
+    near(hypot(...left[0].map((v,k)=>v-right.at(-1)[k])),4*g.C);
+    for(const pts of [left,right]){
+      for(const [j,x] of pts.entries()){
+        if(j)assert(hypot(...x.map((v,k)=>v-pts[j-1][k]))<.05);
+      }
+    }
+    for(let degree=0;degree<360;degree++){
+      const p=orbit(degree,balls);
+      const [X,Y,Z,W]=g.carry(p);
+      near(hypot(g.S*X,g.S*Y,g.S*Z+g.C*g.C,g.S*W),1);
+      if(!balls)near(W,0);
+      if(i===0)same([X,Y,Z,W],[p.side*(1-p.v[0]*p.radius),p.v[1]*p.radius,0,p.v[2]*p.radius]);
+      if(i===20){
+        const t=degree*PI/180,b=balls?.72:0;
+        same([X,Y,Z,W],[-sqrt(.75)*cos(t),.5*cos(t)*cos(b),sin(t),.5*cos(t)*sin(b)]);
+        same([X,Z,Y,W],H.join(p.side,H.times(p.v,p.radius)));
+      }
+    }
+  }
+}
+console.log('Verified seam pairs, cap geometry, bead positions, split trails, gap lengths and final great circles in S² and S³.');
