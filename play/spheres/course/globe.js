@@ -387,15 +387,20 @@
     configure(cue.start,cue.heading);stop(cue.phase);
   }
   const video=$('short');
-  let pending=null,atFrame=null,cinema=false;
-  const clock=t=>'0:'+String(floorTime(t)).padStart(2,'0');
-  function floorTime(t){return Math.min(48,Math.floor(t))}
+  let pending=null,atFrame=null,cinema=false,gap=false,duration=48;
+  const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+  function liveFold(time){
+    const frame=time>=6&&time<59.25?Math.floor(time*24+.00001):462;
+    return 'across.html?frame='+frame+'#fold'+GapCues.at(frame/24).stage;
+  }
   function updateReel(){
     const time=pending??video.currentTime;
     $('seek').value=round(24*time);
-    $('seek').setAttribute('aria-valuetext',clock(time)+' of 0:48');
+    $('seek').setAttribute('aria-valuetext',clock(time)+' of '+clock(duration));
     text('stamp',clock(time));
-    text('take',time>=2&&time<44.5?'Try this frame →':'Try the path →');
+    const playable=gap?time>=6&&time<59.25:time>=2&&time<44.5;
+    text('take',playable?'Try this frame →':gap?'Try the fold →':'Try the path →');
+    if(gap)$('labLink').href=$('take').href=liveFold(time);
     text('roll',video.ended?'↺ Replay':video.paused?'▶ Play':'Ⅱ Pause');
     $('projection').hidden=!(video.ended||video.paused&&time===0);
     $('projection').querySelector('span').textContent=video.ended?'↺  Replay':'▶  Play film';
@@ -431,19 +436,59 @@
   for(const btn of document.querySelectorAll('[data-cue]'))btn.onclick=()=>{
     seek(+btn.dataset.cue);$('screen').scrollIntoView({block:'nearest'});
   };
-  $('take').onclick=e=>{
-    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-    video.pause();const time=pending??video.currentTime;
-    atFrame=time>=2&&time<44.5?time:29;
-  };
+  function selectFrame(e){
+    if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))video.pause();
+    const time=pending??video.currentTime;
+    if(gap)e.currentTarget.href=liveFold(time);
+    else if(e.currentTarget===$('take'))atFrame=time>=2&&time<44.5?time:29;
+  }
+  $('take').onclick=selectFrame;
+  $('labLink').onclick=e=>{if(gap)selectFrame(e)};
+  function chooseFilm(){
+    const file=gap?'mind-the-gap':'across-up',title=gap?'Mind the Gap':'Across & Up';
+    if(video.getAttribute('src')===file+'.mp4')return;
+    video.pause();pending=null;
+    duration=gap?64:48;
+    $('gapProgram').hidden=!gap;$('acrossProgram').hidden=gap;
+    $('projectionError').hidden=true;
+    $('projectionError').querySelector('a').href=file+'.mp4';
+    $('cinema').setAttribute('aria-label',title+', a '+duration+'-second film');
+    $('projection').setAttribute('aria-label','Play '+title+' with sound');
+    video.setAttribute('aria-label',title+'. Instrumental music with on-screen text. A description follows the player.');
+    $('seek').max=duration*24-1;
+    video.poster=file+'.jpg';video.preload='none';video.src=file+'.mp4';
+    const frame=Number(new URLSearchParams(location.search).get('frame'));
+    if(gap&&Number.isInteger(frame)&&frame>0&&frame<duration*24){
+      pending=frame/24;video.preload='auto';
+    }
+    video.load();
+  }
+  document.addEventListener('keydown',e=>{
+    if(!cinema||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,a,button,video'))return;
+    if(e.key===' '){
+      e.preventDefault();if(!e.repeat)toggleFilm();
+    }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      const frame=round((pending??video.currentTime)*24)+(e.key==='ArrowLeft'?-1:1);
+      seek(clamp(frame,0,duration*24-1)/24);
+    }
+  });
+  function setPage(){
+    gap=location.hash==='#gap';
+    cinema=location.hash==='#film'||gap;
+    document.title=(gap?'Mind the Gap':cinema?'Across & Up':'A globe inside S⁴')+' · Spheres & Knots';
+    $('gapLink').setAttribute('aria-current',gap?'page':'false');
+    $('screenLink').setAttribute('aria-current',cinema&&!gap?'page':'false');
+    $('labLink').href=gap?liveFold(0):'#lab';
+    $('take').href=gap?liveFold(0):'#lab';
+  }
   function switchView(){
-    cinema=location.hash==='#film';
-    $('screenLink').setAttribute('aria-current',cinema?'page':'false');
+    setPage();
     $('labLink').setAttribute('aria-current',cinema?'false':'page');
     $('cinema').hidden=!cinema;$('instrument').hidden=cinema;
     if(cinema){
       if(globe)stop(phase);
-      if(!video.hasAttribute('src'))video.src='across-up.mp4';
+      chooseFilm();
       updateReel();
     }else{
       video.pause();

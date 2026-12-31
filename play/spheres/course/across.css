@@ -366,7 +366,7 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
 .seamStops [aria-pressed=true]{background:#ffe8bd;border-color:#cc9553}
 
 .nextFilm{display:none;align-items:center;gap:2vw;padding:12px 2% 12px 0;border-radius:15px;color:#ffeecc;background:#0c1017;margin:16px 0 0;overflow:hidden}
-#foldLab.four:not([hidden])+.nextFilm{display:flex}
+#foldLab.four:not([hidden])~.nextFilm{display:flex}
 .nextFilm .still{width:clamp(245px,25%,330px);flex:none}
 .nextFilm img{width:100%;height:auto;aspect-ratio:16/9;display:block}
 .nextFilm h2{font-size:clamp(21px,2.2vw,28px)}
@@ -374,8 +374,26 @@ body:has(#foldLab:not([hidden]),#capLesson:not([hidden])) .intro h1{font-size:cl
 .nextFilm a{display:inline-block;font-size:14px;color:#ffda65}
 #globeLink{margin-left:18px;color:#6bdbd1}
 @media(max-width:725px){
- #foldLab.four:not([hidden])+.nextFilm{display:block;padding:14px}
+ #foldLab.four:not([hidden])~.nextFilm{display:block;padding:14px}
  .nextFilm .still{width:min(100%,325px)}
  .nextFilm h2{margin-top:7px}
  .nextFilm a,#globeLink{margin:4px 12px 0 0}
 }
+
+#gapWatch{color:var(--green)}
+#matchBar{align-items:center;display:flex;gap:10px;color:#d9e6e2;border-top:1px solid #ffffff2a;font-size:13px;padding:6px 0}
+#matchBar input{accent-color:var(--gold)}
+#matchBar label{display:flex;align-items:center;gap:5px;font-weight:600;cursor:pointer}
+#whichPair{color:#ffe6ad;flex:1;text-align:center}
+#matchBar button{padding:5px 9px;font-size:12px}
+@media(max-width:675px){
+ header{flex-wrap:wrap}
+ header #gapWatch{order:3;flex:1 0 100%;text-align:center}
+ #matchBar{font-size:11px;gap:5px}
+ #matchBar button{padding:5px;font-size:11px}
+}
+
+#foldLab.filmFold .scene{background:radial-gradient(ellipse at 51% 46%,#111d28,#090c12);--mint:#42d5ce;--gold:#ffd037}
+.filmFold .foldLegend #halfB:before{background:#ff6847}
+.filmFold #foldCaption{color:#ffedc9;font-family:Futura,"Avenir Next",system-ui,sans-serif}
+body:has(.filmFold:not([hidden])) .intro h1{font-family:Futura,"Avenir Next",system-ui,sans-serif;font-weight:600}

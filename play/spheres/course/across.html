@@ -8,17 +8,18 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
 <link rel="stylesheet" href="follow.css?v=1">
-<link rel="stylesheet" href="across.css?v=9">
+<link rel="stylesheet" href="across.css?v=10">
 <script defer src="hemispheres.js?v=2"></script>
 <script defer src="fold-geometry.js?v=8"></script>
-<script defer src="slice-movie.js?v=1"></script>
+<script defer src="slice-movie.js?v=2"></script>
 <script defer src="seam-view.js?v=1"></script>
-<script defer src="fold.js?v=6"></script>
+<script defer src="gap-cues.js?v=1"></script>
+<script defer src="fold.js?v=7"></script>
 <script defer src="growing-caps.js?v=2"></script>
-<script defer src="across.js?v=7"></script>
+<script defer src="across.js?v=8"></script>
 </head>
 <body>
-<header><a href="../">← Spheres &amp; Knots</a><a href="follow.html#s4">The one-ball view ↗</a></header>
+<header><a href="../">← Spheres &amp; Knots</a><a id="gapWatch" href="globe.html#gap">▶ Mind the Gap · 1:04</a><a href="follow.html#s4">The one-ball view ↗</a></header>
 <main>
 <div class="intro">
  <div><small>Two hemispheres &nbsp; / &nbsp; One space</small>
@@ -121,6 +122,11 @@
    <canvas id="sewing" tabindex="0" aria-label="A gold bead crosses the two moving halves. Drag or use arrow keys to rotate."></canvas>
   </div>
   <div id="foldCaption"></div>
+  <div id="matchBar" hidden>
+   <label><input type="checkbox" id="showPairs"> Pairs</label>
+   <span id="whichPair"></span>
+   <button id="nextPair">Next pair</button>
+  </div>
   <div class="clock beadBar">
    <button id="moveBead">▶ Bead</button>
    <input id="orbit" type="range" min="0" max="360" step="0.1" value="198" aria-label="Bead position along the path">
@@ -196,14 +202,6 @@
   <a id="foldNext" href="#fold3">Next · Fold two solid balls →</a>
  </aside>
 </section>
-<section class="nextFilm" aria-label="Across and Up">
- <a href="globe.html#film" class="still"><img src="across-up.jpg" loading="lazy" alt="Across and Up, a trip on the four-sphere"></a>
- <div><h2>Does the bead always turn at the seam?</h2>
-  <p>Follow the same trip on an ordinary globe inside S⁴. Pause the film and take over the path.</p>
-  <a href="globe.html#film">▶ Watch the short · 0:48</a>
-  <a id="globeLink" href="globe.html">Try a different path →</a>
- </div>
-</section>
 <section id="seamNotes" hidden>
  <h2>Three things to try</h2>
  <div class="seamSteps">
@@ -230,6 +228,14 @@
   <button data-level=".9"><canvas aria-hidden="true"></canvas>+0.90</button>
  </div>
  <div class="stripFoot"><span>At each height a 4-ball gives a solid 3-ball. Its wire grid is a sphere. The colored disk cuts through its middle.</span><button id="rideAgain">Follow bead ↑</button></div>
+</section>
+<section class="nextFilm" aria-label="Across and Up">
+ <a href="globe.html#film" class="still"><img src="across-up.jpg" loading="lazy" alt="Across and Up, a trip on the four-sphere"></a>
+ <div><h2>Does the bead always turn at the seam?</h2>
+  <p>Follow the same trip on an ordinary globe inside S⁴. Pause the film and take over the path.</p>
+  <a href="globe.html#film">▶ Watch the short · 0:48</a>
+  <a id="globeLink" href="globe.html">Try a different path →</a>
+ </div>
 </section>
 <details id="rimInspector" hidden>
  <summary>Track a different pair of boundary points</summary>
@@ -270,7 +276,7 @@
  <summary>What moves in the S⁴ movie?</summary>
  <p><b>Fold.</b> Imagine two copies of the 4-ball. Slice both at the same height h. The two solid balls you see have radius √(1 − h²). At either extreme each ball shrinks to a point. The movie bends every layer together. Away from height zero even the inner ends start apart.</p>
  <p><b>Glue.</b> At full closure the two solid balls at height h make a round S³ for −1 &lt; h &lt; 1. Their common boundary is an S². Let h run from −1 to 1. The S³ slices fill S⁴, and the boundary spheres together form the S³ shared by the two 4-balls. At each end there is just one point.</p>
- <p><b>Bead.</b> On the finished sphere its path is the great circle (−√3 cos t / 2, cos t / 2, √(1 − 0.72²) sin t, 0, 0.72 sin t). It crosses from green to purple at 1, then back at 2. We carry that path with the material as it bends. During the fold h measures height in the magnified model.</p>
+ <p><b>Bead.</b> On the finished sphere its path is the great circle (−√3 cos t / 2, cos t / 2, √(1 − 0.72²) sin t, 0, 0.72 sin t). It crosses from South to North at 1, then back at 2. We carry that path with the material as it bends. During the fold h measures height in the magnified model.</p>
  <p><b>Read the picture.</b> The dotted path projects other heights onto this view. Choose Hold or Sweep to see the bead turn hollow when it leaves the displayed slice. When Path is on, pale rings mark the intersections with the displayed slice. Follow keeps it in the slice. At a crossing two gold marks show one instant on the two maps.</p>
 </details>
 <details id="foldNotes" hidden>

@@ -146,10 +146,10 @@ h1{letter-spacing:-.045em}
 .program{display:grid;grid-template-columns:1.08fr 1fr;gap:9%;padding:35px 0}
 .program h1{font-size:clamp(30px,3vw,45px);margin-top:10px}
 .program b{color:var(--ink)}
-#cueList{display:flex;flex-direction:column}
-#cueList small{margin-bottom:9px}
-#cueList button{display:flex;gap:25px;padding:11px 0;align-items:baseline;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:15px}
-#cueList time{color:var(--gold);font:500 13px var(--mono)}
+.cueList{display:flex;flex-direction:column}
+.cueList small{margin-bottom:9px}
+.cueList button{display:flex;gap:25px;padding:11px 0;align-items:baseline;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-size:15px}
+.cueList time{color:var(--gold);font:500 13px var(--mono)}
 #cinema details{padding-inline:0}
 @media(max-width:830px){
  header{flex-wrap:wrap;font-size:11px}
@@ -176,4 +176,15 @@ h1{letter-spacing:-.045em}
  #projection span{left:5.8%;font-size:10px;padding:3px 7px}
  .transport{gap:5px}
  .transport button,#take{font-size:11px}
+}
+
+.secondFilm{display:block;text-align:center;color:var(--gold);margin:20px auto 8px}
+#gapLink::before,#screenLink::before{content:'▶ ';font-size:.8em}
+@media(max-width:765px){
+ header{flex-wrap:wrap}
+ header nav{order:3;width:100%;justify-content:center;gap:clamp(9px,4vw,26px)}
+ header nav a{font-size:clamp(11px,3.35vw,15px)}
+}
+@media(max-width:385px){
+ #gapLink::before,#screenLink::before{content:''}
 }

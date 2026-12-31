@@ -374,6 +374,19 @@
       state={f:angle,phase:savedFold?.phase??270,running:false,bending:false,scanning:false,
         freeDepth:0,yaw:0,pitch:0,manual:false,slow:0,delay:0,resume:null};
     }
+    const frame=Number(new URLSearchParams(location.search).get('frame'));
+    const shot=Number.isInteger(frame)&&frame>=144&&frame<1422?GapCues.at(frame/24):null;
+    if(shot){
+      $('gapWatch').href='globe.html?frame='+frame+'#gap';
+      $('gapWatch').textContent='← Back to Mind the Gap';
+    }
+    if(shot&&folding&&!seam&&shot.stage===stage&&!previous&&angle===null&&!fromMaps){
+      state={...shot,shot,running:false,bending:false,scanning:false,manual:false,
+        freeDepth:0,slow:0,delay:0,resume:null,four:stage===4,height:0,levelMotion:'ride'};
+      $('pathCut').checked=$('cages').checked=true;
+      $('lead').textContent=stage===4?'The large picture follows the bead. Choose a small frame to hold a height while the bead keeps moving.':
+        'The film’s A is crossing 2 here. Select any colored mark to find its twin, then slide the fold to bring them together.';
+    }
     stop();resize();
     BoundaryFold.activate(folding?stage:0,fromMaps?t:undefined,state,seam);
     GrowingCaps.activate(why?stage:0,previous?.f);

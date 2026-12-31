@@ -7,16 +7,17 @@
 <meta name="description" content="Follow one great circle on an ordinary globe inside the 4-sphere. Watch its moving slice in two 3-balls. Change the launch direction and see when the bead crosses the seam.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="metric.css?v=1">
-<link rel="stylesheet" href="globe.css?v=2">
+<link rel="stylesheet" href="globe.css?v=3">
 <script defer src="hemispheres.js?v=2"></script>
 <script defer src="fold-geometry.js?v=8"></script>
 <script defer src="across-cues.js?v=1"></script>
-<script defer src="globe.js?v=2"></script>
+<script defer src="gap-cues.js?v=1"></script>
+<script defer src="globe.js?v=3"></script>
 </head>
 <body>
 <header>
  <a href="../"><i aria-hidden="true"></i>Spheres &amp; Knots</a>
- <nav aria-label="Across and Up"><a id="screenLink" href="#film">▶ Film &nbsp;0:48</a><a id="labLink" href="#lab">Experiment</a></nav>
+ <nav aria-label="Two films and a live experiment"><a id="gapLink" href="#gap">Mind the Gap</a><a id="screenLink" href="#film">Across &amp; Up</a><a id="labLink" href="#lab">Experiment</a></nav>
  <a href="across.html#seam4">Inside the seam ↗</a>
 </header>
 <main>
@@ -34,14 +35,41 @@
    <a href="#lab" id="take">Try the path →</a>
   </div>
   <p id="projectionError" role="alert" hidden>Playback is unavailable here. <a href="across-up.mp4">Open the film directly</a> or <a href="#lab">try the experiment</a>.</p>
+  <div id="gapProgram" hidden>
+   <div class="program">
+    <div>
+     <small>Short film 01 &nbsp; / &nbsp; 64 seconds</small>
+     <h1>Mind the Gap</h1>
+     <p>A yellow dot jumps from the far edge of one disk to the other. What happens if we bring the edges together?</p>
+     <p>Choose a frame and press <b>Try this frame</b>. Leave the bead still and slide the fold. The dotted line connects two copies of the same point.</p>
+    </div>
+    <div class="cueList">
+     <small>Pause on a frame</small>
+     <button data-cue="9.45"><time>0:09</time>The jump</button>
+     <button data-cue="19.25"><time>0:19</time>Match the two rims</button>
+     <button data-cue="21.25"><time>0:21</time>Closing the gap</button>
+     <button data-cue="36.9"><time>0:36</time>Match the two ball surfaces</button>
+     <button data-cue="52"><time>0:52</time>Five heights in the 4-sphere</button>
+    </div>
+   </div>
+   <details><summary>Film description and credits</summary>
+    <p>Two disks touch at one point. A bead travels off the right edge and reappears at the far left. The two places labeled A are copies of the same crossing, marked 2 in the live view.</p>
+    <p>Pairs of colored points light up to the beat. As the disks bend, the distance between matching points shrinks. The entire boundary is identified when the fold closes. The bead can now make a continuous lap on a globe.</p>
+    <p>Give the disks depth. The matching marks spread over the surfaces of two solid balls. Gluing the surfaces gives the 3-sphere. In the last act each solid ball is a slice of a 4-ball. The large view follows the bead. The five small views hold still at different heights. All heights together give the 4-sphere.</p>
+    <p>An original Spheres &amp; Knots animation with an instrumental score made with Sound. The live view uses the same fold, camera directions, and path, with additional guides and controls.</p>
+    <p><a href="mind-the-gap.mp4" download>Download the film · MP4</a></p>
+   </details>
+   <a class="secondFilm" href="#film">Up next &nbsp; · &nbsp; Across &amp; Up &nbsp; →</a>
+  </div>
+  <div id="acrossProgram">
   <div class="program">
    <div>
-    <small>A mathematical short &nbsp; / &nbsp; 48 seconds</small>
+    <small>Short film 02 &nbsp; / &nbsp; 48 seconds</small>
     <h1>Across &amp; Up</h1>
     <p>A bead crosses the seam between two 4-balls. Does it have to start descending the moment it crosses?</p>
     <p>Pause anywhere along the trip. Choose <b>Try this frame</b> to take over the path, turn the globe or change the launch angle.</p>
    </div>
-   <div id="cueList">
+   <div id="cueList" class="cueList">
     <small>Pause on a frame</small>
     <button data-cue="9.625"><time>0:09</time>The original crossing</button>
     <button data-cue="24.83"><time>0:24</time>Half a ring in each ball</button>
@@ -57,6 +85,8 @@
    <p>An original Spheres &amp; Knots animation with a score made with Sound. The drawing and the experiment use the same great circles. The transfer of the two arcs is a visual guide to the projection.</p>
    <p><a href="across-up.mp4" download>Download the film · MP4</a></p>
   </details>
+  <a class="secondFilm" href="#gap">← &nbsp; Watch the first film &nbsp; · &nbsp; Mind the Gap</a>
+  </div>
  </section>
  <div id="instrument">
  <div class="intro">

@@ -1,11 +1,33 @@
 // Run with node tools/check-fold.cjs
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection,atHeight,globe}=vm.runInNewContext(['hemispheres','fold-geometry'].map(n=>
+const {shape,H,orbit,route,inSection,inclination,shade,projection,capSection,atHeight,globe,GapCues}=vm.runInNewContext(['hemispheres','fold-geometry','gap-cues'].map(n=>
   fs.readFileSync(path.join(__dirname,'../play/spheres/course',n+'.js'),'utf8')).join('\n')+
-  ';({...FoldGeometry,H:Hemispheres})');
+  ';({...FoldGeometry,H:Hemispheres,GapCues})');
 const {PI,sin,cos,hypot,abs,sqrt}=Math;
 function near(a,b){assert(abs(a-b)<1e-8,a+' vs '+b)}
 const same=(a,b)=>near(hypot(...a.map((x,i)=>x-b[i])),0);
+// Every pause in the film must lead to the right experiment, with the
+// chosen boundary point on both sides of the fold.
+for(const [time,stage] of [[9.45,2],[19.25,2],[21.25,2],[36.9,3],[52,4]]){
+  const cue=GapCues.at(time);
+  assert.equal(cue.stage,stage);
+  assert(cue.f>=0&&cue.f<=1);
+  if(stage===4){
+    const bead=shape(cue.f).carry(orbit(cue.phase,true,undefined,true));
+    near(bead[4],-H.orbitHeight);
+    continue;
+  }
+  const pairs=GapCues.pairs(stage);
+  assert.equal(pairs.length,stage===2?12:18);
+  assert.equal(pairs.filter(m=>m.focus).length,1);
+  for(const {angle,w} of pairs){
+    for(const f of [0,cue.f,1]){
+      const g=shape(f),a=g.circle(-1,angle,w),b=g.circle(1,angle,w);
+      near(hypot(...a.map((x,i)=>x-b[i])),2*g.C*(1-sqrt(1-w*w)*cos(angle)));
+      if(f===1)same(a,b);
+    }
+  }
+}
 for(const f of [0,.00001,.15,.33,.59,.8,.999999,1]){
   const g=shape(f);
   const central=capSection(f);

@@ -10,6 +10,7 @@ const BoundaryFold=(()=>{
   let open=false,balls=false,four=false,f=0,freeDepth=0,angle=125,yaw=0,pitch=0,manual=false;
   let height=0,sweepDirection=1,levelMotion='ride',poleTime=0;
   let seamMode=false,turn=0,tour=false;
+  let fromFilm=false,shot=null,marks=[],marksOnScreen=[],selected=0;
   const progress=()=>seamMode?turn:f;
   let W,H,ratio,pixels,drag=null,frame=0,last=0,paintKey='';
   let phase=198,moving=false,bending=false,scanning=false,delay=0,slow=0,path;
@@ -139,7 +140,7 @@ const BoundaryFold=(()=>{
     const view=balls?camera(.27,-.39):camera(0,0);
     const maps={};
     for(const side of [-1,1]){
-      const x=(2+side)*width/4,col=side<0?'#11765e':'#7355af';
+      const x=(2+side)*width/4,col=side<0?'#11765e':fromFilm?'#c13b21':'#7355af';
       const pos=(a,b,z=0)=>{
         const [u,v,t]=view([-side*a,b,z]);
         return [x+r*u,cy-r*v,t];
@@ -167,6 +168,41 @@ const BoundaryFold=(()=>{
     }
     track(mini,q=>maps[q.side](...q.v.map(x=>x*q.radius)),true);
   }
+  function paintPairs(g,project){
+    marksOnScreen=[];
+    const show=!four&&(!balls||throughPath()&&all());
+    $('matchBar').hidden=!show;
+    if(!show)return;
+    const enabled=$('showPairs').checked;
+    $('nextPair').hidden=!enabled;
+    if(!enabled){text('whichPair','Find matching points on both sides');return}
+    const r=W<450?4.1:5.6;
+    for(const [i,m] of marks.entries()){
+      const pts=[-1,1].map(s=>project(g.circle(s,m.angle,m.w)));
+      for(const pt of pts){
+        marksOnScreen.push({pt,i});p.disc(pt,r,m.color,ink,1.5);
+      }
+    }
+    const mark=marks[selected],pair=marksOnScreen.filter(q=>q.i===selected).map(q=>q.pt);
+    p.line(pair,ink,3.6,[3,5]);p.line(pair,'#ffefd1',1.8,[3,5]);
+    for(const pt of pair){
+      p.disc(pt,r+5,null,'#fff6db',2);p.disc(pt,r,mark.color,ink,1.5);
+    }
+    // Read separation before projection. A pair can overlap on the screen
+    // while the two marks are still separated in the original coordinates.
+    const gap=2*g.C*(1-sqrt(1-mark.w**2)*cos(mark.angle));
+    text('whichPair','Pair '+(selected+1)+' · '+(g.C===0?'Joined':'Gap '+(gap<.005?'< 0.01':gap.toFixed(2))));
+  }
+  function nearestMark(e){
+    let best=16,index=-1;
+    for(const {pt,i} of marksOnScreen){
+      const d=hypot(e.offsetX-pt[0],e.offsetY-pt[1]);
+      if(d<best){best=d;index=i}
+    }
+    return index;
+  }
+  $('showPairs').onchange=()=>draw();
+  $('nextPair').onclick=()=>{selected=(selected+1)%marks.length;draw()};
   function draw(){
     if(!open||!pixels)return;
     const whole=FoldGeometry.shape(f);
@@ -184,6 +220,11 @@ const BoundaryFold=(()=>{
       yaw=balls?.37*S*S:.07+.1*S;
       pitch=balls?.78+.47*S*S:.17+1.11*S;
       if(seamMode){yaw+=.8*turn;pitch-=1.02*turn}
+      if(shot){
+        const change=f-shot.f;
+        yaw=shot.yaw+change*(balls?.27:.37);
+        pitch=shot.pitch+change*(balls?.41:1.1);
+      }
     }
     const {project:view,cut,sight}=FoldGeometry.projection(g,camera(yaw,pitch),balls,turn);
     const [dx,dy]=view([0,0,0,1]);
@@ -204,6 +245,7 @@ const BoundaryFold=(()=>{
       if(cut&&turn<1){
         FoldGeometry.shade(pixels,g,w,cut,scale*ratio,
           (origin[0]+scale*dx*w)*ratio,(origin[1]-scale*dy*w)*ratio);
+        if(fromFilm)GapCues.tint(pixels,1);
         surface.putImageData(pixels,0,0);
       }else surface.clearRect(0,0,paint.width,paint.height);
       paintKey=nextKey;
@@ -229,7 +271,7 @@ const BoundaryFold=(()=>{
     const blend=min(1,C*scale/13);
     function rimColor(s){
       if(seamMode)return '#ffd580';
-      const src=s<0?[132,238,210]:[192,176,255];
+      const src=s<0?[132,238,210]:fromFilm?[255,125,86]:[192,176,255];
       return '#'+[197,232,239].map((v,i)=>round(v+(src[i]-v)*blend).toString(16).padStart(2,'0')).join('');
     }
     function envelope(s,col){
@@ -319,8 +361,9 @@ const BoundaryFold=(()=>{
     }
     const crossings=four&&levelMotion!=='ride'&&$('fourRoute').checked?FoldGeometry.atHeight(g):[];
     if(seamMode)SeamView.draw({g,turn,phase,current,off:offCut,yaw,pitch,project,scale,origin,context:ctx});
+    paintPairs(g,project);
     track(p,q=>project(carry(q)),false,offCut,balls&&!throughPath()?projectedPath:line,crossings);
-    if(four&&!seamMode)SliceMovie.draw(sample,key,mini,g,phase,current[4],f,yaw,pitch,levelMotion,offCut,crossings);
+    if(four&&!seamMode)SliceMovie.draw(sample,key,mini,g,phase,current[4],f,yaw,pitch,levelMotion,offCut,crossings,fromFilm);
     if(!four)miniature();
     controls(C,offCut,w,f===0&&abs(sight[2])<.09);
   }
@@ -348,8 +391,8 @@ const BoundaryFold=(()=>{
       'One continuous loop. Compare crossing 2 here with the jump on the open maps.':
       exactly(270)?'One bead, shown twice at 2. Move the fold slider to bring its two copies together.':
       abs(phase-90)<=22?'The halves already touch at 1. The bead can cross here without a jump.':
-      abs(phase-270)<=22?(phase<270?'The bead is leaving purple at 2. Look for the matching 2 on green.':
-        'The bead just arrived on green. The gap between the two 2s is only in the drawing.'):
+      abs(phase-270)<=22?(phase<270?'The bead is leaving North at 2. Find the matching 2 on South.':
+        'The bead just arrived on South. The gap between the two 2s is only in the drawing.'):
       f===0?'The halves touch at 1. The bead has to jump between the two copies of 2.':
       'As the rims bend together, the jump at 2 gets shorter.');
     if(balls&&!four){
@@ -430,7 +473,7 @@ const BoundaryFold=(()=>{
   }
   function movie(start=198,run=true){
     last=0;
-    manual=false;
+    manual=false;shot=null;
     turn=freeDepth=yaw=pitch=slow=0;
     tour=false;f=seamMode?1:0;
     if(seamMode&&!run)turn=1;
@@ -455,6 +498,12 @@ const BoundaryFold=(()=>{
     open=stage===2||stage===3||stage===4;
     if(!open)return;
     balls=stage>=3;four=stage===4;
+    shot=state?.shot||null;
+    fromFilm=!!shot;
+    $('foldLab').classList.toggle('filmFold',fromFilm);
+    marks=GapCues.pairs(stage);
+    selected=marks.findIndex(m=>m.focus);
+    $('showPairs').checked=!!shot&&!four;
     seamMode=showSeam;tour=false;turn=0;
     $('foldLab').classList.toggle('trace',seamMode);
     $('amount').setAttribute('aria-label',seamMode?'Turn the camera toward the seam':'Progress of the fold');
@@ -575,11 +624,13 @@ const BoundaryFold=(()=>{
     manual=true;yaw+=x*.01;pitch+=y*.01;draw();
   }
   el.onpointerdown=e=>{
+    const pair=nearestMark(e);
+    if(pair!==-1){selected=pair;draw();return}
     const mark=seamMode&&SeamView.near(e.offsetX,e.offsetY);
     el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,mark};
   };
   el.onpointermove=e=>{
-    if(seamMode)el.style.cursor=SeamView.near(e.offsetX,e.offsetY)?'crosshair':'';
+    el.style.cursor=seamMode&&SeamView.near(e.offsetX,e.offsetY)?'crosshair':nearestMark(e)!==-1?'pointer':'';
     if(e.pointerId!==drag?.id)return;
     if(drag.mark){if(SeamView.pick(e.offsetX,e.offsetY))draw();return}
     spin(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;

@@ -50,11 +50,11 @@ const SliceMovie=(()=>{
     p.bead([x(phase),y(beadH)],6);
   }
   const ring=fn=>Array.from({length:65},(_,i)=>fn(i*PI/32));
-  function thumbnails(f,yaw,pitch){
+  function thumbnails(f,yaw,pitch,film){
     const w=frames[0].el.clientWidth,b=frames[0].el.clientHeight;
     if(!w||!b)return;
     // The diagram is static while the particle laps a completed sphere.
-    const key=[f,yaw,pitch,w,b].join('/');
+    const key=[f,yaw,pitch,w,b,film].join('/');
     if(key===frameKey)return;
     frameKey=key;
     const basis=camera(yaw,pitch),dpr=min(2,max(1.4,devicePixelRatio||1));
@@ -74,10 +74,11 @@ const SliceMovie=(()=>{
         return [W/2+x*scale,H/2-y*scale,z];
       };
       FoldGeometry.shade(item.image,g,0,cut,scale,W/2,H/2);
+      if(film)GapCues.tint(item.image,0);
       ctx.putImageData(item.image,0,0);
       const r=g.radius;
       for(const side of f===1?[1]:[-1,1]){
-        const color=f===1?'#ffe2a5':colors[(side+1)/2];
+        const color=f===1?'#ffe2a5':film&&side>0?'#ff8058':colors[(side+1)/2];
         for(const k of [-.6,.6])p.line(ring(t=>pos(g.circle(side,t,k*r))),color+'76',.75*dpr);
         for(let i=0;i<4;i++){
           const a=PI*i/4;
@@ -87,9 +88,9 @@ const SliceMovie=(()=>{
       }
     }
   }
-  function draw(el,ctx,p,g,phase,beadH,f,yaw,pitch,mode,off,crossings){
+  function draw(el,ctx,p,g,phase,beadH,f,yaw,pitch,mode,off,crossings,film){
     graph(el,ctx,p,g,phase,beadH,f,crossings);
-    thumbnails(f,yaw,pitch);
+    thumbnails(f,yaw,pitch,film);
     for(const {h,button} of frames)button.setAttribute('aria-pressed',mode==='holdLevel'&&abs(h-g.height)<1e-6);
     const h=number(g.height),at1=abs(phase-90)<.00001,at2=abs(phase-270)<.00001;
     $('level').value=g.height;
