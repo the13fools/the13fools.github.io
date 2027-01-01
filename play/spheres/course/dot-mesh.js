@@ -84,7 +84,13 @@ const DotMesh=(()=>{
     });
     if(n===4)spread(points);
     const cells=hull(points);
-    const mesh={points,cells};
+    const links=new Map();
+    for(const cell of cells)for(const i of cell.ids)for(const j of cell.ids)if(i<j){
+      const k=i*count+j;
+      if(!links.has(k))links.set(k,{i,j,cells:[]});
+      links.get(k).cells.push(cell);
+    }
+    const mesh={points,cells,edges:[...links.values()]};
     cache.set(key,mesh);
     return mesh;
   }
@@ -149,6 +155,104 @@ const DotMesh=(()=>{
     }
     return result;
   }
-  return {build,slice,camera,example,cross,sub,dot,unit};
+  // Clip the moving simplices BEFORE dropping z. Share intersection
+  // nodes both between cells and between the two copies of the seam.
+  // Keep the affine weights for the reference simplex in the middle.
+  function seamFrame(now){
+    const vertices=now.map((q,i)=>({q,i,j:i,t:0,sign:Math.abs(q.z)<eps?0:Math.sign(q.z)}));
+    const hits=new Map();
+    function hit(a,b){
+      if(!a.sign)return a;
+      if(!b.sign)return b;
+      if(a.i>b.i)return hit(b,a);
+      const key=a.i*now.length+b.i;
+      if(!hits.has(key)){
+        const t=a.q.z/(a.q.z-b.q.z);
+        const q={z:0};
+        for(const k of ['x','y','d','w'])q[k]=a.q[k]+(b.q[k]-a.q[k])*t;
+        hits.set(key,{q,i:a.i,j:b.i,t,sign:0});
+      }
+      return hits.get(key);
+    }
+    function clip(loop,s){
+      const out=[];
+      loop.forEach((a,i)=>{
+        const b=loop[(i+1)%loop.length];
+        if(s*a.sign<=0)out.push(a);
+        if(a.sign*b.sign<0)out.push(hit(a,b));
+      });
+      return out;
+    }
+    function split(cell){
+      const corners=cell.ids.map(i=>vertices[i]);
+      const pos=corners.filter(p=>p.sign>0),neg=corners.filter(p=>p.sign<0);
+      const border=corners.filter(p=>!p.sign);
+      // A 2:2 cut must go around the perimeter, never across a diagonal.
+      for(const [i,a] of pos.entries())for(const b of i?neg.slice().reverse():neg)border.push(hit(a,b));
+      const split=!!(pos.length&&neg.length);
+      const faces=corners.length===3?[corners]:corners.map((_,i)=>omit(corners,i));
+      const parts=[-1,1].map(s=>{
+        if(!corners.some(p=>p.sign*s<0)&&border.length<corners.length)return [];
+        const clipped=faces.map(f=>clip(f,s)).filter(f=>f.length>=3);
+        if(split&&corners.length===4)clipped.push(border);
+        return clipped;
+      });
+      return {parts,corners,border,split,pos:pos.length,neg:neg.length};
+    }
+    return {vertices,hit,split};
+  }
+
+  // Flat chords meet z=0 inside the unit ball. Radial projection puts the
+  // actual seam back on the skin. It preserves signs and all edge ratios
+  // used by the flat reference diagram before the normalization.
+  function spherical(a,b=a,t=0){
+    const x=a.x+(b.x-a.x)*t,d=a.d+(b.d-a.d)*t,z=a.z+(b.z-a.z)*t;
+    const y=a.y+(b.y-a.y)*t,w=a.w+(b.w-a.w)*t;
+    const r=Math.hypot(x,d,z,y,w);
+    return {x:x/r,d:d/r,z:z/r,y:y/r,w:w/r};
+  }
+  function crossing(wave,cell){
+    const times=cell.ids.map(i=>wave.tracks[i].seam).sort((a,b)=>a-b);
+    const lo=times[0],hi=times[times.length-1],span=hi-lo;
+    const pad=Math.max(.016,Math.min(.046,span*.24));
+    const cut=times.length===4?(times[1]+times[2])/2:
+      times[1]-lo>hi-times[1]?(lo+times[1])/2:(times[1]+hi)/2;
+    // For a launch along the seam there need not be a staggered crossing.
+    if(Math.abs(wave.start.z)<eps||span<eps)return {before:0,mid:.25,after:.5,times:[]};
+    return {before:Math.max(0,lo-pad),mid:cut,after:Math.min(.5,hi+pad),times};
+  }
+  function seamExample(wave){
+    let score=-1,cell=wave.mesh.cells[0];
+    for(const candidate of wave.mesh.cells){
+      const {mid,times}=crossing(wave,candidate);
+      const q=candidate.ids.map(i=>wave.tracks[i].orbit(mid));
+      const frame=seamFrame(q).split({ids:q.map((_,i)=>i)});
+      if(!frame.split)continue;
+      const xy=p=>{
+        const a=spherical(p.q);
+        return [a.x,.35*a.d-Math.sqrt(1-.35**2)*a.y];
+      };
+      const area=face=>{
+        const f=face.map(xy);
+        return Math.abs(f.reduce((s,[x,y],i)=>{
+          const [a,b]=f[(i+1)%f.length];
+          return s+x*b-y*a;
+        },0));
+      };
+      const shapes=frame.parts.map(part=>Math.max(...part.filter(f=>f!==frame.border).map(area)));
+      const edges=frame.border.map(xy);
+      const cutSize=wave.n===3?Math.hypot(...sub(edges[0],edges[1])):Math.sqrt(area(frame.border));
+      // Keep a little room around every pin and favor well separated
+      // crossing times so the intermediate shapes stay legible.
+      const pts=[...edges,...frame.corners.map(xy)];
+      let gap=1;
+      for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++)gap=Math.min(gap,Math.hypot(...sub(pts[i],pts[j])));
+      const length=times.length?Math.min(...times.slice(1).map((t,i)=>t-times[i])):1;
+      const value=Math.min(...shapes)*cutSize*Math.sqrt(length*gap);
+      if(value>score){score=value;cell=candidate}
+    }
+    return cell;
+  }
+  return {build,slice,camera,example,cross,sub,dot,unit,seamFrame,spherical,crossing,seamExample};
 })();
 if(typeof module!=='undefined')module.exports=DotMesh;

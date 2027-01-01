@@ -72,8 +72,10 @@
   const landmarks=[...document.querySelectorAll('[data-turn]')];
   let origin={x:202,y:227,dx:101,dy:-46,speed:1/12},wave=null;
   const views=[...document.querySelectorAll('[data-view]')];
-  const view={mode:'maps',yaw:-.57,pitch:.32,gap:.2};
-  const waveHash=()=>({mesh:'#mesh',maps:'#burst',side:'#side'})[view.mode]+lab;
+  const view={mode:'maps',yaw:-.57,pitch:.32,gap:.2,edges:true,
+    ballCamera:{yaw:0,pitch:0},tetCamera:{yaw:.23,pitch:-.19},wAngle:0};
+  let crossingRun=null;
+  const waveHash=()=>({mesh:'#mesh',maps:'#burst',side:'#side',seam:'#seam'})[view.mode]+lab;
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -93,6 +95,14 @@
     $('burstLink').hash=lab===4?'#burst4':'#burst3';
     if(bursting()){
       $('series').textContent='S'+sub[lab-1]+'  /  Great circles';
+      if(view.mode==='seam'){
+        $('heading').textContent=lab===3?'One triangle, two maps.':'How many sides has the cut?';
+        $('explain').textContent=lab===3?
+          'Follow the three large Dots. As the first one crosses, part of the triangle appears in the other ball. Match the pink lines. Both show the same edge on the shared skin. The middle keeps the triangle still so you can see how it splits.':
+          'Follow four Dots. One corner across gives a triangular patch. Two across give a quadrilateral. Pink marks the same patch in both maps. Each map projects a whole 4-ball. Turn into w to see the hidden direction.';
+        $('hint').textContent='Try Slow crossing. Drag either ball to turn both, or tap a mesh edge to follow a neighboring '+(lab===3?'triangle.':'tetrahedron. Drag the middle tetrahedron to turn it separately.')+' Solo hides the rest of the mesh. To launch from a new point, switch to '+(lab===3?'Mesh + maps.':'Cut + maps.');
+        return;
+      }
       const large=view.mode==='mesh',side=view.mode==='side';
       $('heading').textContent=large?(lab===3?'What shape does a crowd make?':'Two balls, one wave.'):'Everyone meets on the far side.';
       $('explain').textContent=large?(lab===3?
@@ -276,7 +286,8 @@
   function mode(n,fromFilm=false){
     drag=null;
     stopRide();following=false;stopRun();pause();lab=n;
-    $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh');
+    $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh','seam');
+    crossingRun=null;
     $('startRide').hidden=n<2;
     $('startRide').textContent='Follow Dot';
     $('startRide').onclick=()=>follow(lab);
@@ -343,6 +354,7 @@
   }
   function seekTrip(to,shortest=false){
     if(empty())return;
+    crossingRun=null;
     if(active()){
       const amount=to-progress;
       advanceDots((shortest?amount-Math.round(amount):amount)/active().speed);
@@ -352,7 +364,8 @@
   }
   function labelMove(){
     if(bursting()){
-      $('move').textContent=rideFrame?'Ⅱ Pause':progress===.5?'▶ Continue':progress===0||progress===1?'▶ Launch':'▶ Resume';
+      $('move').textContent=rideFrame?'Ⅱ Pause':progress===.5||crossingRun?'▶ Continue':progress===0||progress===1?'▶ Launch':'▶ Resume';
+      $('replaySplit').setAttribute('aria-pressed',!!(rideFrame&&crossingRun));
       return;
     }
     const many=active()&&groups[lab].dots.length>1;
@@ -400,21 +413,38 @@
     setMesh();
   }
   function setMesh(){
-    const maps=view.mode==='maps',large=view.mode==='mesh';
+    const maps=view.mode==='maps',large=view.mode==='mesh',seam=view.mode==='seam';
     if(location.hash!==waveHash())history.replaceState(null,'',waveHash());
     ui.classList.toggle('mesh',large);
+    ui.classList.toggle('seam',seam);
     for(const b of views)b.setAttribute('aria-pressed',b.dataset.view===view.mode);
     views[0].textContent=lab===3?'Triangles':'Tetrahedra';
     views[1].textContent=lab===3?'Mesh + maps':'Cut + maps';
     if(!wave.mesh.cells.includes(view.selected))view.selected=null;
+    $('seamControls').hidden=$('cellChoice').hidden=$('solo').hidden=!seam;
+    $('seamTilt').hidden=!seam||lab!==4;
+    $('edges').hidden=!maps;
+    $('freeThrows').hidden=seam;
+    if(seam){
+      const cells=wave.mesh.cells;
+      if(view.selected)view.cell=view.selected;
+      if(!cells.includes(view.cell))view.cell=DotMesh.seamExample(wave);
+      $('cellType').textContent=lab===3?'Triangle':'Tet';
+      if($('seamCell').length!==cells.length){
+        $('seamCell').replaceChildren(...cells.map((_,i)=>new Option(i+1,i)));
+      }
+      $('seamCell').value=cells.indexOf(view.cell);
+      view.interval=DotMesh.crossing(wave,view.cell);
+    }
     $('oneTet').hidden=lab!==4||!large;
     $('oneTet').textContent=view.selected?'All tets':'One tet';
-    $('meshHint').hidden=!large&&(!maps||lab===4);
+    $('meshHint').hidden=!large&&(!maps||lab===4)&&!seam;
+    $('meshHint').textContent=seam?'Drag either ball to turn both':'Drag the mesh to turn it';
     $('cutControl').hidden=lab!==4||!(maps||large&&view.selected);
     $('gapControl').hidden=lab!==4||!large||!!view.selected;
     $('resetMesh').hidden=view.mode==='side';
-    $('waveDepth').hidden=$('wavePaths').hidden=large;
-    $('waveFourth').hidden=lab!==4||large;
+    $('waveDepth').hidden=$('wavePaths').hidden=large||seam;
+    $('waveFourth').hidden=lab!==4||large||seam;
     view.gap=+$('tetGap').value/100;
     $('gapLabel').textContent=$('tetGap').value+'%';
     view.patch=null;
@@ -427,18 +457,30 @@
     }
     drawWave();
   }
+  function seamCaption(model,t){
+    if(t===0||t===1||t===.5)return (t===.5?'One point at the antipode.':'One point at the start.')+'|Choose Slow crossing to watch one cell change balls.';
+    const signs=view.cell.ids.map(i=>model.tracks[i].orbit(t).z);
+    const left=signs.filter(z=>z>1e-10).length,right=signs.filter(z=>z< -1e-10).length;
+    if(left+right<lab)return 'A corner is on the seam.|For this instant both maps show the same Dot.';
+    if(!left||!right)return 'The whole '+(lab===3?'triangle':'tetrahedron')+' is in the '+(left?'teal':'red')+' ball.|Tap a number on the clock to see that corner cross.';
+    if(lab===3)return (left===1?'Teal triangle. Red quadrilateral.':'Teal quadrilateral. Red triangle.')+'|Both pink lines trace the same cut on the seam.';
+    return (left===2?'Two corners on each side. Four edges cut.':'One corner on its own. Three edges cut.')+
+      '|Both maps show the same pink '+(left===2?'quadrilateral.':'triangle.');
+  }
   function drawWave(){
     const aiming=drag?.wave,model=aiming||wave,t=aiming?0:progress;
     const count=model.tracks.length,angle=Math.round(t*360),equator=lab===3?'S²':'S³';
     const seam=Math.abs(model.start.z)<1e-10;
     const large=view.mode==='mesh',cut=lab===4&&view.mode==='maps';
     const faces=model.mesh.cells.length;
-    const copy=aiming?'One arrow sets everyone’s speed.|Release to launch '+count+' Dots from P.':
+    const copy=view.mode==='seam'?seamCaption(model,t):
+      aiming?'One arrow sets everyone’s speed.|Release to launch '+count+' Dots from P.':
       !large&&seam&&t===.5?count+' Dots. One antipode.|Both balls show the same point on the seam.':
       t===.5?count+' Dots. One antipode.|At 180° every direction lands on −P.':
       t===1?'All '+count+' Dots are home.|One full turn. Nobody lost.':
       large&&t===0?'One start. '+count+' directions.|Press Launch or choose 90° to see the wave.':
       t===0?'One start. '+count+' directions.|Drag in either ball to launch the burst.':
+      view.selected&&lab===3&&view.mode!=='side'?'Triangle '+(model.mesh.cells.indexOf(view.selected)+1)+' has three moving corners.|Choose Seam to follow it through the balls.':
       view.selected&&large?'Four Dots make one tetrahedron.|'+(view.patch?
         'Try Cut + maps to find the pink patch in the wave.':'Move Cut until it passes through this tetrahedron.'):
       view.selected&&cut?(view.patch?'Find the pink outline.|Its four Dots are circled in the two maps.':
@@ -519,9 +561,13 @@
         const dt=Math.min(now-last,100)/(slow?36000:18000);
         if(bursting()){
           // Stop at the event even when this frame would step over it.
-          const limit=progress<.5?.5:1;
-          progress=Math.min(limit,progress+dt*18*wave.speed);
-          if(progress===limit){stopRide();drawWave();return}
+          const limit=crossingRun?.until??(progress<.5?.5:1);
+          progress=Math.min(limit,progress+dt*18*(crossingRun?.rate??wave.speed));
+          if(progress===limit){
+            if(crossingRun&&limit<view.interval.after)crossingRun.until=view.interval.after;
+            else crossingRun=null;
+            stopRide();drawWave();return;
+          }
         }else if(active())advanceDots(dt*18);
         else if(locked)extra=(extra+dt)%1;
         else progress=(progress+dt)%1;
@@ -567,7 +613,10 @@
     if(!restore){progress=extra=0;locked=false}
     $('hold').setAttribute('aria-pressed',locked);
     pickRoute(restore?route:initial);
-    if(!restore&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggleRide();
+    if(!restore&&bursting()&&view.mode==='seam'){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)seekTrip(view.interval.mid);
+      else playSplit(true);
+    }else if(!restore&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggleRide();
     if(!document.fullscreenElement&&!ui.classList.contains('expanded'))ui.scrollIntoView({block:'nearest'});
   }
   for(const b of routes)b.onclick=()=>pickRoute(b.dataset.route);
@@ -585,13 +634,45 @@
     follow(lab,false,'burst');
   };
   $('freeThrows').onclick=()=>follow(lab,false,'great');
-  $('again').onclick=()=>{stopRide();progress=0;drawWave();toggleRide()};
+  $('again').onclick=()=>{stopRide();seekTrip(0);toggleRide()};
   for(const b of landmarks)b.onclick=()=>{stopRide();seekTrip(+b.dataset.turn)};
-  $('count').onchange=refreshWave;
-  for(const b of views)b.onclick=()=>{view.mode=b.dataset.view;setMesh();showNotes()};
+  $('count').onchange=()=>{crossingRun=null;refreshWave()};
+  for(const b of views)b.onclick=()=>{
+    crossingRun=null;
+    if(view.mode==='seam')view.selected=view.cell;
+    view.mode=b.dataset.view;setMesh();showNotes();
+  };
+  $('edges').onclick=()=>{
+    view.edges=!view.edges;$('edges').setAttribute('aria-pressed',view.edges);drawWave();
+  };
+  function playSplit(stopMidway=false){
+    const {before,mid,after}=view.interval;
+    stopRide();seekTrip(before);
+    crossingRun={until:stopMidway?mid:after,rate:(after-before)/8};
+    toggleRide();
+  }
+  $('replaySplit').onclick=()=>playSplit();
+  for(const b of document.querySelectorAll('[data-split]'))b.onclick=()=>{
+    stopRide();seekTrip(view.interval[b.dataset.split]);
+  };
+  function followCell(cell){
+    crossingRun=null;
+    view.cell=cell;
+    view.selected=cell;
+    setMesh();
+  }
+  $('seamCell').onchange=()=>followCell(wave.mesh.cells[+$('seamCell').value]);
+  $('solo').onclick=()=>{
+    view.solo=!view.solo;$('solo').setAttribute('aria-pressed',!!view.solo);drawWave();
+  };
+  $('seamW').oninput=()=>{
+    view.wAngle=+$('seamW').value*Math.PI/180;$('seamWVal').textContent=$('seamW').value+'°';drawWave();
+  };
   $('meshCut').oninput=$('tetGap').oninput=setMesh;
   $('resetMesh').onclick=()=>{
     view.yaw=-.57;view.pitch=.32;view.selected=null;
+    view.ballCamera={yaw:0,pitch:0};view.tetCamera={yaw:.23,pitch:-.19};
+    view.wAngle=0;$('seamW').value=0;$('seamWVal').textContent='0°';
     $('meshCut').value=0;$('tetGap').value=20;setMesh();
   };
   $('oneTet').onclick=()=>{
@@ -650,7 +731,9 @@
   $('dimension').onclick=()=>{
     if(route!=='great'&&!bursting()){follow(lab===4?2:lab+1);return}
     const running=!!rideFrame;
+    const atSplit=bursting()&&view.mode==='seam'&&progress===view.interval.mid;
     follow(lab===3?4:3,true);
+    if(atSplit)seekTrip(view.interval.mid);
     if(running)toggleRide();
   };
   $('toMovie').onclick=()=>navigate(0);
@@ -700,8 +783,8 @@
     if(drag.turn){
       if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*fit(art.getBoundingClientRect())<4)return;
       drag.moved=true;
-      view.yaw=drag.yaw+(x-drag.x)*.008;
-      view.pitch=drag.pitch+(y-drag.y)*.008;
+      drag.camera.yaw=drag.yaw+(x-drag.x)*.008;
+      drag.camera.pitch=drag.pitch+(y-drag.y)*.008;
       drawWave();return;
     }
     if(drag.wave){
@@ -710,6 +793,12 @@
       drag.dx=moved?dx:0;drag.dy=moved?dy:0;
       drag.config={x:drag.x,y:drag.y,dx:moved?dx:origin.dx,dy:moved?dy:origin.dy,speed:moved?null:wave.speed};
       drag.wave=makeWave(drag.config);drawWave();return;
+    }
+    if(drag.window){
+      const tick=view.ticks.find(p=>Math.abs(p.x-x)<18);
+      const {before,after}=view.interval;
+      seekTrip(tick?.t??(drag.base+before+(after-before)*Math.max(0,Math.min(1,(x-155)/1290))));
+      return;
     }
     if(drag.time){seekTrip(Math.max(0,Math.min(1,(x-125)/1350)));return}
     if(drag.aim){
@@ -734,8 +823,11 @@
     tracing=false;
     if(bursting()){
       const [x,y]=coords(e);
-      if((view.mode==='mesh'&&y<669)||(view.mode==='maps'&&x>510&&x<1090&&y<538)){
-        drag={pointer:e.pointerId,turn:true,x,y,yaw:view.yaw,pitch:view.pitch};
+      if(view.mode==='seam'&&y>=635&&y<=735){
+        stopRide();drag={pointer:e.pointerId,window:true,base:progress>.5?.5:0};
+      }else if(((view.mode==='mesh'||view.mode==='seam')&&y<669)||(view.mode==='maps'&&x>510&&x<1090&&y<538)){
+        const camera=view.mode!=='seam'?view:lab===4&&x>600&&x<1000?view.tetCamera:view.ballCamera;
+        drag={pointer:e.pointerId,turn:true,x,y,camera,yaw:camera.yaw,pitch:camera.pitch};
       }else if(DotArt.pickBall(x,y))drag={pointer:e.pointerId,wave,x,y};
       else if(y>=669&&y<=744){stopRide();drag={pointer:e.pointerId,time:true}}
       else return;
@@ -767,7 +859,16 @@
   art.onpointerup=e=>{
     if(drag?.turn&&drag.pointer===e.pointerId){
       scrub(e);
-      if(!drag.moved&&lab===4){
+      if(!drag.moved&&view.mode==='seam'){
+        let dist=16,edge;
+        for(const {line,cells} of view.links)for(let j=1;j<line.length;j++){
+          const [a,b]=line[j-1],dx=line[j][0]-a,dy=line[j][1]-b;
+          const t=Math.max(0,Math.min(1,((drag.x-a)*dx+(drag.y-b)*dy)/(dx*dx+dy*dy||1)));
+          const d=Math.hypot(drag.x-a-t*dx,drag.y-b-t*dy);
+          if(d<dist){dist=d;edge=cells}
+        }
+        if(edge)followCell(edge[(edge.indexOf(view.cell)+1)%edge.length]);
+      }else if(!drag.moved){
         const {x,y}=drag;
         // Faces were recorded in painter order. Test the nearest first.
         for(let i=view.hits.length-1;i>=0;i--){
@@ -833,8 +934,8 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#(burst|mesh|side)[34]$/.test(h)){
-      view.mode=h.startsWith('#mesh')?'mesh':h.startsWith('#side')?'side':'maps';
+    if(/^#(burst|mesh|side|seam)[34]$/.test(h)){
+      view.mode=h.startsWith('#burst')?'maps':h.slice(1,-1);
       follow(+h.slice(-1),false,'burst');
     }
     else if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');

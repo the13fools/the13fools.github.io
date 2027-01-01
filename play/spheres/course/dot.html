@@ -6,10 +6,10 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=7">
-<script src="dot-mesh.js?v=7" defer></script>
-<script src="dot-art.js?v=7" defer></script>
-<script src="dot-player.js?v=7" defer></script>
+<link rel="stylesheet" href="dot.css?v=8">
+<script src="dot-mesh.js?v=8" defer></script>
+<script src="dot-art.js?v=8" defer></script>
+<script src="dot-player.js?v=8" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -69,8 +69,11 @@
    <div role="group" aria-label="View the same burst">
     <button data-view="mesh">Triangles</button>
     <button data-view="maps">Maps</button>
+    <button data-view="seam">Seam</button>
     <button data-view="side">Side view</button>
    </div>
+   <button id="edges" aria-pressed="true" hidden>Edges</button>
+   <label id="seamTilt" hidden>Turn into w <input id="seamW" type="range" min="-90" max="90" value="0"><output id="seamWVal" for="seamW">0°</output></label>
    <label id="cutControl">Cut <input type="range" min="-100" max="100" value="0" id="meshCut" aria-label="Slice across the tetrahedral mesh"><output id="cutLabel" for="meshCut">0%</output></label>
    <label id="gapControl">Pull apart <input type="range" min="0" max="65" value="20" id="tetGap"><output id="gapLabel" for="tetGap">20%</output></label>
    <span id="meshHint">Drag the mesh to turn it</span>
@@ -80,6 +83,14 @@
    <label><select id="count" aria-label="Number of Dots">
     <option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option>
    </select> Dots</label>
+   <label id="cellChoice" hidden><span id="cellType">Triangle</span> <select id="seamCell" aria-label="Cell to follow through the seam"></select></label>
+   <button id="solo" aria-pressed="false" hidden>Solo</button>
+   <div id="seamControls" hidden>
+    <button id="replaySplit">▶ Slow crossing</button>
+    <button data-split="before">Before</button>
+    <button data-split="mid">Split</button>
+    <button data-split="after">After</button>
+   </div>
    <label id="waveDepth">Depth <input id="originDepth" type="range" min="-98" max="98" value="16"><output id="originDepthVal" for="originDepth">16%</output></label>
    <label id="waveFourth">w depth <input id="originW" type="range" min="-90" max="90" value="36"><output id="originWVal" for="originW">36%</output></label>
    <button id="wavePaths" aria-pressed="false">Paths</button>
@@ -163,6 +174,15 @@
   <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
+<details id="seamNotes">
+ <summary>How can one piece be in both balls?</summary>
+ <p>Start with <a href="#seam3">a triangle on S³</a>. Every corner is a Dot moving on its own great circle. The whole triangle travels with them. In the middle we draw a regular triangle at a fixed size so you can watch the dividing line sweep across it. Choose “Slow crossing” and watch the first corner change balls.</p>
+ <p>The numbered ruler zooms in on the crossing. Tap a number to stop as that Dot changes maps, or drag between numbers to compare the pieces. The main time slider still runs around the whole lap. Pick a different triangle or tetrahedron in the mesh view and return to “Seam” to follow your choice.</p>
+ <p>The sign of <i>z</i> decides which map to use. At <i>z</i> = 0 both maps apply. The two pink curves trace the very same segment of the triangle on the shared skin. That skin is a sphere, so a seam point can appear in the middle of the picture. Drag a ball to look from another angle.</p>
+ <p>Now try <a href="#seam4">a tetrahedron on S⁴</a>. One corner across the seam gives a triangular cut. With two across, four edges meet the seam and the cut has four sides. Three across gives a triangle again. The selected piece and its cut are drawn through the rest of the mesh so you can always see them.</p>
+ <p>Here each outer map projects a whole 4-ball. “Turn into w” brings the hidden coordinate into view. These maps divide the <em>space</em> along <i>z</i> = 0. The two balls in “Tetrahedra” divide the <em>wave</em> in its own moving frame.</p>
+ <p>For the geometry, take a weighted average of the moving corners, then divide by its length to put it back on the unit sphere. The sign of <i>z</i> survives that division. We can therefore split the flat reference cell first, then curve its edges onto the sphere. The Dots follow exact geodesics. The patches between them approximate the round wave.</p>
+ </details>
 <details id="antipodes">
  <summary>Why do all the Dots meet again?</summary>
  <p>Try the <a href="#burst3">S³ burst</a> or the <a href="#burst4">S⁴ burst</a>. The teal ring marks the start <i>P</i>. The pink ring marks its antipode −<i>P</i>. Every coordinate changes sign, including <i>w</i> on S⁴. Pause at 90°, then ease the slider toward 180°.</p>

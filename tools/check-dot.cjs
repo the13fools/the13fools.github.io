@@ -238,6 +238,60 @@ for(const dim of [3,4])for(const count of [8,16,32,64,128]){
   }
 }
 console.log('Verified closed meshes, equal projected volumes, matching skins and closed tetrahedron cuts.');
+// In reference coordinates the two pieces must add up to one cell.
+// Count area or volume in units of the full standard simplex.
+function measure(faces,cell){
+  if(!faces.length)return 0;
+  const corners=[...new Set(faces.flat())];
+  const sites=new Map(corners.map(p=>[p,cell.ids.slice(1).map(i=>
+    (p.i===i?1-p.t:0)+(p.j===i?p.t:0))]));
+  const center=cell.ids.slice(1).map((_,k)=>corners.reduce((s,p)=>s+sites.get(p)[k],0)/corners.length);
+  let sum=0;
+  for(const face of faces){
+    const pts=face.map(p=>sites.get(p));
+    for(let i=1;i+1<pts.length;i++){
+      const [a,b,c]=[pts[0],pts[i],pts[i+1]];
+      if(center.length===2)sum+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]));
+      else sum+=Math.abs(M.dot(M.cross(M.sub(b,a),M.sub(c,a)),M.sub(center,a)));
+    }
+  }
+  return sum;
+}
+for(const n of [3,4])for(const count of [8,16,32,64,128]){
+  const pick=pickBall(202,227);
+  if(n===4)pick.w=.36*Math.sqrt(1-pick.x**2-pick.u**2);
+  const model=wave(n,throwDot(pick,101,-46,.16,0,n===4?37:0),count);
+  const cell=M.seamExample(model),{before,mid,after,times}=M.crossing(model,cell);
+  assert.equal(times.length,n);
+  const sample=t=>M.seamFrame(model.tracks.map(d=>d.orbit(t)));
+  for(const t of [before,mid,after,...times]){
+    const cut=sample(t).split(cell);
+    if(t===before)assert.equal(cut.pos,n);
+    if(t===after)assert.equal(cut.neg,n);
+    if(t===mid)assert.equal(cut.border.length,n===3?2:4);
+    if(times.includes(t))assert(cut.corners.some(p=>!p.sign));
+    near(measure(cut.parts[0],cell)+measure(cut.parts[1],cell),1);
+  }
+  const cuts=times.slice(1).map((t,i)=>sample((t+times[i])/2).split(cell).border.length);
+  assert.deepEqual(cuts,n===3?[2,2]:[3,4,3]);
+  for(const t of [.21,.25,.29,.74]){
+    const frame=sample(t);
+    for(const c of model.mesh.cells){
+      const {parts,border,split}=frame.split(c);
+      if(!split)continue;
+      near(measure(parts[0],c)+measure(parts[1],c),1);
+      for(const a of border){
+        assert(parts.every(part=>part.some(face=>face.includes(a))));
+        const q=M.spherical(a.q);
+        near(q.z,0);near(product(q,q),1);
+        if(a.i!==a.j)assert.equal(frame.hit(frame.vertices[a.j],frame.vertices[a.i]),a);
+        const [x,y]=ballPixel(q,-1),[u,v]=ballPixel(q,1);
+        near(x+1044,u);near(y,v);
+      }
+    }
+  }
+}
+console.log('Verified seam hits, shared pins, triangle and quad cuts and conservation of reference area and volume.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

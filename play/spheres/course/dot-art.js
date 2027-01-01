@@ -1234,13 +1234,15 @@ const DotArt=(()=>{
           const hue=cut?(f.ids.length===4?36:175):185+17*n[0]-12*n[1];
           const xy=f.ids.map(i=>screen(xyz[i]));
           path(xy,ink,stroke,shade(n,hue));
-          if(cut)view.hits.push({cell:f.source,xy});
+          view.hits.push({cell:cut?f.source:f,xy});
           for(const i of f.ids)visible.add(i);
         }
         for(const i of [...visible].sort((i,j)=>xyz[i][2]-xyz[j][2]))bead(xyz[i],i);
-        if(cut&&view.patch){
-          const xy=view.patch.ids.map(i=>screen(xyz[i]));
+        const focus=cut?view.patch:view.selected;
+        if(focus){
+          const xy=focus.ids.map(i=>screen(xyz[i]));
           path(xy,ink,stroke*3,gold);path([...xy,xy[0]],pink,stroke*1.6);
+          if(!cut)for(const i of focus.ids)bead(xyz[i],i);
         }
         return;
       }
@@ -1302,6 +1304,146 @@ const DotArt=(()=>{
       label('DETAIL',800,531,28,ink,type);
       label(polygon.length===3?'TRIANGLE':polygon.length===4?'QUAD':'NO PATCH',800,582,32,ink,type);
     }
+    // Trace a chord after normalizing it back to S^n. Dropping z first
+    // would leave a gap between the two drawings of its seam point.
+    function seamArc(a,b,project,steps=5){
+      return run(t=>project(meshTools.spherical(a.q,b.q,t)),0,1,steps);
+    }
+    function boundary(loop,project,steps){
+      if(loop.length===2)return seamArc(loop[0],loop[1],project,steps);
+      return loop.flatMap((a,i)=>seamArc(a,loop[(i+1)%loop.length],project,steps).slice(1));
+    }
+    // A translucent wire drawing keeps the interior edges of the tet
+    // mesh visible. Shared edges are only drawn once, even in S⁴.
+    function waveWires(model,frame,s,project,hits){
+      const {vertices,hit}=frame;
+      const dim=model.n,N=vertices.length,light=min(1,sqrt(32/N));
+      for(const {i,j,cells} of model.mesh.edges){
+        const a=vertices[i],b=vertices[j];
+        if(s*a.sign>0&&s*b.sign>0)continue;
+        const line=seamArc(s*a.sign>0?hit(a,b):a,s*b.sign>0?hit(a,b):b,project,N>64?3:5);
+        if(hits)hits.push({line,cells});
+        path(line,dim===3?ink+'8a':ink+'55',(dim===3?3.5:2.3)*light);
+      }
+      for(const c of model.mesh.cells){
+        const first=vertices[c.ids[0]].sign;
+        if(c.ids.every(i=>vertices[i].sign===first))continue;
+        const {border}=frame.split(c);
+        if(border.length<2)continue;
+        const xy=boundary(border,project,5);
+        path(xy,dim===3?'#9e265d':'#9e265d65',dim===3?4:2*light,border.length>=3?'#e9487809':null);
+      }
+    }
+    // The reference cell and the two ball drawings use the same clipped
+    // face lists. Only their projections differ. In particular a 2:2
+    // crossing adds a quadrilateral cap to BOTH halves of a tetrahedron.
+    function seamScene(model,u,view,now,copy,joined){
+      const {n,tracks}=model,cell=view.cell;
+      const frame=meshTools.seamFrame(now),cut=frame.split(cell);
+      const {border,corners,parts}=cut;
+      const R=277,cy=353,cx=s=>800+489*s;
+      const angle=n===4?view.wAngle:0;
+      const turn=meshTools.camera(view.ballCamera);
+      const project=(p,s)=>{
+        const a=turn([p.x*cos(angle)+p.w*sin(angle),vertical*p.y-camera*p.d,vertical*p.d+camera*p.y]);
+        return [cx(s)+R*a[0],cy-R*a[1]];
+      };
+      function fillPiece(j,outline){
+        for(const face of parts[j]){
+          if(face===border)continue;
+          const poly=outline(face);
+          path(poly,ink,6,j===0?'#02bbb9ae':'#fa512bb0');
+          path([...poly,poly[0]],gold,2.5);
+        }
+      }
+      function join(outline,point){
+        if(border.length>1&&(cut.split||border.length<corners.length)){
+          const poly=outline(border);
+          if(border.length>2)poly.push(poly[0]);
+          path(poly,ink,12,border.length>2?'#ff548ac0':null);
+          path(poly,white,8);path(poly,pink,5);
+        }
+        for(const a of border){
+          const [x,y]=point(a);
+          circ(x,y,10,white,ink,3);circ(x,y,5,pink);
+        }
+      }
+      function vertex(p,a,r){
+        circ(...p,r+3,white,ink,3);
+        circ(...p,r,tracks[a.i].color,ink,2);
+        label(refOrder.indexOf(a.i)+1,...p,1.44*r,ink,bold);
+      }
+      const refOrder=cell.ids.slice().sort((a,b)=>tracks[a].seam-tracks[b].seam);
+      const orient=meshTools.camera(view.tetCamera);
+      const ref=n===3?[[800,178],[634,461],[966,461]]:
+        [[-1,-1,1],[1,1,1],[-1,1,-1],[1,-1,-1]].map(v=>{
+          const [a,b]=orient(v);
+          return [800+116*a,328-116*b];
+        });
+      function flat(p){
+        const a=ref[refOrder.indexOf(p.i)],b=ref[refOrder.indexOf(p.j)];
+        return [mix(a[0],b[0],p.t),mix(a[1],b[1],p.t)];
+      }
+      for(const [j,s] of sides.entries()){
+        const projectHere=p=>project(p,s),point=a=>projectHere(meshTools.spherical(a.q));
+        tag(s<0?'TEAL  /  +z':'RED  /  −z',cx(s),43,31,ink,s<0?'#93efda':'#ffb698',s*.02);
+        const k=R/rc;
+        g.save();g.translate(cx(s)-k*xc,cy-k*ys(s));g.scale(k,k);
+        ball(s,0,1,1,false);g.restore();
+        circ(cx(s),cy,R-3,white+'75');
+        if(joined){
+          if(s*now[0].z<=1e-10){
+            const here=projectHere(now[0]);
+            burst(...here,74,16,u===.5?pink:gold);dot(...here,44,1,'whee');
+          }
+          continue;
+        }
+        if(!view.solo){
+          withInk(.78,()=>waveWires(model,frame,s,projectHere,view.links));
+          for(const a of frame.vertices)if(s*a.sign<=0){
+            circ(...projectHere(a.q),min(9,47/sqrt(now.length)),tracks[a.i].color,ink,2);
+          }
+        }
+        const outline=loop=>boundary(loop,projectHere,14);
+        fillPiece(j,outline);
+        join(outline,point);
+        for(const a of corners)if(a.sign*s<=0)vertex(point(a),a,18);
+      }
+      tag((n===3?'TRIANGLE ':'TET ')+(model.mesh.cells.indexOf(cell)+1),800,44,33,gold,ink);
+      if(joined){
+        label('ONE POINT',800,317,43,ink,bold);
+        label(u===.5?'−P':'P',800,390,64,ink,type);
+      }else{
+        const outline=loop=>loop.map(flat);
+        fillPiece(0,outline);fillPiece(1,outline);
+        join(outline,flat);
+        for(const a of corners)vertex(flat(a),a,20);
+        label('JOINED VIEW',800,108,27,ink,type);
+        const touching=n-cut.pos-cut.neg;
+        label(touching?touching+' ON SEAM':cut.pos+' TEAL   '+cut.neg+' RED',800,564,31,ink,type);
+        label(cut.split?(n===3?'LINE CUT':border.length===4?'QUAD CUT':'TRIANGLE CUT'):
+          border.length?'ON THE SEAM':'IN ONE BALL',800,612,32,ink,bold);
+      }
+      // Zoom the canvas ruler to this handoff. The main slider still
+      // covers the entire lap, including the return crossing.
+      const {before,after,times}=view.interval,base=u>.5?.5:0;
+      const clockX=t=>155+1290*clamp((t-before)/(after-before));
+      const indicator=clockX(u-base);
+      view.ticks=[];
+      path([[155,693],[1445,693]],ink,5);
+      if(times.length){
+        path([[clockX(times[0]),693],[clockX(times[times.length-1]),693]],pink,10);
+        refOrder.forEach((id,j)=>{
+          const x=clockX(times[j]);
+          view.ticks.push({x,t:times[j]+base});
+          vertex([x,693],{i:id},16);
+        });
+      }
+      path([[indicator,668],[indicator-15,644],[indicator+15,644]],ink,4,gold);
+      label(Math.round(360*(before+base))+'°',84,693,30,ink,type);
+      label(Math.round(360*(after+base))+'°',1516,693,30,ink,type);
+      caption(copy);
+    }
     function convergence({wave,progress:u,paths,copy,aim,view={mode:'side'}}){
       const {tracks,start,end,n}=wave,N=tracks.length;
       const joined=u===0||u===.5||u===1,arrived=u===.5;
@@ -1311,6 +1453,11 @@ const DotArt=(()=>{
       const startTime=u<=.5?0:.5;
       const cx=800,cy=ballY,large=view.mode==='mesh';
       view.hits=[];
+      view.links=[];
+      if(view.mode==='seam'){
+        seamScene(wave,u,view,now,copy,joined);return;
+      }
+      const wires=view.mode==='maps'&&view.edges&&!joined?meshTools.seamFrame(now):null;
       const belongs=(q,s)=>s*q.z<=1e-10;
       const frameColor=arrived?pink:gold;
       function mark(x,y,finish,r=22){
@@ -1348,6 +1495,7 @@ const DotArt=(()=>{
         g.save();g.translate(x-k*xc,cy-k*ys(s));g.scale(k,k);
         ball(s,0,1,1,false);
         g.restore();
+        if(wires)waveWires(wave,wires,s,project);
         strands(project,s);
         if(belongs(start,s))mark(...project(start),false);
         if(belongs(end,s))mark(...project(end),true);
@@ -1395,7 +1543,7 @@ const DotArt=(()=>{
       }
       if(large){
         const dial=n===3?235:800;
-        if(!view.selected||joined){
+        if(n===3||!view.selected||joined){
           label('SIDE VIEW',dial,173,30,ink,type);
           sideView(dial,364,n===3?145:103);
           label('RADIUS',dial,561,29,ink,type);
