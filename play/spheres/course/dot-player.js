@@ -71,6 +71,9 @@
   const bursting=()=>following&&route==='burst';
   const landmarks=[...document.querySelectorAll('[data-turn]')];
   let origin={x:202,y:227,dx:101,dy:-46,speed:1/12},wave=null;
+  const views=[...document.querySelectorAll('[data-view]')];
+  const view={mode:'maps',yaw:-.57,pitch:.32,gap:.2};
+  const waveHash=()=>({mesh:'#mesh',maps:'#burst',side:'#side'})[view.mode]+lab;
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -90,9 +93,19 @@
     $('burstLink').hash=lab===4?'#burst4':'#burst3';
     if(bursting()){
       $('series').textContent='S'+sub[lab-1]+'  /  Great circles';
-      $('heading').textContent='Everyone meets on the far side.';
-      $('explain').textContent='Click either ball to launch a crowd. Drag to aim the gold Dot and set the speed for everyone. The middle view puts the start P on the left and its antipode −P on the right. The colored beads line up because every Dot has traveled the same angle.';
-      $('hint').textContent='Pause at 90°. The Dots sample an equatorial '+(lab===3?'S² inside S³.':'S³ inside S⁴. The little disk shows which row each Dot is in.')+' Now move the slider toward 180°. The burst pauses at the antipode. Choose Continue to follow the Dots home.';
+      const large=view.mode==='mesh',side=view.mode==='side';
+      $('heading').textContent=large?(lab===3?'What shape does a crowd make?':'Two balls, one wave.'):'Everyone meets on the far side.';
+      $('explain').textContent=large?(lab===3?
+        'Send Dots out in every direction at the same speed on S³. At each instant they lie on a round S². Look along the line from the start P to the antipode −P and you see that sphere head-on. The gold bar measures its diameter.':
+        'Between meetings the Dots lie on a growing or shrinking S³ inside S⁴. A and B are two halves of that wave. Each tetrahedron joins four Dots. Drag either half to turn both. In “Cut + maps” the outer balls instead map the entire S⁴, so you can see where the wave travels.'):
+        'Click either ball to launch a crowd. Drag to aim the gold Dot and set everyone’s speed. '+(side?
+        'The middle puts P on the left and −P on the right. The Dots line up because they’ve traveled the same angle.':
+        lab===3?'In the middle, each colored corner is the same Dot seen in the maps. Drag to see the back.':
+        'The middle slices through the S³ wave. Each patch comes from a single tetrahedron. White pins mark its cut edges. Drag to turn the cut.');
+      $('hint').textContent=large&&lab===4?
+        'Pause at 90°. Slide “Pull apart” to zero. The two skins match point for point. Join them there to get the whole S³. Try “Cut + maps” to pass a knife through the very same tetrahedra.':
+        !side&&lab===4?'Pause at 90° and sweep “Cut” from end to end. Tap a teal triangle or orange quadrilateral, then choose “Tetrahedra” to see the piece you cut.':
+        'Pause at 90° when the sphere is widest. Ease the time slider toward 180°. Even the Dots on opposite sides of the wave arrive at −P together. Continue to send them home.';
     }
     if(following&&route==='great'){
       $('series').textContent='S'+sub[lab-1]+'  /  Round metric';
@@ -263,7 +276,7 @@
   function mode(n,fromFilm=false){
     drag=null;
     stopRide();following=false;stopRun();pause();lab=n;
-    $('ride').hidden=true;ui.classList.remove('following','flying');
+    $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh');
     $('startRide').hidden=n<2;
     $('startRide').textContent='Follow Dot';
     $('startRide').onclick=()=>follow(lab);
@@ -384,17 +397,56 @@
     wave=makeWave(origin);
     $('originDepthVal').textContent=$('originDepth').value+'%';
     $('originWVal').textContent=$('originW').value+'%';
+    setMesh();
+  }
+  function setMesh(){
+    const maps=view.mode==='maps',large=view.mode==='mesh';
+    if(location.hash!==waveHash())history.replaceState(null,'',waveHash());
+    ui.classList.toggle('mesh',large);
+    for(const b of views)b.setAttribute('aria-pressed',b.dataset.view===view.mode);
+    views[0].textContent=lab===3?'Triangles':'Tetrahedra';
+    views[1].textContent=lab===3?'Mesh + maps':'Cut + maps';
+    if(!wave.mesh.cells.includes(view.selected))view.selected=null;
+    $('oneTet').hidden=lab!==4||!large;
+    $('oneTet').textContent=view.selected?'All tets':'One tet';
+    $('meshHint').hidden=!large&&(!maps||lab===4);
+    $('cutControl').hidden=lab!==4||!(maps||large&&view.selected);
+    $('gapControl').hidden=lab!==4||!large||!!view.selected;
+    $('resetMesh').hidden=view.mode==='side';
+    $('waveDepth').hidden=$('wavePaths').hidden=large;
+    $('waveFourth').hidden=lab!==4||large;
+    view.gap=+$('tetGap').value/100;
+    $('gapLabel').textContent=$('tetGap').value+'%';
+    view.patch=null;
+    if(lab===4&&(maps||large)){
+      const h=+$('meshCut').value/100;
+      const levels=wave.mesh.points.map(p=>p[3]);
+      view.section=DotMesh.slice(wave.mesh,h*(h<0?-Math.min(...levels):Math.max(...levels)));
+      view.patch=view.section.cells.find(p=>p.source===view.selected);
+      $('cutLabel').textContent=$('meshCut').value+'%';
+    }
     drawWave();
   }
   function drawWave(){
     const aiming=drag?.wave,model=aiming||wave,t=aiming?0:progress;
     const count=model.tracks.length,angle=Math.round(t*360),equator=lab===3?'S²':'S³';
     const seam=Math.abs(model.start.z)<1e-10;
+    const large=view.mode==='mesh',cut=lab===4&&view.mode==='maps';
+    const faces=model.mesh.cells.length;
     const copy=aiming?'One arrow sets everyone’s speed.|Release to launch '+count+' Dots from P.':
-      seam&&t===.5?count+' Dots. One antipode.|Both balls show the same point on the seam.':
+      !large&&seam&&t===.5?count+' Dots. One antipode.|Both balls show the same point on the seam.':
       t===.5?count+' Dots. One antipode.|At 180° every direction lands on −P.':
       t===1?'All '+count+' Dots are home.|One full turn. Nobody lost.':
+      large&&t===0?'One start. '+count+' directions.|Press Launch or choose 90° to see the wave.':
       t===0?'One start. '+count+' directions.|Drag in either ball to launch the burst.':
+      view.selected&&large?'Four Dots make one tetrahedron.|'+(view.patch?
+        'Try Cut + maps to find the pink patch in the wave.':'Move Cut until it passes through this tetrahedron.'):
+      view.selected&&cut?(view.patch?'Find the pink outline.|Its four Dots are circled in the two maps.':
+        'This cut misses the selected cell’s interior.|Move Cut or tap another patch.'):
+      cut&&!view.section.cells.length?'The cut touches just one Dot.|Slide Cut back toward zero to open it up.':
+      cut?view.section.cells.length+' of '+faces+' tetrahedra cut.|Tap a patch, then choose Tetrahedra to see its four Dots.':
+      large&&lab===4?count+' Dots. '+faces+' tetrahedra. One S³.|'+(view.gap?'Tap a tetrahedron or close the gaps to compare the skins.':'Match every point on A’s skin with its twin on B.'):
+      large?(t===.25||t===.75?'As wide as it gets.':t%0.5<.25?'The wave grows.':'The wave shrinks.')+'|The gold bar is the diameter of the S² wave.':
       t<.19?'Same speed. Different directions.|The pink ring marks where they’ll meet.':
       t<=.30?'At 90° the wave is widest.|The Dots sample an equatorial '+equator+'.':
       t<.5?'All roads lead to −P.|The Dots close in on the pink ring.':
@@ -402,7 +454,7 @@
       t<.8?'Another pass through the equator.|Each Dot is opposite its first 90° position.':
       'Back to the start.|The teal ring marks P.';
     render(t/model.speed,{wave:model,progress:t,paths:$('wavePaths').getAttribute('aria-pressed')==='true',
-      aim:aiming?drag:null,copy});
+      aim:aiming?drag:null,copy,view});
     $('tripTime').value=Math.round(t*10000);
     $('tripTime').setAttribute('aria-valuetext',angle+' degrees from launch, '+(t/model.speed).toFixed(1)+' seconds');
     $('tripRead').textContent=angle+'° · '+(t/model.speed).toFixed(1)+' s · '+(model.speed*2*Math.PI).toFixed(2)+' rad/s';
@@ -483,12 +535,12 @@
     drag=null;route=name;
     const great=route==='great',spray=bursting();
     ui.classList.toggle('flying',great||spray);
-    const hash=(spray?'#burst':great?'#geodesic':'#follow')+lab;
+    const hash=spray?waveHash():(great?'#geodesic':'#follow')+lab;
     if(location.hash!==hash)history.replaceState(null,'',hash);
     if(great||spray){locked=false;extra=0;$('hold').setAttribute('aria-pressed','false')}
     $('hold').hidden=great||spray;
     routes[0].parentElement.hidden=lab===2||spray;
-    $('burstControls').hidden=$('waypoints').hidden=$('again').hidden=!spray;
+    $('meshControls').hidden=$('burstControls').hidden=$('waypoints').hidden=$('again').hidden=!spray;
     $('sliceHere').hidden=spray;
     $('waveFourth').hidden=lab!==4;
     $('crossing').hidden=$('launch').hidden=$('crew').hidden=!great;
@@ -521,6 +573,7 @@
   for(const b of routes)b.onclick=()=>pickRoute(b.dataset.route);
   $('move').onclick=toggleRide;
   $('burstHere').onclick=()=>{
+    view.mode='maps';
     const q=currentPoint(),v=orbit(progress+.25);
     const [x,y]=DotArt.ballPixel(q),[dx,dy]=DotArt.inBall(v);
     const depth=Math.sqrt(1-.35**2)*q.d+.35*q.y;
@@ -535,6 +588,21 @@
   $('again').onclick=()=>{stopRide();progress=0;drawWave();toggleRide()};
   for(const b of landmarks)b.onclick=()=>{stopRide();seekTrip(+b.dataset.turn)};
   $('count').onchange=refreshWave;
+  for(const b of views)b.onclick=()=>{view.mode=b.dataset.view;setMesh();showNotes()};
+  $('meshCut').oninput=$('tetGap').oninput=setMesh;
+  $('resetMesh').onclick=()=>{
+    view.yaw=-.57;view.pitch=.32;view.selected=null;
+    $('meshCut').value=0;$('tetGap').value=20;setMesh();
+  };
+  $('oneTet').onclick=()=>{
+    if(view.selected)view.selected=null;
+    else{
+      $('meshCut').value=0;
+      if(progress%0.5===0){stopRide();progress=.25}
+      view.selected=DotMesh.example(wave.mesh,view,progress>.5?-1:1);
+    }
+    setMesh();
+  };
   $('originW').oninput=$('originDepth').oninput=()=>{origin.source=null;refreshWave()};
   $('wavePaths').onclick=()=>{
     $('wavePaths').setAttribute('aria-pressed',$('wavePaths').getAttribute('aria-pressed')!=='true');drawWave();
@@ -629,6 +697,13 @@
   function scrub(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     const [x,y]=coords(e);
+    if(drag.turn){
+      if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)*fit(art.getBoundingClientRect())<4)return;
+      drag.moved=true;
+      view.yaw=drag.yaw+(x-drag.x)*.008;
+      view.pitch=drag.pitch+(y-drag.y)*.008;
+      drawWave();return;
+    }
     if(drag.wave){
       const dx=x-drag.x,dy=y-drag.y;
       const moved=Math.hypot(dx,dy)*fit(art.getBoundingClientRect())>=4;
@@ -659,7 +734,9 @@
     tracing=false;
     if(bursting()){
       const [x,y]=coords(e);
-      if(DotArt.pickBall(x,y))drag={pointer:e.pointerId,wave,x,y};
+      if((view.mode==='mesh'&&y<669)||(view.mode==='maps'&&x>510&&x<1090&&y<538)){
+        drag={pointer:e.pointerId,turn:true,x,y,yaw:view.yaw,pitch:view.pitch};
+      }else if(DotArt.pickBall(x,y))drag={pointer:e.pointerId,wave,x,y};
       else if(y>=669&&y<=744){stopRide();drag={pointer:e.pointerId,time:true}}
       else return;
       tracing=true;art.setPointerCapture(e.pointerId);scrub(e);return;
@@ -688,6 +765,25 @@
   };
   art.onpointermove=scrub;
   art.onpointerup=e=>{
+    if(drag?.turn&&drag.pointer===e.pointerId){
+      scrub(e);
+      if(!drag.moved&&lab===4){
+        const {x,y}=drag;
+        // Faces were recorded in painter order. Test the nearest first.
+        for(let i=view.hits.length-1;i>=0;i--){
+          const {cell,xy}=view.hits[i];
+          const sides=xy.map(([a,b],j)=>{
+            const [c,d]=xy[(j+1)%xy.length];
+            return (x-a)*(d-b)-(y-b)*(c-a);
+          });
+          if(sides.every(v=>v>0)||sides.every(v=>v<0)){
+            view.selected=view.selected===cell?null:cell;
+            setMesh();break;
+          }
+        }
+      }
+      drag=null;return;
+    }
     if(drag?.wave&&drag.pointer===e.pointerId){
       scrub(e);origin=drag.config;wave=drag.wave;drag=null;
       progress=0;drawWave();
@@ -737,7 +833,10 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#burst[34]$/.test(h))follow(+h.slice(-1),false,'burst');
+    if(/^#(burst|mesh|side)[34]$/.test(h)){
+      view.mode=h.startsWith('#mesh')?'mesh':h.startsWith('#side')?'side':'maps';
+      follow(+h.slice(-1),false,'burst');
+    }
     else if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');
     else if(/^#follow[234]$/.test(h))follow(+h.slice(-1));
     else if(/^#s[1-4]$/.test(h))mode(+h.slice(-1));

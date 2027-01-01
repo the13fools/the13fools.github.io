@@ -2,6 +2,7 @@
 // All poses can be evaluated out of order, including scrubbing backwards.
 const DotArt=(()=>{
   'use strict';
+  const meshTools=typeof module!=='undefined'?require('./dot-mesh.js'):DotMesh;
   const {PI,sin,cos,sqrt,abs,min,max,floor,atan2,hypot}=Math;
   const tau=2*PI,clamp=x=>max(0,min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
   const ease=x=>(x=clamp(x),x*x*(3-2*x));
@@ -167,18 +168,9 @@ const DotArt=(()=>{
       const length=hypot(...best);
       basis.push(best.map(x=>x/length));
     }
-    const tangent=basis.slice(1);
-    function direction(i){
-      if(!i)return tangent[0];
-      const h=1-2*i/count,r=radius(h),a=i*PI*(3-sqrt(5));
-      // Fibonacci sphere in three tangent dimensions. In four, use
-      // the two circle angles and the split of squared radii in C².
-      const b=i*tau*sqrt(2),u=sqrt(i/count),v=sqrt(1-i/count);
-      const weights=n===3?[h,r*cos(a),r*sin(a)]:[v*cos(a),v*sin(a),u*cos(b),u*sin(b)];
-      return keys.map((_,j)=>weights.reduce((sum,w,k)=>sum+w*tangent[k][j],0));
-    }
-    const tracks=Array.from({length:count},(_,i)=>{
-      const v=direction(i);
+    const tangent=basis.slice(1),mesh=meshTools.build(n,count);
+    const tracks=mesh.points.map((weights,i)=>{
+      const v=keys.map((_,j)=>weights.reduce((sum,w,k)=>sum+w*tangent[k][j],0));
       const orbit=t=>{
         const theta=tau*t;
         const c=t===.25||t===.75?0:cos(theta),s=t===0||t===.5||t===1?0:sin(theta);
@@ -189,7 +181,7 @@ const DotArt=(()=>{
       const seam=crossing-.5*floor(2*crossing);
       return {orbit,seam,ordinate:inner(v,tangent[0]),color:i?'hsl('+((i*137.508)%360)+', 78%, 72%)':gold};
     });
-    return {n,tracks,start:tracks[0].orbit(0),end:tracks[0].orbit(.5),speed:seed.speed};
+    return {n,tracks,mesh,start:tracks[0].orbit(0),end:tracks[0].orbit(.5),speed:seed.speed};
   }
   const rowBadge=(orbit,t0)=>{
     const [x]=inRow(orbit(t0)),other=inRow(orbit(t0+.5))[0];
@@ -1202,15 +1194,123 @@ const DotArt=(()=>{
     }
     // The middle drawing is an orthogonal projection on span(P,V₀).
     // Every track therefore has the same horizontal coordinate −cos θ.
-    function convergence({wave,progress:u,paths,copy,aim}){
+    // Look along P to remove the common translation P cos θ. The first
+    // three tangent coordinates now give an ordinary 3D camera. For S⁴
+    // either section the fourth coordinate or draw both projected sheets.
+    function meshPicture(model,u,view,cx,cy,R,sheet=0){
+      const {cross,sub,unit,dot:inner}=meshTools;
+      const {gap}=view,cut=model.n===4&&!sheet;
+      const geometry=cut?view.section:model.mesh;
+      const s=sin(tau*u),size=R*abs(s),sign=s<0?-1:1;
+      const turn=meshTools.camera(view);
+      const xyz=geometry.points.map(p=>turn(p).map(v=>v*sign));
+      const screen=p=>[cx+size*p[0],cy-size*p[1]];
+      const density=sqrt(32/model.tracks.length),close=R>260;
+      const stroke=max(.5,min(1.3,density))*min(1,size/96)*(close?3.5:3);
+      const r=min(1,size/125)*(close?12:9)*min(1.25,density);
+      const shade=(n,hue)=>{
+        const light=clamp(.44-.31*n[0]+.37*n[1]+.16*n[2]);
+        return 'hsl('+hue+', '+(59+14*light)+'%, '+(31+54*light)+'%)';
+      };
+      function bead(p,i,scale=1){
+        const [x,y]=screen(p);
+        if(cut)circ(x,y,r*.42,white,ink,stroke*.55);
+        else{
+          if(!i)circ(x,y,r*scale*1.48,white,ink,stroke*.74);
+          circ(x,y,r*scale,model.tracks[i].color,ink,stroke*.85);
+        }
+      }
+      if(!sheet){
+        if(cut&&xyz.length===1){
+          const [x,y]=screen(xyz[0]);
+          circ(x,y,11,white,ink,3);return;
+        }
+        // The section is convex. Only the outward-facing polygons can
+        // be visible. In particular, no fake diagonal across a four-cut.
+        const visible=new Set();
+        for(const f of geometry.cells){
+          const n=turn(f.n).map(x=>x*sign);
+          if(n[2]<=0)continue;
+          const hue=cut?(f.ids.length===4?36:175):185+17*n[0]-12*n[1];
+          const xy=f.ids.map(i=>screen(xyz[i]));
+          path(xy,ink,stroke,shade(n,hue));
+          if(cut)view.hits.push({cell:f.source,xy});
+          for(const i of f.ids)visible.add(i);
+        }
+        for(const i of [...visible].sort((i,j)=>xyz[i][2]-xyz[j][2]))bead(xyz[i],i);
+        if(cut&&view.patch){
+          const xy=view.patch.ids.map(i=>screen(xyz[i]));
+          path(xy,ink,stroke*3,gold);path([...xy,xy[0]],pink,stroke*1.6);
+        }
+        return;
+      }
+      // The upper and lower hull are graphs over the SAME 3-ball.
+      // Along a viewing ray the upper graph is concave and the lower
+      // convex. Their directional slopes therefore give an exact painter
+      // order, still valid when each tet shrinks inside its own cell.
+      const cells=[];
+      for(const f of geometry.cells)if(sheet*f.n[3]>0){
+        const order=sign*turn(f.n)[2]/abs(f.n[3]);
+        cells.push({cell:f,order});
+      }
+      cells.sort((a,b)=>a.order-b.order);
+      for(const {cell} of cells){
+        const {ids}=cell;
+        const pts=ids.map(i=>xyz[i]);
+        const center=pts[0].map((_,k)=>pts.reduce((sum,p)=>sum+p[k],0)/4);
+        const corners=pts.map(p=>p.map((x,i)=>mix(x,center[i],gap)));
+        const visible=new Set();
+        for(let j=0;j<4;j++){
+          const face=[(j+1)%4,(j+2)%4,(j+3)%4], [a,b,c]=face.map(k=>pts[k]);
+          let normal=unit(cross(sub(b,a),sub(c,a)));
+          if(inner(normal,sub(pts[j],a))>0)normal=normal.map(x=>-x);
+          if(normal[2]<=0)continue;
+          const xy=face.map(k=>screen(corners[k]));
+          path(xy,ink,stroke*.78,shade(normal,sheet>0?174:14));
+          view.hits.push({cell,xy});
+          for(const k of face)visible.add(k);
+        }
+        for(const k of visible)bead(corners[k],ids[k],gap?.4:.8);
+      }
+      if(!view.selected)return;
+      circ(cx,cy,size+1,paper+'a0');
+      if(view.selected.n[3]*sheet<0)return;
+      const pts=view.selected.ids.map(i=>xyz[i]);
+      const center=pts[0].map((_,k)=>pts.reduce((sum,p)=>sum+p[k],0)/4);
+      const mag=124/max(...pts.map(p=>max(abs(p[0]-center[0]),abs(p[1]-center[1]))));
+      const polygon=view.patch?view.patch.ids.map(i=>turn(view.section.points[i]).map(v=>sign*v)):[];
+      // Outline the selected cell even when it rotates behind other
+      // cells. The inset removes translation and scale, retaining the
+      // camera orientation and the exact same edge intersections.
+      function detail(project,scale){
+        const p=pts.map(project);
+        for(let j=0;j<4;j++){
+          const face=p.filter((_,i)=>i!==j);
+          path(face,ink,4*scale,gold+'68');
+        }
+        if(polygon.length){
+          const q=polygon.map(project);
+          path(q,ink,8*scale,polygon.length===3?'#66e4c5':'#ff9848');
+          path([...q,q[0]],pink,4*scale);
+          for(const a of q)circ(...a,5*scale,white,ink,2*scale);
+        }
+        p.forEach((a,i)=>circ(...a,13*scale,model.tracks[view.selected.ids[i]].color,ink,3*scale));
+      }
+      detail(p=>screen(p.map((x,i)=>mix(x,center[i],gap))),min(.86,size/140));
+      tag('TET '+(geometry.cells.indexOf(view.selected)+1),800,175,31,gold,ink);
+      detail(p=>[800+mag*(p[0]-center[0]),360-mag*(p[1]-center[1])],1);
+      label('DETAIL',800,531,28,ink,type);
+      label(polygon.length===3?'TRIANGLE':polygon.length===4?'QUAD':'NO PATCH',800,582,32,ink,type);
+    }
+    function convergence({wave,progress:u,paths,copy,aim,view={mode:'side'}}){
       const {tracks,start,end,n}=wave,N=tracks.length;
       const joined=u===0||u===.5||u===1,arrived=u===.5;
       const target=arrived?end:start;
       const size=N<=16?19:N<=32?16:N<=64?13:10;
       const now=tracks.map(d=>d.orbit(u));
       const startTime=u<=.5?0:.5;
-      const cx=800,cy=ballY,L=190;
-      const pos=(d,t)=>[cx-L*cos(tau*t),cy-L*d.ordinate*sin(tau*t)];
+      const cx=800,cy=ballY,large=view.mode==='mesh';
+      view.hits=[];
       const belongs=(q,s)=>s*q.z<=1e-10;
       const frameColor=arrived?pink:gold;
       function mark(x,y,finish,r=22){
@@ -1241,7 +1341,7 @@ const DotArt=(()=>{
           trail(from,u,thin?3:4,d.color,7);
         }
       }
-      for(const s of sides){
+      if(!large)for(const s of sides){
         const x=ballX(s),project=p=>ballPixel(p,s);
         tag(s<0?'TEAL BALL':'RED BALL',x,42,31,ink,white,s*.02);
         const k=ballSize/rc;
@@ -1258,45 +1358,88 @@ const DotArt=(()=>{
             if(!belongs(now[i],s))continue;
             const [x,y]=project(now[i]),d=tracks[i];
             const dir=d.orbit(u+.002).x<now[i].x?-1:1;
-            if(!i)circ(x,y,size+9,white,ink,2.5);
+            if(view.selected&&view.mode==='maps'&&view.selected.ids.includes(i))circ(x,y,size+13,gold,pink,5);
+            else if(!i)circ(x,y,size+9,white,ink,2.5);
             dot(x,y,i?size:size+4,dir,'whee',0,0,d.color);
           }
         }
       }
-      tag('SIDE VIEW',cx,42,31);
-      circ(cx,cy,L,white,ink,4);
-      dash([[cx,cy-L],[cx,cy+L]],ink+'80',3);
-      for(const d of tracks){
-        path(run(t=>pos(d,t),startTime,startTime+.5,52),ink+(N>32?'24':'46'),N>32?1.8:2.3);
+      function sideView(x0,y0,L){
+        const pos=(d,t)=>[x0-L*cos(tau*t),y0-L*d.ordinate*sin(tau*t)];
+        circ(x0,y0,L,white,ink,4);
+        dash([[x0,y0-L],[x0,y0+L]],ink+'80',3);
+        for(const d of tracks){
+          path(run(t=>pos(d,t),startTime,startTime+.5,52),ink+(N>32?'24':'46'),N>32?1.8:2.3);
+        }
+        const left=x0-L,right=x0+L;
+        mark(left,y0,false,15);mark(right,y0,true,15);
+        label('P',left-(large?9:65),y0-(large?77:0),31,ink,type);
+        label('−P',right+(large?11:71),y0-(large?77:0),31,ink,type);
+        if(joined)reunion(arrived?right:left,y0,large?23:32);
+        else{
+          const x=x0-L*cos(u*tau),height=L*abs(sin(u*tau));
+          path([[x,y0-height],[x,y0+height]],ink,large?17:9);
+          path([[x,y0-height],[x,y0+height]],gold,large?12:5);
+          for(let i=N-1;i>=0;i--)circ(...pos(tracks[i],u),large?3:i?min(9,136/N+3):12,tracks[i].color,ink,large?1:2.4);
+        }
       }
-      const left=cx-L,right=cx+L;
-      mark(left,cy,false,15);mark(right,cy,true,15);
-      label('P',left-65,cy,31,ink,type);
-      label('−P',right+71,cy,31,ink,type);
-      if(joined)reunion(arrived?right:left,cy,32);
-      else{
-        const x=cx-L*cos(u*tau),height=L*abs(sin(u*tau));
-        path([[x,cy-height],[x,cy+height]],ink,9);
-        path([[x,cy-height],[x,cy+height]],gold,5);
-        for(let i=N-1;i>=0;i--)circ(...pos(tracks[i],u),i?min(9,136/N+3):12,tracks[i].color,ink,2.4);
+      function globe(x,y,r,sheet=0){
+        g.save();g.setLineDash([9,10]);
+        circ(x,y,r,null,ink+'63',2.5);g.restore();
+        if(joined)reunion(x,y,large?48:36);
+        else{
+          meshPicture(wave,u,view,x,y,r,sheet);
+          // Keep the meeting visible even below a screen pixel.
+          withInk(1-ease(r*abs(sin(tau*u))/24),()=>dot(x,y,17,1,'whee'));
+        }
+      }
+      if(large){
+        const dial=n===3?235:800;
+        if(!view.selected||joined){
+          label('SIDE VIEW',dial,173,30,ink,type);
+          sideView(dial,364,n===3?145:103);
+          label('RADIUS',dial,561,29,ink,type);
+          label(abs(sin(tau*u)).toFixed(2),dial,610,55,ink,bold);
+        }
+        if(n===3){
+          tag('THE S² WAVE',800,43,35);
+          globe(800,374,303);
+          label(N,1360,258,85,ink,bold);
+          label('DOTS',1360,328,32,ink,type);
+          label(wave.mesh.cells.length,1360,436,85,ink,bold);
+          label('TRIANGLES',1360,505,32,ink,type);
+        }else{
+          for(const sheet of [1,-1]){
+            const x=800-sheet*457,count=wave.mesh.cells.filter(c=>c.n[3]*sheet>0).length;
+            tag((sheet>0?'A':'B')+'  /  '+count+' TETS',x,43,35,ink,sheet>0?'#88edda':'#ffab87');
+            globe(x,374,302,sheet);
+          }
+        }
+      }else if(view.mode==='side'){
+        tag('SIDE VIEW',cx,42,31);sideView(cx,cy,190);
+      }else{
+        tag(n===3?'S²  /  '+wave.mesh.cells.length+' TRIANGLES':'CUT THROUGH S³',cx,42,31);
+        globe(cx,cy,213);
       }
       // The strip uses the same projection as the single-Dot view.
       // For S⁴ we superimpose the rows and also show the (y,w) disk.
-      const outer=n===4?radius(now[0].w):1;
-      for(let i=-5;i<=5;i++){
-        const h=i/5;
-        withInk(.46,()=>swatch(800+675*h*outer,610,55*outer*radius(h)));
+      if(!large){
+        const outer=n===4?radius(now[0].w):1;
+        for(let i=-5;i<=5;i++){
+          const h=i/5;
+          withInk(.46,()=>swatch(800+675*h*outer,610,55*outer*radius(h)));
+        }
+        strands(inRow,0,true);
+        mark(...inRow(start),false,13);mark(...inRow(end),true,13);
+        if(joined)pin(...inRow(target),13);
+        else for(let i=N-1;i>=0;i--)circ(...inRow(now[i]),i?8:12,tracks[i].color,ink,3);
       }
-      strands(inRow,0,true);
-      mark(...inRow(start),false,13);mark(...inRow(end),true,13);
-      if(joined)pin(...inRow(target),13);
-      else for(let i=N-1;i>=0;i--)circ(...inRow(now[i]),i?8:12,tracks[i].color,ink,3);
       const scrubX=125+1350*u;
       path([[125,705],[1475,705]],ink,4);
       for(let i=0;i<=4;i++)circ(125+337.5*i,705,7,i===2?pink:white,ink,3);
       pin(scrubX,705,10);
       label('0°',75,705,25,ink,type);label('360°',1538,705,25,ink,type);
-      if(n===4){
+      if(n===4&&!large){
         const disk=p=>[168+73*p.y,806-73*p.w];
         circ(168,806,73,white,ink,3);
         for(let i=-4;i<=4;i++){

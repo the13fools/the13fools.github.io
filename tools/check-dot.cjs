@@ -178,6 +178,66 @@ for(const n of [3,4]){
   }
 }
 console.log('Verified distinct unit tangents, common angular speed and simultaneous antipodes in S³ and S⁴.');
+// Check the actual connectivity of the wave and its two projected sheets.
+const M=require('../play/spheres/course/dot-mesh.js');
+const key=ids=>ids.slice().sort((a,b)=>a-b).join(',');
+function countFace(map,ids){
+  const k=key(ids);
+  map.set(k,(map.get(k)||0)+1);
+}
+function checkCut(mesh,height,tip=false){
+  const {cells,points}=M.slice(mesh,height);
+  if(tip){assert.equal(points.length,1);assert.equal(cells.length,0);return}
+  const edges=new Map();
+  for(const {ids,source} of cells){
+    assert([3,4].includes(ids.length));
+    assert.equal(new Set(ids).size,ids.length);
+    ids.forEach((id,j)=>{
+      const p=[...points[id],height];
+      near(M.dot(p,source.n),source.h);
+      assert(Math.hypot(...p)<=1+1e-9);
+      countFace(edges,[id,ids[(j+1)%ids.length]]);
+    });
+  }
+  assert([...edges.values()].every(x=>x===2));
+  assert.equal(points.length-edges.size+cells.length,2);
+}
+for(const dim of [3,4])for(const count of [8,16,32,64,128]){
+  const mesh=M.build(dim,count),{points,cells}=mesh;
+  assert.equal(new Set(cells.flatMap(f=>f.ids)).size,count);
+  const seams=new Map(),edges=new Set(),skins=[new Map(),new Map()],volume=[0,0];
+  for(const {ids,n,h} of cells){
+    assert.equal(ids.length,dim);
+    assert(h>0&&points.every(p=>M.dot(n,p)<=h+1e-9));
+    near(Math.hypot(...n),1);
+    const sheet=+(n[3]>0);
+    ids.forEach((id,j)=>{
+      near(M.dot(points[id],n),h);
+      const boundary=ids.filter(i=>i!==id);
+      countFace(seams,boundary);
+      countFace(skins[sheet],boundary);
+      for(const k of ids.slice(j+1))edges.add(key([id,k]));
+    });
+    if(dim===4){
+      const [a,b,c,d]=ids.map(i=>points[i]);
+      const v=Math.abs(M.dot(M.cross(M.sub(b,a),M.sub(c,a)),M.sub(d,a)));
+      assert(v>1e-10);
+      volume[sheet]+=v/6;
+    }
+  }
+  assert([...seams.values()].every(x=>x===2));
+  if(dim===3){assert.equal(cells.length,2*count-4);continue}
+  assert.equal(count-edges.size+seams.size-cells.length,0);
+  const [a,b]=skins.map(s=>[...s].filter(([,v])=>v===1).map(([k])=>k).sort());
+  assert(a.length>0);assert.deepEqual(a,b);near(volume[0],volume[1]);
+  const z=points.map(p=>p[3]),lo=Math.min(...z),hi=Math.max(...z);
+  for(const h of [lo,lo*.8,lo*.2,0,z[2],hi*.5,hi*.97,hi])checkCut(mesh,h,h===lo||h===hi);
+  for(const sign of [-1,1]){
+    const cell=M.example(mesh,{yaw:-.57,pitch:.32},sign);
+    assert(M.slice(mesh,0).cells.some(f=>f.source===cell));
+  }
+}
+console.log('Verified closed meshes, equal projected volumes, matching skins and closed tetrahedron cuts.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

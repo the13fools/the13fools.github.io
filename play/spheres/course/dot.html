@@ -6,9 +6,10 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=6">
-<script src="dot-art.js?v=6" defer></script>
-<script src="dot-player.js?v=6" defer></script>
+<link rel="stylesheet" href="dot.css?v=7">
+<script src="dot-mesh.js?v=7" defer></script>
+<script src="dot-art.js?v=7" defer></script>
+<script src="dot-player.js?v=7" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -64,6 +65,17 @@
    <span id="tripRead"></span>
    <button id="dimension">Next →</button>
   </div>
+  <div id="meshControls" hidden>
+   <div role="group" aria-label="View the same burst">
+    <button data-view="mesh">Triangles</button>
+    <button data-view="maps">Maps</button>
+    <button data-view="side">Side view</button>
+   </div>
+   <label id="cutControl">Cut <input type="range" min="-100" max="100" value="0" id="meshCut" aria-label="Slice across the tetrahedral mesh"><output id="cutLabel" for="meshCut">0%</output></label>
+   <label id="gapControl">Pull apart <input type="range" min="0" max="65" value="20" id="tetGap"><output id="gapLabel" for="tetGap">20%</output></label>
+   <span id="meshHint">Drag the mesh to turn it</span>
+   <button id="resetMesh">Reset view</button>
+  </div>
   <div id="burstControls" hidden>
    <label><select id="count" aria-label="Number of Dots">
     <option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option>
@@ -71,6 +83,7 @@
    <label id="waveDepth">Depth <input id="originDepth" type="range" min="-98" max="98" value="16"><output id="originDepthVal" for="originDepth">16%</output></label>
    <label id="waveFourth">w depth <input id="originW" type="range" min="-90" max="90" value="36"><output id="originWVal" for="originW">36%</output></label>
    <button id="wavePaths" aria-pressed="false">Paths</button>
+   <button id="oneTet" hidden>One tet</button>
    <button id="freeThrows">Free throws</button>
   </div>
   <div id="launch" hidden>
@@ -155,6 +168,11 @@
  <p>Try the <a href="#burst3">S³ burst</a> or the <a href="#burst4">S⁴ burst</a>. The teal ring marks the start <i>P</i>. The pink ring marks its antipode −<i>P</i>. Every coordinate changes sign, including <i>w</i> on S⁴. Pause at 90°, then ease the slider toward 180°.</p>
  <p>Pick a unit tangent <i>V</i> at <i>P</i>. A Dot that travels an angle θ follows <b>Q = P cos θ + V sin θ</b>. All the Dots have the same first term. Only the second term depends on the direction. In the side view the horizontal coordinate is −cos θ. The vertical axis shows the component along the gold Dot’s initial direction.</p>
  <p>At 90° each Dot is at its own <i>V</i>. If we launched in every direction, those points would fill an equatorial S² inside S³, or an equatorial S³ inside S⁴. At 180° the sine is zero. Every direction gives exactly −<i>P</i>. Equal speeds bring them there at the same time. Continue past the meeting to see each Dot follow its own great circle home.</p>
+ <p>In <a href="#mesh3">Triangles</a>, look along the line from <i>P</i> to −<i>P</i>. The gold bar in the side view is the diameter of the wave. Its radius is |sin θ|. Join neighboring Dots and you get a faceted S². The Dots lie on the round wave. The flat faces are chords, so more Dots give a closer fit.</p>
+ <p>In <a href="#mesh4">Tetrahedra</a> the wave has one extra dimension. Imagine a line passing through it along the fourth axis of the launch frame. Its first and last hits belong to two different sheets. Project each sheet onto the other three axes and each fills the same solid ball. A and B display those balls side by side. Drag to turn them together. Set “Pull apart” to zero and compare their matching skins. Glue the skins point for point to recover the S³ wave.</p>
+ <p>Try “One tet” at 90°, or tap a piece to inspect it. Follow the four colored corners in the enlarged view. Move “Cut” until a small triangle appears inside. Switch to “Cut + maps” to find that patch in the whole slice. A pink outline marks it even through the back of the mesh. Tap any other patch, then return to “Tetrahedra” to find its parent.</p>
+ <p>Technically, the cells are the boundary of the convex hull of the unit launch directions. On S⁴ a tetrahedron goes to A or B according to the sign of the fourth component of its outward normal. Pulling apart shrinks each projected tetrahedron toward its own center. The colored corners are copies of its four Dots.</p>
+ <p>Choose “Cut + maps” and slide the cut from one end of the mesh to the other. A tetrahedron with one corner on one side and three on the other gives a triangle. A two–two split gives a quadrilateral. White pins mark intersections with edges. The cut follows a fixed fraction of the mesh’s extent from its center along the fourth launch axis, which generally differs from the map’s <i>w</i>.</p>
  <p>The two balls show opposite signs of <i>z</i>. In S⁴ they superimpose all values of <i>w</i>. The little disk shows the individual rows, with height across and <i>w</i> up. The strip of globes shows the gold Dot’s row and the positions of the others projected over it.</p>
  <p>Click a ball to choose a new start. A drag sets the gold Dot’s direction and everyone’s speed. “w depth” chooses a fraction of the available fourth coordinate at that screen point, then “Depth” chooses a fraction of the remaining depth toward you. In Free throws, choose “Burst here” to launch from the Dot you’re following.</p>
 </details>
