@@ -1,7 +1,7 @@
 // Run with node tools/check-dot.cjs
 const assert=require('node:assert/strict');
 const {road,ride,section,cue,studio,journey,lapPoint,travelStart,fourStart,credits,duration,
-  greatCircle,inBall,onGlobe,inRow,rowPhase,traveler}=require('../play/spheres/course/dot-art.js');
+  greatCircle,inBall,onGlobe,inRow,rowPhase,traveler,pickBall,throwDot,ballPixel}=require('../play/spheres/course/dot-art.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' vs '+y);
 for(const size of [[530,241],[1,1]]){
   const [,r]=size;
@@ -111,6 +111,37 @@ for(const n of [3,4])for(const heading of [-65,-32,0,36,65]){
   }
 }
 console.log('Verified great circles, constant angular speed, both seam handoffs and matching projections.');
+// Reproject both the point and its derivative. Quarter-turning the
+// geodesic gives the true unit tangent without finite differencing.
+for(const cx of [278,1322])for(const w of [0,.63,-.91]){
+  for(const depth of [-.99,0,.42,.99])for(const pitch of [-70,0,60]){
+    for(const [x,y] of [[0,0],[.17,.25],[-.55,.3],[.999,0],[1,0]]){
+      const sx=cx+207*x,sy=293+207*y,pick=pickBall(sx,sy,w);
+      const tilt=w?53:0;
+      for(const [dx,dy] of [[-67,41],[0,12],[91,0],[123,-82]]){
+        const {orbit,phase,speed}=throwDot(pick,dx,dy,depth,pitch,tilt);
+        const p=orbit(phase),v=orbit(phase+.25);
+        const [ax,ay]=ballPixel(p),[vx,vy]=inBall(v);
+        assert(Math.hypot(ax-sx,ay-sy)<.0001);
+        near(p.w,pick.w);
+        assert.equal(p.z>0,cx===278);
+        near(vx*dy-vy*dx,0);assert(vx*dx+vy*dy>0);
+        near(coords.reduce((sum,k)=>sum+p[k]*v[k],0),0);
+        for(const t of [0,.25,.5,.75,phase,phase+speed,phase+1]){
+          checkPoint(orbit(t),w?4:3);
+        }
+        for(const t of [0,.5])assert.equal(orbit(t).z,0);
+        assert(orbit(.25).z>0&&orbit(.75).z<0);
+      }
+    }
+  }
+}
+assert.equal(pickBall(800,293),null);
+assert.equal(pickBall(460,293,.9).w,0);
+const center=pickBall(278,293);
+assert.equal(throwDot(center,0,0),null);
+assert(throwDot(center,100,0).speed>throwDot(center,50,0).speed);
+console.log('Verified launch positions, projected tangents, speed, hemisphere signs and seam phases.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

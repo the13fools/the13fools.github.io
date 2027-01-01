@@ -95,6 +95,64 @@ const DotArt=(()=>{
   const inBall=p=>[p.x,camera*p.d-vertical*p.y];
   const onGlobe=p=>[p.x,camera*p.d-vertical*p.z];
   const inRow=p=>[800+675*p.y+55*p.x,610+55*onGlobe(p)[1]];
+  const ballSize=207,ballY=293,ballX=s=>800+522*s;
+  function pickBall(x,y,w=0){
+    const side=x<800?-1:1;
+    const a=(x-ballX(side))/ballSize,u=(y-ballY)/ballSize;
+    const dist=hypot(a,u);
+    if(dist>1+1e-12)return null;
+    // If the press is in the dashed annulus, use the full equatorial
+    // ball. Hold this choice for the entire gesture.
+    const equator=dist>radius(w)+1e-12||radius(w)<1e-7;
+    return {x:a,u,side,w:equator?0:w,equator:equator&&w!==0};
+  }
+  function ballPixel(q,side=q.z>=0?-1:1){
+    const [x,u]=inBall(q);
+    return [ballX(side)+ballSize*x,ballY+ballSize*u];
+  }
+  // Use the chart (x, screen-down, camera-depth, w). The missing
+  // coordinate z fixes the hemisphere. Lift a chart velocity D with
+  // V_chart = |z| D, V_z = -sign(z) (P_chart · D), then normalize.
+  // This preserves the direction of the arrow even near a grazing hit.
+  function throwDot(pick,dx,dy,depth=0,pitch=0,tilt=0){
+    const length=hypot(dx,dy);
+    if(!length)return null;
+    const {side,w}=pick,R=radius(w),s=-side;
+    // Use the one-sided interior limit at a silhouette. At z=0 the
+    // projection loses rank and a radial screen velocity has no lift.
+    const scale=min(1,R*(1-1e-7)/(hypot(pick.x,pick.u)||1e-15));
+    const x=pick.x*scale,u=pick.u*scale;
+    const room=sqrt(max(0,R*R-x*x-u*u));
+    const f=max(-.99,min(.99,depth)),depth0=f*room,z=s*radius(f)*room;
+    const coord=(a,b,d,h,k)=>[a,camera*b+vertical*d,h,-vertical*b+camera*d,k];
+    const p=coord(x,u,depth0,z,w);
+    const a=pitch*PI/180,b=tilt*PI/180;
+    const ix=cos(b)*cos(a)*dx/length,iu=cos(b)*cos(a)*dy/length;
+    const id=cos(b)*sin(a),iw=sin(b);
+    const vz=-s*(x*ix+u*iu+depth0*id+w*iw);
+    const v=coord(abs(z)*ix,abs(z)*iu,abs(z)*id,vz,abs(z)*iw);
+    const norm=hypot(...v);
+    for(let i=0;i<5;i++)v[i]/=norm;
+    // Rebase time to the red-to-teal crossing. The two halves of
+    // every orbit now have the same chart indices as the example.
+    const angle=atan2(z,v[2]),phase=angle/tau-floor(angle/tau);
+    const A=p.map((x,i)=>x*cos(angle)-v[i]*sin(angle));
+    const B=p.map((x,i)=>x*sin(angle)+v[i]*cos(angle));
+    A[2]=0;B[2]=hypot(z,v[2]);
+    const orbit=lap=>{
+      const t=lap-floor(lap),c=cos(tau*t),s=t===0||t===.5?0:sin(tau*t);
+      const x=A[0]*c+B[0]*s,d=A[1]*c+B[1]*s,z=B[2]*s;
+      const y=A[3]*c+B[3]*s,w=A[4]*c+B[4]*s;
+      const outer=hypot(x,d,y,z),r=hypot(x,d,z);
+      return {x,d,z,y,w,r,outer,h:outer?y/outer:0,az:atan2(d,x),a:atan2(z,hypot(x,d))};
+    };
+    return {orbit,phase,speed:min(2.5,1.8*length/ballSize+.25)/18};
+  }
+  const rowBadge=(orbit,t0)=>{
+    const [x]=inRow(orbit(t0)),other=inRow(orbit(t0+.5))[0];
+    const sign=abs(x-other)<1e-5?(t0?-1:1):Math.sign(x-other);
+    return [max(62,min(1538,x+sign*55)),536];
+  };
   // Pick in screen space. The same height occurs twice per lap, so
   // inverting only the horizontal coordinate would skip the return arc.
   function rowPhase(orbit,x,y){
@@ -198,11 +256,11 @@ const DotArt=(()=>{
       g.restore();
     }
     // Dot has somewhere important to be. The eyebrows disagree.
-    function dot(x,y,r,look=1,pose='run',crush=0,tilt=0){
+    function dot(x,y,r,look=1,pose='run',crush=0,tilt=0,paint=gold){
       place(x,y,r/80,tilt,()=>{
         g.scale(look*(1-.59*crush),1+.46*crush);
         const angry=pose==='mad',shock=pose==='ow',smile=pose==='whee';
-        circ(4,6,79,ink);circ(-2,-1,79,gold,ink,5);
+        circ(4,6,79,ink);circ(-2,-1,79,paint,ink,5);
         g.save();circ(-2,-1,75,null);g.clip();
         for(let j=-6;j<8;j++)for(let i=-9;i<5;i++)if(j>4.3+.43*i||i<-6)
           circ(i*10+(j%2)*4,j*11,2.65,'#ec8f17');
@@ -927,10 +985,10 @@ const DotArt=(()=>{
     // In S⁴ the chart at a given w is smaller than the unit ball.
     // Keep the projected orbit at a fixed scale. Its other points belong
     // to other cuts, so they can lie outside today's coloured region.
-    function flight({n,q,orbit,progress,copy}){
-      const mid=293,size=207,side=q.z>0?-1:1,seam=q.z===0;
-      const tilted=n===4&&orbit(.25).w!==0;
-      const atSeam=q.y>0?1:2;
+    function flight({n,q,orbit,progress,copy,others=[],aim,paths=false,empty=false,velocity=0}){
+      const mid=ballY,size=ballSize,side=q.z>0?-1:1,seam=q.z===0;
+      const tilted=n===4&&!empty&&(orbit(.25).w!==0||orbit(0).w!==0||others.length>0);
+      const atSeam=progress===.5?2:1;
       const halves=[[-1,0,.5],[1,.5,1]];
       const project=(center,fn,p)=>{
         const [x,y]=fn(p);
@@ -958,8 +1016,53 @@ const DotArt=(()=>{
           if(a<b)trace(run(curve,a,b,26));
         }
       }
+      // Each other traveller has its own seam clock. Draw trail pieces
+      // separately on either side so no stroke teleports across the paper.
+      function company(pos,s=0){
+        const keep=p=>!s||p.z===0||(p.z>0?-1:1)===s;
+        for(const d of others){
+          if(paths){
+            const line=run(u=>pos(d.orbit(u)),s===1?.5:0,s===-1?.5:1,s?48:90);
+            withInk(.6,()=>{path(line,ink,6);path(line,d.color,3.5)});
+          }
+          const end=d.phase,tail=min(.135,d.speed*1.1);
+          for(const part of s?[s]:sides){
+            const a=part<0?0:.5;
+            for(const t of [end,end+1]){
+              const lo=max(a,t-tail),hi=min(t,a+.5);
+              if(hi>lo){
+                const line=run(u=>pos(d.orbit(u)),lo,hi,12);
+                path(line,ink,s?10:7);path(line,d.color,s?6:4);
+              }
+            }
+          }
+        }
+        for(const d of others){
+          const p=d.orbit(d.phase);
+          if(!keep(p))continue;
+          const [x,y]=pos(p);
+          if(s){
+            circ(x,y,21,white);
+            dot(x,y,18,d.orbit(d.phase+.004).x<p.x?-1:1,'whee',0,0,d.color);
+          }else circ(x,y,10,d.color,ink,3);
+        }
+      }
+      function vector(x,y,dx,dy){
+        const len=hypot(dx,dy);
+        if(len>8)place(x,y,1,atan2(dy,dx),()=>{
+          const k=min(len*.45,27);
+          path([[0,0],[len-k*.8,0]],ink,16);
+          path([[0,0],[len-k*.8,0]],gold,8);
+          path([[len,0],[len-k,-k*.6],[len-k,k*.6]],ink,5,gold);
+        });
+      }
+      function arrow(){
+        if(!aim)return;
+        vector(aim.x,aim.y,aim.dx,aim.dy);
+        pin(aim.x,aim.y,14);
+      }
       for(const [s,start,end] of halves){
-        const cx=s<0?278:1322,active=seam||side===s;
+        const cx=ballX(s),active=empty||seam||side===s;
         const pos=p=>project(cx,inBall,p);
         tag(s<0?'TEAL BALL':'RED BALL',cx,48,33,active?ink:white,active?white:ink,s*.026);
         if(tilted){
@@ -967,13 +1070,33 @@ const DotArt=(()=>{
         }
         const k=size/rc;
         g.save();g.translate(cx-k*xc,mid-k*ys(s));g.scale(k,k);
-        ball(s,q.h,1,q.outer);
+        ball(s,q.h,1,q.outer,!empty);
         g.restore();
+        if(empty)continue;
         routeLine(pos,s,start,end);
-        badge(pos(orbit(0)),1);badge(pos(orbit(.5)),2);
+        const first=pos(orbit(0)),second=pos(orbit(.5));
+        if(hypot(first[0]-second[0],first[1]-second[1])<55){
+          for(const [pt,num] of [[first,1],[second,2]]){
+            const off=[pt[0]+(num===1?36:-36),pt[1]];
+            path([pt,off],ink,3);badge(off,num);
+          }
+        }else{badge(first,1);badge(second,2)}
+        company(pos,s);
+        if(active&&velocity&&!aim){
+          // d/dt of a great circle is its quarter-turn times speed.
+          const [vx,vy]=inBall(orbit(progress+.25));
+          vector(...pos(q),vx*velocity*156,vy*velocity*156);
+        }
         if(!seam&&active)pin(...pos(q),17);
       }
-      tag('DOT’S GLOBE',800,48,33,ink,white,.012);
+      if(empty){
+        tag('YOUR TURN',800,130,42);
+        label('DRAG',800,261,104,ink,heavy);
+        label('IN EITHER BALL',800,353,46,ink,type);
+        for(let i=-5;i<=5;i++)swatch(800+135*i,610,55*radius(i/5));
+        caption(copy);arrow();return;
+      }
+      tag('DOT’S GLOBE',800,36,29,ink,white,.012);
       result(800,mid,size*q.r);
       const [dx,dy]=project(800,onGlobe,q);
       const ahead=orbit(progress+.003);
@@ -990,11 +1113,12 @@ const DotArt=(()=>{
       swatch(center,610,55*q.r);
       for(const part of halves)routeLine(inRow,...part);
       for(const t0 of [0,.5]){
-        const [x,y0]=inRow(orbit(t0)),loc=[x+(t0?-55:55),536];
+        const [x,y0]=inRow(orbit(t0)),loc=rowBadge(orbit,t0);
         path([loc,[x,y0]],white,7);path([loc,[x,y0]],ink,3);
         circ(x,y0,6,white,ink,3);
         badge(loc,t0?2:1);
       }
+      company(inRow);
       pin(...inRow(q),12);
       const span=675*q.outer,y=695;
       if(tilted)dash([[125,y],[1475,y]],ink+'60',3);
@@ -1005,7 +1129,7 @@ const DotArt=(()=>{
       }
       pin(center,y,9);
       label('LOW',69,y,26,ink,type);label('HIGH',1530,y,26,ink,type);
-      if(!tilted){caption(copy);return}
+      if(!tilted){caption(copy);arrow();return}
       // The sign of w is invisible in the two balls alone. Locate the
       // current row on the (y,w) disk used in the fourth act of the film.
       const cx=173,cy=801,k=78;
@@ -1022,11 +1146,16 @@ const DotArt=(()=>{
           const p=orbit(u);return [cx+k*p.y,cy-k*p.w];
         },a,b,36),color(s),4.5);
       }
+      for(const d of others){
+        const p=d.orbit(d.phase);
+        circ(cx+k*p.y,cy-k*p.w,6,d.color,ink,2);
+      }
       pin(cx+k*q.y,rowY,10);
       label('+w',57,747,28,ink,type);label('−w',57,854,28,ink,type);
       const [line1,line2]=copy.split('|');
       label(line1,918,770,46,ink,bold,'center',1240);
       label(line2,918,837,37,ink,type,'center',1240);
+      arrow();
     }
     function ending(){
       place(800,377,1,.02,()=>{
@@ -1073,6 +1202,7 @@ const DotArt=(()=>{
     }
     return paint;
   }
-  return {road,ride,section,cue,studio,traveler,journey,lapPoint,greatCircle,inBall,onGlobe,inRow,rowPhase,travelStart,fourStart,credits,duration};
+  return {road,ride,section,cue,studio,traveler,journey,lapPoint,greatCircle,inBall,onGlobe,inRow,rowPhase,
+    pickBall,ballPixel,throwDot,rowBadge,travelStart,fourStart,credits,duration};
 })();
 if(typeof module!=='undefined')module.exports=DotArt;

@@ -6,9 +6,9 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=4">
-<script src="dot-art.js?v=4" defer></script>
-<script src="dot-player.js?v=4" defer></script>
+<link rel="stylesheet" href="dot.css?v=5">
+<script src="dot-art.js?v=5" defer></script>
+<script src="dot-player.js?v=5" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -68,9 +68,25 @@
     </svg>
     <output id="angle" for="tripTime">0°</output>
    </div>
-   <label>Heading <input type="range" id="headingAngle" min="-65" max="65" value="36"><output for="headingAngle" id="headingVal">36°</output></label>
+   <label id="exampleHeading">Heading <input type="range" id="headingAngle" min="-65" max="65" value="36"><output for="headingAngle" id="headingVal">36°</output></label>
+   <label id="shotPitch" hidden>Depth tilt <input type="range" id="aimDepth" min="-70" max="70" value="0"><output for="aimDepth" id="aimVal">0°</output></label>
+   <label id="shotDepth">Start depth <input type="range" id="startDepth" min="-99" max="99" value="0"><output for="startDepth" id="depthVal">0%</output></label>
    <label id="tiltRow">Tilt into w <input type="range" id="tiltAngle" min="-75" max="75" value="45"><output for="tiltAngle" id="tiltVal">45°</output></label>
    <button id="resetOrbit">Reset</button>
+  </div>
+  <div id="crew" hidden>
+   <span id="launchHelp">Drag in either ball. A longer arrow sends Dot faster.</span>
+   <label id="trackLabel" hidden>Follow <select id="trackDot" aria-label="Follow a Dot"></select></label>
+   <span id="total" role="status"></span>
+   <button id="velocity" aria-pressed="false">Velocity</button>
+   <button id="showPaths" aria-pressed="false">All paths</button>
+   <button id="removeDot">Remove</button>
+   <button id="clearDots">Clear</button>
+  </div>
+  <div id="vectors" hidden>
+   <span id="vectorPoint"></span>
+   <span id="vectorTangent"></span>
+   <span id="vectorOrder"></span>
   </div>
  </div>
  <div id="bench" hidden>
@@ -120,11 +136,15 @@
 </section>
 <details id="straight">
  <summary>How can Dot be going straight on a curved track?</summary>
+ <p><b>Throw a Dot.</b> Drag from anywhere in either colored ball. The arrow gives the direction on your screen, and its length sets the speed. The first throw replaces the example. Throw again to add another Dot. Pause to place several before starting them together. Use Follow to choose whose globe, gold pin and numbered crossings you see. The other Dots leave short trails. “All paths” draws their entire orbits.</p>
+ <p><b>Which point did I pick?</b> Each click looks down a line through a solid ball. At zero start depth we use its midpoint. Positive depth moves toward you, negative depth away. Choose “Empty balls” to set depth tilt before the first throw. The tilt controls aim your <em>next</em> throw. On S⁴ the colored ball uses the current fourth coordinate. A press in the dashed margin starts on the largest row at <i>w</i> = 0. Other travelers can be in different rows.</p>
+ <p><b>Try Velocity.</b> The arrow shows the part of the velocity you can see in the ball. It can shrink as Dot moves toward you or away from you. The speed on the sphere stays constant. The readout shows the current position <i>P</i> and velocity <i>v</i> in ambient coordinates. Their dot product vanishes because the velocity is tangent.</p>
+ <p>We choose the hidden velocity along <i>z</i> so that the starting point and velocity are perpendicular. This keeps the visible tangent parallel to your drag. At the exact outline the projection loses a direction, so we start a tiny distance inside it. Each path has its own two seam crossings. On S⁴ these can occur at nonzero <i>w</i>.</p>
  <p>Draw a circle on a globe using a plane through its center. A traveller on that great circle turns only toward the center of the globe. There’s no sideways steering. The same construction works on <a href="#geodesic3">S³</a> and <a href="#geodesic4">S⁴</a>. The little dial shows the circle in its own plane. Equal times sweep out equal angles.</p>
  <p>Start at the point marked 1. Call that unit vector <i>P</i> and the launch direction <i>V</i>. Pick <i>V</i> of length one and perpendicular to <i>P</i>. At angle <i>t</i> in radians, Dot is at <b>γ(t) = P cos t + V sin t</b>. Its speed is one per radian, and γ″ = −γ. All the acceleration is normal to the sphere, so this is a geodesic for the round metric. Halfway around, Dot is at −<i>P</i>, marked 2.</p>
  <p><b>Reading the maps.</b> In coordinates (<i>x, d, z, y, w</i>), let <i>y</i> be height and <i>d</i> be depth. On S³, <i>w</i> is zero. The sign of <i>z</i> chooses teal or red. Both balls show (<i>x, d, y</i>), so when <i>z</i> is zero they show the same point on their skins. At each height, the two colored disks fit together to give the globe (<i>x, d, z</i>). The row spreads out these globes by height. Every mark on the track uses its own height.</p>
  <p>On S⁴ the extra coordinate <i>w</i> picks a row. The two balls have radius √(1 − <i>w</i>²). The dashed outlines show their largest size. Each track includes the entire lap projected over all rows. Only the gold pin has to lie inside the current cut. Try setting “Tilt into w” to zero and comparing the two dimensions at the same angle.</p>
- <p><b>Reproduce the launch.</b> We use <i>P</i> = (0.6, −0.45, 0, √7/4, 0) and <i>E</i> = (−0.6, −0.8, 0, 0, 0). Heading α and tilt β give <i>V</i> = cos β (cos α <i>e</i><sub>z</sub> + sin α <i>E</i>) + sin β <i>e</i><sub>w</sub>. These controls choose a family of great circles through 1. Changing a slider picks a different circle at the same phase.</p>
+ <p><b>Reproduce the example.</b> We use <i>P</i> = (0.6, −0.45, 0, √7/4, 0) and <i>E</i> = (−0.6, −0.8, 0, 0, 0). Heading α and tilt β give <i>V</i> = cos β (cos α <i>e</i><sub>z</sub> + sin α <i>E</i>) + sin β <i>e</i><sub>w</sub>. These controls choose a family of great circles through 1. Changing the example’s heading picks a different circle at the same phase.</p>
 </details>
 <details id="math">
  <summary>Why does the same trick work again?</summary>

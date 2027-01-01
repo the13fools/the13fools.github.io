@@ -59,6 +59,15 @@
   let lab=0,runner=0,lap=0,all=false,skin=false,bending=0,visualJoin=0;
   let following=false,route='across',progress=0,rideFrame=0,slow=false,locked=false,extra=0;
   let orbit=null;
+  // Each sphere keeps its own particles while the other view is open.
+  const newGroup=()=>({dots:[],selected:null,demo:true,serial:0});
+  const groups={3:newGroup(),4:newGroup()};
+  const pigments=['#ff95be','#90eff9','#bd9aff','#bcf56e','#ff9768','#81acff','#f0a6fc','#80efa9'];
+  let drag=null,tracing=false,paths=false,velocity=false;
+  const wrap=t=>t-Math.floor(t);
+  const flying=()=>following&&route==='great';
+  const active=()=>flying()?groups[lab].selected:null;
+  const empty=()=>flying()&&!groups[lab].demo&&!active();
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -83,7 +92,12 @@
         'Each ball is a slice through a 4-ball at Dot’s current w. The track shows the whole lap, including parts from larger slices. The dashed circles show the largest balls. The gold pin always sits on the current cut.';
       $('hint').textContent=lab===3?
         'The disks with gold rims fit together to make the globe in the middle. Drag Dot along the loop on the row. Choose Cut here to take that globe apart.':
-        'The small disk shows height across and w up. Pause, set the tilt to zero and switch to S³. The pictures match. Come back to S⁴ and increase the tilt. At 1 and 2 every launch passes through w = 0.';
+        'The small disk shows height across and w up. In the example, set tilt to zero and compare with S³. When you throw your own Dots, they can cross the seam at different values of w.';
+      if(!groups[lab].demo){
+        $('heading').textContent='Throw another Dot';
+        $('explain').textContent='Press in either ball and drag. The arrow sets direction and speed. Start depth moves the starting point along your line of sight. The tilt controls steer the next throw. Pause to line up several launches, then run them together.';
+        $('hint').textContent='Tap a small Dot or use Follow to switch views. The gold pin and middle globe follow one Dot. The other Dots keep their own speeds.'+(lab===4?' Each Dot has its own w, so some may appear outside the colored balls. The small map shows all their rows.':' Drag along the bottom loop to scrub time for all of them.');
+      }
     }
     for(const a of trips)a.setAttribute('aria-current',following&&a.hash===location.hash?'page':'false');
     const scene=lab===4?4:lab===3&&following?3:lab-1;
@@ -168,13 +182,14 @@
   }
   $('big').onclick=full;
   document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&drag?.aim){drag=null;rideDraw();return}
     if(e.key==='Escape')ui.classList.remove('expanded');
-    if((lab&&!following)||e.target.closest('input,button,a,summary')||e.ctrlKey||e.metaKey||e.altKey)return;
+    if((lab&&!following)||e.target.closest('input,button,a,summary,select')||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key===' '){e.preventDefault();if(!e.repeat)toggle()}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       const step=e.key==='ArrowLeft'?-1:1;
-      if(following){stopRide();progress=(progress+1+step/432)%1;rideDraw()}
+      if(following){stopRide();seekTrip(wrap(progress+step/432),true)}
       else go(time+step/24);
     }
   });
@@ -235,6 +250,7 @@
     redraw();
   }
   function mode(n,fromFilm=false){
+    drag=null;
     stopRide();following=false;stopRun();pause();lab=n;
     $('ride').hidden=true;ui.classList.remove('following','flying');
     $('startRide').hidden=n<2;
@@ -272,36 +288,97 @@
   function launch(){
     const heading=+$('headingAngle').value,tilt=+$('tiltAngle').value;
     $('headingVal').textContent=heading+'°';$('tiltVal').textContent=tilt+'°';
-    orbit=DotArt.greatCircle(lab,heading,tilt);
+    $('depthVal').textContent=$('startDepth').value+'%';
+    $('aimVal').textContent=$('aimDepth').value+'°';
+    orbit=active()?.orbit||DotArt.greatCircle(lab,heading,tilt);
     rideDraw();
+  }
+  function syncCrew(){
+    const {dots,selected,demo}=groups[lab];
+    const count=dots.length;
+    if(selected){progress=selected.phase;orbit=selected.orbit}
+    $('launchHelp').hidden=$('exampleHeading').hidden=!demo;
+    $('shotPitch').hidden=demo;
+    $('launchHelp').textContent='Drag in either ball. A longer arrow sends Dot faster.';
+    $('trackLabel').hidden=$('removeDot').hidden=!count;
+    $('showPaths').hidden=count<2;
+    $('velocity').hidden=!count;
+    $('clearDots').hidden=empty();
+    $('clearDots').textContent=demo?'Empty balls':'Clear';
+    $('resetOrbit').textContent=demo?'Reset':count?'Reset aim':'Example';
+    $('trackDot').replaceChildren(...dots.map(d=>new Option('Dot '+d.id,d.id,false,d===selected)));
+    $('total').textContent=count?count+' '+(count===1?'Dot':'Dots')+' · '+(selected.speed*2*Math.PI).toFixed(2)+' rad/s':demo?'':'Drag to launch a Dot';
+    $('vectors').hidden=!count||!velocity;
+    for(const id of ['tripTime','crossing','sliceHere'])$(id).disabled=empty();
+    labelMove();showNotes();launch();
+  }
+  function advanceDots(seconds){
+    for(const d of groups[lab].dots)d.phase=wrap(d.phase+seconds*d.speed);
+    progress=active().phase;
+  }
+  function seekTrip(to,shortest=false){
+    if(empty())return;
+    if(active()){
+      const amount=to-progress;
+      advanceDots((shortest?amount-Math.round(amount):amount)/active().speed);
+      active().phase=to;
+    }
+    progress=to;rideDraw();
+  }
+  function labelMove(){
+    const many=active()&&groups[lab].dots.length>1;
+    $('move').textContent=(rideFrame?'Ⅱ Pause ':'▶ Run ')+(many?'all':'Dot');
   }
   function flightLabel(q){
     if(!q.z){
-      const number=q.y>0?1:2;
+      const number=progress===.5?2:1;
       return 'Both copies of '+number+' are one point.|Dot crosses the gold seam here.';
+    }
+    if(active()){
+      const count=groups[lab].dots.length;
+      if(velocity)return 'Dot '+active().id+' · '+(active().speed*2*Math.PI).toFixed(2)+' rad/s|The arrow shows the visible part of its velocity.';
+      return 'Dot '+active().id+' is in the '+(q.z>0?'teal':'red')+' ball.|'+(count===1?
+        'Drag again to add a second Dot.':lab===4?'Each Dot travels through its own rows.':'Tap a small Dot to follow it.');
     }
     if(lab===4&&+$('tiltAngle').value!==0){
       if(q.outer<.55)return 'The colored balls shrink with the row.|The track remembers the whole lap.';
-      return 'The small map shows which row.|The gold pin picks out Dot’s globe.';
+      return 'The small map shows which row.|Drag in either ball to launch a Dot.';
     }
-    return q.z>0?'From 1 to 2 through the teal ball.|Watch the same trip along the row.':
+    return q.z>0?'From 1 to 2 through the teal ball.|Drag in either ball to launch a Dot.':
         'From 2 back to 1 through the red ball.|Drag the loop to trace the trip yourself.';
   }
-  function showPosition(q,copy){
-    $('tripTime').value=Math.round(progress*10000);
+  function showPosition(q,copy,phase=progress){
+    $('tripTime').value=Math.round(phase*10000);
     const read=lab===4?'y '+fixed(q.y)+'   w '+fixed(q.w):'Height '+fixed(q.y);
     $('tripRead').textContent=read;
-    $('tripTime').setAttribute('aria-valuetext',Math.round(progress*100)+'% · '+read);
+    $('tripTime').setAttribute('aria-valuetext',Math.round(phase*100)+'% · '+read);
     art.setAttribute('aria-label',copy.replace('|',' ')+' '+read);
   }
   function rideDraw(){
     const q=currentPoint();
     if(route==='great'){
-      const copy=flightLabel(q);
-      render(18*progress,{n:lab,q,orbit,progress,copy});
-      $('hand').setAttribute('transform','rotate('+(-360*progress)+')');
-      $('angle').textContent=Math.round(360*progress)+'°';
-      showPosition(q,copy);return;
+      const aim=drag?.aim?drag:null,preview=aim?.shot;
+      const phase=preview?preview.phase:progress;
+      const point=preview?preview.orbit(phase):empty()?{x:0,d:0,h:0,y:0,w:0,z:1,outer:1,r:1}:q;
+      const copy=preview?'Launch at '+(2*Math.PI*preview.speed).toFixed(2)+' rad/s|'+
+        (aim.pick.equator?'Outside the cut. Starting at w = 0.':rideFrame?'Release to send Dot along this track.':'Release to add Dot to the paused group.'):
+        empty()?'Drag out an arrow to start.|A longer arrow sends Dot faster.':flightLabel(q);
+      const others=groups[lab].dots.filter(d=>preview||d!==active());
+      const speed=2*Math.PI*(preview?.speed||active()?.speed||0);
+      const current=preview?.orbit||orbit;
+      render(18*phase,{n:lab,q:point,orbit:current,progress:phase,copy,others,aim,paths,empty:empty()&&!preview,velocity:velocity?speed:0});
+      if(!$('vectors').hidden){
+        const v=current(phase+.25);
+        const keys=lab===4?['x','d','z','y','w']:['x','d','z','y'];
+        const list=(p,k=1)=>keys.map(key=>fixed(k*p[key])).join(', ');
+        $('vectorPoint').textContent='P = ('+list(point)+')';
+        $('vectorTangent').textContent='v = ('+list(v,speed)+')';
+        const product=keys.reduce((sum,k)=>sum+point[k]*v[k]*speed,0);
+        $('vectorOrder').textContent=keys.join(', ')+'   ·   P · v = '+fixed(product);
+      }
+      $('hand').setAttribute('transform','rotate('+(-360*phase)+')');
+      $('angle').textContent=empty()&&!preview?'—':Math.round(360*phase)+'°';
+      showPosition(point,copy,phase);return;
     }
     const trail=Array.from({length:39},(_,i)=>currentPoint((38-i)/400));
     const copy=locked&&q.r<1e-6?'This slice is a point. Nowhere to run!':
@@ -321,38 +398,43 @@
   }
   function stopRide(){
     cancelAnimationFrame(rideFrame);rideFrame=0;
-    $('move').textContent='▶ Run Dot';
+    labelMove();
   }
   function toggleRide(){
     if(rideFrame){stopRide();return}
-    $('move').textContent='Ⅱ Pause Dot';
     let last=performance.now();
     function step(now){
       if(now-last>=1000/30-1){
+        if(drag?.aim||empty()){last=now;rideFrame=requestAnimationFrame(step);return}
         const dt=Math.min(now-last,100)/(slow?36000:18000);
-        if(locked)extra=(extra+dt)%1;
+        if(active())advanceDots(dt*18);
+        else if(locked)extra=(extra+dt)%1;
         else progress=(progress+dt)%1;
         last=now;rideDraw();
       }
       rideFrame=requestAnimationFrame(step);
     }
-    rideFrame=requestAnimationFrame(step);
+    rideFrame=requestAnimationFrame(step);labelMove();
   }
   function pickRoute(name){
-    route=name;
+    drag=null;route=name;
     const great=route==='great';
     ui.classList.toggle('flying',great);
     const hash=(great?'#geodesic':'#follow')+lab;
     if(location.hash!==hash)history.replaceState(null,'',hash);
     if(great){locked=false;extra=0;$('hold').setAttribute('aria-pressed','false')}
     $('hold').hidden=great;
-    $('crossing').hidden=$('launch').hidden=!great;
+    $('crossing').hidden=$('launch').hidden=$('crew').hidden=!great;
     $('tiltRow').hidden=lab!==4;
     $('tripName').textContent=(great?'Geodesic':'Follow Dot')+' · S'+sub[lab-1];
     $('dimension').textContent=great?(lab===3?'To S⁴ →':'← To S³'):lab===4?'Back to S²':'Next · S'+sub[lab]+' →';
     for(const b of routes)b.setAttribute('aria-pressed',b.dataset.route===name);
-    showNotes();
-    if(great)launch();else rideDraw();
+    if(great)syncCrew();
+    else{
+      $('vectors').hidden=true;
+      for(const id of ['tripTime','crossing','sliceHere'])$(id).disabled=false;
+      labelMove();showNotes();rideDraw();
+    }
   }
   function follow(n,restore=false,initial='across'){
     mode(n);following=true;
@@ -370,17 +452,45 @@
   }
   for(const b of routes)b.onclick=()=>pickRoute(b.dataset.route);
   $('move').onclick=toggleRide;
-  $('tripTime').oninput=e=>{stopRide();progress=+e.target.value/10000;rideDraw()};
+  $('tripTime').oninput=e=>{stopRide();seekTrip(+e.target.value/10000)};
   $('slower').onclick=()=>{slow=!slow;$('slower').setAttribute('aria-pressed',slow)};
   $('hold').onclick=()=>{
     locked=!locked;$('hold').setAttribute('aria-pressed',locked);rideDraw();
   };
-  $('headingAngle').oninput=$('tiltAngle').oninput=launch;
+  $('headingAngle').oninput=$('tiltAngle').oninput=$('startDepth').oninput=$('aimDepth').oninput=launch;
+  $('trackDot').onchange=e=>{
+    const g=groups[lab];
+    g.selected=g.dots.find(d=>d.id===+e.target.value);syncCrew();
+  };
+  $('showPaths').onclick=()=>{paths=!paths;$('showPaths').setAttribute('aria-pressed',paths);rideDraw()};
+  $('velocity').onclick=()=>{
+    velocity=!velocity;$('velocity').setAttribute('aria-pressed',velocity);
+    $('vectors').hidden=!velocity;rideDraw();
+  };
+  $('removeDot').onclick=()=>{
+    const g=groups[lab];
+    g.dots=g.dots.filter(d=>d!==g.selected);
+    g.selected=g.dots.at(-1)||null;syncCrew();
+  };
+  $('clearDots').onclick=()=>{
+    groups[lab]=newGroup();groups[lab].demo=false;progress=0;syncCrew();
+  };
   $('resetOrbit').onclick=()=>{
-    $('headingAngle').value=36;$('tiltAngle').value=45;progress=0;launch();
+    $('headingAngle').value=36;$('tiltAngle').value=45;
+    $('startDepth').value=$('aimDepth').value=0;
+    if(!active()){groups[lab].demo=true;progress=0}
+    syncCrew();
   };
   $('crossing').onclick=()=>{
-    stopRide();progress=progress<.5?.5:0;rideDraw();
+    stopRide();
+    // At half a lap the two crossings are equally close. Always move
+    // the other particles forward along with the one we're following.
+    const phase=wrap(progress),next=phase<.5?.5:1;
+    if(active()){
+      advanceDots((next-phase)/active().speed);
+      active().phase=wrap(next);
+    }
+    progress=wrap(next);rideDraw();
   };
   $('dimension').onclick=()=>{
     if(route!=='great'){follow(lab===4?2:lab+1);return}
@@ -422,7 +532,6 @@
   };
   // Register a drag on one of the source pieces, or on the row of
   // balls. Keep the same target during the drag across the other piece.
-  let drag=null,tracing=false;
   // In fullscreen the canvas may be letterboxed. Both the backing
   // resolution and hit testing must use the fitted 16:9 drawing.
   const fit=rect=>Math.min(rect.width/1600,rect.height/900);
@@ -433,19 +542,34 @@
   function scrub(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     const [x,y]=coords(e);
+    if(drag.aim){
+      const {pick}=drag,dx=x-drag.x,dy=y-drag.y;
+      drag.dx=dx;drag.dy=dy;
+      drag.shot=Math.hypot(dx,dy)*fit(art.getBoundingClientRect())>=4?
+        DotArt.throwDot(pick,dx,dy,+$('startDepth').value/100,+$('aimDepth').value,lab===4?+$('tiltAngle').value:0):null;
+      rideDraw();return;
+    }
     if(drag.orbit){
       if(!following||route!=='great')return;
-      progress=y<565&&Math.abs(x-800)>478?(x<800?.5:0):DotArt.rowPhase(orbit,x,y);
-      rideDraw();return;
+      const seam=[0,.5].find(t=>{
+        const [a,b]=DotArt.rowBadge(orbit,t);return Math.hypot(x-a,y-b)<30;
+      });
+      seekTrip(seam??DotArt.rowPhase(orbit,x,y),true);return;
     }
     const h=drag.row?(x-1073)/459:(drag.y-y)/drag.radius;
     $('height').value=Math.round(100*h);redraw();
   }
   art.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
     tracing=false;
     if(following&&route==='great'){
       const [x,y]=coords(e);
-      if(y>=506&&y<=680&&Math.abs(x-800)<580){
+      const pick=DotArt.pickBall(x,y,!empty()?currentPoint().w:0);
+      if(pick){
+        tracing=true;
+        drag={pointer:e.pointerId,aim:true,pick,x,y,dx:0,dy:0};
+        art.setPointerCapture(e.pointerId);rideDraw();
+      }else if(!empty()&&y>=506&&y<=680){
         stopRide();tracing=true;
         drag={pointer:e.pointerId,orbit:true};
         art.setPointerCapture(e.pointerId);scrub(e);
@@ -461,7 +585,26 @@
     art.setPointerCapture(e.pointerId);scrub(e);
   };
   art.onpointermove=scrub;
-  art.onlostpointercapture=()=>{drag=null};
+  art.onpointerup=e=>{
+    if(!drag?.aim||drag.pointer!==e.pointerId)return;
+    scrub(e);
+    const {shot,x,y}=drag,g=groups[lab];drag=null;
+    if(shot){
+      const id=++g.serial;
+      g.selected={...shot,id,color:pigments[(id-1)%pigments.length]};
+      g.dots.push(g.selected);g.demo=false;
+    }else{
+      const tapped=g.dots.slice().reverse().find(d=>{
+        const [a,b]=DotArt.ballPixel(d.orbit(d.phase));
+        return Math.hypot(a-x,b-y)<Math.max(23,10/fit(art.getBoundingClientRect()));
+      });
+      if(tapped)g.selected=tapped;
+    }
+    syncCrew();
+  };
+  art.onlostpointercapture=art.onpointercancel=e=>{
+    if(drag?.pointer===e.pointerId){drag=null;redraw()}
+  };
   // Fine steps preserve the movie pose. Arrow keys still move a whole
   // percent, so one key press always has a visible effect.
   for(const slider of [$('height'),$('bend'),$('fourth')])slider.onkeydown=e=>{

@@ -125,7 +125,10 @@ header>a:last-child{white-space:nowrap}
 #trips #greatLink{font:inherit;padding:6px 8px}
 #math a,#straight a{color:var(--red);text-decoration:underline}
 #projector.following #art{cursor:pointer}
-#projector.flying #art{touch-action:pan-y pinch-zoom}
+#projector.flying #art{cursor:crosshair;touch-action:none}
+@media(min-width:880px){
+ body:has(#projector.flying){width:min(94%,max(800px,calc((100svh - 293px)*1.7778)),1280px)}
+}
 #rideControls,#itinerary,.routes{display:flex;align-items:center;gap:10px}
 #rideControls,#itinerary{padding:10px 16px;flex-wrap:wrap}
 #itinerary{border-top:1px solid #ffffff42}
@@ -138,11 +141,26 @@ header>a:last-child{white-space:nowrap}
 #dimension,#toMovie{color:var(--gold)}
 .routes{gap:4px}
 #launch,#launch label,.orbitClock{display:flex;align-items:center;gap:9px}
-#launch{padding:4px 16px;border-top:1px solid #ffffff42;gap:22px}
+#launch{padding:4px 16px;border-top:1px solid #ffffff42;gap:15px}
 #launch label{flex:1;font-size:14px;font-weight:700;white-space:nowrap}
 #launch output{color:var(--gold);font:bold 15px var(--mono);width:4ch;text-align:right}
 .orbitClock{gap:4px}
 #angle{min-width:4ch}
+#crew,#trackLabel{display:flex;align-items:center;gap:10px}
+#crew{padding:7px 16px;border-top:1px solid #ffffff42;flex-wrap:wrap;font-size:14px}
+#crew #total{margin-right:auto;font:600 14px var(--mono);color:var(--gold)}
+#trackDot{font:inherit;font-weight:bold;background:var(--paper);color:var(--ink);padding:6px 9px;border:0;border-radius:3px;cursor:pointer}
+#launchHelp{color:var(--gold);font-weight:600}
+#vectors{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:7px 16px 10px;color:var(--gold);font:600 13px/1.3 var(--mono)}
+#vectorOrder{color:var(--paper)}
+#launch label{min-width:0}
+#launch output{flex-shrink:0;text-align:right}
+#launch label input{height:26px}
+#projector.flying #rideControls,#projector.flying #itinerary{padding-block:6px}
+@media(max-width:1000px){
+ #launch,#launch label{gap:6px}
+ #launch label,#launch output{font-size:13px}
+}
 @media(max-width:1050px){
  #itinerary{gap:6px;padding:8px}
  #itinerary button{padding:7px;font-size:14px}
@@ -168,9 +186,13 @@ header>a:last-child{white-space:nowrap}
  #launch{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px}
  #launch label{font-size:13px}
  #launch output{font-size:13px}
- #launch:has(#tiltRow:not([hidden])) :is(.orbitClock,#resetOrbit){grid-row:1/3}
+ #launch :is(.orbitClock,#resetOrbit){grid-row:1/3}
+ #launch:has(#tiltRow:not([hidden])) :is(.orbitClock,#resetOrbit){grid-row:1/4}
  #launch #resetOrbit{grid-column:3}
- #tiltRow{grid-column:2}
+ #launch label{grid-column:2}
+ #crew{gap:6px;font-size:13px;padding:6px 8px}
+ #crew #total{font-size:12px}
+ #launchHelp{flex:1}
 }
 @media(max-width:560px){
  #tripTime{flex-basis:100%;order:-1;height:22px}
@@ -190,6 +212,20 @@ header>a:last-child{white-space:nowrap}
  .orbitClock{flex-direction:column;gap:0}
  .orbitClock svg{width:37px;height:37px}
  #launch .orbitClock output{text-align:center}
+ #trackLabel{gap:4px}
+ #crew #trackDot{font-size:12px;padding:6px}
+ #crew #total:not(:empty){text-align:right;margin-left:auto;margin-right:0}
+ #crew #showPaths{margin-right:auto}
+ #crew:has(#showPaths:not([hidden])) #trackLabel{flex:1}
+ #crew:has(#showPaths:not([hidden])) #total{min-width:45%}
+ #crew #launchHelp{font-size:12px;line-height:1.3}
+ #vectors{font-size:clamp(10px,2.9vw,13px);padding:5px 8px}
+ #crew{gap:5px}
+ #crew #velocity{margin-right:auto}
+ #crew #showPaths{margin-right:0}
+ #crew #trackLabel{flex:1}
+ #crew #total:not(:empty){min-width:50%}
+ #launch #shotDepth input{min-width:20px}
  #ride .routes button{font-size:clamp(11px,3vw,13px);padding:8px 3px}
 }
 @media(max-width:382px){
