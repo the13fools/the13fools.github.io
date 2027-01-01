@@ -262,6 +262,35 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
   if(n===4)pick.w=.36*Math.sqrt(1-pick.x**2-pick.u**2);
   const model=wave(n,throwDot(pick,101,-46,.16,0,n===4?37:0),count);
   const cell=M.seamExample(model),{before,mid,after,times}=M.crossing(model,cell);
+  // Inspect the complete ambient vectors, not just their two screen
+  // coordinates. The interiors remain disjoint until all rim pairs meet.
+  const chart=p=>[p.x,p.y,p.d,p.w].slice(0,n);
+  const closed=M.foldFrame(1,.86);
+  let last=0;
+  for(let i=0;i<=40;i++){
+    const t=before+(mid-before)*i/40,f=M.foldProgress(t,{before,mid});
+    assert(f>=last&&f<=1);
+    if(!i)near(f,0);
+    last=f;
+    const shape=M.foldFrame(f,.86),now=model.tracks.map(d=>d.orbit(t));
+    for(const p of now){
+      const side=p.z>0?-1:1,u=chart(p);
+      const h=shape.carry(u,p.z,side);
+      near(h[0],shape.profile(u[0],p.z,side)[0]);
+      near(Math.hypot(...closed.carry(u,p.z,side)),1);
+      if(!f){near(h[0],u[0]+side*shape.gap);near(h[n],0)}
+      // Rotate the center offsets back to the z axis.
+      const z=shape.c*h[n]-shape.s*h[0];
+      if(f>0)assert(side*z<=1e-10);
+    }
+    for(const a of M.seamFrame(now).split(cell).border){
+      const u=chart(M.spherical(a.q));
+      const pair=[-1,1].map(s=>shape.carry(u,0,s));
+      near(Math.hypot(...M.sub(...pair)),2*shape.gap);
+      assert.deepEqual(closed.carry(u,0,-1),closed.carry(u,0,1));
+    }
+  }
+  near(last,1);
   assert.equal(times.length,n);
   const sample=t=>M.seamFrame(model.tracks.map(d=>d.orbit(t)));
   for(const t of [before,mid,after,...times]){
@@ -292,6 +321,7 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
   }
 }
 console.log('Verified seam hits, shared pins, triangle and quad cuts and conservation of reference area and volume.');
+console.log('Verified moving S³ and S⁴ folds, the two open charts and pointwise gluing of the skins.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

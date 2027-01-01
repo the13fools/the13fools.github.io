@@ -6,10 +6,10 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=8">
-<script src="dot-mesh.js?v=8" defer></script>
-<script src="dot-art.js?v=8" defer></script>
-<script src="dot-player.js?v=8" defer></script>
+<link rel="stylesheet" href="dot.css?v=9">
+<script src="dot-mesh.js?v=9" defer></script>
+<script src="dot-art.js?v=9" defer></script>
+<script src="dot-player.js?v=9" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -48,6 +48,12 @@
    <button id="sliceHere">Cut here</button>
    <button id="again" hidden>↻ Replay</button>
    <button id="toMovie">Back to film</button>
+  </div>
+  <div id="foldControls" hidden>
+   <button id="foldFly">▶ Fold + fly</button>
+   <label>Fold <input id="ballFold" type="range" min="0" max="1000" value="0" aria-label="Fold both balls into one sphere"><output id="foldLabel" for="ballFold">0%</output></label>
+   <button id="bendCaps">Fold shut</button>
+   <button id="showCut" aria-pressed="true" disabled>Show cut</button>
   </div>
   <div id="itinerary">
    <strong id="tripName"></strong>
@@ -176,6 +182,9 @@
 </section>
 <details id="seamNotes">
  <summary>How can one piece be in both balls?</summary>
+ <p>Watch the <a href="#fold3">S³ fold</a>, then the <a href="#fold4">S⁴ fold</a>. The upper right shows one diameter through each ball, seen edge on. The two straight intervals bend into semicircles. The ends that meet represent just two of the infinitely many pairs of points glued together. The dashed pink threads in the main picture connect corresponding points on the cut.</p>
+ <p>“Fold + fly” replays the crossing while the balls close. To separate the two motions, pause the Dots and drag Fold, or leave the fold fixed and drag time. At 100%, turn off “Show cut” to see the whole cell move through the join. The little numbered diagram keeps showing which part lies on each side.</p>
+ <p>The folding is an illustration of the gluing. For a point with ball coordinates <i>u</i>, we restore the missing height <i>z</i> = ±√(1 − ‖<i>u</i>‖²) gradually. This bows the two interiors in opposite directions. On both skins that height is zero, so every pair with the same <i>u</i> coincides when the gap closes. The screen shows a projection of that higher-dimensional motion.</p>
  <p>Start with <a href="#seam3">a triangle on S³</a>. Every corner is a Dot moving on its own great circle. The whole triangle travels with them. In the middle we draw a regular triangle at a fixed size so you can watch the dividing line sweep across it. Choose “Slow crossing” and watch the first corner change balls.</p>
  <p>The numbered ruler zooms in on the crossing. Tap a number to stop as that Dot changes maps, or drag between numbers to compare the pieces. The main time slider still runs around the whole lap. Pick a different triangle or tetrahedron in the mesh view and return to “Seam” to follow your choice.</p>
  <p>The sign of <i>z</i> decides which map to use. At <i>z</i> = 0 both maps apply. The two pink curves trace the very same segment of the triangle on the shared skin. That skin is a sphere, so a seam point can appear in the middle of the picture. Drag a ball to look from another angle.</p>

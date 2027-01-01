@@ -156,9 +156,28 @@ header>a:last-child{white-space:nowrap}
 #projector.mesh #art:active{cursor:grabbing}
 #projector.mesh #freeThrows{margin-left:auto}
 #seamControls{display:flex;gap:6px;margin-left:auto}
+#foldControls,#foldControls label{display:flex;align-items:center;gap:12px}
+#foldControls{padding:7px 16px;border-top:1px solid #ffffff42;background:#203e46}
+#foldControls label{flex:1;min-width:0;font-weight:700;font-size:14px}
+#foldLabel{min-width:4ch;text-align:right;color:var(--gold);font:600 14px var(--mono)}
+#ride #foldFly{background:#9de5d0;color:var(--ink);border-color:transparent}
+#ride #bendCaps{min-width:98px}
+#projector.seam #art{cursor:grab}
+@media(min-width:880px){
+ body:has(#projector.seam):has(#foldControls:not([hidden])){width:min(94%,max(800px,calc((100svh - 391px)*1.7778)),1280px)}
+}
+@media(max-width:745px){
+ #foldControls,#foldControls label{gap:6px}
+ #foldControls{padding:6px}
+ #ride #bendCaps{min-width:0}
+}
+@media(max-width:550px){
+ #foldControls{flex-wrap:wrap}
+ #foldControls label{flex-basis:100%;order:-1}
+ #foldControls button{flex:1}
+}
 #projector.seam #burstControls{display:flex;flex-wrap:wrap}
 #projector.seam #burstControls label{flex-direction:row}
-#projector.seam #art{cursor:grab}
 #projector.seam #art:active{cursor:grabbing}
 #ride #replaySplit{color:var(--gold)}
 #ride #replaySplit[aria-pressed=true]{color:var(--ink);background:var(--gold)}

@@ -253,6 +253,31 @@ const DotMesh=(()=>{
     }
     return cell;
   }
-  return {build,slice,camera,example,cross,sub,dot,unit,seamFrame,spherical,crossing,seamExample};
+  // Each chart u is a unit n-ball. Restore its suppressed signed height
+  // z a little at a time. The two centers separate along the horizontal
+  // sight-plane axis, outside the rotated caps. At f=1 the translation
+  // is exactly zero and the map is an orthogonal change of coordinates.
+  function foldFrame(f,angle){
+    const lift=Math.sin(Math.PI*f/2),gap=1.135*(1-f);
+    const a=angle*lift,c=Math.cos(a),s=Math.sin(a);
+    function profile(x,z,side){
+      return [side*gap+c*x-s*lift*z,s*x+c*lift*z];
+    }
+    function carry(chart,z,side){
+      const [x,h]=profile(chart[0],z,side);
+      return [x,...chart.slice(1),h];
+    }
+    // Projecting a rotated half-ellipse gives two different radii.
+    // The inner edge is the rim if the z axis points outwards.
+    const outer=Math.hypot(c,s*lift);
+    return {lift,gap,c,s,profile,carry,innerWidth:s>=0?c:outer,outerWidth:s>=0?outer:c};
+  }
+  function foldProgress(t,{before,mid}){
+    // Finish while both sides still contain part of the cell. Let it
+    // travel a little farther with the seam closed before the stop.
+    const x=Math.max(0,Math.min(1,((t-before)/(mid-before)-.12)/.74));
+    return x*x*(3-2*x);
+  }
+  return {build,slice,camera,example,cross,sub,dot,unit,seamFrame,spherical,crossing,seamExample,foldFrame,foldProgress};
 })();
 if(typeof module!=='undefined')module.exports=DotMesh;

@@ -1315,7 +1315,7 @@ const DotArt=(()=>{
     }
     // A translucent wire drawing keeps the interior edges of the tet
     // mesh visible. Shared edges are only drawn once, even in S⁴.
-    function waveWires(model,frame,s,project,hits){
+    function waveWires(model,frame,s,project,hits,seam=true){
       const {vertices,hit}=frame;
       const dim=model.n,N=vertices.length,light=min(1,sqrt(32/N));
       for(const {i,j,cells} of model.mesh.edges){
@@ -1325,6 +1325,7 @@ const DotArt=(()=>{
         if(hits)hits.push({line,cells});
         path(line,dim===3?ink+'8a':ink+'55',(dim===3?3.5:2.3)*light);
       }
+      if(!seam)return;
       for(const c of model.mesh.cells){
         const first=vertices[c.ids[0]].sign;
         if(c.ids.every(i=>vertices[i].sign===first))continue;
@@ -1341,12 +1342,13 @@ const DotArt=(()=>{
       const {n,tracks}=model,cell=view.cell;
       const frame=meshTools.seamFrame(now),cut=frame.split(cell);
       const {border,corners,parts}=cut;
-      const R=277,cy=353,cx=s=>800+489*s;
+      const f=view.fold||0,shape=meshTools.foldFrame(f,view.tiltZ??.86);
+      const R=266,cy=352,middle=598,cx=s=>middle+s*R*shape.gap;
       const angle=n===4?view.wAngle:0;
       const turn=meshTools.camera(view.ballCamera);
       const project=(p,s)=>{
         const a=turn([p.x*cos(angle)+p.w*sin(angle),vertical*p.y-camera*p.d,vertical*p.d+camera*p.y]);
-        return [cx(s)+R*a[0],cy-R*a[1]];
+        return [middle+R*shape.profile(a[0],p.z,s)[0],cy-R*a[1]];
       };
       function fillPiece(j,outline){
         for(const face of parts[j]){
@@ -1360,8 +1362,8 @@ const DotArt=(()=>{
         if(border.length>1&&(cut.split||border.length<corners.length)){
           const poly=outline(border);
           if(border.length>2)poly.push(poly[0]);
-          path(poly,ink,12,border.length>2?'#ff548ac0':null);
-          path(poly,white,8);path(poly,pink,5);
+          path(poly,ink,12-5*f,border.length>2?(f===1?'#ff548a65':'#ff548ac0'):null);
+          path(poly,white,8-3*f);path(poly,pink,5-2*f);
         }
         for(const a of border){
           const [x,y]=point(a);
@@ -1375,54 +1377,119 @@ const DotArt=(()=>{
       }
       const refOrder=cell.ids.slice().sort((a,b)=>tracks[a].seam-tracks[b].seam);
       const orient=meshTools.camera(view.tetCamera);
-      const ref=n===3?[[800,178],[634,461],[966,461]]:
+      const ref=n===3?[[1384,345],[1256,554],[1512,554]]:
         [[-1,-1,1],[1,1,1],[-1,1,-1],[1,-1,-1]].map(v=>{
           const [a,b]=orient(v);
-          return [800+116*a,328-116*b];
+          return [1384+86*a,455-84*b];
         });
       function flat(p){
         const a=ref[refOrder.indexOf(p.i)],b=ref[refOrder.indexOf(p.j)];
         return [mix(a[0],b[0],p.t),mix(a[1],b[1],p.t)];
       }
+      // The small end view uses the very same transformation, restricted
+      // to one diameter and the z axis. A ball becomes an interval here.
+      function profile(){
+        const point=(s,t)=>{
+          const [x,z]=shape.profile(cos(t),-s*sin(t),s);
+          return [1384+81*x,175-81*z];
+        };
+        label('EDGE ON',1384,43,29,ink,type);
+        for(const t of [0,PI])dash(sides.map(s=>point(s,t)),pink,3);
+        for(const s of sides){
+          const arc=run(t=>point(s,t),0,PI,48);
+          path(arc,ink,14);path(arc,s<0?blue:red,8);
+          for(const t of [0,PI])circ(...point(s,t),8,pink,ink,3);
+        }
+      }
+      function cap(s){
+        const x=cx(s);
+        const hull=run(t=>[x+R*cos(t)*(s*cos(t)<0?shape.innerWidth:shape.outerWidth),cy-R*sin(t)],0,tau,128);
+        withInk(1-.44*f,()=>path(hull,ink+'96',4,s<0?'#77ccbc6e':'#ff835363'));
+        // Latitude curves bow into the restored coordinate. The ellipse
+        // marks the projected skin, shared point-for-point at closure.
+        for(let i=-3;i<=3;i++){
+          const v=i/4,h=radius(v);
+          path(run(t=>{
+            const [a]=shape.profile(h*cos(t),-s*h*sin(t),s);
+            return [middle+R*a,cy-R*v];
+          },0,PI,48),ink+'37',2);
+        }
+        for(let j=-2;j<=2;j++){
+          const a=j*PI/6;
+          path(run(t=>{
+            const [b]=shape.profile(sin(a)*cos(t),-s*cos(a)*cos(t),s);
+            return [middle+R*b,cy-R*sin(t)];
+          },-PI/2,PI/2,44),ink+'37',2);
+        }
+        if(s<0||f<1)oval(x,cy,R*shape.c,R,null,ink+'65',3);
+        const arc=run(t=>[x+s*R*cos(t)*shape.outerWidth,cy-R*sin(t)],-PI/2,PI/2);
+        path(arc,ink,7);path(arc,s<0?blue:red,4);
+      }
+      profile();
+      const closed=f===1,unmarked=closed&&view.showCut===false;
+      if(closed)tag('ONE SPHERE',middle,42,34,ink,white);
+      else{
+        tag('TEAL  /  +z',298,42,30,ink,'#93efda',-.02);
+        tag('RED  /  −z',898,42,30,ink,'#ffb698',.02);
+      }
+      if(unmarked){
+        circ(middle,cy,R,'#fff3d6',ink,5);
+        for(const k of [-.75,-.5,-.25,0,.25,.5,.75]){
+          path(run(t=>[middle+R*k*cos(t),cy-R*sin(t)],-PI/2,PI/2),ink+'33',2);
+          path([[middle-R*radius(k),cy+R*k],[middle+R*radius(k),cy+R*k]],ink+'33',2);
+        }
+      }else for(const s of sides)cap(s);
+      // Draw both backgrounds, then both highlighted pieces. Never paint
+      // the second ball over a fragment of the first one during closure.
+      if(!joined&&!view.solo)for(const s of sides){
+        const here=p=>project(p,s);
+        withInk(.77-.37*f,()=>waveWires(model,frame,s,here,view.links,!unmarked));
+        for(const a of frame.vertices)if(a.sign*s<=0){
+          circ(...here(a.q),min(9,47/sqrt(now.length)),tracks[a.i].color,ink,2);
+        }
+      }
+      if(!joined&&!closed&&cut.split)for(const a of border){
+        const points=sides.map(s=>project(meshTools.spherical(a.q),s));
+        dash(points,white,5);dash(points,pink,3);
+      }
       for(const [j,s] of sides.entries()){
-        const projectHere=p=>project(p,s),point=a=>projectHere(meshTools.spherical(a.q));
-        tag(s<0?'TEAL  /  +z':'RED  /  −z',cx(s),43,31,ink,s<0?'#93efda':'#ffb698',s*.02);
-        const k=R/rc;
-        g.save();g.translate(cx(s)-k*xc,cy-k*ys(s));g.scale(k,k);
-        ball(s,0,1,1,false);g.restore();
-        circ(cx(s),cy,R-3,white+'75');
+        const projectHere=p=>project(p,s);
         if(joined){
-          if(s*now[0].z<=1e-10){
+          if(s*now[0].z<=1e-10&&!(closed&&s>0&&abs(now[0].z)<1e-10)){
             const here=projectHere(now[0]);
             burst(...here,74,16,u===.5?pink:gold);dot(...here,44,1,'whee');
           }
           continue;
         }
-        if(!view.solo){
-          withInk(.78,()=>waveWires(model,frame,s,projectHere,view.links));
-          for(const a of frame.vertices)if(s*a.sign<=0){
-            circ(...projectHere(a.q),min(9,47/sqrt(now.length)),tracks[a.i].color,ink,2);
-          }
-        }
         const outline=loop=>boundary(loop,projectHere,14);
-        fillPiece(j,outline);
-        join(outline,point);
-        for(const a of corners)if(a.sign*s<=0)vertex(point(a),a,18);
+        if(!unmarked)fillPiece(j,outline);
+        else if(j===0){
+          // At closure both copies have exactly the same map. Restore
+          // the original faces and omit the artificial internal cap.
+          const faces=n===3?[corners]:corners.map(a=>corners.filter(p=>p!==a));
+          for(const face of faces)path(outline(face),ink,5,gold+'98');
+        }
       }
-      tag((n===3?'TRIANGLE ':'TET ')+(model.mesh.cells.indexOf(cell)+1),800,44,33,gold,ink);
+      if(!joined){
+        if(!unmarked)for(const s of closed?[-1]:sides){
+          const here=p=>project(p,s);
+          join(loop=>boundary(loop,here,14),a=>here(meshTools.spherical(a.q)));
+        }
+        for(const s of sides)for(const a of corners){
+          if(a.sign*s<=0&&!(closed&&s>0&&!a.sign))vertex(project(a.q,s),a,18);
+        }
+      }
+      tag((n===3?'TRIANGLE ':'TET ')+(model.mesh.cells.indexOf(cell)+1),1384,297,30,gold,ink);
       if(joined){
-        label('ONE POINT',800,317,43,ink,bold);
-        label(u===.5?'−P':'P',800,390,64,ink,type);
+        label('ONE POINT',1384,420,37,ink,bold);
+        label(u===.5?'−P':'P',1384,500,64,ink,type);
       }else{
         const outline=loop=>loop.map(flat);
         fillPiece(0,outline);fillPiece(1,outline);
         join(outline,flat);
-        for(const a of corners)vertex(flat(a),a,20);
-        label('JOINED VIEW',800,108,27,ink,type);
+        for(const a of corners)vertex(flat(a),a,17);
         const touching=n-cut.pos-cut.neg;
-        label(touching?touching+' ON SEAM':cut.pos+' TEAL   '+cut.neg+' RED',800,564,31,ink,type);
-        label(cut.split?(n===3?'LINE CUT':border.length===4?'QUAD CUT':'TRIANGLE CUT'):
-          border.length?'ON THE SEAM':'IN ONE BALL',800,612,32,ink,bold);
+        label(touching?touching+' ON SEAM':cut.pos+' TEAL   '+cut.neg+' RED',1384,616,28,ink,type);
       }
       // Zoom the canvas ruler to this handoff. The main slider still
       // covers the entire lap, including the return crossing.

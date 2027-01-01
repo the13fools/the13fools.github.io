@@ -73,9 +73,10 @@
   let origin={x:202,y:227,dx:101,dy:-46,speed:1/12},wave=null;
   const views=[...document.querySelectorAll('[data-view]')];
   const view={mode:'maps',yaw:-.57,pitch:.32,gap:.2,edges:true,
-    ballCamera:{yaw:0,pitch:0},tetCamera:{yaw:.23,pitch:-.19},wAngle:0};
-  let crossingRun=null;
-  const waveHash=()=>({mesh:'#mesh',maps:'#burst',side:'#side',seam:'#seam'})[view.mode]+lab;
+    ballCamera:{yaw:Math.PI,pitch:0},tetCamera:{yaw:.23,pitch:-.19},wAngle:0,
+    fold:0,showCut:true,foldStory:false};
+  let crossingRun=null,bendFrame=0;
+  const waveHash=()=>({mesh:'#mesh',maps:'#burst',side:'#side',seam:view.foldStory?'#fold':'#seam'})[view.mode]+lab;
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -96,11 +97,11 @@
     if(bursting()){
       $('series').textContent='S'+sub[lab-1]+'  /  Great circles';
       if(view.mode==='seam'){
-        $('heading').textContent=lab===3?'One triangle, two maps.':'How many sides has the cut?';
+        $('heading').textContent=lab===3?'One triangle, two maps.':'A tetrahedron in two halves.';
         $('explain').textContent=lab===3?
-          'Follow the three large Dots. As the first one crosses, part of the triangle appears in the other ball. Match the pink lines. Both show the same edge on the shared skin. The middle keeps the triangle still so you can see how it splits.':
+          'Follow the three numbered Dots. As the first one crosses, part of the triangle appears in the other ball. Both pink lines trace the same cut on the shared skin. The small triangle keeps its shape so you can watch the cut move.':
           'Follow four Dots. One corner across gives a triangular patch. Two across give a quadrilateral. Pink marks the same patch in both maps. Each map projects a whole 4-ball. Turn into w to see the hidden direction.';
-        $('hint').textContent='Try Slow crossing. Drag either ball to turn both, or tap a mesh edge to follow a neighboring '+(lab===3?'triangle.':'tetrahedron. Drag the middle tetrahedron to turn it separately.')+' Solo hides the rest of the mesh. To launch from a new point, switch to '+(lab===3?'Mesh + maps.':'Cut + maps.');
+        $('hint').textContent='Choose Fold + fly. Watch the two arcs at upper right bend into a circle. The dashed threads shrink as the pieces meet. Turn off Show cut once the fold closes. Drag the main picture to rotate it, or tap a mesh edge to follow a neighboring '+(lab===3?'triangle.':'tetrahedron.');
         return;
       }
       const large=view.mode==='mesh',side=view.mode==='side';
@@ -284,6 +285,8 @@
     redraw();
   }
   function mode(n,fromFilm=false){
+    cancelAnimationFrame(bendFrame);bendFrame=0;
+    $('foldControls').hidden=true;
     drag=null;
     stopRide();following=false;stopRun();pause();lab=n;
     $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh','seam');
@@ -421,7 +424,7 @@
     views[0].textContent=lab===3?'Triangles':'Tetrahedra';
     views[1].textContent=lab===3?'Mesh + maps':'Cut + maps';
     if(!wave.mesh.cells.includes(view.selected))view.selected=null;
-    $('seamControls').hidden=$('cellChoice').hidden=$('solo').hidden=!seam;
+    $('foldControls').hidden=$('seamControls').hidden=$('cellChoice').hidden=$('solo').hidden=!seam;
     $('seamTilt').hidden=!seam||lab!==4;
     $('edges').hidden=!maps;
     $('freeThrows').hidden=seam;
@@ -439,7 +442,7 @@
     $('oneTet').hidden=lab!==4||!large;
     $('oneTet').textContent=view.selected?'All tets':'One tet';
     $('meshHint').hidden=!large&&(!maps||lab===4)&&!seam;
-    $('meshHint').textContent=seam?'Drag either ball to turn both':'Drag the mesh to turn it';
+    $('meshHint').textContent=seam?'Drag to turn the mesh':'Drag the mesh to turn it';
     $('cutControl').hidden=lab!==4||!(maps||large&&view.selected);
     $('gapControl').hidden=lab!==4||!large||!!view.selected;
     $('resetMesh').hidden=view.mode==='side';
@@ -458,9 +461,18 @@
     drawWave();
   }
   function seamCaption(model,t){
-    if(t===0||t===1||t===.5)return (t===.5?'One point at the antipode.':'One point at the start.')+'|Choose Slow crossing to watch one cell change balls.';
+    if(t===0||t===1||t===.5)return (t===.5?'One point at the antipode.':'One point at the start.')+'|Choose Fold + fly to watch the mesh close.';
+    const name=lab===3?'triangle':'tetrahedron';
     const signs=view.cell.ids.map(i=>model.tracks[i].orbit(t).z);
     const left=signs.filter(z=>z>1e-10).length,right=signs.filter(z=>z< -1e-10).length;
+    if(view.fold===1){
+      if(!view.showCut)return 'One continuous '+name+'.|The numbered diagram still tracks both sides.';
+      if(left&&right)return (lab===3?'Two lines meet. One triangle.':'Two patches meet. One tetrahedron.')+'|Turn off Show cut to see the whole '+name+'.';
+      return 'The '+name+' moves through the join.|The two skins now coincide point for point.';
+    }
+    if(view.fold>0)return left&&right?
+      'Match the pink pins.|The dashed threads shrink as the two skins meet.':
+      'The interiors bow in opposite directions.|Watch the two arcs at upper right.';
     if(left+right<lab)return 'A corner is on the seam.|For this instant both maps show the same Dot.';
     if(!left||!right)return 'The whole '+(lab===3?'triangle':'tetrahedron')+' is in the '+(left?'teal':'red')+' ball.|Tap a number on the clock to see that corner cross.';
     if(lab===3)return (left===1?'Teal triangle. Red quadrilateral.':'Teal quadrilateral. Red triangle.')+'|Both pink lines trace the same cut on the seam.';
@@ -469,6 +481,14 @@
   }
   function drawWave(){
     const aiming=drag?.wave,model=aiming||wave,t=aiming?0:progress;
+    if(view.mode==='seam'){
+      $('ballFold').value=Math.round(view.fold*1000);
+      $('foldLabel').textContent=(view.fold===1?100:Math.min(99,Math.round(view.fold*100)))+'%';
+      $('ballFold').setAttribute('aria-valuetext',$('foldLabel').textContent+' folded');
+      $('bendCaps').textContent=view.fold===1?'Unfold':bendFrame?'Stop fold':'Fold shut';
+      $('showCut').disabled=view.fold!==1;
+      $('showCut').setAttribute('aria-pressed',view.showCut);
+    }
     const count=model.tracks.length,angle=Math.round(t*360),equator=lab===3?'S²':'S³';
     const seam=Math.abs(model.start.z)<1e-10;
     const large=view.mode==='mesh',cut=lab===4&&view.mode==='maps';
@@ -563,6 +583,7 @@
           // Stop at the event even when this frame would step over it.
           const limit=crossingRun?.until??(progress<.5?.5:1);
           progress=Math.min(limit,progress+dt*18*(crossingRun?.rate??wave.speed));
+          if(crossingRun?.fold)view.fold=DotMesh.foldProgress(progress,view.interval);
           if(progress===limit){
             if(crossingRun&&limit<view.interval.after)crossingRun.until=view.interval.after;
             else crossingRun=null;
@@ -614,8 +635,9 @@
     $('hold').setAttribute('aria-pressed',locked);
     pickRoute(restore?route:initial);
     if(!restore&&bursting()&&view.mode==='seam'){
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches)seekTrip(view.interval.mid);
-      else playSplit(true);
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+        view.fold=view.foldStory?1:0;seekTrip(view.interval.mid);
+      }else playSplit(true,view.foldStory);
     }else if(!restore&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggleRide();
     if(!document.fullscreenElement&&!ui.classList.contains('expanded'))ui.scrollIntoView({block:'nearest'});
   }
@@ -638,6 +660,7 @@
   for(const b of landmarks)b.onclick=()=>{stopRide();seekTrip(+b.dataset.turn)};
   $('count').onchange=()=>{crossingRun=null;refreshWave()};
   for(const b of views)b.onclick=()=>{
+    cancelAnimationFrame(bendFrame);bendFrame=0;
     crossingRun=null;
     if(view.mode==='seam')view.selected=view.cell;
     view.mode=b.dataset.view;setMesh();showNotes();
@@ -645,12 +668,40 @@
   $('edges').onclick=()=>{
     view.edges=!view.edges;$('edges').setAttribute('aria-pressed',view.edges);drawWave();
   };
-  function playSplit(stopMidway=false){
+  function playSplit(stopMidway=false,fold=false){
     const {before,mid,after}=view.interval;
+    cancelAnimationFrame(bendFrame);bendFrame=0;
+    if(fold){
+      view.fold=0;view.showCut=true;view.foldStory=true;
+      if(location.hash!==waveHash())history.replaceState(null,'',waveHash());
+    }
     stopRide();seekTrip(before);
-    crossingRun={until:stopMidway?mid:after,rate:(after-before)/8};
+    crossingRun={until:stopMidway?mid:after,rate:(after-before)/(fold?13:8),fold};
     toggleRide();
   }
+  $('foldFly').onclick=()=>playSplit(false,true);
+  function manualFold(){
+    if(crossingRun)crossingRun.fold=false;
+    cancelAnimationFrame(bendFrame);bendFrame=0;
+    view.showCut=true;
+  }
+  $('ballFold').oninput=()=>{
+    manualFold();view.fold=+$('ballFold').value/1000;drawWave();
+  };
+  $('bendCaps').onclick=()=>{
+    const running=!!bendFrame;
+    manualFold();
+    if(running){drawWave();return}
+    const from=view.fold,to=from===1?0:1,start=performance.now();
+    function advance(now){
+      const t=Math.min(1,(now-start)/(2800*Math.abs(to-from)));
+      view.fold=t===1?to:from+(to-from)*t*t*(3-2*t);
+      bendFrame=t===1?0:requestAnimationFrame(advance);
+      drawWave();
+    }
+    bendFrame=requestAnimationFrame(advance);
+  };
+  $('showCut').onclick=()=>{view.showCut=!view.showCut;drawWave()};
   $('replaySplit').onclick=()=>playSplit();
   for(const b of document.querySelectorAll('[data-split]'))b.onclick=()=>{
     stopRide();seekTrip(view.interval[b.dataset.split]);
@@ -671,7 +722,7 @@
   $('meshCut').oninput=$('tetGap').oninput=setMesh;
   $('resetMesh').onclick=()=>{
     view.yaw=-.57;view.pitch=.32;view.selected=null;
-    view.ballCamera={yaw:0,pitch:0};view.tetCamera={yaw:.23,pitch:-.19};
+    view.ballCamera={yaw:Math.PI,pitch:0};view.tetCamera={yaw:.23,pitch:-.19};
     view.wAngle=0;$('seamW').value=0;$('seamWVal').textContent='0°';
     $('meshCut').value=0;$('tetGap').value=20;setMesh();
   };
@@ -826,7 +877,7 @@
       if(view.mode==='seam'&&y>=635&&y<=735){
         stopRide();drag={pointer:e.pointerId,window:true,base:progress>.5?.5:0};
       }else if(((view.mode==='mesh'||view.mode==='seam')&&y<669)||(view.mode==='maps'&&x>510&&x<1090&&y<538)){
-        const camera=view.mode!=='seam'?view:lab===4&&x>600&&x<1000?view.tetCamera:view.ballCamera;
+        const camera=view.mode!=='seam'?view:lab===4&&x>1180&&y>300?view.tetCamera:view.ballCamera;
         drag={pointer:e.pointerId,turn:true,x,y,camera,yaw:camera.yaw,pitch:camera.pitch};
       }else if(DotArt.pickBall(x,y))drag={pointer:e.pointerId,wave,x,y};
       else if(y>=669&&y<=744){stopRide();drag={pointer:e.pointerId,time:true}}
@@ -934,8 +985,10 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#(burst|mesh|side|seam)[34]$/.test(h)){
-      view.mode=h.startsWith('#burst')?'maps':h.slice(1,-1);
+    if(/^#(burst|mesh|side|seam|fold)[34]$/.test(h)){
+      view.foldStory=h.startsWith('#fold');
+      view.fold=0;view.showCut=true;
+      view.mode=view.foldStory?'seam':h.startsWith('#burst')?'maps':h.slice(1,-1);
       follow(+h.slice(-1),false,'burst');
     }
     else if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');
