@@ -68,6 +68,9 @@
   const flying=()=>following&&route==='great';
   const active=()=>flying()?groups[lab].selected:null;
   const empty=()=>flying()&&!groups[lab].demo&&!active();
+  const bursting=()=>following&&route==='burst';
+  const landmarks=[...document.querySelectorAll('[data-turn]')];
+  let origin={x:202,y:227,dx:101,dy:-46,speed:1/12},wave=null;
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -84,6 +87,13 @@
     $('hint').textContent=lab?n[3]:'Watch it through, or turn on Pause for questions and take over the drawing at each stop.';
     if(following)[$('heading').textContent,$('explain').textContent,$('hint').textContent]=travelNotes[lab];
     $('greatLink').hash=lab===4?'#geodesic4':'#geodesic3';
+    $('burstLink').hash=lab===4?'#burst4':'#burst3';
+    if(bursting()){
+      $('series').textContent='S'+sub[lab-1]+'  /  Great circles';
+      $('heading').textContent='Everyone meets on the far side.';
+      $('explain').textContent='Click either ball to launch a crowd. Drag to aim the gold Dot and set the speed for everyone. The middle view puts the start P on the left and its antipode −P on the right. The colored beads line up because every Dot has traveled the same angle.';
+      $('hint').textContent='Pause at 90°. The Dots sample an equatorial '+(lab===3?'S² inside S³.':'S³ inside S⁴. The little disk shows which row each Dot is in.')+' Now move the slider toward 180°. The burst pauses at the antipode. Choose Continue to follow the Dots home.';
+    }
     if(following&&route==='great'){
       $('series').textContent='S'+sub[lab-1]+'  /  Round metric';
       $('heading').textContent=lab===3?'Where is the jump?':'Why does the track stick out?';
@@ -182,14 +192,15 @@
   }
   $('big').onclick=full;
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&drag?.aim){drag=null;rideDraw();return}
+    if(e.key==='Escape'&&(drag?.aim||drag?.wave)){drag=null;rideDraw();return}
     if(e.key==='Escape')ui.classList.remove('expanded');
     if((lab&&!following)||e.target.closest('input,button,a,summary,select')||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key===' '){e.preventDefault();if(!e.repeat)toggle()}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       const step=e.key==='ArrowLeft'?-1:1;
-      if(following){stopRide();seekTrip(wrap(progress+step/432),true)}
+      if(bursting()){stopRide();seekTrip(Math.max(0,Math.min(1,progress+step/432)))}
+      else if(following){stopRide();seekTrip(wrap(progress+step/432),true)}
       else go(time+step/24);
     }
   });
@@ -304,6 +315,7 @@
     $('showPaths').hidden=count<2;
     $('velocity').hidden=!count;
     $('clearDots').hidden=empty();
+    $('burstHere').hidden=empty();
     $('clearDots').textContent=demo?'Empty balls':'Clear';
     $('resetOrbit').textContent=demo?'Reset':count?'Reset aim':'Example';
     $('trackDot').replaceChildren(...dots.map(d=>new Option('Dot '+d.id,d.id,false,d===selected)));
@@ -326,6 +338,10 @@
     progress=to;rideDraw();
   }
   function labelMove(){
+    if(bursting()){
+      $('move').textContent=rideFrame?'Ⅱ Pause':progress===.5?'▶ Continue':progress===0||progress===1?'▶ Launch':'▶ Resume';
+      return;
+    }
     const many=active()&&groups[lab].dots.length>1;
     $('move').textContent=(rideFrame?'Ⅱ Pause ':'▶ Run ')+(many?'all':'Dot');
   }
@@ -354,7 +370,48 @@
     $('tripTime').setAttribute('aria-valuetext',Math.round(phase*100)+'% · '+read);
     art.setAttribute('aria-label',copy.replace('|',' ')+' '+read);
   }
+  function makeWave(config){
+    const count=+$('count').value;
+    if(config.source?.n===lab)return DotArt.wave(lab,config.source,count);
+    const {x,y,dx,dy,speed}=config;
+    const pick=DotArt.pickBall(x,y);
+    if(lab===4)pick.w=Math.sqrt(Math.max(0,1-pick.x**2-pick.u**2))*+$('originW').value/100;
+    const seed=DotArt.throwDot(pick,dx,dy,+$('originDepth').value/100,0,lab===4?37:0);
+    if(speed)seed.speed=speed;
+    return DotArt.wave(lab,seed,count);
+  }
+  function refreshWave(){
+    wave=makeWave(origin);
+    $('originDepthVal').textContent=$('originDepth').value+'%';
+    $('originWVal').textContent=$('originW').value+'%';
+    drawWave();
+  }
+  function drawWave(){
+    const aiming=drag?.wave,model=aiming||wave,t=aiming?0:progress;
+    const count=model.tracks.length,angle=Math.round(t*360),equator=lab===3?'S²':'S³';
+    const seam=Math.abs(model.start.z)<1e-10;
+    const copy=aiming?'One arrow sets everyone’s speed.|Release to launch '+count+' Dots from P.':
+      seam&&t===.5?count+' Dots. One antipode.|Both balls show the same point on the seam.':
+      t===.5?count+' Dots. One antipode.|At 180° every direction lands on −P.':
+      t===1?'All '+count+' Dots are home.|One full turn. Nobody lost.':
+      t===0?'One start. '+count+' directions.|Drag in either ball to launch the burst.':
+      t<.19?'Same speed. Different directions.|The pink ring marks where they’ll meet.':
+      t<=.30?'At 90° the wave is widest.|The Dots sample an equatorial '+equator+'.':
+      t<.5?'All roads lead to −P.|The Dots close in on the pink ring.':
+      t<.7?'The same great circles carry on.|Watch the Dots spread out again.':
+      t<.8?'Another pass through the equator.|Each Dot is opposite its first 90° position.':
+      'Back to the start.|The teal ring marks P.';
+    render(t/model.speed,{wave:model,progress:t,paths:$('wavePaths').getAttribute('aria-pressed')==='true',
+      aim:aiming?drag:null,copy});
+    $('tripTime').value=Math.round(t*10000);
+    $('tripTime').setAttribute('aria-valuetext',angle+' degrees from launch, '+(t/model.speed).toFixed(1)+' seconds');
+    $('tripRead').textContent=angle+'° · '+(t/model.speed).toFixed(1)+' s · '+(model.speed*2*Math.PI).toFixed(2)+' rad/s';
+    art.setAttribute('aria-label',copy.replace('|',' ')+' '+angle+' degrees from launch.');
+    for(const button of landmarks)button.setAttribute('aria-pressed',+button.dataset.turn===t);
+    labelMove();
+  }
   function rideDraw(){
+    if(bursting()){drawWave();return}
     const q=currentPoint();
     if(route==='great'){
       const aim=drag?.aim?drag:null,preview=aim?.shot;
@@ -402,12 +459,18 @@
   }
   function toggleRide(){
     if(rideFrame){stopRide();return}
+    if(bursting()&&progress===1){progress=0;drawWave()}
     let last=performance.now();
     function step(now){
       if(now-last>=1000/30-1){
-        if(drag?.aim||empty()){last=now;rideFrame=requestAnimationFrame(step);return}
+        if(drag?.aim||drag?.wave||empty()){last=now;rideFrame=requestAnimationFrame(step);return}
         const dt=Math.min(now-last,100)/(slow?36000:18000);
-        if(active())advanceDots(dt*18);
+        if(bursting()){
+          // Stop at the event even when this frame would step over it.
+          const limit=progress<.5?.5:1;
+          progress=Math.min(limit,progress+dt*18*wave.speed);
+          if(progress===limit){stopRide();drawWave();return}
+        }else if(active())advanceDots(dt*18);
         else if(locked)extra=(extra+dt)%1;
         else progress=(progress+dt)%1;
         last=now;rideDraw();
@@ -418,22 +481,27 @@
   }
   function pickRoute(name){
     drag=null;route=name;
-    const great=route==='great';
-    ui.classList.toggle('flying',great);
-    const hash=(great?'#geodesic':'#follow')+lab;
+    const great=route==='great',spray=bursting();
+    ui.classList.toggle('flying',great||spray);
+    const hash=(spray?'#burst':great?'#geodesic':'#follow')+lab;
     if(location.hash!==hash)history.replaceState(null,'',hash);
-    if(great){locked=false;extra=0;$('hold').setAttribute('aria-pressed','false')}
-    $('hold').hidden=great;
+    if(great||spray){locked=false;extra=0;$('hold').setAttribute('aria-pressed','false')}
+    $('hold').hidden=great||spray;
+    routes[0].parentElement.hidden=lab===2||spray;
+    $('burstControls').hidden=$('waypoints').hidden=$('again').hidden=!spray;
+    $('sliceHere').hidden=spray;
+    $('waveFourth').hidden=lab!==4;
     $('crossing').hidden=$('launch').hidden=$('crew').hidden=!great;
     $('tiltRow').hidden=lab!==4;
-    $('tripName').textContent=(great?'Geodesic':'Follow Dot')+' · S'+sub[lab-1];
-    $('dimension').textContent=great?(lab===3?'To S⁴ →':'← To S³'):lab===4?'Back to S²':'Next · S'+sub[lab]+' →';
+    $('tripName').textContent=(spray?'Burst':great?'Geodesic':'Follow Dot')+' · S'+sub[lab-1];
+    $('dimension').textContent=great||spray?(lab===3?'To S⁴ →':'← To S³'):lab===4?'Back to S²':'Next · S'+sub[lab]+' →';
     for(const b of routes)b.setAttribute('aria-pressed',b.dataset.route===name);
     if(great)syncCrew();
     else{
       $('vectors').hidden=true;
       for(const id of ['tripTime','crossing','sliceHere'])$(id).disabled=false;
-      labelMove();showNotes();rideDraw();
+      labelMove();showNotes();
+      if(spray)refreshWave();else rideDraw();
     }
   }
   function follow(n,restore=false,initial='across'){
@@ -452,6 +520,25 @@
   }
   for(const b of routes)b.onclick=()=>pickRoute(b.dataset.route);
   $('move').onclick=toggleRide;
+  $('burstHere').onclick=()=>{
+    const q=currentPoint(),v=orbit(progress+.25);
+    const [x,y]=DotArt.ballPixel(q),[dx,dy]=DotArt.inBall(v);
+    const depth=Math.sqrt(1-.35**2)*q.d+.35*q.y;
+    const fraction=(h,r,limit)=>Math.round(Math.max(-limit,Math.min(limit,100*h/(r||1))));
+    $('originDepth').value=fraction(depth,Math.hypot(depth,q.z),98);
+    $('originW').value=fraction(q.w,Math.hypot(depth,q.z,q.w),90);
+    origin={x,y,dx:dx||dy?dx:1,dy,speed:active()?.speed||1/18,
+      source:{n:lab,orbit,phase:progress,speed:active()?.speed||1/18}};
+    follow(lab,false,'burst');
+  };
+  $('freeThrows').onclick=()=>follow(lab,false,'great');
+  $('again').onclick=()=>{stopRide();progress=0;drawWave();toggleRide()};
+  for(const b of landmarks)b.onclick=()=>{stopRide();seekTrip(+b.dataset.turn)};
+  $('count').onchange=refreshWave;
+  $('originW').oninput=$('originDepth').oninput=()=>{origin.source=null;refreshWave()};
+  $('wavePaths').onclick=()=>{
+    $('wavePaths').setAttribute('aria-pressed',$('wavePaths').getAttribute('aria-pressed')!=='true');drawWave();
+  };
   $('tripTime').oninput=e=>{stopRide();seekTrip(+e.target.value/10000)};
   $('slower').onclick=()=>{slow=!slow;$('slower').setAttribute('aria-pressed',slow)};
   $('hold').onclick=()=>{
@@ -493,7 +580,7 @@
     progress=wrap(next);rideDraw();
   };
   $('dimension').onclick=()=>{
-    if(route!=='great'){follow(lab===4?2:lab+1);return}
+    if(route!=='great'&&!bursting()){follow(lab===4?2:lab+1);return}
     const running=!!rideFrame;
     follow(lab===3?4:3,true);
     if(running)toggleRide();
@@ -542,6 +629,14 @@
   function scrub(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     const [x,y]=coords(e);
+    if(drag.wave){
+      const dx=x-drag.x,dy=y-drag.y;
+      const moved=Math.hypot(dx,dy)*fit(art.getBoundingClientRect())>=4;
+      drag.dx=moved?dx:0;drag.dy=moved?dy:0;
+      drag.config={x:drag.x,y:drag.y,dx:moved?dx:origin.dx,dy:moved?dy:origin.dy,speed:moved?null:wave.speed};
+      drag.wave=makeWave(drag.config);drawWave();return;
+    }
+    if(drag.time){seekTrip(Math.max(0,Math.min(1,(x-125)/1350)));return}
     if(drag.aim){
       const {pick}=drag,dx=x-drag.x,dy=y-drag.y;
       drag.dx=dx;drag.dy=dy;
@@ -562,6 +657,13 @@
   art.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     tracing=false;
+    if(bursting()){
+      const [x,y]=coords(e);
+      if(DotArt.pickBall(x,y))drag={pointer:e.pointerId,wave,x,y};
+      else if(y>=669&&y<=744){stopRide();drag={pointer:e.pointerId,time:true}}
+      else return;
+      tracing=true;art.setPointerCapture(e.pointerId);scrub(e);return;
+    }
     if(following&&route==='great'){
       const [x,y]=coords(e);
       const pick=DotArt.pickBall(x,y,!empty()?currentPoint().w:0);
@@ -586,6 +688,12 @@
   };
   art.onpointermove=scrub;
   art.onpointerup=e=>{
+    if(drag?.wave&&drag.pointer===e.pointerId){
+      scrub(e);origin=drag.config;wave=drag.wave;drag=null;
+      progress=0;drawWave();
+      if(!rideFrame&&!matchMedia('(prefers-reduced-motion: reduce)').matches)toggleRide();
+      return;
+    }
     if(!drag?.aim||drag.pointer!==e.pointerId)return;
     scrub(e);
     const {shot,x,y}=drag,g=groups[lab];drag=null;
@@ -629,7 +737,8 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');
+    if(/^#burst[34]$/.test(h))follow(+h.slice(-1),false,'burst');
+    else if(/^#geodesic[34]$/.test(h))follow(+h.slice(-1),false,'great');
     else if(/^#follow[234]$/.test(h))follow(+h.slice(-1));
     else if(/^#s[1-4]$/.test(h))mode(+h.slice(-1));
     else{mode(0);if(h==='#steps')questions.checked=true;guide()}

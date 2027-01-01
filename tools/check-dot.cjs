@@ -1,7 +1,7 @@
 // Run with node tools/check-dot.cjs
 const assert=require('node:assert/strict');
 const {road,ride,section,cue,studio,journey,lapPoint,travelStart,fourStart,credits,duration,
-  greatCircle,inBall,onGlobe,inRow,rowPhase,traveler,pickBall,throwDot,ballPixel}=require('../play/spheres/course/dot-art.js');
+  greatCircle,inBall,onGlobe,inRow,rowPhase,traveler,pickBall,throwDot,ballPixel,wave}=require('../play/spheres/course/dot-art.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-9,x+' vs '+y);
 for(const size of [[530,241],[1,1]]){
   const [,r]=size;
@@ -142,6 +142,42 @@ const center=pickBall(278,293);
 assert.equal(throwDot(center,0,0),null);
 assert(throwDot(center,100,0).speed>throwDot(center,50,0).speed);
 console.log('Verified launch positions, projected tangents, speed, hemisphere signs and seam phases.');
+// Test in ambient coordinates. Two points in the screen projection can
+// coincide without sharing the hidden depth, hemisphere, or fourth coordinate.
+const product=(p,q)=>coords.reduce((total,k)=>total+p[k]*q[k],0);
+for(const n of [3,4]){
+  const seeds=[
+    {orbit:greatCircle(n),phase:0,speed:1/18},
+    {orbit:greatCircle(n),phase:.75,speed:1/18},
+    throwDot(pickBall(242,190,n===4?.45:0),143,26,-.76,38,n===4?-51:0),
+    throwDot(pickBall(1322,293,n===4?-.91:0),0,-151,0,0,n===4?65:0)
+  ];
+  for(const seed of seeds)for(const count of [8,16,32,64,128]){
+    const {start,end,tracks,speed}=wave(n,seed,count);
+    assert.equal(tracks.length,count);near(speed,seed.speed);
+    const directions=tracks.map(d=>d.orbit(.25));
+    for(const k of coords){
+      near(start[k],seed.orbit(seed.phase)[k]);
+      near(end[k],-start[k]);
+      near(directions[0][k],seed.orbit(seed.phase+.25)[k]);
+    }
+    for(const [i,d] of tracks.entries()){
+      for(let j=0;j<i;j++)assert(product(directions[i],directions[j])<1-1e-7);
+      near(product(start,directions[i]),0);
+      near(d.orbit(d.seam).z,0);
+      for(const t of [0,.071,.25,.496,.5,.61,.75,1]){
+        const q=d.orbit(t);
+        near(product(q,q),1);
+        near(product(start,q),Math.cos(2*Math.PI*t));
+        near(product(q,d.orbit(t+.013)),Math.cos(2*Math.PI*.013));
+        if(n===3)near(q.w,0);
+        if(t===0||t===.5||t===1)for(const k of coords)near(q[k],t===.5?-start[k]:start[k]);
+      }
+    }
+    if(n===4)assert(directions.some(d=>Math.abs(d.w)>.1));
+  }
+}
+console.log('Verified distinct unit tangents, common angular speed and simultaneous antipodes in S³ and S⁴.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
 for(let i=-100;i<=100;i++)for(let j=-100;j<=100;j++){

@@ -148,6 +148,49 @@ const DotArt=(()=>{
     };
     return {orbit,phase,speed:min(2.5,1.8*length/ballSize+.25)/18};
   }
+  // Spherical exponential map from one point. Complete the launch
+  // tangent to an orthonormal basis of T_P S^n, then sample S^(n-1)
+  // in that basis. All travellers use the very same arc-length clock.
+  function wave(n,seed,count){
+    const keys=['x','d','z','y','w'].slice(0,n+1);
+    const vector=q=>keys.map(k=>q[k]);
+    const inner=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+    const p=vector(seed.orbit(seed.phase)),basis=[p,vector(seed.orbit(seed.phase+.25))];
+    while(basis.length<=n){
+      // Pivot on the axis furthest from the existing span.
+      const axes=keys.map((_,i)=>keys.map((_,j)=>+(i===j)));
+      for(const axis of axes)for(const b of basis){
+        const proj=inner(axis,b);
+        for(let j=0;j<=n;j++)axis[j]-=proj*b[j];
+      }
+      const best=axes.sort((a,b)=>inner(b,b)-inner(a,a))[0];
+      const length=hypot(...best);
+      basis.push(best.map(x=>x/length));
+    }
+    const tangent=basis.slice(1);
+    function direction(i){
+      if(!i)return tangent[0];
+      const h=1-2*i/count,r=radius(h),a=i*PI*(3-sqrt(5));
+      // Fibonacci sphere in three tangent dimensions. In four, use
+      // the two circle angles and the split of squared radii in C².
+      const b=i*tau*sqrt(2),u=sqrt(i/count),v=sqrt(1-i/count);
+      const weights=n===3?[h,r*cos(a),r*sin(a)]:[v*cos(a),v*sin(a),u*cos(b),u*sin(b)];
+      return keys.map((_,j)=>weights.reduce((sum,w,k)=>sum+w*tangent[k][j],0));
+    }
+    const tracks=Array.from({length:count},(_,i)=>{
+      const v=direction(i);
+      const orbit=t=>{
+        const theta=tau*t;
+        const c=t===.25||t===.75?0:cos(theta),s=t===0||t===.5||t===1?0:sin(theta);
+        return {x:p[0]*c+v[0]*s,d:p[1]*c+v[1]*s,z:p[2]*c+v[2]*s,
+          y:p[3]*c+v[3]*s,w:n===4?p[4]*c+v[4]*s:0};
+      };
+      const crossing=atan2(-p[2],v[2])/tau;
+      const seam=crossing-.5*floor(2*crossing);
+      return {orbit,seam,ordinate:inner(v,tangent[0]),color:i?'hsl('+((i*137.508)%360)+', 78%, 72%)':gold};
+    });
+    return {n,tracks,start:tracks[0].orbit(0),end:tracks[0].orbit(.5),speed:seed.speed};
+  }
   const rowBadge=(orbit,t0)=>{
     const [x]=inRow(orbit(t0)),other=inRow(orbit(t0+.5))[0];
     const sign=abs(x-other)<1e-5?(t0?-1:1):Math.sign(x-other);
@@ -1157,6 +1200,124 @@ const DotArt=(()=>{
       label(line2,918,837,37,ink,type,'center',1240);
       arrow();
     }
+    // The middle drawing is an orthogonal projection on span(P,V₀).
+    // Every track therefore has the same horizontal coordinate −cos θ.
+    function convergence({wave,progress:u,paths,copy,aim}){
+      const {tracks,start,end,n}=wave,N=tracks.length;
+      const joined=u===0||u===.5||u===1,arrived=u===.5;
+      const target=arrived?end:start;
+      const size=N<=16?19:N<=32?16:N<=64?13:10;
+      const now=tracks.map(d=>d.orbit(u));
+      const startTime=u<=.5?0:.5;
+      const cx=800,cy=ballY,L=190;
+      const pos=(d,t)=>[cx-L*cos(tau*t),cy-L*d.ordinate*sin(tau*t)];
+      const belongs=(q,s)=>s*q.z<=1e-10;
+      const frameColor=arrived?pink:gold;
+      function mark(x,y,finish,r=22){
+        circ(x,y,r,white,ink,4);
+        circ(x,y,r*.76,null,finish?pink:blue,6);
+        circ(x,y,r*.27,ink);
+      }
+      function reunion(x,y,r){
+        if(u!==0)burst(x,y,r*1.46,16,frameColor);
+        circ(x,y,r+5,white,ink,3);
+        dot(x,y,r,arrived?-1:1,'whee');
+      }
+      function strands(project,side=0,thin=false){
+        for(const d of tracks){
+          const trail=(from,to,width,col,segments)=>{
+            if(from>=to)return;
+            const cut=d.seam+(from>=d.seam?.5:0);
+            function draw(a,b){
+              if(side&&!belongs(d.orbit((a+b)/2),side))return;
+              path(run(t=>project(d.orbit(t)),a,b,segments),col,width);
+            }
+            if(side&&cut>from&&cut<to){draw(from,cut);draw(cut,to)}
+            else draw(from,to);
+          };
+          if(paths)trail(startTime,startTime+.5,thin?2:3.5,ink+(N>40?'2a':'40'),44);
+          const from=max(0,u-.053);
+          trail(from,u,thin?6:8,ink+'bb',7);
+          trail(from,u,thin?3:4,d.color,7);
+        }
+      }
+      for(const s of sides){
+        const x=ballX(s),project=p=>ballPixel(p,s);
+        tag(s<0?'TEAL BALL':'RED BALL',x,42,31,ink,white,s*.02);
+        const k=ballSize/rc;
+        g.save();g.translate(x-k*xc,cy-k*ys(s));g.scale(k,k);
+        ball(s,0,1,1,false);
+        g.restore();
+        strands(project,s);
+        if(belongs(start,s))mark(...project(start),false);
+        if(belongs(end,s))mark(...project(end),true);
+        if(joined){
+          if(belongs(target,s))reunion(...project(target),34);
+        }else{
+          for(let i=N-1;i>=0;i--){
+            if(!belongs(now[i],s))continue;
+            const [x,y]=project(now[i]),d=tracks[i];
+            const dir=d.orbit(u+.002).x<now[i].x?-1:1;
+            if(!i)circ(x,y,size+9,white,ink,2.5);
+            dot(x,y,i?size:size+4,dir,'whee',0,0,d.color);
+          }
+        }
+      }
+      tag('SIDE VIEW',cx,42,31);
+      circ(cx,cy,L,white,ink,4);
+      dash([[cx,cy-L],[cx,cy+L]],ink+'80',3);
+      for(const d of tracks){
+        path(run(t=>pos(d,t),startTime,startTime+.5,52),ink+(N>32?'24':'46'),N>32?1.8:2.3);
+      }
+      const left=cx-L,right=cx+L;
+      mark(left,cy,false,15);mark(right,cy,true,15);
+      label('P',left-65,cy,31,ink,type);
+      label('−P',right+71,cy,31,ink,type);
+      if(joined)reunion(arrived?right:left,cy,32);
+      else{
+        const x=cx-L*cos(u*tau),height=L*abs(sin(u*tau));
+        path([[x,cy-height],[x,cy+height]],ink,9);
+        path([[x,cy-height],[x,cy+height]],gold,5);
+        for(let i=N-1;i>=0;i--)circ(...pos(tracks[i],u),i?min(9,136/N+3):12,tracks[i].color,ink,2.4);
+      }
+      // The strip uses the same projection as the single-Dot view.
+      // For S⁴ we superimpose the rows and also show the (y,w) disk.
+      const outer=n===4?radius(now[0].w):1;
+      for(let i=-5;i<=5;i++){
+        const h=i/5;
+        withInk(.46,()=>swatch(800+675*h*outer,610,55*outer*radius(h)));
+      }
+      strands(inRow,0,true);
+      mark(...inRow(start),false,13);mark(...inRow(end),true,13);
+      if(joined)pin(...inRow(target),13);
+      else for(let i=N-1;i>=0;i--)circ(...inRow(now[i]),i?8:12,tracks[i].color,ink,3);
+      const scrubX=125+1350*u;
+      path([[125,705],[1475,705]],ink,4);
+      for(let i=0;i<=4;i++)circ(125+337.5*i,705,7,i===2?pink:white,ink,3);
+      pin(scrubX,705,10);
+      label('0°',75,705,25,ink,type);label('360°',1538,705,25,ink,type);
+      if(n===4){
+        const disk=p=>[168+73*p.y,806-73*p.w];
+        circ(168,806,73,white,ink,3);
+        for(let i=-4;i<=4;i++){
+          const w=i/5,r=radius(w);
+          path([disk({y:-r,w}),disk({y:r,w})],ink+'50',2);
+        }
+        for(let i=N-1;i>=0;i--)circ(...disk(now[i]),i?5:8,tracks[i].color,ink,2);
+        label('+w',57,756,27,ink,type);label('−w',57,852,27,ink,type);
+        const [a,b]=copy.split('|');
+        label(a,918,770,46,ink,bold,'center',1240);
+        label(b,918,837,35,ink,type,'center',1240);
+      }else caption(copy);
+      if(aim){
+        const {x,y,dx,dy}=aim,r=hypot(dx,dy);
+        if(r>10)place(x,y,1,atan2(dy,dx),()=>{
+          const k=min(r*.5,25);
+          path([[0,0],[r-k,0]],ink,16);path([[0,0],[r-k,0]],gold,8);
+          path([[r,0],[r-k,-k*.6],[r-k,k*.6]],ink,5,gold);
+        });
+      }
+    }
     function ending(){
       place(800,377,1,.02,()=>{
         label('THE END',0,0,287,ink,heavy);
@@ -1171,6 +1332,7 @@ const DotArt=(()=>{
       g.save();g.lineCap='round';g.lineJoin='round';
       g.drawImage(stock,0,0);
       if(manual){
+        if(manual.wave){convergence(manual);g.restore();return}
         if(manual.orbit){flight(manual);g.restore();return}
         if(manual.q&&manual.n===2)followLatitude(manual);
         else if(manual.q)journeyScene(manual);
@@ -1203,6 +1365,6 @@ const DotArt=(()=>{
     return paint;
   }
   return {road,ride,section,cue,studio,traveler,journey,lapPoint,greatCircle,inBall,onGlobe,inRow,rowPhase,
-    pickBall,ballPixel,throwDot,rowBadge,travelStart,fourStart,credits,duration};
+    pickBall,ballPixel,throwDot,rowBadge,wave,travelStart,fourStart,credits,duration};
 })();
 if(typeof module!=='undefined')module.exports=DotArt;

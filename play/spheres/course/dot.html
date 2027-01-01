@@ -6,13 +6,13 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=5">
-<script src="dot-art.js?v=5" defer></script>
-<script src="dot-player.js?v=5" defer></script>
+<link rel="stylesheet" href="dot.css?v=6">
+<script src="dot-art.js?v=6" defer></script>
+<script src="dot-player.js?v=6" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
- <nav id="trips" aria-label="Follow Dot through slices">Follow Dot <a href="#follow2">S²</a><a href="#follow3">S³</a><a href="#follow4">S⁴</a><a id="greatLink" href="#geodesic3">Geodesics ↗</a></nav>
+ <nav id="trips" aria-label="Follow Dot through slices">Follow Dot <a href="#follow2">S²</a><a href="#follow3">S³</a><a href="#follow4">S⁴</a><a id="greatLink" href="#geodesic3">Geodesics</a><a id="burstLink" href="#burst3">Burst</a></nav>
  <a href="globe.html#gap">Next film · Mind the Gap ↗</a></header>
 <main>
 <h1 class="sr">Dot vs. The End</h1>
@@ -45,10 +45,16 @@
    <button id="hold" aria-pressed="false">Hold slice</button>
    <button id="crossing" hidden>Next seam</button>
    <button id="sliceHere">Cut here</button>
+   <button id="again" hidden>↻ Replay</button>
    <button id="toMovie">Back to film</button>
   </div>
   <div id="itinerary">
    <strong id="tripName"></strong>
+   <div id="waypoints" role="group" aria-label="Pause the burst at a landmark" hidden>
+    <button data-turn="0">Start</button>
+    <button data-turn=".25">90° · Widest</button>
+    <button data-turn=".5">180° · Antipode</button>
+   </div>
    <div class="routes" role="group" aria-label="Choose Dot’s route">
     <button data-route="across">Along one row</button>
     <button data-route="rows">Change rows</button>
@@ -57,6 +63,15 @@
    </div>
    <span id="tripRead"></span>
    <button id="dimension">Next →</button>
+  </div>
+  <div id="burstControls" hidden>
+   <label><select id="count" aria-label="Number of Dots">
+    <option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option>
+   </select> Dots</label>
+   <label id="waveDepth">Depth <input id="originDepth" type="range" min="-98" max="98" value="16"><output id="originDepthVal" for="originDepth">16%</output></label>
+   <label id="waveFourth">w depth <input id="originW" type="range" min="-90" max="90" value="36"><output id="originWVal" for="originW">36%</output></label>
+   <button id="wavePaths" aria-pressed="false">Paths</button>
+   <button id="freeThrows">Free throws</button>
   </div>
   <div id="launch" hidden>
    <div class="orbitClock">
@@ -78,6 +93,7 @@
    <span id="launchHelp">Drag in either ball. A longer arrow sends Dot faster.</span>
    <label id="trackLabel" hidden>Follow <select id="trackDot" aria-label="Follow a Dot"></select></label>
    <span id="total" role="status"></span>
+   <button id="burstHere">Burst here</button>
    <button id="velocity" aria-pressed="false">Velocity</button>
    <button id="showPaths" aria-pressed="false">All paths</button>
    <button id="removeDot">Remove</button>
@@ -134,6 +150,14 @@
   <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
+<details id="antipodes">
+ <summary>Why do all the Dots meet again?</summary>
+ <p>Try the <a href="#burst3">S³ burst</a> or the <a href="#burst4">S⁴ burst</a>. The teal ring marks the start <i>P</i>. The pink ring marks its antipode −<i>P</i>. Every coordinate changes sign, including <i>w</i> on S⁴. Pause at 90°, then ease the slider toward 180°.</p>
+ <p>Pick a unit tangent <i>V</i> at <i>P</i>. A Dot that travels an angle θ follows <b>Q = P cos θ + V sin θ</b>. All the Dots have the same first term. Only the second term depends on the direction. In the side view the horizontal coordinate is −cos θ. The vertical axis shows the component along the gold Dot’s initial direction.</p>
+ <p>At 90° each Dot is at its own <i>V</i>. If we launched in every direction, those points would fill an equatorial S² inside S³, or an equatorial S³ inside S⁴. At 180° the sine is zero. Every direction gives exactly −<i>P</i>. Equal speeds bring them there at the same time. Continue past the meeting to see each Dot follow its own great circle home.</p>
+ <p>The two balls show opposite signs of <i>z</i>. In S⁴ they superimpose all values of <i>w</i>. The little disk shows the individual rows, with height across and <i>w</i> up. The strip of globes shows the gold Dot’s row and the positions of the others projected over it.</p>
+ <p>Click a ball to choose a new start. A drag sets the gold Dot’s direction and everyone’s speed. “w depth” chooses a fraction of the available fourth coordinate at that screen point, then “Depth” chooses a fraction of the remaining depth toward you. In Free throws, choose “Burst here” to launch from the Dot you’re following.</p>
+</details>
 <details id="straight">
  <summary>How can Dot be going straight on a curved track?</summary>
  <p><b>Throw a Dot.</b> Drag from anywhere in either colored ball. The arrow gives the direction on your screen, and its length sets the speed. The first throw replaces the example. Throw again to add another Dot. Pause to place several before starting them together. Use Follow to choose whose globe, gold pin and numbered crossings you see. The other Dots leave short trails. “All paths” draws their entire orbits.</p>
