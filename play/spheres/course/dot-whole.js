@@ -93,6 +93,45 @@ const DotWhole=(()=>{
     return {pieces,pins,project,rim};
   }
 
+  // The moving wave lies in P.q = cos(theta), P the rotated launch point.
+  // At W = h its first four coordinates have fixed component along
+  // P[0..3]. Remove just that component. The three quaternionic partners
+  // of its unit vector give continuous orthonormal axes in the cut.
+  // Thus lengths in the cut survive, even when the old camera was edge on.
+  function section(model,now,view){
+    const project=projection(4,{...view,fold:1});
+    const P=project.rotate(model.start),L=Math.hypot(...P.slice(0,4));
+    const parallel=L<1e-10;
+    const [a,b,c,d]=parallel?[1,0,0,0]:P.slice(0,4).map(x=>x/L);
+    const axes=[[-b,a,-d,c],[-c,d,a,-b],[-d,-c,b,a]];
+    const turn=M.camera(view.orbitCamera);
+    function coords(r){
+      return [...turn(axes.map(v=>M.dot(v,r))),r[4]];
+    }
+    const dots=now.map(p=>coords(project.rotate(p)));
+    const h=view.followCut?dots[view.dotIndex][3]:view.cutHeight;
+    const low=min(...dots.map(q=>q[3])),high=max(...dots.map(q=>q[3]));
+    const collapsed=now.every(p=>p.x===now[0].x&&p.d===now[0].d&&p.y===now[0].y&&p.z===now[0].z&&p.w===now[0].w);
+    const all=high-low<1e-10&&abs(h-low)<1e-10;
+    const cut=all||parallel?{points:[],origins:[],cells:[]}:
+      M.cutPolygons({points:dots,cells:model.mesh.cells},h);
+    if(all&&collapsed)cut.points.push(dots[0].slice(0,3));
+    const kind=all&&!collapsed?'coincident':cut.cells.length?'surface':
+      cut.points.length>1?'edge':cut.points.length?'point':'empty';
+    const angle=view.openCut*rad,s=sin(angle),k=cos(angle);
+    // Same X, depth and scale on both sides. Raising the left cut to
+    // 90 degrees gives exactly the right image of every intersection.
+    const left=([x,y,z,w])=>[x,k*w+s*y,z];
+    const screen=r=>left(coords(r));
+    const triangles=[];
+    for(const patch of cut.cells){
+      const [i,j,k,l]=patch.ids;
+      triangles.push({ids:[i,j,k],source:patch.source});
+      if(l!==undefined)triangles.push({ids:[i,k,l],source:patch.source});
+    }
+    return {...cut,triangles,dots,h,low,high,left,screen,kind,collapsed};
+  }
+
   // In a projection out of four or five coordinates, neighboring faces
   // can exchange depth within a single polygon. A painter sort flickers.
   // Resolve visibility per pixel, then ink only actual cell boundaries.
@@ -206,10 +245,10 @@ const DotWhole=(()=>{
           z+.025>=min(depth[j],depth[j+1],depth[j-1],depth[j+width],depth[j-width])};
       }).sort((a,b)=>a.z-b.z);
     }
-    function draw(g,geo,view,other){
+    function draw(g,geo,view,other,layout=[800,386,325]){
       depth.fill(-2);ids.fill(0);pixels.fill(0);
       wires.length=0;
-      const main=paint(geo,view,800,386,325,false);
+      const main=paint(geo,view,...layout,false);
       const mini=other?paint(geo,view,1380,386,155,true):[];
       for(let i=width;i<pixels.length-width;i++){
         const id=ids[i];
@@ -232,6 +271,6 @@ const DotWhole=(()=>{
     }
     return draw;
   }
-  return {geometry,projection,raster};
+  return {geometry,projection,section,raster};
 })();
 if(typeof module!=='undefined')module.exports=DotWhole;

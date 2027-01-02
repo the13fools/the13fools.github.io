@@ -75,9 +75,11 @@
   const view={mode:'maps',yaw:-.57,pitch:.32,gap:.2,edges:true,
     ballCamera:{yaw:Math.PI,pitch:0},tetCamera:{yaw:.23,pitch:-.19},wAngle:0,
     fold:0,showCut:true,foldStory:false,orbitCamera:{yaw:0,pitch:0},
-    spinZ:0,spinW:0,autoSpin:true,dialW:false,peel:0,xray:false};
+    spinZ:0,spinW:0,autoSpin:true,dialW:false,peel:0,xray:false,
+    dotIndex:5,followCut:true,cutHeight:0,openCut:22,sliceTet:null};
   let crossingRun=null,bendFrame=0,foldTime=null;
-  const waveHash=()=>({whole:'#whole',mesh:'#mesh',maps:'#burst',side:'#side',seam:view.foldStory?'#fold':'#seam'})[view.mode]+lab;
+  const waveHash=()=>({whole:'#whole',slice:'#slice',mesh:'#mesh',maps:'#burst',side:'#side',seam:view.foldStory?'#fold':'#seam'})[view.mode]+lab;
+  const glued=()=>view.mode==='whole'||view.mode==='slice';
   let park=null;
   const trips=[...$('trips').querySelectorAll('a')];
   const routes=[...document.querySelectorAll('[data-route]')];
@@ -97,6 +99,12 @@
     $('burstLink').hash=lab===4?'#burst4':'#burst3';
     if(bursting()){
       $('series').textContent='S'+sub[lab-1]+'  /  Great circles';
+      if(view.mode==='slice'){
+        $('heading').textContent='Where did those triangles come from?';
+        $('explain').textContent='Left, the glued wave of tetrahedra on S⁴. The gold knife passes through the circled Dot. Right, that same cut tipped up so you can see its triangles. Press Match views to watch them line up.';
+        $('hint').textContent='Pick a Dot on the left to follow it. Pick a triangle on the right to outline its tetrahedron. Drag either picture to rotate both. Turn Y–W to change the cut, or move W height to hold the knife still.';
+        return;
+      }
       if(view.mode==='whole'){
         $('heading').textContent=lab===3?'A whole wave, stitched together.':'Look inside the wave.';
         $('explain').textContent=lab===3?
@@ -295,10 +303,10 @@
   }
   function mode(n,fromFilm=false){
     cancelAnimationFrame(bendFrame);bendFrame=0;
-    $('foldControls').hidden=$('wholeControls').hidden=true;
+    $('foldControls').hidden=$('wholeControls').hidden=$('sliceControls').hidden=true;
     drag=null;
     stopRide();following=false;stopRun();pause();lab=n;
-    $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh','seam','whole');
+    $('ride').hidden=$('meshControls').hidden=true;ui.classList.remove('following','flying','mesh','seam','whole','slicing');
     crossingRun=null;
     $('startRide').hidden=n<2;
     $('startRide').textContent='Follow Dot';
@@ -426,17 +434,31 @@
   }
   function setMesh(){
     const maps=view.mode==='maps',large=view.mode==='mesh',seam=view.mode==='seam';
-    const whole=view.mode==='whole';
+    const whole=view.mode==='whole',slicing=view.mode==='slice';
     if(location.hash!==waveHash())history.replaceState(null,'',waveHash());
     ui.classList.toggle('mesh',large);
-    ui.classList.toggle('seam',seam||whole);
-    ui.classList.toggle('whole',whole);
+    ui.classList.toggle('seam',seam||glued());
+    ui.classList.toggle('whole',glued());
+    ui.classList.toggle('slicing',slicing);
+    $('sliceView').hidden=lab!==4;
+    $('sliceControls').hidden=$('matchCut').hidden=!slicing;
+    $('clearTet').hidden=!slicing||!view.sliceTet;
+    if(slicing){
+      view.fold=1;
+      const count=wave.tracks.length;
+      if(view.dotIndex>=count)view.dotIndex=0;
+      if(!wave.mesh.cells.includes(view.sliceTet))view.sliceTet=null;
+      if($('dotIndex').length!==count){
+        $('dotIndex').replaceChildren(...wave.tracks.map((_,i)=>new Option('#'+(i+1),i)));
+      }
+    }
     for(const b of views)b.setAttribute('aria-pressed',b.dataset.view===view.mode);
     views[0].textContent=lab===3?'Triangles':'Tetrahedra';
     views[1].textContent=lab===3?'Mesh + maps':'Cut + maps';
     if(!wave.mesh.cells.includes(view.selected))view.selected=null;
     $('foldControls').hidden=!seam&&!whole;
-    $('wholeControls').hidden=$('xray').hidden=$('peelControl').hidden=!whole;
+    $('wholeControls').hidden=!glued();
+    $('xray').hidden=$('peelControl').hidden=!whole;
     $('turnFourth').hidden=lab!==4;
     $('seamControls').hidden=$('cellChoice').hidden=$('solo').hidden=!seam;
     $('seamTilt').hidden=!seam||lab!==4;
@@ -460,8 +482,8 @@
     $('cutControl').hidden=lab!==4||!(maps||large&&view.selected);
     $('gapControl').hidden=lab!==4||!large||!!view.selected;
     $('resetMesh').hidden=view.mode==='side';
-    $('waveDepth').hidden=$('wavePaths').hidden=large||seam||whole;
-    $('waveFourth').hidden=lab!==4||large||seam||whole;
+    $('waveDepth').hidden=$('wavePaths').hidden=large||seam||glued();
+    $('waveFourth').hidden=lab!==4||large||seam||glued();
     view.gap=+$('tetGap').value/100;
     $('gapLabel').textContent=$('tetGap').value+'%';
     view.patch=null;
@@ -514,7 +536,7 @@
       $('showCut').disabled=view.fold!==1;
       $('showCut').setAttribute('aria-pressed',view.showCut);
     }
-    if(view.mode==='whole'){
+    if(glued()){
       for(const k of ['Z','W']){
         const deg=view['spin'+k];
         $('turn'+k).value=deg;
@@ -529,7 +551,7 @@
     const seam=Math.abs(model.start.z)<1e-10;
     const large=view.mode==='mesh',cut=lab===4&&view.mode==='maps';
     const faces=model.mesh.cells.length;
-    const copy=view.mode==='whole'?wholeCaption(lab,t):view.mode==='seam'?seamCaption(model,t):
+    let copy=view.mode==='slice'?'':view.mode==='whole'?wholeCaption(lab,t):view.mode==='seam'?seamCaption(model,t):
       aiming?'One arrow sets everyone’s speed.|Release to launch '+count+' Dots from P.':
       !large&&seam&&t===.5?count+' Dots. One antipode.|Both balls show the same point on the seam.':
       t===.5?count+' Dots. One antipode.|At 180° every direction lands on −P.':
@@ -553,10 +575,24 @@
       'Back to the start.|The teal ring marks P.';
     render(t/model.speed,{wave:model,progress:t,paths:$('wavePaths').getAttribute('aria-pressed')==='true',
       aim:aiming?drag:null,copy,view});
+    if(view.mode==='slice'){
+      const {h}=view.sliceInfo;
+      copy=view.sliceInfo.copy;
+      $('followCut').setAttribute('aria-pressed',view.followCut);
+      $('dotIndex').value=view.dotIndex;
+      $('cutHeight').value=Math.round(h*1000);
+      $('cutHeightVal').textContent=h.toFixed(2);
+      $('cutHeight').setAttribute('aria-valuetext','W = '+h.toFixed(3));
+      $('openCut').value=view.openCut;
+      $('tipVal').textContent=Math.round(view.openCut)+'°';
+      $('matchCut').textContent=view.openCut===90?'Edge on':'Match views';
+      $('clearTet').hidden=!view.sliceTet;
+    }
     $('tripTime').value=Math.round(t*10000);
     $('tripTime').setAttribute('aria-valuetext',angle+' degrees from launch, '+(t/model.speed).toFixed(1)+' seconds');
     $('tripRead').textContent=angle+'° · '+(t/model.speed).toFixed(1)+' s · '+(model.speed*2*Math.PI).toFixed(2)+' rad/s';
-    art.setAttribute('aria-label',copy.replace('|',' ')+' '+angle+' degrees from launch.');
+    const summary=view.mode==='slice'?view.sliceInfo.count+' triangles at W = '+view.sliceInfo.h.toFixed(2)+'. ':'';
+    art.setAttribute('aria-label',summary+copy.replace('|',' ')+' '+angle+' degrees from launch.');
     for(const button of landmarks)button.setAttribute('aria-pressed',+button.dataset.turn===t);
     labelMove();
   }
@@ -626,7 +662,7 @@
   function toggleRide(){
     if(rideFrame){
       stopRide();
-      if(bursting()&&view.mode==='whole')drawWave();
+      if(bursting()&&glued())drawWave();
       return;
     }
     if(bursting()&&progress===1){progress=0;drawWave()}
@@ -635,7 +671,7 @@
       if(now-last>=1000/30-1){
         if(drag?.aim||drag?.wave||empty()){last=now;rideFrame=requestAnimationFrame(step);return}
         const dt=Math.min(now-last,100)/(slow?36000:18000);
-        if(bursting()&&view.mode==='whole')advanceWhole(dt*18);
+        if(bursting()&&glued())advanceWhole(dt*18);
         else if(bursting()){
           // Stop at the event even when this frame would step over it.
           const limit=crossingRun?.until??(progress<.5?.5:1);
@@ -691,7 +727,11 @@
     if(!restore){progress=extra=0;locked=false}
     $('hold').setAttribute('aria-pressed',locked);
     pickRoute(restore?route:initial);
-    if(!restore&&bursting()&&view.mode==='whole'){
+    if(!restore&&bursting()&&view.mode==='slice'){
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      seekTrip(reduced?.25:.174);
+      if(!reduced)toggleRide();
+    }else if(!restore&&bursting()&&view.mode==='whole'){
       if(matchMedia('(prefers-reduced-motion: reduce)').matches){
         view.fold=1;foldTime=null;seekTrip(.25);
       }else flyWhole();
@@ -725,6 +765,11 @@
     cancelAnimationFrame(bendFrame);bendFrame=0;
     crossingRun=null;foldTime=null;
     if(view.mode==='seam')view.selected=view.cell;
+    if(view.mode==='slice'&&view.sliceTet)view.selected=view.sliceTet;
+    if(b.dataset.view==='slice'){
+      view.fold=1;
+      view.sliceTet=null;
+    }
     if(b.dataset.view==='whole'&&!view.fold){
       // Enter with the same Dots and phase, even mid-flight.
       if(rideFrame)foldTime=0;
@@ -767,6 +812,33 @@
   $('autoSpin').onclick=()=>{view.autoSpin=!view.autoSpin;drawWave()};
   $('xray').onclick=()=>{view.xray=!view.xray;drawWave()};
   $('peel').oninput=e=>{view.peel=+e.target.value/100;drawWave()};
+  function trackCut(i){
+    view.dotIndex=i;view.followCut=true;view.sliceTet=null;drawWave();
+  }
+  function fixHeight(h){
+    view.followCut=false;view.cutHeight=h;drawWave();
+  }
+  $('dotIndex').onchange=e=>trackCut(+e.target.value);
+  $('followCut').onclick=()=>view.followCut?fixHeight(view.sliceInfo.h):trackCut(view.dotIndex);
+  $('cutHeight').oninput=e=>fixHeight(+e.target.value/1000);
+  $('cutZero').onclick=()=>fixHeight(0);
+  $('clearTet').onclick=()=>{view.sliceTet=null;drawWave()};
+  $('openCut').oninput=e=>{
+    cancelAnimationFrame(bendFrame);bendFrame=0;
+    view.openCut=+e.target.value;drawWave();
+  };
+  $('matchCut').onclick=()=>{
+    cancelAnimationFrame(bendFrame);
+    const start=performance.now(),from=view.openCut,to=from===90?0:90;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function tip(now){
+      const t=reduced?1:Math.max(0,Math.min(1,(now-start)/1400));
+      view.openCut=t===1?to:from+(to-from)*t*t*(3-2*t);
+      bendFrame=t===1?0:requestAnimationFrame(tip);
+      if(!rideFrame||t===1)drawWave();
+    }
+    tip(start);
+  };
   function manualFold(){
     foldTime=null;
     if(crossingRun)crossingRun.fold=false;
@@ -809,7 +881,11 @@
   };
   $('meshCut').oninput=$('tetGap').oninput=setMesh;
   $('resetMesh').onclick=()=>{
-    if(view.mode==='whole'){resetWhole();view.autoSpin=false;drawWave();return}
+    if(glued()){
+      cancelAnimationFrame(bendFrame);bendFrame=0;
+      resetWhole();view.autoSpin=false;view.openCut=22;view.sliceTet=null;
+      drawWave();return;
+    }
     view.yaw=-.57;view.pitch=.32;view.selected=null;
     view.ballCamera={yaw:Math.PI,pitch:0};view.tetCamera={yaw:.23,pitch:-.19};
     view.wAngle=0;$('seamW').value=0;$('seamWVal').textContent='0°';
@@ -872,6 +948,7 @@
     if(route!=='great'&&!bursting()){follow(lab===4?2:lab+1);return}
     const running=!!rideFrame;
     const atSplit=bursting()&&view.mode==='seam'&&progress===view.interval.mid;
+    if(bursting()&&view.mode==='slice')view.mode='whole';
     follow(lab===3?4:3,true);
     if(atSplit)seekTrip(view.interval.mid);
     if(running)toggleRide();
@@ -963,9 +1040,25 @@
     tracing=false;
     if(bursting()){
       const [x,y]=coords(e);
-      if(view.mode==='whole'){
+      if(glued()){
         const camera=view.orbitCamera;
         drag={pointer:e.pointerId,turn:true,x,y,camera,yaw:camera.yaw,pitch:camera.pitch};
+        if(view.mode==='slice'){
+          // Pick against the frame under the pointer before it moves.
+          if(x<800){
+            let distance=Math.max(22,10/fit(art.getBoundingClientRect()));
+            for(const pin of view.dotPins){
+              const d=Math.hypot(x-pin.x,y-pin.y);
+              if(d<=distance){drag.pin=pin.id;distance=d}
+            }
+          }else for(const {cell,xy} of view.hits){
+            const ways=xy.map(([a,b],i)=>{
+              const [c,d]=xy[(i+1)%xy.length];
+              return (x-a)*(d-b)-(y-b)*(c-a);
+            });
+            if(ways.every(v=>v>=0)||ways.every(v=>v<=0))drag.patch=cell;
+          }
+        }
       }else if(view.mode==='seam'&&y>=635&&y<=735){
         stopRide();drag={pointer:e.pointerId,window:true,base:progress>.5?.5:0};
       }else if(((view.mode==='mesh'||view.mode==='seam')&&y<669)||(view.mode==='maps'&&x>510&&x<1090&&y<538)){
@@ -1002,7 +1095,14 @@
   art.onpointerup=e=>{
     if(drag?.turn&&drag.pointer===e.pointerId){
       scrub(e);
-      if(!drag.moved&&view.mode==='whole'){
+      if(!drag.moved&&view.mode==='slice'){
+        const {pin,patch}=drag;drag=null;
+        if(pin!==undefined)trackCut(pin);
+        else if(patch){view.sliceTet=view.sliceTet===patch?null:patch;drawWave()}
+        else if(view.sliceTet)$('clearTet').click();
+        else toggleRide();
+        return;
+      }else if(!drag.moved&&view.mode==='whole'){
         drag=null;
         if(view.fold===1&&Math.hypot(coords(e)[0]-1380,coords(e)[1]-386)<175)$('quarter').click();
         else toggleRide();
@@ -1082,9 +1182,12 @@
   };
   function openHash(){
     const h=location.hash;
-    if(/^#(burst|mesh|side|seam|fold|whole)[34]$/.test(h)){
+    if(h==='#slice4'||/^#(burst|mesh|side|seam|fold|whole)[34]$/.test(h)){
       foldTime=null;
-      if(h.startsWith('#whole')){
+      if(h==='#slice4'){
+        resetWhole();view.autoSpin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+        view.openCut=22;view.followCut=true;view.dotIndex=5;view.sliceTet=null;
+      }else if(h.startsWith('#whole')){
         resetWhole();view.autoSpin=!matchMedia('(prefers-reduced-motion: reduce)').matches;
       }
       view.foldStory=h.startsWith('#fold');

@@ -6,11 +6,11 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=10">
-<script src="dot-mesh.js?v=10" defer></script>
-<script src="dot-whole.js?v=10" defer></script>
-<script src="dot-art.js?v=10" defer></script>
-<script src="dot-player.js?v=10" defer></script>
+<link rel="stylesheet" href="dot.css?v=11">
+<script src="dot-mesh.js?v=11" defer></script>
+<script src="dot-whole.js?v=11" defer></script>
+<script src="dot-art.js?v=11" defer></script>
+<script src="dot-player.js?v=11" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -56,6 +56,13 @@
    <button id="bendCaps">Fold shut</button>
    <button id="showCut" aria-pressed="true" disabled>Show cut</button>
   </div>
+  <div id="sliceControls" hidden>
+   <button id="followCut" aria-pressed="true">Follow Dot</button>
+   <select id="dotIndex" aria-label="Dot to follow"></select>
+   <label>W height <input id="cutHeight" type="range" min="-1000" max="1000" value="0"><output for="cutHeight" id="cutHeightVal"></output></label>
+   <button id="cutZero">W = 0</button>
+   <label>Tip view <input id="openCut" type="range" min="0" max="90" value="22"><output for="openCut" id="tipVal">22°</output></label>
+  </div>
   <div id="wholeControls" hidden>
    <button id="autoSpin" aria-pressed="true">Auto turn</button>
    <label>Turn X–Z <input type="range" id="turnZ" min="0" max="360" step=".1" value="0"><output id="zDegrees" for="turnZ">0°</output></label>
@@ -84,6 +91,7 @@
     <button data-view="maps">Maps</button>
     <button data-view="seam">Seam</button>
     <button data-view="whole">Whole mesh</button>
+    <button data-view="slice" id="sliceView" hidden>Slice S⁴</button>
     <button data-view="side">Side view</button>
    </div>
    <button id="edges" aria-pressed="true" hidden>Edges</button>
@@ -99,6 +107,8 @@
     <option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option>
    </select> Dots</label>
    <button id="xray" aria-pressed="false" hidden>X-ray</button>
+   <button id="matchCut" hidden>Match views</button>
+   <button id="clearTet" hidden>Clear tet</button>
    <label id="cellChoice" hidden><span id="cellType">Triangle</span> <select id="seamCell" aria-label="Cell to follow through the seam"></select></label>
    <button id="solo" aria-pressed="false" hidden>Solo</button>
    <div id="seamControls" hidden>
@@ -190,6 +200,14 @@
   <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
+<details id="sliceNotes">
+ <summary>How does a tetrahedral mesh become a triangle mesh?</summary>
+ <p>Try the <a href="#slice4">moving slice on S⁴</a>. The Dots start together and travel at the same speed. At a given time their wave is a 3-sphere inside S⁴, except at the two meeting points. Flat tetrahedra joining the Dots approximate that wave.</p>
+ <p><strong>Start with Tip view at 0°.</strong> The left picture puts the W coordinate straight up. The gold line marks one height. Every point on the right has that same W. Slide Tip view to 90° and the gold pictures line up. Tipping changes only the camera. Turning Y–W changes which points lie at that height.</p>
+ <p><strong>Tap a triangle on the right.</strong> Find the four pink corners of its tetrahedron on the left. A cut across three edges gives one triangle. A cut across four gives a quadrilateral. Its dashed diagonal divides it into two triangles. Tetrahedra that share an edge use the very same cut point. The totals include the far side. Choose “Seam” to inspect the highlighted tetrahedron by itself.</p>
+ <p><strong>Choose a Dot on the left.</strong> The knife now follows that vertex, even when it passes behind the mesh. The ring marks its projection on both sides. Moving W height holds the knife fixed instead. The teal band shows the heights the mesh reaches right now.</p>
+ <p>Why does the cut fit in ordinary space? If <i>P</i> is the starting point and θ the angle traveled, all the Dots satisfy <i>P</i> · <i>q</i> = cos θ in five coordinates. Keep that equation and fix W as well. These two independent linear conditions leave three directions. The right panel uses those directions at the original scale. The dashed circle shows how large the ambient slice of S⁴ can be.</p>
+</details>
 <details id="wholeNotes">
  <summary>What turns through the extra dimension?</summary>
  <p>Watch the <a href="#whole3">whole mesh on S³</a>. Each moving Dot has four coordinates. Opening the two balls hides the signed height <i>z</i>. Folding restores it and tilts the sphere so you can see both halves. We call the horizontal and hidden axes of this new view X and Z. Turn X–Z by 90° to trade one for the other. The small mesh on the right previews that turn. Try tapping it.</p>

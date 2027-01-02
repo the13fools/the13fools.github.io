@@ -103,35 +103,50 @@ const DotMesh=(()=>{
 
   // Take a section of the *piecewise linear* S³. Adjacent tetrahedra
   // reuse precisely the same cut vertices, including hits on a Dot.
-  function slice(mesh,height){
-    const points=[],cells=[],edges=new Map(),seen=new Set();
+  function cutPolygons(mesh,height){
+    const points=[],cells=[],edges=new Map(),seen=new Set(),origins=[];
     const get=(i,j)=>{
       const a=mesh.points[i],b=mesh.points[j];
       const t=i===j?0:(height-a[3])/(b[3]-a[3]),key=i+','+j;
       if(!edges.has(key)){
         edges.set(key,points.length);
+        origins.push({i,j,t});
         points.push(a.slice(0,3).map((x,k)=>x+t*(b[k]-x)));
       }
       return edges.get(key);
     };
     const signs=mesh.points.map(p=>Math.abs(p[3]-height)<eps?0:Math.sign(p[3]-height));
     for(const cell of mesh.cells){
-      const ids=[];
+      const ids=[],pos=[],neg=[];
       for(const i of cell.ids){
         if(!signs[i])ids.push(get(i,i));
-        else for(const j of cell.ids)if(i<j&&signs[i]*signs[j]<0)ids.push(get(i,j));
+        else (signs[i]>0?pos:neg).push(i);
+      }
+      // A coplanar tet contributes its skin via its neighbors. For a
+      // 2:2 split walk around the square of crossing edges in cyclic order.
+      if(ids.length===4)continue;
+      for(const [k,i] of pos.entries())for(const j of k?neg.slice().reverse():neg){
+        ids.push(get(Math.min(i,j),Math.max(i,j)));
       }
       if(ids.length<3)continue;
       const key=ids.slice().sort((a,b)=>a-b).join();
       if(seen.has(key))continue;
       seen.add(key);
+      cells.push({ids,source:cell});
+    }
+    return {points,cells,origins};
+  }
+  function slice(mesh,height){
+    const cut=cutPolygons(mesh,height),{points}=cut;
+    for(const patch of cut.cells){
+      const {ids,source:cell}=patch;
       const n=unit(cell.n.slice(0,3)),c=mean(ids.map(i=>points[i]));
       const x=unit(sub(points[ids[0]],c)),y=cross(n,x);
       const angle=i=>{const v=sub(points[i],c);return Math.atan2(dot(v,y),dot(v,x))};
       ids.sort((i,j)=>angle(i)-angle(j));
-      cells.push({ids,n,source:cell});
+      patch.n=n;
     }
-    return {points,cells};
+    return cut;
   }
   function camera({yaw,pitch}){
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -284,6 +299,6 @@ const DotMesh=(()=>{
     const x=Math.max(0,Math.min(1,((t-before)/(mid-before)-.12)/.74));
     return x*x*(3-2*x);
   }
-  return {build,slice,camera,example,cross,sub,dot,unit,seamFrame,spherical,crossing,seamExample,foldFrame,foldProgress};
+  return {build,slice,cutPolygons,camera,example,cross,sub,dot,unit,seamFrame,spherical,crossing,seamExample,foldFrame,foldProgress};
 })();
 if(typeof module!=='undefined')module.exports=DotMesh;

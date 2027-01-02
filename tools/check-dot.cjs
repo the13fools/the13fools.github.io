@@ -239,6 +239,57 @@ for(const dim of [3,4])for(const count of [8,16,32,64,128]){
   }
 }
 console.log('Verified closed meshes, equal projected volumes, matching skins and closed tetrahedron cuts.');
+
+function checkMovingSlice(model){
+  const view={fold:1,spinZ:36,spinW:17,orbitCamera:{yaw:.39,pitch:-.27},openCut:22,
+    followCut:true,dotIndex:1,mode:'slice'};
+  for(const phase of [0,.064,.25,.5,.73,1]){
+    const now=model.tracks.map(d=>d.orbit(phase));
+    const rotated=now.map(W.projection(4,view).rotate);
+    const sample=settings=>W.section(model,now,{...view,...settings});
+    const follow=sample({});
+    near(follow.h,rotated[1][4]);
+    if(phase===0||phase===.5||phase===1){
+      assert.equal(follow.kind,'point');assert.equal(follow.triangles.length,0);
+      continue;
+    }
+    // A supporting plane can meet exactly one Dot. A missed cut is empty.
+    assert.equal(sample({followCut:false,cutHeight:follow.high}).kind,'point');
+    assert.equal(sample({followCut:false,cutHeight:1}).kind,'empty');
+    const fixed=sample({followCut:false,cutHeight:(follow.high+follow.low)/2});
+    const matched=sample({openCut:90});
+    const onEdge=sample({openCut:0});
+    assert.equal(matched.triangles.length,follow.triangles.length);
+    assert(follow.origins.some(({i,j})=>i===1&&j===1));
+    assert.equal(fixed.kind,'surface');
+    for(const cut of [follow,fixed]){
+      if(cut.kind==='point')continue;
+      const edges=new Map();
+      const ambient=cut.origins.map(({i,j,t},p)=>{
+        assert(t>=0&&t<=1);
+        const q=rotated[i].map((x,k)=>x+t*(rotated[j][k]-x));
+        near(q[4],cut.h);
+        const point=[...cut.points[p],cut.h];
+        near(cut.left(point)[0],cut.points[p][0]);
+        near(matched.left(point)[1],cut.points[p][1]);
+        near(onEdge.left(point)[1],cut.h);
+        return q;
+      });
+      for(const {ids,source} of cut.triangles){
+        assert.equal(new Set(ids).size,3);
+        for(const [k,a] of ids.entries()){
+          const {i,j}=cut.origins[a],b=ids[(k+1)%3];
+          assert(source.ids.includes(i)&&source.ids.includes(j));
+          countFace(edges,[a,b]);
+          // Isometry of the right mesh, measured in the full five coordinates.
+          near(Math.hypot(...M.sub(ambient[a],ambient[b])),Math.hypot(...M.sub(cut.points[a],cut.points[b])));
+        }
+      }
+      assert([...edges.values()].every(n=>n===2));
+      assert.equal(cut.points.length-edges.size+cut.triangles.length,2);
+    }
+  }
+}
 // In reference coordinates the two pieces must add up to one cell.
 // Count area or volume in units of the full standard simplex.
 function measure(faces,cell){
@@ -262,6 +313,7 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
   const pick=pickBall(202,227);
   if(n===4)pick.w=.36*Math.sqrt(1-pick.x**2-pick.u**2);
   const model=wave(n,throwDot(pick,101,-46,.16,0,n===4?37:0),count);
+  if(n===4)checkMovingSlice(model);
   // The whole mesh uses each triangular face once. After folding,
   // every cut point maps to exactly the same place from either chart.
   const view={fold:1,spinZ:47,spinW:81,orbitCamera:{yaw:-.41,pitch:.2}};
@@ -351,6 +403,7 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
 }
 console.log('Verified seam hits, shared pins, triangle and quad cuts and conservation of reference area and volume.');
 console.log('Verified complete wave meshes, paired caps, glued rotations and quarter-turn views at every density.');
+console.log('Verified live W slices, matching heights, parent cells, edge lengths and closed triangulations.');
 console.log('Verified moving S³ and S⁴ folds, the two open charts and pointwise gluing of the skins.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
@@ -393,6 +446,18 @@ if(process.argv.includes('--frames')){
       assert(teal>300&&coral>300,'Missing mesh half on S'+n+' at fold '+fold);
     }
     paint(2,{wave:model,progress:.2,view:{...view,fold:1,xray:true,peel:.4},copy:'Inside.'});
+    if(n===4){
+      const knife={...view,mode:'slice',fold:1,openCut:22,followCut:true,dotIndex:5};
+      for(const angle of [0,22,90]){
+        knife.openCut=angle;
+        paint(3,{wave:model,progress:.25,view:knife});
+        assert(knife.hits.length>0&&knife.sliceInfo.count>0);
+        assert.equal(knife.dotPins.length,32);
+        knife.sliceTet=knife.hits[0].cell;
+      }
+      paint(6,{wave:model,progress:.5,view:knife});
+      assert.equal(knife.sliceInfo.kind,'point');
+    }
   }
   for(const t of [93.24,93.86,93.91,93.92,93.95,94.28]){
     paint(t);

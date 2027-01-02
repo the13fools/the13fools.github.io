@@ -1512,6 +1512,137 @@ const DotArt=(()=>{
       caption(copy);
     }
     let paintWhole;
+    // Display the very same polygons on the knife and facing the viewer.
+    // The section of the convex wave is convex too, so outward-facing
+    // patches tile the visible side without any painter-order guess.
+    function sliceScene(model,view,now){
+      const tools=typeof module!=='undefined'?require('./dot-whole.js'):DotWhole;
+      const cut=tools.section(model,now,view);
+      const {points,cells,triangles,dots,h,left,kind}=cut;
+      const X=407,Y=1193,cy=376,R=298,angle=view.openCut*PI/180;
+      const plane=cy-R*h*cos(angle),r=radius(h)*R;
+      const xy=([x,y],cx)=>[cx+R*x,cy-R*y];
+      const leftXY=p=>xy(left(p),X);
+      const leftDots=dots.map(leftXY),rightPoints=points.map(p=>xy(p,Y));
+      const leftPoints=points.map(p=>leftXY([...p,h]));
+      const active=view.sliceTet,tracked=view.followCut;
+      const magenta='#d72864',ochre='#a45814';
+      const center=[0,1,2].map(k=>points.reduce((s,p)=>s+p[k],0)/(points.length||1));
+      const patches=cells.map(p=>{
+        const [a,b,c]=p.ids.map(i=>points[i]);
+        const n=meshTools.unit(meshTools.cross(meshTools.sub(b,a),meshTools.sub(c,a)));
+        if(meshTools.dot(meshTools.sub(a,center),n)<0)for(let k=0;k<3;k++)n[k]*=-1;
+        return {...p,n};
+      });
+      const target=patches.find(p=>p.source===active);
+      const front=patches.filter(p=>p.n[2]>1e-9);
+      const vertex=cut.origins.findIndex(p=>p.i===view.dotIndex&&p.j===p.i);
+      const behind=tracked&&kind==='surface'&&!front.some(p=>p.ids.includes(vertex));
+      const signed=x=>(x>=.005?'+':x<=-.005?'−':'')+abs(x).toFixed(2);
+      const labelH='W = '+signed(h);
+      const quads=triangles.length-cells.length;
+      const faces=triangles.length+' TRIANGLE'+(triangles.length===1?'':'S');
+      const cellIndex=active?model.mesh.cells.indexOf(active)+1:0;
+      const who='Dot '+(view.dotIndex+1);
+      const copy=kind==='coincident'?'The whole wave is at this height.|Turn Y–W to cut across it.':
+        kind==='empty'?'The knife misses the wave.|Move W toward the teal band or choose Follow Dot.':
+        cut.collapsed?'All the Dots meet.|The wave and its cut have shrunk to one point.':
+        kind!=='surface'?'The knife just touches the mesh.|The cut has shrunk to '+(kind==='point'?'a point.':'an edge.'):
+        active?'Tetrahedron '+cellIndex+(target?(target.ids.length===4?' makes two triangles.':' makes one triangle.'):' makes no triangles here.')+
+          '|'+(target?'Pink outlines the parent and its cut. Tap again to clear.':'Its four Dots are still moving. Watch for the next cut.'):
+        (tracked?who+(behind?' is on the far side of the cut.':' rides the gold slice.'):'The knife stays at '+labelH+'.')+'|'+
+        (view.openCut===90?'The two gold meshes match point for point.':
+          view.openCut===0?'The line on the left opens into the mesh on the right.':
+          behind?'The dashed ring sees through the mesh. Drag to turn it.':
+          'Tip the slice to 90° to line up the two gold meshes.');
+      view.sliceInfo={copy,h,kind,count:triangles.length};
+      view.dotPins=leftDots.map(([x,y],id)=>({x,y,id,z:dots[id][2]})).sort((a,b)=>a.z-b.z);
+
+      tag(model.mesh.cells.length+' TETRAHEDRA',X,39,33);
+      tag(faces,Y,39,33,ink,gold,.018);
+      circ(X,cy,R,white+'a6',ink+'84',3);
+      circ(Y,cy,R,white+'a6',ink+'84',3);
+      if(r>1&&R-r>6)dash(run(t=>[Y+r*cos(t),cy+r*sin(t)],0,tau,100),ochre+'80',2);
+      // Left: a projection of the glued tetrahedral mesh. Keep the
+      // original seam colors faint beneath the live, overprinted cut.
+      if(!cut.collapsed){
+        const geo=tools.geometry(model,now,view);
+        geo.project.screen=cut.screen;
+        if(!paintWhole)paintWhole=tools.raster(makeCanvas);
+        withInk(.66-.35*sin(angle),()=>paintWhole(g,geo,{fold:1,showCut:true},false,[X,cy,R]));
+      }
+      const rail=57;
+      path([[rail,cy-R],[rail,cy+R]],ink+'72',4);
+      path([[rail,cy-R*cut.low],[rail,cy-R*cut.high]],blue,14);
+      for(const i of [-1,0,1]){
+        const y=cy-i*R;
+        path([[rail-13,y],[rail+13,y]],ink,3);
+        label(['−1','0','+1'][i+1],rail,y+(i>0?-26:26),23,ink,type);
+      }
+      const level=cy-R*h;
+      path([[rail,level],[rail+25,level],[X-r,plane]],ochre,3);
+      circ(rail,level,12,gold,ink,4);
+      oval(X,plane,r,r*sin(angle),'#ffda3538',ochre,4);
+      if(!view.openCut)path([[X-r,plane],[X+r,plane]],gold,7);
+
+      function fillCut(pixels,main){
+        if(kind==='point')circ(...pixels[0],11,gold,ink,4);
+        if(kind==='edge')path(pixels,ink,6);
+        if(!main&&view.openCut===0)return;
+        for(const {ids,n,source} of front){
+          const poly=ids.map(i=>pixels[i]);
+          const v=clamp(.45-.28*n[0]+.4*n[1]+.14*n[2]);
+          const tone='rgb(255,'+floor(147+98*v)+','+floor(12+114*v)+')';
+          path(poly,null,0,source===active?'#ff99b0':tone);
+          if(main)view.hits.push({cell:source,xy:poly});
+        }
+        // Ink diagonals once. Each dashed line splits one four-sided cut.
+        g.save();g.beginPath();
+        const visible=new Set();
+        for(const {ids} of front){
+          const ps=ids.map(i=>pixels[i]);
+          g.moveTo(...ps[0]);for(const p of ps.slice(1))g.lineTo(...p);
+          g.closePath();for(const i of ids)visible.add(i);
+        }
+        brush(null,ink,main?3:2.5);g.restore();
+        for(const {ids} of front)if(ids.length===4)
+          dash([pixels[ids[0]],pixels[ids[2]]],ink+'cd',main?3:2);
+        if(main)for(const i of visible)circ(...pixels[i],3.8,ink);
+        if(target){
+          const ps=target.ids.map(i=>pixels[i]);
+          path([...ps,ps[0]],white,10);path([...ps,ps[0]],magenta,6);
+          if(ps.length===4)dash([ps[0],ps[2]],magenta,4);
+        }
+      }
+      fillCut(leftPoints,false);
+      fillCut(rightPoints,true);
+      if(active)for(const i of active.ids)for(const j of active.ids)if(i<j){
+        const edge=[leftDots[i],leftDots[j]];
+        path(edge,white,8);path(edge,magenta,4);
+      }
+      const bead=min(11,58/sqrt(dots.length));
+      const spread=min(1,5*(cut.high-cut.low));
+      if(!cut.collapsed)for(const {id,x,y} of view.dotPins){
+        const marked=active?.ids.includes(id);
+        if(tracked&&id===view.dotIndex)continue;
+        withInk(marked?1:spread*(.87-.6*sin(angle)**6),()=>circ(x,y,marked?14:bead,model.tracks[id].color,marked?magenta:ink,marked?5:2));
+      }
+      const pin=([x,y])=>{
+        circ(x,y,27,white,ink,3);
+        if(behind)dash(run(a=>[x+22*cos(a),y+22*sin(a)],0,tau,52),magenta,6);
+        else circ(x,y,23,magenta);
+        dot(x,y,17,1,'whee');
+      };
+      if(tracked||cut.collapsed){
+        pin(leftDots[view.dotIndex]);
+        if(tracked&&kind!=='coincident')pin(xy(dots[view.dotIndex],Y));
+      }
+      if(kind==='empty'||kind==='coincident')tag(kind==='empty'?'NO INTERSECTION':'ENTIRE WAVE',Y,cy,31,ink,white);
+      label(labelH,X,704,32,ink,type);
+      label(kind==='surface'?cells.length+' cuts  /  '+quads+' split quads':
+        kind==='empty'?'0 cuts':kind==='coincident'?'One common height':'0 triangles',Y,704,30,ink,type);
+      caption(copy);
+    }
     function wholeScene(model,u,view,now,copy){
       const tools=typeof module!=='undefined'?require('./dot-whole.js'):DotWhole;
       const {tracks,n,mesh}=model,R=325,cy=386;
@@ -1595,6 +1726,9 @@ const DotArt=(()=>{
       const cx=800,cy=ballY,large=view.mode==='mesh';
       view.hits=[];
       view.links=[];
+      if(view.mode==='slice'){
+        sliceScene(wave,view,now);return;
+      }
       if(view.mode==='whole'){
         wholeScene(wave,u,view,now,copy);return;
       }
