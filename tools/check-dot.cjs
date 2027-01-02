@@ -180,6 +180,7 @@ for(const n of [3,4]){
 console.log('Verified distinct unit tangents, common angular speed and simultaneous antipodes in S³ and S⁴.');
 // Check the actual connectivity of the wave and its two projected sheets.
 const M=require('../play/spheres/course/dot-mesh.js');
+const W=require('../play/spheres/course/dot-whole.js');
 const key=ids=>ids.slice().sort((a,b)=>a-b).join(',');
 function countFace(map,ids){
   const k=key(ids);
@@ -261,6 +262,34 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
   const pick=pickBall(202,227);
   if(n===4)pick.w=.36*Math.sqrt(1-pick.x**2-pick.u**2);
   const model=wave(n,throwDot(pick,101,-46,.16,0,n===4?37:0),count);
+  // The whole mesh uses each triangular face once. After folding,
+  // every cut point maps to exactly the same place from either chart.
+  const view={fold:1,spinZ:47,spinW:81,orbitCamera:{yaw:-.41,pitch:.2}};
+  const now=model.tracks.map(d=>d.orbit(.25));
+  const geo=W.geometry(model,now,view),{project}=geo;
+  const preview=W.projection(n,{...view,spinZ:view.spinZ+90});
+  assert.equal(model.mesh.faces.length,model.mesh.cells.length*(n===3?1:2));
+  assert.equal(new Set(geo.pieces.map(p=>p.id)).size,model.mesh.faces.length);
+  assert(!geo.pieces.some(p=>p.cap));
+  assert(geo.rim.size>0);
+  for(const r of geo.rim)assert.deepEqual(project.screen(r,-1),project.screen(r,1));
+  const open=W.geometry(model,now,{...view,fold:.3});
+  if(n===4){
+    const caps=open.pieces.filter(p=>p.cap);
+    assert(caps.length>0);
+    for(let i=0;i<caps.length;i+=2){
+      assert.deepEqual(caps[i].loop,caps[i+1].loop);
+      assert.equal(caps[i].side,-caps[i+1].side);
+    }
+  }
+  assert.equal(geo.pins.length,count);
+  for(const {id,r,side} of geo.pins){
+    near(Math.hypot(...r),1);
+    const a=now[id],b=now[(id+1)%count];
+    near(M.dot(r,project.rotate(b)),a.x*b.x+a.y*b.y+a.d*b.d+a.z*b.z+a.w*b.w);
+    const turned=preview.screen(preview.rotate(a),side);
+    project.screen(r,side,true).forEach((x,i)=>near(x,turned[i]));
+  }
   const cell=M.seamExample(model),{before,mid,after,times}=M.crossing(model,cell);
   // Inspect the complete ambient vectors, not just their two screen
   // coordinates. The interiors remain disjoint until all rim pairs meet.
@@ -321,6 +350,7 @@ for(const n of [3,4])for(const count of [8,16,32,64,128]){
   }
 }
 console.log('Verified seam hits, shared pins, triangle and quad cuts and conservation of reference area and volume.');
+console.log('Verified complete wave meshes, paired caps, glued rotations and quarter-turn views at every density.');
 console.log('Verified moving S³ and S⁴ folds, the two open charts and pointwise gluing of the skins.');
 // The second slider measures a fraction of the current ball radius.
 // The two extreme fourth coordinates must each collapse every cut.
@@ -349,6 +379,21 @@ if(process.argv.includes('--frames')){
     assert(flight(3,0,t).every((v,i)=>v===equator[i]),'Equatorial cuts differ');
   }
   function pixel(x,y){return g.getImageData(x/2,y/2,1,1).data}
+  for(const n of [3,4]){
+    const model=wave(n,throwDot(pickBall(202,227),101,-46,.16,0,0),32);
+    const view={mode:'whole',spinZ:16,spinW:48,orbitCamera:{yaw:.3,pitch:-.2},showCut:true};
+    for(const fold of [0,.47,1]){
+      paint(3,{wave:model,progress:.25,view:{...view,fold},copy:'All Dots.'});
+      const rgba=g.getImageData(0,45,800,300).data;
+      let teal=0,coral=0;
+      for(let i=0;i<rgba.length;i+=4){
+        if(rgba[i+1]>rgba[i]+48)teal++;
+        if(rgba[i]>rgba[i+1]+64)coral++;
+      }
+      assert(teal>300&&coral>300,'Missing mesh half on S'+n+' at fold '+fold);
+    }
+    paint(2,{wave:model,progress:.2,view:{...view,fold:1,xray:true,peel:.4},copy:'Inside.'});
+  }
   for(const t of [93.24,93.86,93.91,93.92,93.95,94.28]){
     paint(t);
     const [r,g]=pixel(1100,400),[a,b]=pixel(1100,576);

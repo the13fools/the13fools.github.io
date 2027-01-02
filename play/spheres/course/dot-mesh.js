@@ -90,7 +90,13 @@ const DotMesh=(()=>{
       if(!links.has(k))links.set(k,{i,j,cells:[]});
       links.get(k).cells.push(cell);
     }
-    const mesh={points,cells,edges:[...links.values()]};
+    // Faces shared by neighboring tets need a single surface and a
+    // stable identity as the view turns through the fourth coordinate.
+    const faces=new Map();
+    for(const {ids} of cells)for(const face of n===3?[ids]:ids.map((_,i)=>omit(ids,i))){
+      faces.set(face.slice().sort((a,b)=>a-b).join(),face);
+    }
+    const mesh={points,cells,edges:[...links.values()],faces:[...faces.values()]};
     cache.set(key,mesh);
     return mesh;
   }
@@ -199,7 +205,7 @@ const DotMesh=(()=>{
       });
       return {parts,corners,border,split,pos:pos.length,neg:neg.length};
     }
-    return {vertices,hit,split};
+    return {vertices,hit,split,clip};
   }
 
   // Flat chords meet z=0 inside the unit ball. Radial projection puts the

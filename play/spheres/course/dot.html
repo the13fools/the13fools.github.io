@@ -6,10 +6,11 @@
 <title>Dot vs. The End · Spheres &amp; Knots</title>
 <meta name="description" content="Follow Dot through a circle, a globe, a row of spheres and a map of rows. A three-minute musical cartoon with interactive trips through S³ and S⁴.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="dot.css?v=9">
-<script src="dot-mesh.js?v=9" defer></script>
-<script src="dot-art.js?v=9" defer></script>
-<script src="dot-player.js?v=9" defer></script>
+<link rel="stylesheet" href="dot.css?v=10">
+<script src="dot-mesh.js?v=10" defer></script>
+<script src="dot-whole.js?v=10" defer></script>
+<script src="dot-art.js?v=10" defer></script>
+<script src="dot-player.js?v=10" defer></script>
 </head>
 <body>
 <header><a href="../"><i></i> Spheres &amp; Knots</a>
@@ -55,6 +56,12 @@
    <button id="bendCaps">Fold shut</button>
    <button id="showCut" aria-pressed="true" disabled>Show cut</button>
   </div>
+  <div id="wholeControls" hidden>
+   <button id="autoSpin" aria-pressed="true">Auto turn</button>
+   <label>Turn X–Z <input type="range" id="turnZ" min="0" max="360" step=".1" value="0"><output id="zDegrees" for="turnZ">0°</output></label>
+   <label id="turnFourth">Turn Y–W <input type="range" id="turnW" min="0" max="360" step=".1" value="0"><output id="wDegrees" for="turnW">0°</output></label>
+   <button id="quarter">Turn 90°</button>
+  </div>
   <div id="itinerary">
    <strong id="tripName"></strong>
    <div id="waypoints" role="group" aria-label="Pause the burst at a landmark" hidden>
@@ -76,9 +83,11 @@
     <button data-view="mesh">Triangles</button>
     <button data-view="maps">Maps</button>
     <button data-view="seam">Seam</button>
+    <button data-view="whole">Whole mesh</button>
     <button data-view="side">Side view</button>
    </div>
    <button id="edges" aria-pressed="true" hidden>Edges</button>
+   <label id="peelControl" hidden>Peel <input type="range" id="peel" min="0" max="90" value="0" aria-label="Remove the near part of the projected mesh"><output id="peelRead" for="peel">0%</output></label>
    <label id="seamTilt" hidden>Turn into w <input id="seamW" type="range" min="-90" max="90" value="0"><output id="seamWVal" for="seamW">0°</output></label>
    <label id="cutControl">Cut <input type="range" min="-100" max="100" value="0" id="meshCut" aria-label="Slice across the tetrahedral mesh"><output id="cutLabel" for="meshCut">0%</output></label>
    <label id="gapControl">Pull apart <input type="range" min="0" max="65" value="20" id="tetGap"><output id="gapLabel" for="tetGap">20%</output></label>
@@ -89,6 +98,7 @@
    <label><select id="count" aria-label="Number of Dots">
     <option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option>
    </select> Dots</label>
+   <button id="xray" aria-pressed="false" hidden>X-ray</button>
    <label id="cellChoice" hidden><span id="cellType">Triangle</span> <select id="seamCell" aria-label="Cell to follow through the seam"></select></label>
    <button id="solo" aria-pressed="false" hidden>Solo</button>
    <div id="seamControls" hidden>
@@ -180,6 +190,13 @@
   <button data-time="138"><span>2:18</span> A map of rows <b>S⁴</b></button>
  </nav>
 </section>
+<details id="wholeNotes">
+ <summary>What turns through the extra dimension?</summary>
+ <p>Watch the <a href="#whole3">whole mesh on S³</a>. Each moving Dot has four coordinates. Opening the two balls hides the signed height <i>z</i>. Folding restores it and tilts the sphere so you can see both halves. We call the horizontal and hidden axes of this new view X and Z. Turn X–Z by 90° to trade one for the other. The small mesh on the right previews that turn. Try tapping it.</p>
+ <p>On <a href="#whole4">S⁴</a> there are five coordinates. Turn Y–W as well to bring the second hidden direction into the vertical axis. The two sliders act in perpendicular planes. The little disk shows every Dot in the plane you last adjusted. Its pink line marks the starting axis as it turns. Dragging the big mesh turns the ordinary 3D camera after these rotations.</p>
+ <p>The colors remember the two sides of the original seam. A thin projection can look folded over itself. Look at the quarter-turn view to see which dimension went out of sight. When every Dot meets at the antipode, both views shrink to the same single point.</p>
+ <p>On S³ the Dots sample an S² wave. On S⁴ they sample an S³ wave, approximated here by flat tetrahedra. We draw every shared face once and show the nearest surface. “Peel” cuts away the front of this 3D projection. “X-ray” reveals the edges and hidden Dots. Use “Seam” to inspect one cell.</p>
+</details>
 <details id="seamNotes">
  <summary>How can one piece be in both balls?</summary>
  <p>Watch the <a href="#fold3">S³ fold</a>, then the <a href="#fold4">S⁴ fold</a>. The upper right shows one diameter through each ball, seen edge on. The two straight intervals bend into semicircles. The ends that meet represent just two of the infinitely many pairs of points glued together. The dashed pink threads in the main picture connect corresponding points on the cut.</p>

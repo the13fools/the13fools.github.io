@@ -1511,6 +1511,80 @@ const DotArt=(()=>{
       label(Math.round(360*(after+base))+'°',1516,693,30,ink,type);
       caption(copy);
     }
+    let paintWhole;
+    function wholeScene(model,u,view,now,copy){
+      const tools=typeof module!=='undefined'?require('./dot-whole.js'):DotWhole;
+      const {tracks,n,mesh}=model,R=325,cy=386;
+      const geo=tools.geometry(model,now,view),gap=geo.project.gap;
+      const closed=view.fold===1;
+      const together=u===0||u===.5||u===1;
+      const scale=min(1,abs(sin(tau*u))*6);
+      const main=(p,s)=>{
+        const [x,y]=geo.project.screen(geo.project.rotate(p),s);
+        return [800+R*x,cy-R*y];
+      };
+      // The fine circles give the unit scale. They stay put when the
+      // Dots return to one point. The curved grid belongs to the seam.
+      for(const s of closed?[1]:sides){
+        const cx=800+s*R*gap;
+        circ(cx,cy,R,white+'82',ink+'85',3);
+        if(view.showCut||!closed)for(const a of [0,PI/3,-PI/3]){
+          const grid=run(t=>main({x:sin(t)*cos(a),y:cos(t),d:sin(t)*sin(a),z:0,w:0},s),0,tau,70);
+          path(grid,ink+'2d',2);
+        }
+      }
+      const title=n===3?'TRIANGLES':'TETRAHEDRA';
+      tag(tracks.length+' DOTS  /  '+mesh.cells.length+' '+title,800,37,30);
+      if(!closed){
+        withInk(min(1,gap*4),()=>{
+          tag('+z',130,80,27,blue,white);tag('−z',1470,80,27,red,white);
+        });
+      }
+      if(closed){
+        circ(1380,cy,155,white,ink+'95',3);
+        label('QUARTER TURN',1380,173,30,ink,type);
+        label('Same Dots',1380,592,28,ink,type);
+        // All Dots, including hidden ones, in the actual plane of rotation.
+        const useW=n===4&&view.dialW;
+        label(useW?'Y / W PLANE':'X / Z PLANE',220,173,30,ink,type);
+        circ(220,cy,155,white,ink,3);
+        dash([[65,cy],[375,cy]],ink+'66',2);dash([[220,cy-155],[220,cy+155]],ink+'66',2);
+        const a=(useW?view.spinW:view.spinZ)*PI/180;
+        const line=t=>[220+155*t*cos(a),cy-155*t*sin(a)];
+        path([line(-1),line(1)],pink,4);
+        for(const {id,r} of geo.pins){
+          const x=220+155*r[useW?1:0],y=cy-155*r[useW?4:3];
+          circ(x,y,id?min(9,48/sqrt(tracks.length)):11,tracks[id].color,ink,2.5);
+        }
+        label(Math.round(useW?view.spinW:view.spinZ)+'°',220,592,31,ink,type);
+      }
+      if(!together){
+        if(!paintWhole)paintWhole=tools.raster(makeCanvas);
+        const {main:marks,mini}=paintWhole(g,geo,view,closed);
+        function beads(points,k){
+          for(const {id,x,y,visible,cut} of points){
+            if(!visible&&!view.xray)continue;
+            if(cut)continue;
+            const r=k*max(4,min(15,80/sqrt(tracks.length))*scale);
+            withInk(visible?1:.58,()=>{
+              if(!id)circ(x,y,r*1.48,white,ink,2*k);
+              if(k===1&&r>10&&visible)dot(x,y,r,1,'whee',0,0,tracks[id].color);
+              else circ(x,y,r,tracks[id].color,ink,2.4*k);
+            });
+          }
+        }
+        beads(marks,1);beads(mini,.48);
+      }else{
+        const p=now[0],s=p.z>=0?-1:1;
+        const xy=main(p,s);
+        burst(...xy,57,14,pink);dot(...xy,39,1,'whee');
+        if(closed){
+          const [x,y]=geo.project.screen(geo.project.rotate(p),s,true);
+          dot(1380+155*x,cy-155*y,17,1,'whee');
+        }
+      }
+      caption(copy);
+    }
     function convergence({wave,progress:u,paths,copy,aim,view={mode:'side'}}){
       const {tracks,start,end,n}=wave,N=tracks.length;
       const joined=u===0||u===.5||u===1,arrived=u===.5;
@@ -1521,6 +1595,9 @@ const DotArt=(()=>{
       const cx=800,cy=ballY,large=view.mode==='mesh';
       view.hits=[];
       view.links=[];
+      if(view.mode==='whole'){
+        wholeScene(wave,u,view,now,copy);return;
+      }
       if(view.mode==='seam'){
         seamScene(wave,u,view,now,copy,joined);return;
       }
